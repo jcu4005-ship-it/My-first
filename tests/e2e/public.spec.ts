@@ -188,11 +188,13 @@ test("목록: 프로그램 카테고리 필터, 비공개·비활성 카테고�
   const { data: active } = await db.from("categories").select("slug").eq("is_active", true);
   const { data: rows } = await db
     .from("meetups")
-    .select("id, sessions:meetup_sessions(starts_at, status)")
+    .select("id, host:host_profiles(is_test), sessions:meetup_sessions(starts_at, status)")
     .eq("status", "published")
     .in("category_slug", (active ?? []).map((c) => c.slug));
   const now = Date.now();
+  // 실제 목록은 자동 테스트 호스트(is_test)의 프로그램을 숨기므로 기대값에서도 뺀다 (스테이징에 지난 테스트 흔적이 쌓여도 어긋나지 않게)
   const expected = (rows ?? []).filter((m) =>
+    (m.host as { is_test?: boolean } | null)?.is_test !== true &&
     (m.sessions as { starts_at: string; status: string }[]).some((s) => s.status !== "cancelled" && new Date(s.starts_at).getTime() > now),
   ).length;
   expect(expected, "목록에 보일 프로그램이 1개 이상 있어야 검사 가능").toBeGreaterThan(0);
