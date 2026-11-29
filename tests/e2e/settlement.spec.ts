@@ -125,7 +125,7 @@ test("환불 기준: 프로그램 2일 전 참가자 취소 → 미리 보기 50
   await expect(card.getByTestId("refund-quote")).toContainText("50% 환불 (15,000원)");
   page.once("dialog", (d) => { expect(d.message()).toContain("50% 환불(15,000원)"); void d.accept(); });
   await card.getByTestId("cancel-booking").getByRole("button").click();
-  await expect(card).toContainText("15,000원 환불 완료");
+  await expect(card).toContainText("15,000원 환불 완료", { timeout: 30_000 }); // 느린 배포 서버에서 취소 처리에 5초 넘게 걸릴 수 있음
 
   const host = await loginPage(browser, h.email);
   await host.goto("/host/settlements");

@@ -464,7 +464,8 @@ test("320px 폰: 주요 공개 화면에 가로 넘침이 없다", async ({ brow
 // 접근성 자동 점검(axe): 이름 없는 버튼·링크, 라벨 없는 입력, 대비 부족, 키보드로 못 가는 스크롤 영역 등이 다시 생기지 않도록
 test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async ({ browser }) => {
   const axeSrc = (await import("node:fs")).readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-  const ctx = await newContext(browser, { viewport: { width: 390, height: 800 } });
+  // 홈의 프로그램 슬라이더가 2초마다 서서히 바뀌어, 바뀌는 중간 순간의 반투명 글자가 "대비 부족"으로 잘못 잡힘 → 모션 줄이기(슬라이더 정지)로 안정적으로 검사
+  const ctx = await newContext(browser, { viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   for (const path of ["/", "/about", "/meetups", "/hosts", "/become-a-host", "/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
