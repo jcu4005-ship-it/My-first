@@ -23,7 +23,7 @@ export default function RefundPolicyPage() {
         <LegalMeta doc="refund" />
         <DraftNote testId="refund-draft-note" />
         <p className="mt-6 leading-relaxed">
-          {brand.name}의 모든 프로그램은 같은 기준으로 환불돼요. 4~10명의 작은 자리라 직전 취소는 크리에이터와 다른 참가자에게 영향이 커서, 날짜에 따라 환불 비율이 달라요.
+          {brand.name}의 모든 프로그램은 같은 기준으로 환불돼요. 직전 취소는 크리에이터와 다른 참가자에게 영향이 커서, 날짜에 따라 환불 비율이 달라요.
         </p>
 
         <LegalSection no={1} title="참가자가 취소할 때">

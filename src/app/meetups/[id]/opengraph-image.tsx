@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   const m = /^[0-9a-f-]{36}$/.test(id) ? await getMeetup(id).catch(() => null) : null;
   if (!m) {
-    return ogCard({ kicker: "프로그램", title: "작은 자리에서 만나는 크리에이터의 세계" });
+    return ogCard({ kicker: "프로그램", title: "함께 둘러앉아 만나는 크리에이터의 세계" });
   }
   const next = m.nextSession;
   const category = await categoryNameOf(m.category_slug);

@@ -42,7 +42,7 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
             {active ? active.name : info ? info.ko : "지금 열린 원"}
           </h1>
           <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
-            {active ? active.description : info ? info.description : "한 사람을 중심으로 4~10명이 둘러앉는 자리. 가까운 날짜 순으로 보여 드려요."}
+            {active ? active.description : info ? info.description : "한 사람을 중심으로 사람들이 둘러앉는 자리. 가까운 날짜 순으로 보여 드려요."}
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
             <form action="/meetups" method="get" role="search" className="flex w-full gap-2 sm:max-w-md" data-testid="program-search">

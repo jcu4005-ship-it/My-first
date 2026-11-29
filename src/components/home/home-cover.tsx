@@ -62,9 +62,9 @@ export function HomeCover({ meetups, people }: { meetups: MeetupCardData[]; peop
             <span className="font-display ml-[30px] block text-[52px] text-brand sm:ml-[56px] sm:text-[84px]" style={{ fontWeight: 600 }}>세계를</span>
             <span className="block text-[52px] sm:text-[84px]" style={{ fontWeight: 800 }}>만나는 자리</span>
           </h1>
-          <p className="it-serif mt-4 text-[30px] text-brand sm:text-[40px]">a table for four to ten.</p>
+          <p className="it-serif mt-4 text-[30px] text-brand sm:text-[40px]">a seat at the table.</p>
           <p className="mt-6 ml-[74px] max-w-sm text-[15.5px] leading-[1.8] text-muted-foreground sm:text-[17px]">
-            자기만의 이야기를 가진 사람과 4~10명이 둘러앉아요. 결제와 환불은 라운디 안에서만 해요.
+            자기만의 이야기를 가진 사람과 함께 둘러앉아요. 결제와 환불은 라운디 안에서만 해요.
           </p>
         </div>
       </div>

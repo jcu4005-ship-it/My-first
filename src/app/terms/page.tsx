@@ -31,7 +31,7 @@ export default function TermsPage() {
         <DraftNote testId="terms-draft-note" />
 
         <LegalSection no={1} title="목적">
-          <p>이 약관은 {n}(이하 &quot;플랫폼&quot;)이 제공하는, 크리에이터와 참가자를 4~10명 규모의 오프라인 프로그램으로 연결하는 서비스의 이용 조건과 절차를 정해요.</p>
+          <p>이 약관은 {n}(이하 &quot;플랫폼&quot;)이 제공하는, 크리에이터와 참가자를 오프라인 프로그램으로 연결하는 서비스의 이용 조건과 절차를 정해요.</p>
         </LegalSection>
 
         <LegalSection no={2} title="용어">

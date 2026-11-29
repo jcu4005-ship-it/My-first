@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const DOES = [
   { name: "발견", body: "몇 가지 질문으로 한 사람의 강점과 이야기를 찾아요." },
-  { name: "기획", body: "찾은 이야기를 4~10명이 둘러앉는 프로그램으로 함께 기획해요." },
+  { name: "기획", body: "찾은 이야기를 사람들이 둘러앉는 프로그램으로 함께 기획해요." },
   { name: "연결", body: "신청, 결제, 환불은 정식 오픈 후 라운디 안에서 이뤄져요." },
 ];
 
@@ -44,7 +44,7 @@ export default function ComingSoonPage() {
             만나는 자리, <span className="it-serif text-brand">곧 문을 엽니다.</span>
           </h1>
           <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
-            {brand.name}는 자기만의 이야기를 가진 사람과 4~10명이 둘러앉는 오프라인 프로그램을 만들어요. 지금은 처음 함께할 크리에이터를 만나고 있어요.
+            {brand.name}는 자기만의 이야기를 가진 사람과 사람들이 둘러앉는 오프라인 프로그램을 만들어요. 지금은 처음 함께할 크리에이터를 만나고 있어요.
           </p>
           <p className="mt-4 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="coming-soon-notice">
             프로그램 신청과 결제는 아직 열리지 않았어요. 정식 오픈 후에 시작돼요.
