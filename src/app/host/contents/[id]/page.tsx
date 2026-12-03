@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { ContentForm, DeleteContentForm } from "@/components/contents/content-form";
 import { StatusPill } from "@/components/forms/controls";
-import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { contentDefaults, getMyContent, listLinkableMeetups } from "@/lib/contents/queries";
 import { CONTENT_STATUS_LABEL, CONTENT_STATUS_TONE } from "@/lib/contents/types";
@@ -24,7 +23,6 @@ export default async function HostContentPage({ params, searchParams }: PageProp
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8" data-testid="host-content" data-status={content.status}>
         <Link href="/host/contents" className="text-sm text-muted-foreground underline underline-offset-4">← 내 콘텐츠</Link>
         <div className="mt-4 mb-6 flex flex-wrap items-center gap-3">

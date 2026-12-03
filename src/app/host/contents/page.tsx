@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { StatusPill } from "@/components/forms/controls";
-import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { listMyContents } from "@/lib/contents/queries";
@@ -22,7 +21,6 @@ export default async function HostContentsPage() {
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8" data-testid="host-contents">
         <Link href="/host" className="text-sm text-muted-foreground underline underline-offset-4">← 호스트 공간</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">

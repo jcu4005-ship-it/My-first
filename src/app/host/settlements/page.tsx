@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { brand } from "@/config/brand";
-import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice, formatShortDateTime, formatYmd } from "@/lib/format";
 import { percentLabel } from "@/lib/settings/queries";
@@ -44,7 +43,6 @@ export default async function HostSettlementsPage() {
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8" data-testid="host-settlements">
         <Link href="/host" className="text-sm text-muted-foreground">← 호스트 홈</Link>
         <h1 className="mt-3 font-display text-3xl font-bold">정산</h1>

@@ -34,12 +34,12 @@ async function AccountNav() {
   return (
     <nav className="flex items-center gap-1 text-sm whitespace-nowrap" data-testid="account-nav" aria-label="계정">
       {member.roles.includes("admin") && (
-        <Link href="/admin" className={link}>
-          관리자
+        <Link href="/admin" className={link} data-testid="nav-admin">
+          관리자 화면
         </Link>
       )}
       {member.roles.includes("host") && (
-        <Link href="/host" className={link}>
+        <Link href="/host" className={link} data-testid="nav-host">
           호스트 공간
         </Link>
       )}
@@ -82,6 +82,25 @@ const NAV = [
   { href: "/become-a-host", label: "크리에이터 지원" },
 ];
 
+function MainNavLinks({ items }: { items: typeof NAV }) {
+  return (
+    <nav aria-label="주요 메뉴" className="hidden items-center gap-7 md:flex">
+      {items.map((n) => (
+        <Link key={n.href} href={n.href} className="text-[13.5px] font-medium tracking-[0.02em] text-foreground/75 transition-colors hover:text-foreground">
+          {n.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** 이미 호스트이거나 관리자인 사람에게는 "크리에이터 지원" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
+async function MainNav() {
+  const member = await getCurrentMember().catch(() => null);
+  const isCreator = Boolean(member && (member.roles.includes("host") || member.roles.includes("admin")));
+  return <MainNavLinks items={isCreator ? NAV.filter((n) => n.href !== "/become-a-host") : NAV} />;
+}
+
 /**
  * 사이트 머리글: 이름 + 큰 메뉴 4개(PC) + 검색·알림 아이콘.
  * 휴대폰에서는 위쪽 메뉴 대신 아래 탭 막대(홈·탐색·호스트·예약·마이)를 씁니다.
@@ -98,13 +117,9 @@ export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boole
               {/* 메인은 아래에 큰 제호가 있으므로 심볼만 */}
               {masthead ? <LogoSymbol className="w-6" /> : <LogoInline />}
             </Link>
-            <nav aria-label="주요 메뉴" className="hidden items-center gap-7 md:flex">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="text-[13.5px] font-medium tracking-[0.02em] text-foreground/75 transition-colors hover:text-foreground">
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
+            <Suspense fallback={<MainNavLinks items={NAV} />}>
+              <MainNav />
+            </Suspense>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/meetups#search" className={iconButton} aria-label="프로그램 검색">

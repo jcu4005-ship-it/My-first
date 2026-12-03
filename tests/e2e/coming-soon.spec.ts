@@ -14,7 +14,10 @@ test("임시 공개 페이지: 메인에 소개·사업자 정보·약관 링크
   await expect(page).toHaveURL(/\/$/);
   const main = page.getByTestId("coming-soon");
   await expect(main.getByRole("heading", { level: 1 })).toContainText("곧 문을 엽니다");
-  await expect(main.getByTestId("wordmark-chair")).toBeVisible(); // 로고 O는 의자 (대표 지시)
+  await expect(page.getByTestId("coming-soon-header").getByTestId("header-wordmark")).toBeVisible(); // 로고 O는 의자 (대표 지시)
+  // 첫 화면에는 브랜드 설명 문구를 두지 않는다 (대표 지시 2026-12)
+  await expect(page.getByText("한 사람의")).toHaveCount(0);
+  await expect(page.getByText("a seat at the table")).toHaveCount(0);
   await expect(page.getByTestId("coming-soon-notice")).toContainText("신청과 결제는 아직 열리지 않았어요");
   const footer = page.getByTestId("coming-soon-footer");
   for (const name of ["이용약관", "개인정보 처리방침", "취소·환불 정책"]) await expect(footer.getByRole("link", { name })).toBeVisible();

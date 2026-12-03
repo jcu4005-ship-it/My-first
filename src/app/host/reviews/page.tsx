@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { Stars } from "@/components/reviews/review-list";
-import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatYmd } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -34,7 +33,6 @@ export default async function HostReviewsPage() {
   const rows = (data as Row[] | null) ?? [];
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-8" data-testid="host-reviews">
         <Link href="/host" className="text-sm text-muted-foreground">← 호스트 홈</Link>
         <h1 className="mt-3 font-display text-3xl font-bold">받은 후기</h1>

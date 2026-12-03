@@ -19,8 +19,32 @@ test("홈(모닥불 원): 크리에이터 얼굴 원 · 먼저 앉은 사람 · 
   await expect(cta).toHaveAttribute("href", /^\/meetups\/[0-9a-f-]{36}#booking$/);
   await page.getByTestId("home-about").click();
   await expect(page).toHaveURL(/\/about$/);
-  // 홈에도 같은 제호가 있어 이전 화면이 숨겨진 채 남아 있음 → 보이는 것만 확인
-  await expect(page.getByTestId("wordmark-chair").filter({ visible: true })).toBeVisible();
+  // 라운디 이야기에는 큰 제호가 있고, 로고 O는 의자
+  await expect(page.getByTestId("wordmark-chair").filter({ visible: true }).first()).toBeVisible();
+});
+
+test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이고, 머리글 로고 O는 의자다", async ({ page }) => {
+  await page.goto("/");
+  // 예전 첫 화면 문구 제거: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
+  const topTexts = await page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      const text = n.textContent?.trim();
+      if (!el || !text || el.closest("script,style,noscript")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1 && r.top < window.innerHeight && r.bottom > 0) out.push(text);
+    }
+    return out.join(" | ");
+  });
+  for (const t of ["한 사람의", "세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
+  await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
+  await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
+  const first = page.getByTestId("home-slider").or(page.getByTestId("home-open")).first();
+  await expect(first).toBeVisible();
+  const box = await first.boundingBox();
+  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 프로그램이 보임
 });
 
 test("라운디 이야기(예전 메인) 제호와 표지: O 자리에 의자 로고, 크리에이터 사진이 2초마다 바뀌고 점으로 넘길 수 있다", async ({ page }) => {
@@ -430,14 +454,14 @@ test("가상 소개(시연용): 가상임이 드러나고 '운영팀 확인' 표
   }
 });
 
-test("홈 맨 위: ROUNDI 제호 바로 아래 프로그램 슬라이드, 크리에이터 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
+test("홈 맨 위: 머리글 바로 아래 프로그램 슬라이드, 크리에이터 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
   await page.goto("/");
   const slider = page.getByTestId("home-slider");
   await expect(slider).toBeVisible();
-  // 제호 바로 아래: 제호보다 아래, 첫 화면 안에서 사진이 보임
-  const wordmark = await page.getByTestId("wordmark-chair").boundingBox();
+  // 머리글 바로 아래: 머리글보다 아래, 첫 화면 안에서 사진이 보임
+  const header = await page.getByTestId("site-logo").boundingBox();
   const box = await slider.boundingBox();
-  expect(box!.y).toBeGreaterThan(wordmark!.y);
+  expect(box!.y).toBeGreaterThan(header!.y);
   expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7);
   const dots = page.getByTestId("home-slider-dots").getByRole("button");
   test.skip((await dots.count()) < 2, "슬라이드가 1개뿐");

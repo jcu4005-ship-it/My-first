@@ -9,7 +9,7 @@ import { SampleBadge, seatsLeft } from "@/components/meetups/badges";
 import { CircleGrid, hostVerified, seatLine } from "@/components/meetups/circle-card";
 import { collectDrops, DropList } from "@/components/meetups/drop-list";
 import { SiteFooter } from "@/components/site-footer";
-import { HomeCover } from "@/components/home/home-cover";
+import { HomeStage } from "@/components/home/home-stage";
 import { SiteHeader } from "@/components/site-header";
 import { HomeProofs, VerifiedChip } from "@/components/trust/proofs";
 import { brand } from "@/config/brand";
@@ -103,10 +103,10 @@ export default async function Home() {
 
   return (
     <Blue>
-      <SiteHeader masthead />
+      <SiteHeader />
       <main className="flex-1">
-        {/* 1. 표지 (대표 선택 10번 에디토리얼): 호 정보 · 큰 제호(O=의자) · 섞은 타이포 · 비대칭 표지 인물 */}
-        <HomeCover meetups={all} people={people} />
+        {/* 1. 첫 화면: 설명 문구 없이 지금 열리는 프로그램과 그 크리에이터가 먼저 (2026-12 개편) */}
+        <HomeStage meetups={all} people={people} />
 
         {/* 1-0. 검색과 분야 (표지 아래, 가볍게) */}
         <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:px-6" data-testid="home-intro">

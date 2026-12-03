@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { StatusPill } from "@/components/forms/controls";
-import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatShortDateTime, isFuture } from "@/lib/format";
@@ -63,7 +62,6 @@ export default async function HostDashboard() {
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8" data-testid="host-home">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

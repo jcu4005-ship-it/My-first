@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { SiteHeader } from "@/components/site-header";
 import { brand } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
@@ -49,7 +48,6 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8">
         <Link href="/host" className="text-sm text-muted-foreground">← 내 프로그램</Link>
         {saved && (
