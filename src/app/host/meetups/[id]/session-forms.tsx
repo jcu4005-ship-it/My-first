@@ -10,6 +10,19 @@ import { initialFormState } from "@/lib/forms";
 
 import { addSessionAction, setOpensAtAction, updateCapacityAction } from "../../actions";
 
+/** 30분 간격 시간 선택지 (직접 입력하지 않아도 되게) */
+const TIME_OPTIONS = Array.from({ length: 36 }, (_, i) => {
+  const mins = 6 * 60 + i * 30;
+  const t = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+  return { value: t, label: t };
+});
+const CAPACITY_CHOICES = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 50, 100];
+function capacityOptions(current?: string) {
+  const n = Number(current);
+  const list = Number.isInteger(n) && n > 0 && !CAPACITY_CHOICES.includes(n) ? [...CAPACITY_CHOICES, n].sort((a, b) => a - b) : CAPACITY_CHOICES;
+  return list.map((c) => ({ value: String(c), label: `${c}명` }));
+}
+
 export function AddSessionForm({ meetupId }: { meetupId: string }) {
   const [state, action, pending] = useActionState(addSessionAction, initialFormState);
   const e = state.fieldErrors ?? {};
@@ -21,16 +34,18 @@ export function AddSessionForm({ meetupId }: { meetupId: string }) {
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Field name="date" label="날짜" type="date" defaultValue={v.date} error={e.date} />
-        <Field name="startTime" label="시작" type="time" defaultValue={v.startTime} error={e.startTime} />
-        <Field name="endTime" label="종료" type="time" defaultValue={v.endTime} error={e.endTime} />
+        <SelectField name="startTime" label="시작" defaultValue={v.startTime ?? "14:00"} options={TIME_OPTIONS} error={e.startTime} />
+        <SelectField name="endTime" label="종료" defaultValue={v.endTime ?? "16:00"} options={TIME_OPTIONS} error={e.endTime} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field name="area" label="동네 (공개)" placeholder="성수동" defaultValue={v.area} error={e.area} />
         <Field name="venueName" label="장소 이름 (공개)" placeholder="카페 레이어드 2층" defaultValue={v.venueName} error={e.venueName} />
       </div>
       <Field name="addressDetail" label="상세 주소 (확정 참가자에게만 공개)" defaultValue={v.addressDetail} error={e.addressDetail} />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field name="capacity" label="정원 (명)" inputMode="numeric" defaultValue={v.capacity ?? "8"} error={e.capacity} />
+      <SelectField name="capacity" label="정원 (명)" defaultValue={v.capacity ?? "8"} options={capacityOptions(v.capacity)} error={e.capacity} className="sm:max-w-[12rem]" />
+      <details className="rounded-xl border border-dashed p-4" data-testid="session-more" open={Boolean(e.opensDate || e.opensTime || e.count) || undefined}>
+        <summary className="cursor-pointer text-sm font-semibold">반복·열림 시각 설정 (선택)</summary>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <SelectField
           name="repeat"
           label="반복"
@@ -50,7 +65,7 @@ export function AddSessionForm({ meetupId }: { meetupId: string }) {
         />
       </div>
       <p className="-mt-2 text-xs text-muted-foreground">반복을 고르면 첫 날짜부터 같은 시간·장소·정원으로 한 번에 추가돼요. 이미 같은 시각에 있는 일정은 건너뛰어요.</p>
-      <fieldset className="rounded-xl border border-dashed p-4" data-testid="opens-at-fields">
+      <fieldset className="mt-4" data-testid="opens-at-fields">
         <legend className="px-1 text-sm font-semibold">열림 시각 (선택)</legend>
         <p className="mb-3 text-xs text-muted-foreground">
           정하면 그 시각 전에는 신청할 수 없고, 알림을 켜 둔 참가자와 팔로워에게 열리는 순간 알림이 가요. 비워 두면 지금처럼 바로 신청할 수 있어요. 반복 일정은 각 회차의 시작 시각과 같은 간격으로 정해져요.
@@ -60,6 +75,7 @@ export function AddSessionForm({ meetupId }: { meetupId: string }) {
           <Field name="opensTime" label="오픈 시각" type="time" defaultValue={v.opensTime} error={e.opensTime} />
         </div>
       </fieldset>
+      </details>
       <Button type="submit" disabled={pending} className="self-start">{pending ? "추가 중…" : "일정 추가"}</Button>
     </form>
   );

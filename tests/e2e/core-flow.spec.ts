@@ -117,10 +117,11 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await host.getByRole("link", { name: "새 프로그램 만들기" }).click();
   await host.getByLabel("프로그램 제목").fill(title);
   await host.getByLabel("카테고리").selectOption("writing");
-  await host.getByLabel("난이도").selectOption("beginner");
   await host.getByLabel("한 줄 요약").fill("에세이 한 편을 구조부터 퇴고까지 완성해요");
   await host.getByLabel("프로그램 이야기").fill("좋은 에세이의 구조를 배우고, 각자 한 편을 써서 현장에서 첨삭받습니다.");
   await host.getByLabel("참가자가 얻는 것").fill("에세이 한 편을 도입-전개-마무리 구조로 쓸 수 있어요.\n내 문장을 스스로 퇴고할 수 있어요.");
+  await host.getByText("더 자세히 적기").click();
+  await host.getByLabel("난이도").selectOption("beginner");
   await host.getByLabel("재료·도구 제공 안내 (선택)").fill("첨삭 양식 제공, 노트북 필요");
   await host.getByLabel("참가비 (원)").fill("15,000");
   await host.getByLabel("가격 근거 (유료 프로그램은 필수)").fill("2시간 첨삭 포함, 4명 정원, 첨삭 양식 제공");
@@ -136,12 +137,12 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
 
   const form = host.getByTestId("add-session-form");
   await form.getByLabel("날짜").fill(kstDate(10));
-  await form.getByLabel("시작").fill("14:00");
-  await form.getByLabel("종료").fill("16:00");
+  await form.getByLabel("시작").selectOption("14:00");
+  await form.getByLabel("종료").selectOption("16:00");
   await form.getByLabel("동네 (공개)").fill("연남동");
   await form.getByLabel("장소 이름 (공개)").fill("책방 오후");
   await form.getByLabel("상세 주소 (확정 참가자에게만 공개)").fill("서울 마포구 연남로 1 (테스트)");
-  await form.getByLabel("정원 (명)").fill("4");
+  await form.getByLabel("정원 (명)").selectOption("4");
   await form.getByRole("button", { name: "일정 추가" }).click();
   await expect(host.getByTestId("host-session")).toHaveCount(1);
   await host.getByTestId("submit-review").getByRole("button").click();
