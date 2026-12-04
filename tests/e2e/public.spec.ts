@@ -116,6 +116,8 @@ test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 
   await expect(main.getByRole("heading", { name: "입장료는 없습니다" })).toBeVisible();
   await expect(main.getByRole("heading", { name: "프로그램이 판매될 때만" })).toBeVisible();
   await expect(main.getByTestId("commission-note")).toContainText("결제로만 받아요");
+  await expect(main.getByTestId("host-perks")).toContainText("프로필 사진 촬영");
+  await expect(main.getByTestId("host-perks")).toContainText("분기별 크리에이터 모임");
   await expect(main.getByTestId("commission-note")).toContainText("수수료 20% 제외");
   await expect(main.getByTestId("roadmap")).toContainText("앞으로의 계획");
   await main.getByRole("link", { name: "크리에이터 지원하기" }).first().click();

@@ -82,6 +82,12 @@ const WE_DO = [
   { name: "브랜딩", body: "소개글과 프로필, 첫 모임의 분위기까지 당신의 말투로 다듬어 사람들에게 보여 드려요." },
 ];
 
+const PERKS = [
+  { name: "프로필 사진 촬영", body: "처음 승인받은 크리에이터에게 1회, 운영팀이 프로필 사진 촬영을 준비해 드려요. 비용은 받지 않아요." },
+  { name: "프로그램 함께 기획", body: "원하시면 운영팀이 프로그램 기획과 소개를 함께 다듬어요. 공동기획·브랜딩을 돕고, 별도 비용은 없어요." },
+  { name: "분기별 크리에이터 모임", body: "분기에 한 번 크리에이터끼리 만나는 세미나와 파티를 열어요. 일정이 정해지면 초대해요." },
+] as const;
+
 const ROADMAP: { phase: string; title: string; items: string[]; status: "now" | "next" | "later" }[] = [
   { phase: "Now", title: "첫 호스트와 함께", status: "now", items: ["호스트 지원·심사", "소개와 첫 프로그램 함께 다듬기", "프로그램 만들기·검수·공개", "신청·취소·환불 관리", "참가자 확인과 알림"] },
   { phase: "Next", title: "정식 오픈 준비", status: "next", items: ["실제 결제 연결(정산 계산은 준비됨)"] },
@@ -127,6 +133,19 @@ export default function ForHostsPage() {
           <Suspense fallback={<p className="mt-4 h-24 rounded-xl bg-notice" data-testid="commission-note" />}>
             <CommissionNote />
           </Suspense>
+        </Section>
+
+        {/* 크리에이터 혜택 */}
+        <Section aria-labelledby="perks-title">
+          <SectionTitle id="perks-title">승인된 크리에이터에게</SectionTitle>
+          <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4" data-testid="host-perks">
+            {PERKS.map((t) => (
+              <li key={t.name} className="rounded-2xl border border-border/70 bg-card px-5 py-4">
+                <span className="block font-display text-lg font-bold text-forest">{t.name}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{t.body}</span>
+              </li>
+            ))}
+          </ul>
         </Section>
 
         {/* 라운디가 함께하는 일 */}
