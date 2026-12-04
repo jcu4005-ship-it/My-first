@@ -1,0 +1,72 @@
+name: Production DB apply
+
+# 운영 Supabase에 DB 구조(마이그레이션)만 반영합니다. 샘플·시험 데이터·스테이징 설정은 넣지 않습니다.
+# 안전장치: 수동 실행 + "production" 입력 + main 브랜치에서만 + GitHub Environment "production" 승인자 승인,
+#           스테이징 프로젝트와 같으면 중단, 반영 뒤 초대제 켬·유료 신청 막음 상태를 확인
+# 이 워크플로는 Vercel·도메인을 건드리지 않습니다.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '실행하려면 production 을 입력하세요'
+        required: true
+      dry_run_only:
+        description: '미리보기만 하고 실제 반영은 하지 않기 (yes/no)'
+        required: false
+        default: 'yes'
+
+concurrency:
+  group: production-db
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  production-db:
+    if: github.event.inputs.confirm == 'production'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      STAGING_PROJECT_REF: ${{ vars.STAGING_PROJECT_REF || 'jgfjsvwlhfqommszeiqk' }}
+      DEPLOY_BRANCH: ${{ github.ref_name }}
+      DRY_RUN_ONLY: ${{ github.event.inputs.dry_run_only }}
+    steps:
+      - name: 안전 확인
+        run: |
+          if [ "$DEPLOY_BRANCH" != "main" ]; then echo "::error::운영은 main 브랜치에서만 실행합니다"; exit 1; fi
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROJECT_REF; do
+            if [ -z "${!v}" ]; then echo "::error::$v 가 production Environment에 없습니다"; exit 1; fi
+          done
+          if [ "$PROJECT_REF" = "$STAGING_PROJECT_REF" ]; then echo "::error::대상이 스테이징 프로젝트입니다. 중단합니다."; exit 1; fi
+          echo "대상 운영 프로젝트 ref 길이: ${#PROJECT_REF}"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: "1. 운영 DB 연결"
+        run: npx supabase link --project-ref "$PROJECT_REF"
+      - name: "2. 적용될 변경 미리보기"
+        run: npx supabase db push --remote --dry-run
+      - name: "3. DB 구조 반영 (dry_run_only=no 일 때만)"
+        if: github.event.inputs.dry_run_only == 'no'
+        run: npx supabase db push --remote --yes
+      - name: "4. DB 구조 검사"
+        if: github.event.inputs.dry_run_only == 'no'
+        run: npx supabase db lint --remote --level warning --fail-on warning
+      - name: "5. 운영 기본 설정 확인 (초대제 켬·유료 신청 막음)"
+        if: github.event.inputs.dry_run_only == 'no'
+        run: |
+          npx supabase db query --remote --yes "select invite_only, paid_bookings_enabled from public.app_settings where id" | tee settings.json
+          node -e '
+            const t = require("fs").readFileSync("settings.json","utf8");
+            if (!/"invite_only":\s*true/.test(t) || !/"paid_bookings_enabled":\s*false/.test(t)) {
+              console.error("::error::초대제가 꺼져 있거나 유료 신청이 열려 있습니다. 확인이 필요합니다."); process.exit(1);
+            }
+            console.log("확인 완료: 초대제 켬 · 유료 신청 막음");'
