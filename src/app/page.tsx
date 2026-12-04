@@ -81,7 +81,7 @@ export default async function Home() {
     [...openOnes].sort(byFill)[0] ??
     null;
   const fromFollowed = Boolean(hero?.host && followedIds.has(hero.host.user_id));
-  const gallery = [...openOnes].sort((a, b) => a.nextSession.starts_at.localeCompare(b.nextSession.starts_at)).slice(0, 8);
+  const gallery = [...openOnes].sort((a, b) => a.nextSession.starts_at.localeCompare(b.nextSession.starts_at));
   const homeDrops = [...drops]
     .sort((a, b) => Number(followedIds.has(b.meetup.host?.user_id ?? "")) - Number(followedIds.has(a.meetup.host?.user_id ?? "")) || (a.session.opens_at as string).localeCompare(b.session.opens_at as string))
     .slice(0, 3)
