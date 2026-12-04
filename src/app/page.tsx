@@ -10,9 +10,9 @@ import { CircleGrid, hostVerified, seatLine } from "@/components/meetups/circle-
 import { collectDrops, DropList } from "@/components/meetups/drop-list";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeStage } from "@/components/home/home-stage";
+import { PillarCards } from "@/components/home/pillar-cards";
 import { SiteHeader } from "@/components/site-header";
 import { HomeProofs, VerifiedChip } from "@/components/trust/proofs";
-import { PILLARS } from "@/config/pillars";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formatPrice, ticketDate } from "@/lib/format";
 import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
@@ -45,7 +45,7 @@ function Head({ en, title, href, more }: { en: string; title: React.ReactNode; h
     <div className="mb-6">
       <p className="cap text-brand">{en}</p>
       <div className="mt-2 flex items-end justify-between gap-3">
-        <h2 className="font-display text-[32px] leading-[1.2] sm:text-[46px]">{title}</h2>
+        <h2 className="font-display text-[28px] leading-[1.2] break-keep sm:text-[46px]">{title}</h2>
         {href && (
           <Link href={href} className="cap cap-kr flex shrink-0 items-center gap-1.5 pb-1.5 hover:underline hover:underline-offset-4">
             {more ?? "전체 보기"}
@@ -116,19 +116,12 @@ export default async function Home() {
               <ArrowRight aria-hidden className="size-5" strokeWidth={1.4} />
             </button>
           </form>
-          <nav aria-label="분야" className="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[15.5px] font-semibold tracking-[-0.02em]">
-            {[{ href: "/meetups", label: "전체" }, ...PILLARS.map((pl) => ({ href: `/meetups?pillar=${pl.slug}`, label: pl.ko }))].map((c, i) => (
-              <span key={c.label} className="inline-flex items-center gap-2">
-                {i > 0 && <span aria-hidden className="text-brand">/</span>}
-                <Link href={c.href} className="hover:underline hover:underline-offset-4">{c.label}</Link>
-              </span>
-            ))}
-          </nav>
+          <div className="mt-5"><PillarCards people={people} /></div>
         </section>
 
         {/* 1-1. 이번 주 열리는 자리: 큰 사진 갤러리 */}
         <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6" data-testid="home-open">
-          <Head en="This week" title="이번 주 열리는 자리" href="/meetups" more={`${openOnes.length}개 · 전체 보기`} />
+          <Head en="This week" title="이번 주 갈 수 있는 원" href="/meetups" more={`${openOnes.length}개 · 전체 보기`} />
           {gallery.length ? (
             <CircleGrid meetups={gallery} categoryNames={names} trust={trust} editorial />
           ) : (
@@ -136,11 +129,35 @@ export default async function Home() {
           )}
         </section>
 
+        {/* 4. 크리에이터 */}
+        {featured.length > 0 && (
+          <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-creators">
+            <div className="mb-0">
+              <Head en="The creators" title="원을 여는 사람들" href="/hosts" />
+            </div>
+            <div className="grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6">
+              {featured.map((h) => (
+                <HostCard key={h.user_id} host={h} representative={repOf(h.user_id)} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 2-1. 곧 열리는 원 (열림 시각이 정해진 원이 있을 때만) */}
+        {homeDrops.length > 0 && (
+          <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-drops">
+            <div className="mb-0">
+              <Head en="Coming up" title="준비 중인 원" href="/drops" more={`${drops.length}개 · 전체 보기`} />
+            </div>
+            <DropList items={homeDrops} alertOn={alertOn} loggedIn={loggedIn} followedIds={followedIds} />
+          </section>
+        )}
+
         {/* 2. 크리에이터 얼굴 카드 + 시그니처 원 */}
         <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-circle">
           <Head en="Your seat" title={hero ? (fromFollowed ? "팔로우한 크리에이터의 원에 자리가 있어요" : "당신 자리가 비어 있어요") : "곧 첫 원이 열려요"} />
           {hero && s && d && line ? (
-            <div className="grid overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_18px_40px_-24px_rgb(20_24_28/0.45)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="grid overflow-hidden border border-border bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               <div className="relative min-h-[260px] bg-navy-2 md:min-h-[340px]">
                 {face && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -223,30 +240,6 @@ export default async function Home() {
           <Head en="Before you book" title="신청하기 전에, 직접 확인하세요" />
           <HomeProofs startsAt={hero?.nextSession.starts_at ?? null} />
         </section>
-
-        {/* 2-1. 곧 열리는 원 (열림 시각이 정해진 원이 있을 때만) */}
-        {homeDrops.length > 0 && (
-          <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-drops">
-            <div className="mb-0">
-              <Head en="Dropping soon" title="곧 열리는 원" href="/drops" more={`${drops.length}개 · 전체 보기`} />
-            </div>
-            <DropList items={homeDrops} alertOn={alertOn} loggedIn={loggedIn} followedIds={followedIds} />
-          </section>
-        )}
-
-        {/* 4. 크리에이터 */}
-        {featured.length > 0 && (
-          <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-creators">
-            <div className="mb-0">
-              <Head en="The creators" title="원을 여는 사람들" href="/hosts" />
-            </div>
-            <div className="grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6">
-              {featured.map((h) => (
-                <HostCard key={h.user_id} host={h} representative={repOf(h.user_id)} />
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* 5. 운영 방식 (흰색 패널) */}
         <section className="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6" data-testid="home-how">
