@@ -11,6 +11,15 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hostHref } from "@/lib/hosting/avatar";
 
 /** 앞으로 7일 안의 (취소되지 않은) 일정, 날짜순 */
+/** 호스트 화면 프로그램 묶음: 공개된 것부터, 검수·수정·작성 중은 따로 */
+const MEETUP_GROUPS: { key: string; title: string; hint: string; statuses: string[] }[] = [
+  { key: "published", title: "공개 중", hint: "검수를 통과해 참가자에게 보이는 프로그램이에요.", statuses: ["published"] },
+  { key: "review", title: "검수 대기", hint: "운영팀이 확인하고 있어요. 승인되면 공개돼요.", statuses: ["pending_review"] },
+  { key: "fix", title: "수정이 필요해요", hint: "반려되었거나 운영팀이 수정을 요청한 프로그램이에요.", statuses: ["rejected"] },
+  { key: "draft", title: "작성 중", hint: "일정을 추가하고 검수를 요청하면 공개돼요.", statuses: ["draft"] },
+  { key: "closed", title: "종료·정지", hint: "모집이 끝났거나 운영이 멈춘 프로그램이에요.", statuses: ["archived", "suspended"] },
+];
+
 function upcomingWeek(meetups: Awaited<ReturnType<typeof listMyMeetups>>) {
   const now = new Date();
   const until = new Date(now.getTime() + 7 * 86400000);
@@ -145,40 +154,54 @@ export default async function HostDashboard() {
             <p className="mt-2 text-sm text-muted-foreground">프로그램을 만들고 일정을 추가한 뒤 검수를 요청하면, 승인 후 공개돼요.</p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {meetups.map((m) => {
-              const upcoming = m.sessions.filter((s) => s.status !== "cancelled" && isFuture(s.starts_at))
-                .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-              const reserved = upcoming.reduce((n, s) => n + s.reserved_count, 0);
-              const capacity = upcoming.reduce((n, s) => n + s.capacity, 0);
+          <div className="flex flex-col gap-8" data-testid="host-meetup-groups">
+            {MEETUP_GROUPS.map((g) => {
+              const items = meetups.filter((m) => g.statuses.includes(m.status));
+              if (items.length === 0) return null;
               return (
-                <li key={m.id}>
-                  <Link href={`/host/meetups/${m.id}`} className="flex flex-col gap-2 rounded-2xl border p-5 transition-colors hover:border-foreground" data-testid="host-meetup-row">
-                    <div className="flex items-center gap-2">
-                      <StatusPill tone={m.status === "published" ? "ok" : m.status === "rejected" ? "accent" : m.status === "pending_review" ? "warn" : "muted"}>
-                        {MEETUP_STATUS_LABEL[m.status]}
-                      </StatusPill>
-                    </div>
-                    <p className="font-semibold">{m.title}</p>
-                    {(saves[m.id] ?? 0) > 0 && (
-                      <p className="text-xs text-muted-foreground" data-testid="meetup-saves">저장한 사람 {saves[m.id]}명 · 새 일정을 열면 관심 있는 분들이 찾아와요</p>
-                    )}
-                    <p className="text-sm text-muted-foreground">
-                      {upcoming.length ? `다음 일정 ${formatShortDateTime(upcoming[0].starts_at)} · 예정 ${upcoming.length}회 · 신청 ${reserved}/${capacity}명` : "예정된 일정 없음"}
-                    </p>
-                    {m.status === "published" && upcoming.length === 0 && (
-                      <p className="rounded-lg bg-notice px-3 py-1.5 text-xs text-notice-foreground" data-testid="no-upcoming-warning">
-                        공개 중이지만 다가오는 일정이 없어서 프로그램 목록에 보이지 않아요. 일정을 추가해 주세요.
-                      </p>
-                    )}
-                    {m.status === "draft" && (
-                      <p className="text-xs text-muted-foreground">아직 공개 전이에요. 일정을 추가하고 검수를 요청하면 운영팀 승인 후 공개돼요.</p>
-                    )}
-                  </Link>
-                </li>
+                <section key={g.key} data-testid={`meetup-group-${g.key}`}>
+                  <h3 className="mb-1 text-[15px] font-semibold">
+                    {g.title} <span className="text-muted-foreground">{items.length}</span>
+                  </h3>
+                  <p className="mb-3 text-xs text-muted-foreground">{g.hint}</p>
+                  <ul className="flex flex-col gap-3">
+                    {items.map((m) => {
+                      const upcoming = m.sessions.filter((s) => s.status !== "cancelled" && isFuture(s.starts_at))
+                    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+                  const reserved = upcoming.reduce((n, s) => n + s.reserved_count, 0);
+                  const capacity = upcoming.reduce((n, s) => n + s.capacity, 0);
+                  return (
+                    <li key={m.id}>
+                      <Link href={`/host/meetups/${m.id}`} className="flex flex-col gap-2 rounded-2xl border p-5 transition-colors hover:border-foreground" data-testid="host-meetup-row">
+                        <div className="flex items-center gap-2">
+                          <StatusPill tone={m.status === "published" ? "ok" : m.status === "rejected" ? "accent" : m.status === "pending_review" ? "warn" : "muted"}>
+                            {MEETUP_STATUS_LABEL[m.status]}
+                          </StatusPill>
+                        </div>
+                        <p className="font-semibold">{m.title}</p>
+                        {(saves[m.id] ?? 0) > 0 && (
+                          <p className="text-xs text-muted-foreground" data-testid="meetup-saves">저장한 사람 {saves[m.id]}명 · 새 일정을 열면 관심 있는 분들이 찾아와요</p>
+                        )}
+                        <p className="text-sm text-muted-foreground">
+                          {upcoming.length ? `다음 일정 ${formatShortDateTime(upcoming[0].starts_at)} · 예정 ${upcoming.length}회 · 신청 ${reserved}/${capacity}명` : "예정된 일정 없음"}
+                        </p>
+                        {m.status === "published" && upcoming.length === 0 && (
+                          <p className="rounded-lg bg-notice px-3 py-1.5 text-xs text-notice-foreground" data-testid="no-upcoming-warning">
+                            공개 중이지만 다가오는 일정이 없어서 프로그램 목록에 보이지 않아요. 일정을 추가해 주세요.
+                          </p>
+                        )}
+                        {m.status === "draft" && (
+                          <p className="text-xs text-muted-foreground">아직 공개 전이에요. 일정을 추가하고 검수를 요청하면 운영팀 승인 후 공개돼요.</p>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                        })}
+                  </ul>
+                </section>
               );
             })}
-          </ul>
+          </div>
         )}
       </main>
     </>
