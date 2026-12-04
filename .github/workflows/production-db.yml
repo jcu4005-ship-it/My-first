@@ -1,0 +1,123 @@
+name: Production DB apply
+
+# 운영 Supabase에 DB 구조(마이그레이션)만 반영합니다. 샘플·시험 데이터·스테이징 설정은 넣지 않습니다.
+# 안전장치: 수동 실행 + "production" 입력 + main 브랜치에서만 + GitHub Environment "production" 승인자 승인,
+#           스테이징 프로젝트와 같으면 중단, 프로젝트 이름이 roundi-prod 가 아니면 중단,
+#           반영 뒤 초대제 켬·유료 신청 막음 상태를 JSON으로 확인
+# 이 워크플로는 Vercel·도메인을 건드리지 않습니다.
+# 비밀값(SUPABASE_ACCESS_TOKEN, PRODUCTION_DB_PASSWORD)은 필요한 단계에만 전달합니다 (npm ci 등 설치 단계에는 전달하지 않음).
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '실행하려면 production 을 입력하세요'
+        required: true
+      dry_run_only:
+        description: '미리보기만 하고 실제 반영은 하지 않기 (yes/no) — 실제 반영은 정확히 no 일 때만'
+        required: false
+        default: 'yes'
+
+concurrency:
+  group: production-db
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  production-db:
+    if: github.event.inputs.confirm == 'production'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      STAGING_PROJECT_REF: ${{ vars.STAGING_PROJECT_REF || 'jgfjsvwlhfqommszeiqk' }}
+      EXPECTED_PROJECT_NAME: roundi-prod
+      DEPLOY_BRANCH: ${{ github.ref_name }}
+    steps:
+      - name: 안전 확인 (브랜치·식별자·비밀값 존재 — 값은 출력하지 않음)
+        env:
+          HAS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+          HAS_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD != '' }}
+        run: |
+          if [ "$DEPLOY_BRANCH" != "main" ]; then echo "::error::운영은 main 브랜치에서만 실행합니다"; exit 1; fi
+          if [ -z "$PROJECT_REF" ]; then echo "::error::PRODUCTION_PROJECT_REF 변수가 production Environment에 없습니다"; exit 1; fi
+          if [ "$HAS_TOKEN" != "true" ]; then echo "::error::SUPABASE_ACCESS_TOKEN 비밀값이 production Environment에 없습니다"; exit 1; fi
+          if [ "$HAS_DB_PASSWORD" != "true" ]; then echo "::error::PRODUCTION_DB_PASSWORD 비밀값이 production Environment에 없습니다"; exit 1; fi
+          if [ "$PROJECT_REF" = "$STAGING_PROJECT_REF" ]; then echo "::error::대상이 스테이징 프로젝트입니다. 중단합니다."; exit 1; fi
+          echo "확인 완료: main 브랜치 · 운영 ref 설정됨 · 비밀값 2개 존재"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: "1. 운영 프로젝트 이름 확인 (roundi-prod 가 아니면 중단)"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          code=$(curl -sS -o project.json -w '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF")
+          if [ "$code" != "200" ]; then echo "::error::운영 프로젝트 조회 실패 (HTTP $code). ref 또는 토큰을 확인하세요."; exit 1; fi
+          node -e '
+            const p = JSON.parse(require("fs").readFileSync("project.json", "utf8"));
+            const want = process.env.EXPECTED_PROJECT_NAME;
+            if (p.name !== want) { console.error(`::error::프로젝트 이름이 ${want} 가 아닙니다. 중단합니다.`); process.exit(1); }
+            if (p.ref !== process.env.PROJECT_REF) { console.error("::error::조회된 ref가 설정값과 다릅니다. 중단합니다."); process.exit(1); }
+            console.log(`확인 완료: 프로젝트 이름 ${p.name}`);'
+          rm -f project.json
+
+      - name: "2. 운영 DB 연결"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: npx supabase link --project-ref "$PROJECT_REF"
+
+      - name: "3. 적용될 변경 미리보기"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: npx supabase db push --remote --dry-run
+
+      - name: "4. DB 구조 반영 (dry_run_only 가 정확히 no 일 때만)"
+        if: github.event.inputs.dry_run_only == 'no'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: npx supabase db push --remote --yes
+
+      - name: "5. DB 구조 검사"
+        if: github.event.inputs.dry_run_only == 'no'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: npx supabase db lint --remote --level warning --fail-on warning
+
+      - name: "6. 운영 기본 설정 확인 (초대제 켬 · 유료 신청 막음, JSON 검증)"
+        if: github.event.inputs.dry_run_only == 'no'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: |
+          npx supabase db query --remote --read-only --output-format json \
+            "select invite_only, paid_bookings_enabled from public.app_settings where id" > settings.json
+          node -e '
+            const raw = JSON.parse(require("fs").readFileSync("settings.json", "utf8"));
+            // 출력 형태(행 배열 / rows 포함 객체 등)와 무관하게 두 값이 들어 있는 행을 찾음
+            const find = (v) => {
+              if (Array.isArray(v)) { for (const x of v) { const r = find(x); if (r) return r; } return null; }
+              if (v && typeof v === "object") {
+                if ("invite_only" in v && "paid_bookings_enabled" in v) return v;
+                for (const x of Object.values(v)) { const r = find(x); if (r) return r; }
+              }
+              return null;
+            };
+            const row = find(raw);
+            if (!row) { console.error("::error::설정 행을 찾지 못했습니다. 중단합니다."); process.exit(1); }
+            if (row.invite_only !== true || row.paid_bookings_enabled !== false) {
+              console.error(`::error::초대제 켬·유료 신청 막음 상태가 아닙니다 (invite_only=${row.invite_only}, paid_bookings_enabled=${row.paid_bookings_enabled}).`);
+              process.exit(1);
+            }
+            console.log("확인 완료: 초대제 켬 · 유료 신청 막음");'
+          rm -f settings.json
