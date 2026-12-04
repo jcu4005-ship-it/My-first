@@ -235,156 +235,6 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
               {/* 3. 휴대폰: 원 (PC는 오른쪽에) */}
               <div className="mt-8 lg:hidden">{circle}</div>
 
-              {/* 4. 신청 전 확인하세요 — 결제 전에 필요한 정보 전부 */}
-              <section className="mt-8 rounded-[22px] border border-border bg-card px-5 pt-5 pb-2" data-testid="before-you-pay">
-                <h2 className="font-display text-[26px]">신청 전 확인하세요</h2>
-                <dl className="mt-2 text-[15px]">
-                  {next && (
-                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
-                      <CalendarDays aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
-                      <dt className="font-semibold text-muted-foreground">일정</dt>
-                      <dd>
-                        {formatDate(next.starts_at)} {formatTime(next.starts_at)} · {durationLabel(next.starts_at, next.ends_at)}
-                        {more > 0 && <span className="block text-[14px] text-muted-foreground">다른 일정 {more}개 더 있어요</span>}
-                      </dd>
-                    </div>
-                  )}
-                  {next && (
-                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
-                      <MapPin aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
-                      <dt className="font-semibold text-muted-foreground">장소</dt>
-                      <dd>
-                        {next.area} · {next.venue_name}
-                        <span className="block text-[14px] text-muted-foreground">상세 주소는 참가 확정 후 안내됩니다</span>
-                      </dd>
-                    </div>
-                  )}
-                  {next && (
-                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
-                      <Users aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
-                      <dt className="font-semibold text-muted-foreground">인원</dt>
-                      <dd>
-                        정원 {next.capacity}명 · {next.status !== "open" || nextLeft === 0 ? "마감" : <b className="text-forest">{next.reserved_count > 0 ? `${next.reserved_count}명 신청 · ` : "아직 신청 전 · "}{nextLeft}자리 남음</b>}
-                        <span className="block text-[14px] text-muted-foreground">난이도 {CLASS_LEVEL_LABEL[meetup.level] ?? "누구나"} · 한 번에 최대 {meetup.max_quantity_per_booking}명 신청</span>
-                      </dd>
-                    </div>
-                  )}
-                  <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
-                    <CreditCard aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
-                    <dt className="font-semibold text-muted-foreground">참가비</dt>
-                    <dd>
-                      <b className="font-num text-[17px] font-semibold">{meetup.price > 0 ? formatPrice(meetup.price) : "무료"}</b> <span className="text-muted-foreground">(1인)</span>
-                      {meetup.materials_note && <span className="block text-[14px] text-muted-foreground">포함 · {meetup.materials_note}</span>}
-                      <span className="block text-[14px] text-muted-foreground">결제는 {brand.name} 안에서만 · 지금은 테스트 결제(실제 청구 없음)</span>
-                    </dd>
-                  </div>
-                  {(meetup.what_to_bring || meetup.requirements) && (
-                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
-                      <Package aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
-                      <dt className="font-semibold text-muted-foreground">준비</dt>
-                      <dd>
-                        {meetup.what_to_bring && <span className="block">준비물 · {meetup.what_to_bring}</span>}
-                        {meetup.requirements && <span className="block text-[14px] text-muted-foreground">참여 조건 · {meetup.requirements}</span>}
-                      </dd>
-                    </div>
-                  )}
-                  <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start py-3.5">
-                    <CircleHelp aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
-                    <dt className="font-semibold text-muted-foreground">취소</dt>
-                    <dd>
-                      {next ? (
-                        <>
-                          <b data-testid="refund-now-line">{refundNowLine(next.starts_at)}</b>
-                          <RefundLadder startsAt={next.starts_at} className="mt-2.5" />
-                          <span className="mt-1.5 block text-[13.5px] text-muted-foreground">프로그램 날짜 기준(한국 시간)</span>
-                        </>
-                      ) : (
-                        "3일 전까지 100% · 2~1일 전 50% · 당일 환불 없음"
-                      )}
-                      <span className="mt-1 block text-[14px] text-muted-foreground">
-                        크리에이터 사정으로 취소되면 전액 환불 ·{" "}
-                        <a href="#refund" className="underline underline-offset-4">자세히</a> · <Link href="/help/contact" className="underline underline-offset-4">문의하기</Link>
-                      </span>
-                    </dd>
-                  </div>
-                </dl>
-              </section>
-              <ShareBar
-                title={meetup.title}
-                path={`/meetups/${meetup.id}`}
-                calendarHref={next && !meetup.is_sample ? `/meetups/${meetup.id}/calendar?session=${next.id}` : undefined}
-              />
-
-              {/* 5. 자리와 신청 */}
-              <section id="booking-section" className="mt-10 scroll-mt-24">
-                <h2 className="font-display text-[22px] font-bold tracking-[-0.02em]">자리 고르기</h2>
-                <div className="mt-4">
-                  {meetup.is_sample && (
-                    <p className="mb-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">
-                      서비스 준비 중 보여 드리는 <strong>샘플 프로그램</strong>이에요. 실제로 열리지 않으며 신청할 수 없어요.
-                    </p>
-                  )}
-                  {mine.size > 0 && (
-                    <p className="mb-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="already-booked">
-                      이 프로그램에 앉은 자리가 있어요. <Link href="/me/bookings" className="underline underline-offset-4">내 자리 보기</Link>
-                    </p>
-                  )}
-                  {unopened.length > 0 && !cannotBook && (
-                    <div className="mb-5 rounded-[22px] border border-gold/50 bg-card p-5" data-testid="drop-panel">
-                      <p className="text-[13.5px] font-bold text-forest">준비 중인 원</p>
-                      <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em]" data-testid="drop-opens-label">
-                        {opensLabel(nextUnopened!.opens_at as string)}에 열려요
-                      </p>
-                      <p className="mt-1 text-[15px] text-muted-foreground">
-                        열리기 전에는 신청할 수 없어요. 알림은 자리 약속이 아니에요. 열리면 바로 알려 드릴게요.
-                      </p>
-                      {/* 카운트다운은 숨김 처리 (대표 결정 대기) — 다시 켜려면 OpensCountdown을 import하고 아래 주석을 풀어요
-                      <OpensCountdown className="mt-4" opensAt={nextUnopened!.opens_at as string} initialSeconds={secondsUntil(nextUnopened!.opens_at as string)} /> */}
-                      {viewerState !== "own" && (
-                        <div className="mt-4 flex flex-col gap-2.5">
-                          {unopened.slice(0, 3).map((u) => (
-                            <div key={u.id} className="flex flex-wrap items-center justify-between gap-3" data-testid="drop-session">
-                              <span className="text-[15px]">
-                                {formatDate(u.starts_at)} {formatTime(u.starts_at)} 프로그램 · <b>{opensLabel(u.opens_at as string)}</b> 오픈
-                              </span>
-                              <OpenAlertButton meetupId={meetup.id} sessionId={u.id} on={alertOn.has(u.id)} loggedIn={loggedIn} size="sm" />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  {bookingSessions.length ? (
-                    <BookingForm
-                      meetupId={meetup.id}
-                      price={meetup.price}
-                      maxQuantity={meetup.max_quantity_per_booking}
-                      sessions={bookingSessions}
-                      state={viewerState}
-                      acceptCoupons={COUPONS_ENABLED && meetup.accept_coupons && meetup.price > 0}
-                      face={avatar ?? meetup.cover_image_url}
-                      initial={initial}
-                    />
-                  ) : (
-                    <p className="text-sm text-muted-foreground">예정된 일정이 없어요.</p>
-                  )}
-                  {(viewerState === "ok" || viewerState === "guest") && (
-                    <WaitlistPanel
-                      meetupId={meetup.id}
-                      sessions={bookingSessions.filter((s) => s.open && s.left === 0 && !s.mine)}
-                      waiting={waiting}
-                      loggedIn={viewerState === "ok"}
-                    />
-                  )}
-                  {!meetup.is_sample && meetup.price > 0 && (
-                    <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground" data-testid="payment-safety">
-                      참가비는 {brand.name}에서만 결제해요. 계좌 송금이나 현장 결제를 요청받으면{" "}
-                      <Link href="/help/contact" className="underline underline-offset-4">고객센터</Link>로 알려 주세요.
-                    </p>
-                  )}
-                </div>
-              </section>
-
               {/* 6. 프로그램 소개 (아이보리) */}
               <article className="sheet mt-10 rounded-[24px] px-5 py-7 sm:px-8 sm:py-9" data-testid="program-intro">
                 <p className="text-[14px] font-semibold text-muted-foreground">프로그램 소개</p>
@@ -529,6 +379,158 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                 </section>
               )}
 
+              {/* 4. 신청 전 확인하세요 — 결제 전에 필요한 정보 전부 */}
+              <section className="mt-8 rounded-[22px] border border-border bg-card px-5 pt-5 pb-2" data-testid="before-you-pay">
+                <h2 className="font-display text-[26px]">신청 전 확인하세요</h2>
+                <dl className="mt-2 text-[15px]">
+                  {next && (
+                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
+                      <CalendarDays aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
+                      <dt className="font-semibold text-muted-foreground">일정</dt>
+                      <dd>
+                        {formatDate(next.starts_at)} {formatTime(next.starts_at)} · {durationLabel(next.starts_at, next.ends_at)}
+                        {more > 0 && <span className="block text-[14px] text-muted-foreground">다른 일정 {more}개 더 있어요</span>}
+                      </dd>
+                    </div>
+                  )}
+                  {next && (
+                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
+                      <MapPin aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
+                      <dt className="font-semibold text-muted-foreground">장소</dt>
+                      <dd>
+                        {next.area} · {next.venue_name}
+                        <span className="block text-[14px] text-muted-foreground">상세 주소는 참가 확정 후 안내됩니다</span>
+                      </dd>
+                    </div>
+                  )}
+                  {next && (
+                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
+                      <Users aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
+                      <dt className="font-semibold text-muted-foreground">인원</dt>
+                      <dd>
+                        정원 {next.capacity}명 · {next.status !== "open" || nextLeft === 0 ? "마감" : <b className="text-forest">{next.reserved_count > 0 ? `${next.reserved_count}명 신청 · ` : "아직 신청 전 · "}{nextLeft}자리 남음</b>}
+                        <span className="block text-[14px] text-muted-foreground">난이도 {CLASS_LEVEL_LABEL[meetup.level] ?? "누구나"} · 한 번에 최대 {meetup.max_quantity_per_booking}명 신청</span>
+                      </dd>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
+                    <CreditCard aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
+                    <dt className="font-semibold text-muted-foreground">참가비</dt>
+                    <dd>
+                      <b className="font-num text-[17px] font-semibold">{meetup.price > 0 ? formatPrice(meetup.price) : "무료"}</b> <span className="text-muted-foreground">(1인)</span>
+                      {meetup.materials_note && <span className="block text-[14px] text-muted-foreground">포함 · {meetup.materials_note}</span>}
+                      <span className="block text-[14px] text-muted-foreground">결제는 {brand.name} 안에서만 · 지금은 테스트 결제(실제 청구 없음)</span>
+                    </dd>
+                  </div>
+                  {(meetup.what_to_bring || meetup.requirements) && (
+                    <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start border-b border-border py-3.5">
+                      <Package aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
+                      <dt className="font-semibold text-muted-foreground">준비</dt>
+                      <dd>
+                        {meetup.what_to_bring && <span className="block">준비물 · {meetup.what_to_bring}</span>}
+                        {meetup.requirements && <span className="block text-[14px] text-muted-foreground">참여 조건 · {meetup.requirements}</span>}
+                      </dd>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-[1.5rem_5rem_1fr] items-start py-3.5">
+                    <CircleHelp aria-hidden className="mt-0.5 size-[18px] text-muted-foreground" strokeWidth={1.7} />
+                    <dt className="font-semibold text-muted-foreground">취소</dt>
+                    <dd>
+                      {next ? (
+                        <>
+                          <b data-testid="refund-now-line">{refundNowLine(next.starts_at)}</b>
+                          <RefundLadder startsAt={next.starts_at} className="mt-2.5" />
+                          <span className="mt-1.5 block text-[13.5px] text-muted-foreground">프로그램 날짜 기준(한국 시간)</span>
+                        </>
+                      ) : (
+                        "3일 전까지 100% · 2~1일 전 50% · 당일 환불 없음"
+                      )}
+                      <span className="mt-1 block text-[14px] text-muted-foreground">
+                        크리에이터 사정으로 취소되면 전액 환불 ·{" "}
+                        <a href="#refund" className="underline underline-offset-4">자세히</a> · <Link href="/help/contact" className="underline underline-offset-4">문의하기</Link>
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+              <ShareBar
+                title={meetup.title}
+                path={`/meetups/${meetup.id}`}
+                calendarHref={next && !meetup.is_sample ? `/meetups/${meetup.id}/calendar?session=${next.id}` : undefined}
+              />
+
+              {/* 5. 자리와 신청 */}
+              <section id="booking-section" className="mt-10 scroll-mt-24">
+                <h2 className="font-display text-[22px] font-bold tracking-[-0.02em]">자리 고르기</h2>
+                <div className="mt-4">
+                  {meetup.is_sample && (
+                    <p className="mb-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">
+                      서비스 준비 중 보여 드리는 <strong>샘플 프로그램</strong>이에요. 실제로 열리지 않으며 신청할 수 없어요.
+                    </p>
+                  )}
+                  {mine.size > 0 && (
+                    <p className="mb-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="already-booked">
+                      이 프로그램에 앉은 자리가 있어요. <Link href="/me/bookings" className="underline underline-offset-4">내 자리 보기</Link>
+                    </p>
+                  )}
+                  {unopened.length > 0 && !cannotBook && (
+                    <div className="mb-5 rounded-[22px] border border-gold/50 bg-card p-5" data-testid="drop-panel">
+                      <p className="text-[13.5px] font-bold text-forest">준비 중인 원</p>
+                      <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em]" data-testid="drop-opens-label">
+                        {opensLabel(nextUnopened!.opens_at as string)}에 열려요
+                      </p>
+                      <p className="mt-1 text-[15px] text-muted-foreground">
+                        열리기 전에는 신청할 수 없어요. 알림은 자리 약속이 아니에요. 열리면 바로 알려 드릴게요.
+                      </p>
+                      {/* 카운트다운은 숨김 처리 (대표 결정 대기) — 다시 켜려면 OpensCountdown을 import하고 아래 주석을 풀어요
+                      <OpensCountdown className="mt-4" opensAt={nextUnopened!.opens_at as string} initialSeconds={secondsUntil(nextUnopened!.opens_at as string)} /> */}
+                      {viewerState !== "own" && (
+                        <div className="mt-4 flex flex-col gap-2.5">
+                          {unopened.slice(0, 3).map((u) => (
+                            <div key={u.id} className="flex flex-wrap items-center justify-between gap-3" data-testid="drop-session">
+                              <span className="text-[15px]">
+                                {formatDate(u.starts_at)} {formatTime(u.starts_at)} 프로그램 · <b>{opensLabel(u.opens_at as string)}</b> 오픈
+                              </span>
+                              <OpenAlertButton meetupId={meetup.id} sessionId={u.id} on={alertOn.has(u.id)} loggedIn={loggedIn} size="sm" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {bookingSessions.length ? (
+                    <BookingForm
+                      meetupId={meetup.id}
+                      price={meetup.price}
+                      maxQuantity={meetup.max_quantity_per_booking}
+                      sessions={bookingSessions}
+                      state={viewerState}
+                      acceptCoupons={COUPONS_ENABLED && meetup.accept_coupons && meetup.price > 0}
+                      face={avatar ?? meetup.cover_image_url}
+                      initial={initial}
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground" data-testid="no-sessions">
+                      예정된 일정이 없어요.{meetup.host && <> <Link href={hostHref(meetup.host)} className="underline underline-offset-4">{meetup.host.display_name}의 다른 원 보기</Link></>}
+                    </p>
+                  )}
+                  {(viewerState === "ok" || viewerState === "guest") && (
+                    <WaitlistPanel
+                      meetupId={meetup.id}
+                      sessions={bookingSessions.filter((s) => s.open && s.left === 0 && !s.mine)}
+                      waiting={waiting}
+                      loggedIn={viewerState === "ok"}
+                    />
+                  )}
+                  {!meetup.is_sample && meetup.price > 0 && (
+                    <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground" data-testid="payment-safety">
+                      참가비는 {brand.name}에서만 결제해요. 계좌 송금이나 현장 결제를 요청받으면{" "}
+                      <Link href="/help/contact" className="underline underline-offset-4">고객센터</Link>로 알려 주세요.
+                    </p>
+                  )}
+                </div>
+              </section>
+
               {/* 8. 참가 후기 — 실제 참가자가 쓴 후기만 (샘플 프로그램은 후기 자리 없음) */}
               {!meetup.is_sample && (
                 <div className="sheet mt-6 rounded-[24px] px-5 pb-6 sm:px-8 [&>section]:mt-0 [&>section]:pt-7">
@@ -562,6 +564,10 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                   )}
                 </Block>
               </div>
+
+              <p className="mt-6 px-1 text-[14px] text-muted-foreground" data-testid="contact-route">
+                궁금한 점이 있나요? <Link href="/help" className="underline underline-offset-4">도움말</Link> · <Link href="/help/contact" className="underline underline-offset-4">1:1 문의</Link>
+              </p>
 
               {otherPrograms.length > 0 && meetup.host && (
                 <section className="mt-12" data-testid="host-other-programs">
