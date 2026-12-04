@@ -29,20 +29,20 @@ async function findUser(email) {
 }
 
 async function ensure(email, nickname) {
-  const existing = await findUser(email);
-  if (existing) {
-    const { error } = await admin.auth.admin.updateUserById(existing.id, { password, email_confirm: true });
-    if (error) throw error;
-    return existing.id;
-  }
+  // 먼저 새로 만들어 보고, 이미 있으면 그때만 찾아서 비밀번호를 새로 설정 (목록 조회는 스테이징 DB에서 오류가 나서 최소화)
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true,
     user_metadata: { nickname, consents: { terms_version: "test", privacy_version: "test", age_14_plus: true, marketing: false } },
   });
-  if (error || !data.user) throw error ?? new Error("createUser failed");
-  return data.user.id;
+  if (!error && data.user) return data.user.id;
+  if (!/already|registered|exists/i.test(error?.message ?? "")) throw error ?? new Error("createUser failed");
+  const existing = await findUser(email);
+  if (!existing) throw new Error(`이미 있는 계정을 찾지 못했습니다: ${email}`);
+  const { error: upd } = await admin.auth.admin.updateUserById(existing.id, { password, email_confirm: true });
+  if (upd) throw upd;
+  return existing.id;
 }
 
 const consumerId = await ensure("roundi-consumer@example.com", "체험 참가자");
