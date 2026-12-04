@@ -12,7 +12,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { HomeStage } from "@/components/home/home-stage";
 import { SiteHeader } from "@/components/site-header";
 import { HomeProofs, VerifiedChip } from "@/components/trust/proofs";
-import { brand } from "@/config/brand";
 import { PILLARS } from "@/config/pillars";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formatPrice, ticketDate } from "@/lib/format";
@@ -223,19 +222,6 @@ export default async function Home() {
         <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:px-6">
           <Head en="Before you book" title="신청하기 전에, 직접 확인하세요" />
           <HomeProofs startsAt={hero?.nextSession.starts_at ?? null} />
-        </section>
-
-        {/* 2-0'. 신념 한 줄 (Soft Blue 띠 — 파란 면은 여기 하나) */}
-        <section className="mx-auto mt-16 w-full max-w-6xl pl-5 sm:mt-24 sm:px-6" data-testid="home-belief">
-          <div className="bg-soft px-6 py-11 sm:px-16 sm:py-20">
-            <p className="it-serif text-[68px] leading-[0.6] text-brand">“</p>
-            <p className="font-display mt-5 text-[31px] leading-[1.36] sm:text-[56px]" style={{ fontWeight: 600 }}>
-              개인적인 것이
-              <br />
-              가장 창의적이다.
-            </p>
-            <p className="cap cap-kr mt-7 text-brand">{brand.name} — 우리가 믿는 것</p>
-          </div>
         </section>
 
         {/* 2-1. 곧 열리는 원 (열림 시각이 정해진 원이 있을 때만) */}
