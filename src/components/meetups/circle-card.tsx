@@ -12,6 +12,7 @@ import type { ReviewSummary } from "@/lib/reviews/queries";
 import { cn } from "@/lib/utils";
 
 import { seatsLeft } from "./badges";
+import { BlueCover } from "./blue-cover";
 
 /** "몇 명이 먼저 앉았는지" 한 줄 — 실제 예약 수만 */
 export function seatLine(s: Session): { text: string; closed: boolean; left: number; notOpen?: boolean } {
@@ -50,11 +51,7 @@ export function CircleCard({ meetup, categoryName, trust, large, tall }: { meetu
             alt={host ? `${host.display_name} 크리에이터 사진` : meetup.title}
             sizes={large ? "100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
             className="object-[50%_12%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-            fallback={
-              <span aria-hidden className="absolute inset-0 flex items-center justify-center font-display text-[6rem] text-foreground/15">
-                {host?.display_name.slice(0, 1) ?? meetup.title.slice(0, 1)}
-              </span>
-            }
+            fallback={<BlueCover seed={meetup.id} initial={host?.display_name.slice(0, 1) ?? meetup.title.slice(0, 1)} />}
           />
           {meetup.is_sample && <span className="absolute top-2.5 left-2.5 bg-card/95 px-2 py-0.5 text-[12px] font-semibold" data-testid="sample-badge">샘플</span>}
         </span>
