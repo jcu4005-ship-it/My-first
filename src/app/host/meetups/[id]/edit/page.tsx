@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { SiteHeader } from "@/components/site-header";
 import { requireRole } from "@/lib/auth/guards";
 import { getMyMeetup } from "@/lib/hosting/queries";
 import { listCategories } from "@/lib/meetups/queries";
@@ -19,7 +18,6 @@ export default async function EditMeetupPage({ params }: PageProps<"/host/meetup
   if (!meetup || ["archived", "suspended"].includes(meetup.status)) notFound();
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
         <h1 className="font-display text-3xl font-bold">프로그램 수정</h1>
         {meetup.status === "published" && (
@@ -48,6 +46,10 @@ export default async function EditMeetupPage({ params }: PageProps<"/host/meetup
               level: meetup.level,
               learningOutcomes: meetup.learning_outcomes,
               materialsNote: meetup.materials_note,
+              tasteLine: meetup.taste_line,
+              whyOpen: meetup.why_open,
+              notFitFor: meetup.not_fit_for,
+              firstTimerNote: meetup.first_timer_note,
               priceRationale: meetup.price_rationale,
               coverPath: meetup.cover_path ?? "",
             }}

@@ -60,6 +60,7 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   const form2 = host.getByTestId("host-application-form");
   await form2.getByLabel("주변 사람들이 나에게 자주 묻거나 부탁하는 것은 무엇인가요?").fill("친구들이 글을 쓰기 전에 구조를 같이 잡아 달라고 자주 부탁해요.");
   await form2.getByLabel("만들고 싶은 모임을 편하게 적어 주세요").fill("글쓰기 입문 직장인과 2시간 동안 에세이 한 편을 같이 써 보는 모임");
+  await form2.getByTestId("age19").getByRole("checkbox").check();
   await form2.getByTestId("consent").getByRole("checkbox").check();
   await form2.getByRole("button", { name: "지원서 제출하기" }).click();
   await expect(host.getByTestId("application-status")).toHaveAttribute("data-status", "submitted");
@@ -100,6 +101,7 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await expect(host.getByTestId("revision-note")).toContainText("준비물을 추가");
   const form3 = host.getByTestId("host-application-form");
   await form3.getByLabel("만들고 싶은 모임을 편하게 적어 주세요").fill("글쓰기 입문 직장인과 2시간 동안 에세이 한 편을 같이 써 보는 모임. 준비물은 노트북이에요.");
+  await form3.getByTestId("age19").getByRole("checkbox").check(); // 제출할 때마다 만 19세 확인 (DB에는 저장하지 않음)
   await form3.getByRole("button", { name: "지원서 제출하기" }).click();
   await expect(host.getByTestId("application-status")).toHaveAttribute("data-status", "submitted");
 
@@ -115,15 +117,23 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await host.getByRole("link", { name: "새 프로그램 만들기" }).click();
   await host.getByLabel("프로그램 제목").fill(title);
   await host.getByLabel("카테고리").selectOption("writing");
-  await host.getByLabel("난이도").selectOption("beginner");
   await host.getByLabel("한 줄 요약").fill("에세이 한 편을 구조부터 퇴고까지 완성해요");
   await host.getByLabel("프로그램 이야기").fill("좋은 에세이의 구조를 배우고, 각자 한 편을 써서 현장에서 첨삭받습니다.");
   await host.getByLabel("참가자가 얻는 것").fill("에세이 한 편을 도입-전개-마무리 구조로 쓸 수 있어요.\n내 문장을 스스로 퇴고할 수 있어요.");
+  await host.getByText("더 자세히 적기").click();
+  await host.getByLabel("난이도").selectOption("beginner");
   await host.getByLabel("재료·도구 제공 안내 (선택)").fill("첨삭 양식 제공, 노트북 필요");
   await host.getByLabel("참가비 (원)").fill("15,000");
   await host.getByLabel("가격 근거 (유료 프로그램은 필수)").fill("2시간 첨삭 포함, 4명 정원, 첨삭 양식 제공");
   await host.getByLabel("1회 신청 가능 인원").selectOption("2");
   await host.getByLabel("진행 순서 (한 줄에 하나)").fill("14:00 인사\n14:20 문장 나누기");
+  // 내 이야기 칸: 결과 약속 표현은 막고, 쓴 칸만 상세에 보임
+  await host.getByLabel("내 취향 한 줄").fill("고쳐 쓴 문장이 더 좋다고 믿어요");
+  await host.getByLabel("이 자리를 여는 이유").fill("첫 글을 쓰는 분과 같은 책상에 앉아 보고 싶었어요.");
+  await host.getByLabel("처음 오는 분께").fill("친해지는 가장 쉬운 방법이에요");
+  await host.getByRole("button", { name: "저장하고 일정 추가하기" }).click();
+  await expect(host.getByText("결과 약속·재촉 표현은 쓸 수 없어요")).toBeVisible();
+  await host.getByLabel("처음 오는 분께").fill("첫 10분은 자기소개 없이 각자 쓴 문장 한 줄을 읽어요.");
   await host.getByRole("button", { name: "저장하고 일정 추가하기" }).click();
   await expect(host.getByTestId("saved-notice")).toBeVisible();
   await expect(host.getByTestId("manage-title")).toHaveText(title);
@@ -134,12 +144,12 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
 
   const form = host.getByTestId("add-session-form");
   await form.getByLabel("날짜").fill(kstDate(10));
-  await form.getByLabel("시작").fill("14:00");
-  await form.getByLabel("종료").fill("16:00");
+  await form.getByLabel("시작").selectOption("14:00");
+  await form.getByLabel("종료").selectOption("16:00");
   await form.getByLabel("동네 (공개)").fill("연남동");
   await form.getByLabel("장소 이름 (공개)").fill("책방 오후");
   await form.getByLabel("상세 주소 (확정 참가자에게만 공개)").fill("서울 마포구 연남로 1 (테스트)");
-  await form.getByLabel("정원 (명)").fill("4");
+  await form.getByLabel("정원 (명)").selectOption("4");
   await form.getByRole("button", { name: "일정 추가" }).click();
   await expect(host.getByTestId("host-session")).toHaveCount(1);
   await host.getByTestId("submit-review").getByRole("button").click();
@@ -167,6 +177,10 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await p.goto(meetupUrl);
   await expect(p.getByTestId("class-level")).toHaveText("입문");
   await expect(p.getByTestId("learning-outcomes")).toContainText("내 문장을 스스로 퇴고할 수 있어요.");
+  await expect(p.getByTestId("taste-line")).toContainText("고쳐 쓴 문장이 더 좋다고 믿어요");
+  await expect(p.getByTestId("why-open")).toContainText("같은 책상에 앉아");
+  await expect(p.getByTestId("first-timer")).toContainText("첫 10분");
+  await expect(p.getByTestId("not-fit-for")).toHaveCount(0); // 안 쓴 칸은 제목째 숨김
   await expect(p.getByTestId("host-career")).toContainText("출판사 에세이 편집자 10년");
   await p.getByLabel("신청 인원").selectOption("2");
   await p.getByTestId("book-submit").click();

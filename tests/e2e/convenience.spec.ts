@@ -85,10 +85,11 @@ test("호스트 편의: 프로그램 복제 → 반복 일정 3회 한 번에 �
   await host.waitForLoadState("networkidle");
   const form = host.getByTestId("add-session-form");
   await form.getByLabel("날짜").fill(kstDate(9));
-  await form.getByLabel("시작").fill("19:00");
-  await form.getByLabel("종료").fill("21:00");
+  await form.getByLabel("시작").selectOption("19:00");
+  await form.getByLabel("종료").selectOption("21:00");
   await form.getByLabel("동네 (공개)").fill("용산");
   await form.getByLabel("장소 이름 (공개)").fill("반복 시험 장소");
+  await form.getByText("반복·열림 시각 설정").click();
   await form.getByLabel("반복").selectOption("weekly");
   await form.getByLabel("모두 몇 번").selectOption("3");
   await form.getByRole("button", { name: "일정 추가" }).click();

@@ -4,6 +4,7 @@ import { AtSign, BadgeCheck } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { Photo } from "@/components/media/photo";
+import { BlueCover } from "@/components/meetups/blue-cover";
 import { ContentGrid } from "@/components/contents/content-card";
 import { FollowButton } from "@/components/hosts/follow-button";
 import { CircleGrid } from "@/components/meetups/circle-card";
@@ -11,7 +12,6 @@ import { Blue } from "@/components/layout/blue";
 import { VerifiedChecklist } from "@/components/trust/proofs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { pillarInfo } from "@/config/pillars";
 import { getCurrentMember } from "@/lib/auth/session";
 import { listPublishedContents } from "@/lib/contents/queries";
 import { creatorPhoto } from "@/lib/hosting/avatar";
@@ -76,7 +76,6 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
   const stories = contents.filter((c) => c.type !== "portfolio");
   const names = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
   const { soon, later } = splitBySoon(meetups);
-  const pillar = pillarInfo(host.primary_pillar);
   const avatar = creatorPhoto(host);
   // 이름·분야만 먼저 올린 호스트(소개 미작성): "심사 통과" 표시 대신 "소개 준비 중"
   const introPending = !host.philosophy && !host.bio && !host.headline;
@@ -124,12 +123,11 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
               priority
               sizes="(min-width: 768px) 720px, 100vw"
               className="object-[50%_18%] "
-              fallback={<span aria-hidden className="absolute inset-0 flex items-center justify-center bg-navy-3 font-display text-[8rem] font-bold text-lit">{host.display_name.slice(0, 1)}</span>}
+              fallback={<BlueCover seed={host.user_id} initial={host.display_name.slice(0, 1)} large />}
             />
             <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(20_24_28/0.35),transparent_30%,transparent_45%,rgb(20_24_28/0.94))]" />
             <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
               <div className="flex flex-wrap gap-1.5">
-                {pillar && <span className="cap cap-kr bg-cream px-2.5 py-1.5 text-foreground">{pillar.ko}</span>}
                 {host.is_sample && <span className="rounded-full border border-cream/50 px-2.5 py-1 text-[13.5px] font-semibold text-cream">샘플</span>}
               </div>
               <h1 className="mt-2 flex items-center gap-2 font-display text-[38px] leading-none font-bold tracking-[-0.02em] text-cream sm:text-[50px]">
@@ -184,26 +182,26 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
               ))}
             </ul>
           )}
-          {/* 숫자는 모두 실제 데이터 */}
-          <dl className="mt-5 grid grid-cols-4 rounded-[20px] border border-border bg-card py-3 text-center">
-            <div className="flex flex-col-reverse">
-              <dt className="text-[13px] text-muted-foreground">열린 원</dt>
-              <dd className="font-num text-xl font-semibold">{meetups.length}</dd>
-            </div>
-            <div className="flex flex-col-reverse border-l border-border">
-              <dt className="text-[13px] text-muted-foreground">지난 원</dt>
-              <dd className="font-num text-xl font-semibold">{activity.length}{activity.length >= 10 ? "+" : ""}</dd>
-            </div>
-            <div className="flex flex-col-reverse border-x border-border">
-              <dt className="text-[13px] text-muted-foreground">팔로워</dt>
-              <dd className="font-num text-xl font-semibold">{follow.count.toLocaleString("ko-KR")}</dd>
-            </div>
-            <div className="flex flex-col-reverse">
-              <dt className="text-[13px] text-muted-foreground">후기</dt>
-              <dd className="font-num text-xl font-semibold">{reviewSummary.count}</dd>
-            </div>
-          </dl>
-          <p className="mt-2 px-1 text-[13.5px] leading-relaxed text-muted-foreground">숫자는 라운디에서 실제로 일어난 것만 보여요.</p>
+          {/* 숫자는 모두 실제 데이터 — 0인 칸은 보여 주지 않음 */}
+          {(() => {
+            const items = [
+              { label: "열린 원", value: String(meetups.length), n: meetups.length },
+              { label: "지난 원", value: `${activity.length}${activity.length >= 10 ? "+" : ""}`, n: activity.length },
+              { label: "팔로워", value: follow.count.toLocaleString("ko-KR"), n: follow.count },
+              { label: "후기", value: String(reviewSummary.count), n: reviewSummary.count },
+            ].filter((i) => i.n > 0);
+            if (!items.length) return null;
+            return (
+              <dl className="mt-5 flex border border-border bg-card py-3 text-center" data-testid="host-stats">
+                {items.map((i, idx) => (
+                  <div key={i.label} className={`flex flex-1 flex-col-reverse ${idx > 0 ? "border-l border-border" : ""}`}>
+                    <dt className="text-[13px] text-muted-foreground">{i.label}</dt>
+                    <dd className="font-num text-xl font-semibold">{i.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            );
+          })()}
           {!introPending && !host.is_sample && !demo && <VerifiedChecklist className="mt-4" />}
           {demo && (
             <p className="mt-4 border border-border bg-muted px-4 py-3 text-[14px] leading-relaxed" data-testid="demo-profile-notice">
@@ -244,31 +242,6 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
           )}
         </section>
 
-        {/* 2-1. 라운디 활동 기록 + 참가 후기 (실제 데이터만) */}
-        <section className={wrap} data-testid="host-activity">
-          {title("라운디 활동 기록")}
-          {activity.length ? (
-            <ul className="rounded-[20px] border border-border bg-card px-5 py-2 text-[15px]">
-              {activity.map((a) => (
-                <li key={`${a.meetup_id}-${a.starts_at}`} className="flex justify-between gap-3 border-b border-border py-3 last:border-0">
-                  <span className="min-w-0 truncate">
-                    <span className="text-muted-foreground">{formatDate(a.starts_at)}</span> · {a.title}
-                    {a.is_sample && " (샘플)"}
-                  </span>
-                  <span className="shrink-0 text-muted-foreground">{a.reserved_count}/{a.capacity}명 신청</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-[20px] border border-dashed border-border px-5 py-6 text-center text-[15px] text-muted-foreground">아직 라운디에서 열린 원이 없어요.</p>
-          )}
-        </section>
-        <section className={wrap}>
-          <div className="sheet rounded-[22px] px-5 pb-6 sm:px-7 [&>section]:mt-0 [&>section]:pt-6">
-            <ReviewSection reviews={reviews} summary={reviewSummary} showProgram />
-          </div>
-        </section>
-
         {/* 3. 이야기 — 읽는 글은 밝은 종이에 */}
         <section className={wrap}>
           {title(`${host.display_name}의 이야기`)}
@@ -290,6 +263,35 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
             </div>
           )}
         </section>
+
+        {/* 2-1. 라운디 활동 기록 + 참가 후기 (실제 데이터만) */}
+        {activity.length > 0 && (
+        <section className={wrap} data-testid="host-activity">
+          {title("라운디 활동 기록")}
+          {activity.length ? (
+            <ul className="rounded-[20px] border border-border bg-card px-5 py-2 text-[15px]">
+              {activity.map((a) => (
+                <li key={`${a.meetup_id}-${a.starts_at}`} className="flex justify-between gap-3 border-b border-border py-3 last:border-0">
+                  <span className="min-w-0 truncate">
+                    <span className="text-muted-foreground">{formatDate(a.starts_at)}</span> · {a.title}
+                    {a.is_sample && " (샘플)"}
+                  </span>
+                  <span className="shrink-0 text-muted-foreground">{a.reserved_count}/{a.capacity}명 신청</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-[20px] border border-dashed border-border px-5 py-6 text-center text-[15px] text-muted-foreground">아직 라운디에서 열린 원이 없어요.</p>
+          )}
+        </section>
+        )}
+        {reviewSummary.count > 0 && (
+          <section className={wrap}>
+            <div className="sheet rounded-[22px] px-5 pb-6 sm:px-7 [&>section]:mt-0 [&>section]:pt-6">
+              <ReviewSection reviews={reviews} summary={reviewSummary} showProgram />
+            </div>
+          </section>
+        )}
 
         {/* 4. 경력과 자격 */}
         {(expertise.length > 0 || (host.portfolio_url && portfolio.length === 0)) && (

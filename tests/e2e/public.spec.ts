@@ -19,8 +19,32 @@ test("홈(모닥불 원): 크리에이터 얼굴 원 · 먼저 앉은 사람 · 
   await expect(cta).toHaveAttribute("href", /^\/meetups\/[0-9a-f-]{36}#booking$/);
   await page.getByTestId("home-about").click();
   await expect(page).toHaveURL(/\/about$/);
-  // 홈에도 같은 제호가 있어 이전 화면이 숨겨진 채 남아 있음 → 보이는 것만 확인
-  await expect(page.getByTestId("wordmark-chair").filter({ visible: true })).toBeVisible();
+  // 라운디 이야기에는 큰 제호가 있고, 로고 O는 의자
+  await expect(page.getByTestId("wordmark-chair").filter({ visible: true }).first()).toBeVisible();
+});
+
+test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이고, 머리글 로고 O는 의자다", async ({ page }) => {
+  await page.goto("/");
+  // 예전 첫 화면 문구 제거: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
+  const topTexts = await page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      const text = n.textContent?.trim();
+      if (!el || !text || el.closest("script,style,noscript")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1 && r.top < window.innerHeight && r.bottom > 0) out.push(text);
+    }
+    return out.join(" | ");
+  });
+  for (const t of ["한 사람의", "세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
+  await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
+  await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
+  const first = page.getByTestId("home-slider").or(page.getByTestId("home-open")).first();
+  await expect(first).toBeVisible();
+  const box = await first.boundingBox();
+  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 프로그램이 보임
 });
 
 test("라운디 이야기(예전 메인) 제호와 표지: O 자리에 의자 로고, 크리에이터 사진이 2초마다 바뀌고 점으로 넘길 수 있다", async ({ page }) => {
@@ -92,6 +116,8 @@ test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 
   await expect(main.getByRole("heading", { name: "입장료는 없습니다" })).toBeVisible();
   await expect(main.getByRole("heading", { name: "프로그램이 판매될 때만" })).toBeVisible();
   await expect(main.getByTestId("commission-note")).toContainText("결제로만 받아요");
+  await expect(main.getByTestId("host-perks")).toContainText("프로필 사진 촬영");
+  await expect(main.getByTestId("host-perks")).toContainText("분기별 크리에이터 모임");
   await expect(main.getByTestId("commission-note")).toContainText("수수료 20% 제외");
   await expect(main.getByTestId("roadmap")).toContainText("앞으로의 계획");
   await main.getByRole("link", { name: "크리에이터 지원하기" }).first().click();
@@ -169,8 +195,7 @@ test("첫 호스트(이름·분야만): 목록과 상세에 '소개 준비 중'(
 
 test("프로그램 목록: 3대 분류 탭과 세부 분야", async ({ page }) => {
   test.skip(!samples, "샘플 데이터 없음");
-  await page.goto("/meetups");
-  await page.getByTestId("pillar-tab").filter({ hasText: "Knowledge" }).click();
+  await page.goto("/meetups?pillar=knowledge"); // 대분류 탭은 화면에서 뺐고 주소로만 남김
   await expect(page).toHaveURL(/pillar=knowledge/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("지식·관점");
   await expect(page.getByTestId("meetup-card").filter({ hasText: "철학자의 질문" })).toHaveCount(1);
@@ -188,11 +213,13 @@ test("목록: 프로그램 카테고리 필터, 비공개·비활성 카테고�
   const { data: active } = await db.from("categories").select("slug").eq("is_active", true);
   const { data: rows } = await db
     .from("meetups")
-    .select("id, sessions:meetup_sessions(starts_at, status)")
+    .select("id, host:host_profiles(is_test), sessions:meetup_sessions(starts_at, status)")
     .eq("status", "published")
     .in("category_slug", (active ?? []).map((c) => c.slug));
   const now = Date.now();
+  // 실제 목록은 자동 테스트 호스트(is_test)의 프로그램을 숨기므로 기대값에서도 뺀다 (스테이징에 지난 테스트 흔적이 쌓여도 어긋나지 않게)
   const expected = (rows ?? []).filter((m) =>
+    (m.host as { is_test?: boolean } | null)?.is_test !== true &&
     (m.sessions as { starts_at: string; status: string }[]).some((s) => s.status !== "cancelled" && new Date(s.starts_at).getTime() > now),
   ).length;
   expect(expected, "목록에 보일 프로그램이 1개 이상 있어야 검사 가능").toBeGreaterThan(0);
@@ -379,25 +406,15 @@ test("약관·환불 정책: 바닥글에서 연결, 초안 표시, 환불 기�
   }
 });
 
-test("프로그램 검색: 머리글 돋보기 → 검색창, 제목·크리에이터로 찾기, 결과 없음 안내, 검색 지우기", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "프로그램 검색" }).click();
-  await expect(page).toHaveURL(/\/meetups#search$/);
-  const form = page.getByTestId("program-search");
-  const first = page.getByTestId("meetup-card").first();
-  const title = (await first.getByRole("heading").first().textContent().catch(() => null))?.trim();
-  test.skip(!title, "공개 프로그램이 없음");
-  const word = title!.split(/\s+/)[0];
-  await form.getByRole("searchbox").fill(word);
-  await form.getByRole("button", { name: "검색" }).click();
-  await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(word).replace(/%20/g, "\\+")}`));
-  await expect(page.getByTestId("result-count")).toContainText(`“${word}” 검색 결과`);
-  await expect(page.getByTestId("meetup-card").first()).toBeVisible();
-  await form.getByRole("searchbox").fill("절대없는검색어zz");
-  await form.getByRole("button", { name: "검색" }).click();
-  await expect(page.getByTestId("search-empty")).toContainText("맞는 프로그램이 없어요");
-  await page.goto("/meetups?q=abc");
-  await page.getByTestId("clear-search").click();
+test("목록 필터: 무료만·자리 남은 것 누르면 주소에 반영되고, 조건 지우기", async ({ page }) => {
+  await page.goto("/meetups");
+  await page.getByTestId("filter-free").click();
+  await expect(page).toHaveURL(/free=1/);
+  await expect(page.getByTestId("filter-free")).toHaveAttribute("aria-current", "true");
+  await page.getByTestId("filter-seats").click();
+  await expect(page).toHaveURL(/free=1.*seats=1|seats=1.*free=1/);
+  await page.goto("/meetups?when=weekend&free=1&seats=1&sort=price&q=");
+  await page.getByTestId("filter-reset").first().click();
   await expect(page).toHaveURL(/\/meetups$/);
 });
 
@@ -428,14 +445,14 @@ test("가상 소개(시연용): 가상임이 드러나고 '운영팀 확인' 표
   }
 });
 
-test("홈 맨 위: ROUNDI 제호 바로 아래 프로그램 슬라이드, 크리에이터 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
+test("홈 맨 위: 머리글 바로 아래 프로그램 슬라이드, 크리에이터 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
   await page.goto("/");
   const slider = page.getByTestId("home-slider");
   await expect(slider).toBeVisible();
-  // 제호 바로 아래: 제호보다 아래, 첫 화면 안에서 사진이 보임
-  const wordmark = await page.getByTestId("wordmark-chair").boundingBox();
+  // 머리글 바로 아래: 머리글보다 아래, 첫 화면 안에서 사진이 보임
+  const header = await page.getByTestId("site-logo").boundingBox();
   const box = await slider.boundingBox();
-  expect(box!.y).toBeGreaterThan(wordmark!.y);
+  expect(box!.y).toBeGreaterThan(header!.y);
   expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7);
   const dots = page.getByTestId("home-slider-dots").getByRole("button");
   test.skip((await dots.count()) < 2, "슬라이드가 1개뿐");
@@ -445,4 +462,35 @@ test("홈 맨 위: ROUNDI 제호 바로 아래 프로그램 슬라이드, 크리
   await dots.nth(0).click();
   await expect(page.getByTestId("slider-title")).toHaveText(first!);
   await expect(page.getByTestId("slider-cta")).toHaveAttribute("href", /^\/meetups\/[0-9a-f-]{36}$/);
+});
+
+// 좁은 휴대폰(320px)에서 가로 스크롤이 생기지 않아야 함 — 보이지 않는 글자·긴 선택지가 칸을 밀어내는 문제 재발 방지
+test("320px 폰: 주요 공개 화면에 가로 넘침이 없다", async ({ browser }) => {
+  const ctx = await newContext(browser, { viewport: { width: 320, height: 700 } });
+  const page = await ctx.newPage();
+  for (const path of ["/", "/about", "/meetups", "/hosts", "/journal", "/become-a-host", "/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
+  }
+  await ctx.close();
+});
+
+// 접근성 자동 점검(axe): 이름 없는 버튼·링크, 라벨 없는 입력, 대비 부족, 키보드로 못 가는 스크롤 영역 등이 다시 생기지 않도록
+test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async ({ browser }) => {
+  const axeSrc = (await import("node:fs")).readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+  // 홈의 프로그램 슬라이더가 2초마다 서서히 바뀌어, 바뀌는 중간 순간의 반투명 글자가 "대비 부족"으로 잘못 잡힘 → 모션 줄이기(슬라이더 정지)로 안정적으로 검사
+  const ctx = await newContext(browser, { viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  for (const path of ["/", "/about", "/meetups", "/hosts", "/become-a-host", "/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.evaluate(axeSrc);
+    const violations = await page.evaluate(async () => {
+      // @ts-expect-error axe는 위에서 주입됨
+      const res = await axe.run({ exclude: [['[aria-hidden="true"]']] }, { runOnly: ["wcag2a", "wcag2aa"] });
+      return res.violations.map((v: { id: string; nodes: unknown[] }) => `${v.id}(${v.nodes.length})`);
+    });
+    expect(violations, `${path} 접근성 위반`).toEqual([]);
+  }
+  await ctx.close();
 });

@@ -26,7 +26,7 @@ export const instant = false;
 export default async function Page() {
   const admin = await requireAdmin("/admin");
   const supabase = await createSupabaseServerClient();
-  const [hosts, meetups, published, stale, support, creators] = await Promise.all([
+  const [hosts, meetups, published, stale, support, creators, pendingSettlements] = await Promise.all([
     // 호스트 지원은 지원서 표(host_applications)로 옮겨졌어요: 제출·심사 중인 지원서
     supabase.from("host_applications").select("id", { count: "exact", head: true }).in("status", ["submitted", "reviewing"]),
     supabase.from("meetups").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
@@ -34,6 +34,7 @@ export default async function Page() {
     supabase.rpc("admin_count_stale_pii"),
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("creator_applications").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.rpc("admin_settlements", { p_status: "pending" }),
   ]);
   const { data: ov } = await supabase.rpc("admin_overview");
   const o = (ov as Overview[] | null)?.[0];
@@ -49,12 +50,14 @@ export default async function Page() {
     { href: "/admin/creators", label: "신규 크리에이터 지원", value: creators.count ?? 0 },
     { href: "/admin/hosts", label: "심사 대기 호스트", value: hosts.count ?? 0 },
     { href: "/admin/meetups?status=published", label: "공개 중인 실제 프로그램", value: published.count ?? 0 },
+    { href: "/admin/settlements?status=pending", label: "정산 대기", value: Array.isArray(pendingSettlements.data) ? pendingSettlements.data.length : 0 },
     { href: "/admin/support", label: "답변 대기 문의", value: support.count ?? 0 },
   ];
   return (
     <div data-testid="admin-dashboard">
-      <h1 className="font-display text-3xl font-bold">관리자 대시보드</h1>
-      <p className="mt-3 text-muted-foreground">{admin.nickname}님 · 2단계 인증 완료</p>
+      <p className="cap text-brand">Operations</p>
+      <h1 className="mt-1 font-display text-3xl font-bold">운영 대시보드</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{admin.nickname}님 · 2단계 인증 완료</p>
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="admin-overview">
         {numbers.map((c) => {
           const inner = (
@@ -71,8 +74,8 @@ export default async function Page() {
           );
         })}
       </ul>
-      <h2 className="mt-8 text-sm font-semibold text-muted-foreground">처리할 일</h2>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 className="mt-8 text-sm font-semibold text-muted-foreground">오늘 처리할 일</h2>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {cards.map((c) => (
           <li key={c.href}>
             <Link href={c.href} className="block rounded-xl border p-5 hover:border-foreground">
@@ -93,7 +96,6 @@ export default async function Page() {
             confirmText="보관 기간이 지난 지원서 개인정보를 지울까요? 되돌릴 수 없어요." testId="pii-purge" />
         )}
       </section>
-      <p className="mt-8 text-xs text-muted-foreground">거래·정산 메뉴는 결제 연동 단계에서 추가됩니다.</p>
     </div>
   );
 }

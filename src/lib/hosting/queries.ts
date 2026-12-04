@@ -83,6 +83,10 @@ export type EditableMeetup = {
   level: "all" | "beginner" | "intermediate" | "advanced";
   learning_outcomes: string;
   materials_note: string;
+  taste_line: string;
+  why_open: string;
+  not_fit_for: string;
+  first_timer_note: string;
   status: MeetupStatus;
   review_note: string | null;
   accept_coupons: boolean;
@@ -96,7 +100,7 @@ export async function getMyMeetup(userId: string, id: string): Promise<EditableM
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("meetups")
-    .select("id, host_id, title, category_slug, meetup_type, summary, description, price, max_quantity_per_booking, target_audience, requirements, what_to_bring, agenda, refund_policy_text, level, learning_outcomes, materials_note, status, review_note, accept_coupons, coupons_consented_at, price_rationale, cover_path")
+    .select("id, host_id, title, category_slug, meetup_type, summary, description, price, max_quantity_per_booking, target_audience, requirements, what_to_bring, agenda, refund_policy_text, level, learning_outcomes, materials_note, taste_line, why_open, not_fit_for, first_timer_note, status, review_note, accept_coupons, coupons_consented_at, price_rationale, cover_path")
     .eq("id", id)
     .eq("host_id", userId)
     .maybeSingle();

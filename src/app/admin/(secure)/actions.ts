@@ -3,10 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { COUPONS_ENABLED } from "@/config/platform-policy";
 import { checkAdminForAction } from "@/lib/auth/guards";
 import { formValue, type FormState } from "@/lib/forms";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { adminReasonSchema, fieldErrors } from "@/lib/validation/auth";
+import { isRealDate } from "@/lib/validation/meetup";
 
 const FORBIDDEN: FormState = { status: "error", message: "관리자 2단계 인증이 필요합니다. 다시 로그인해 주세요." };
 
@@ -225,12 +227,13 @@ const couponCreateSchema = z.object({
   percent: z.coerce.number().int().min(1).max(10, "할인율은 최대 10%예요 (호스트 동의 한도)."),
   firstOnly: z.enum(["on", "off"]),
   max: z.string().trim().regex(/^\d*$/, "사용 한도는 숫자로 입력해 주세요."),
-  endsOn: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "날짜를 확인해 주세요."),
+  endsOn: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "날짜를 확인해 주세요.").refine((v) => v === "" || isRealDate(v), "존재하는 날짜를 입력해 주세요."),
 });
 
 /** 쿠폰 발급 (관리자 2단계 인증, 감사 기록은 DB 함수가 남김) */
 export async function createCouponAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
+  if (!COUPONS_ENABLED) return { status: "error", message: "쿠폰 기능은 지금 꺼져 있어요." };
   const values = {
     code: formValue(formData, "code"),
     name: formValue(formData, "name"),
@@ -261,6 +264,7 @@ const couponActiveSchema = z.object({ couponId: z.uuid(), active: z.enum(["true"
 
 export async function setCouponActiveAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
+  if (!COUPONS_ENABLED) return { status: "error", message: "쿠폰 기능은 지금 꺼져 있어요." };
   const parsed = couponActiveSchema.safeParse({ couponId: formValue(formData, "couponId"), active: formValue(formData, "active") });
   if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
   const supabase = await createSupabaseServerClient();
@@ -334,7 +338,7 @@ const inviteSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9-]{3,18}[A-Z0-9]$/, "영문 대문자·숫자·하이픈 5~20자로 입력해 주세요."),
   note: z.string().trim().max(100, "메모는 100자까지예요.").optional().default(""),
   maxUses: z.coerce.number().int("숫자로 입력해 주세요.").min(1, "1회 이상이어야 해요.").max(1000, "1000회까지 가능해요."),
-  expiresOn: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).optional().default(""),
+  expiresOn: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).refine((v) => v === "" || isRealDate(v)).optional().default(""),
 });
 
 /** 초대 코드 발급 */
@@ -444,9 +448,12 @@ export async function advanceSettlementAction(_prev: FormState, formData: FormDa
   return { status: "success", message: parsed.data.action === "confirm" ? "정산을 확정했어요." : "지급 완료로 기록했어요. 호스트에게 알림이 가요." };
 }
 
+/** 빈 칸·공백을 0으로 바꿔 버리는 z.coerce.number 의 함정을 막음 (수수료가 조용히 0%가 되는 실수 방지) */
+const filledNumber = (message: string) => z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.coerce.number(message));
+
 const commissionSchema = z.object({
-  ratePercent: z.coerce.number("수수료율을 숫자로 입력해 주세요.").min(0, "0~50% 사이로 입력해 주세요.").max(50, "0~50% 사이로 입력해 주세요."),
-  freeMonths: z.coerce.number("기간을 숫자로 입력해 주세요.").int("개월 수는 정수로 입력해 주세요.").min(0, "0~24개월 사이로 입력해 주세요.").max(24, "0~24개월 사이로 입력해 주세요."),
+  ratePercent: filledNumber("수수료율을 숫자로 입력해 주세요.").pipe(z.number().min(0, "0~50% 사이로 입력해 주세요.").max(50, "0~50% 사이로 입력해 주세요.")),
+  freeMonths: filledNumber("기간을 숫자로 입력해 주세요.").pipe(z.number().int("개월 수는 정수로 입력해 주세요.").min(0, "0~24개월 사이로 입력해 주세요.").max(24, "0~24개월 사이로 입력해 주세요.")),
   reason: adminReasonSchema,
 });
 

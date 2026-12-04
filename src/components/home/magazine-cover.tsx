@@ -24,7 +24,7 @@ export function MagazineCover({ meetups, people }: { meetups: MeetupCardData[]; 
     <section aria-labelledby="hero-title">
       <div className="mx-auto w-full max-w-6xl px-4 pt-1 sm:px-6">
         <LogoWordmarkChair className="w-full text-brand" />
-        <div className="mt-3 flex justify-between cap border-y border-foreground py-2.5 text-[10.5px] tracking-[0.12em] whitespace-nowrap sm:mt-4 sm:text-[12px]">
+        <div className="mt-3 flex flex-wrap justify-between gap-x-3 cap border-y border-foreground py-2.5 text-[10.5px] tracking-[0.08em] sm:mt-4 sm:flex-nowrap sm:whitespace-nowrap sm:text-[12px] sm:tracking-[0.12em]">
           <span>
             ISSUE No.{String(ISSUE.no).padStart(2, "0")} — {ISSUE.season}
           </span>
@@ -50,7 +50,7 @@ export function MagazineCover({ meetups, people }: { meetups: MeetupCardData[]; 
             됩니다.
           </h1>
           <p className="mt-5 max-w-md text-[15.5px] leading-[1.8] text-muted-foreground sm:mt-6 sm:text-[17px]">
-            자기만의 이야기를 가진 사람을 발견하고, 4~10명의 작은 자리로 연결합니다.
+            자기만의 이야기를 가진 사람을 발견하고, 사람들과 만나는 자리로 연결합니다.
           </p>
           <div className="mt-8 flex flex-wrap gap-2.5 sm:mt-10">
             <Link href="/hosts" className="cap cap-kr inline-flex h-[54px] items-center gap-3 border border-foreground bg-foreground px-6 text-background" data-testid="hero-cta">

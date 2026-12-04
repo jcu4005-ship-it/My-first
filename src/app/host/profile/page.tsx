@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { hostHref } from "@/lib/hosting/avatar";
 import { getMyHostProfile } from "@/lib/hosting/queries";
@@ -18,7 +17,6 @@ export default async function HostProfilePage() {
   if (!host || host.status !== "approved" || !member.roles.includes("host")) redirect("/become-a-host/apply");
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8">
         <Link href="/host" className="text-sm text-muted-foreground">← 호스트 홈</Link>
         <p className="eyebrow mt-6 text-muted-foreground">Host Profile</p>

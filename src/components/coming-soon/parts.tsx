@@ -1,17 +1,17 @@
 import Link from "next/link";
 
-import { LogoSymbol } from "@/components/brand/logo";
+import { LogoInline } from "@/components/brand/logo";
 import { BusinessInfoBlock } from "@/components/legal/business-info";
 import { brand, displayName } from "@/config/brand";
 
-/** 임시 공개 모드 머리글: 이름만. (메뉴·로그인·검색은 열려 있지 않은 화면으로 가므로 두지 않음) */
+/** 임시 공개 모드 머리글: 로고만. (메뉴·로그인·검색은 열려 있지 않은 화면으로 가므로 두지 않음) */
 export function ComingSoonHeader() {
   return (
     <header className="sticky top-0 z-30 bg-background/92 backdrop-blur" data-testid="coming-soon-header">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-3 text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">
-          <LogoSymbol className="w-6" />
-          <span className="cap text-[12px] font-semibold">{brand.name}</span>
+          {/* 로고의 O는 어느 화면에서나 시그니처 의자 (대표 지시) */}
+          <LogoInline />
         </Link>
         <span className="cap-kr text-[12px] text-muted-foreground">곧 문을 엽니다</span>
       </div>

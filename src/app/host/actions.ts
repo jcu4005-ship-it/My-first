@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { COUPONS_ENABLED } from "@/config/platform-policy";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formValue, type FormState } from "@/lib/forms";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
@@ -12,7 +13,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { HOST_AVATAR_BUCKET } from "@/lib/hosting/avatar";
 import { getMyMeetup } from "@/lib/hosting/queries";
-import { hostProfileSchema, meetupFormSchema, sessionFormSchema } from "@/lib/validation/meetup";
+import { hostProfileSchema, isRealDate, meetupFormSchema, sessionFormSchema } from "@/lib/validation/meetup";
 
 const LOGIN_REQUIRED: FormState = { status: "error", message: "로그인이 필요합니다." };
 const NOT_HOST: FormState = { status: "error", message: "승인된 호스트만 할 수 있어요." };
@@ -29,7 +30,7 @@ export async function saveMeetupAction(_prev: FormState, formData: FormData): Pr
   if (!member.roles.includes("host")) return NOT_HOST;
 
   const keys = ["title", "categorySlug", "meetupType", "summary", "description", "price", "maxQuantity",
-    "targetAudience", "requirements", "whatToBring", "agenda", "refundPolicyText", "level", "learningOutcomes", "materialsNote", "priceRationale", "coverPath"];
+    "targetAudience", "requirements", "whatToBring", "agenda", "refundPolicyText", "level", "learningOutcomes", "materialsNote", "tasteLine", "whyOpen", "notFitFor", "firstTimerNote", "priceRationale", "coverPath"];
   const values = Object.fromEntries(keys.map((k) => [k, formValue(formData, k)]));
   const parsed = meetupFormSchema.safeParse(values);
   if (!parsed.success) {
@@ -52,6 +53,10 @@ export async function saveMeetupAction(_prev: FormState, formData: FormData): Pr
     level: v.level,
     learning_outcomes: v.learningOutcomes,
     materials_note: v.materialsNote,
+    taste_line: v.tasteLine,
+    why_open: v.whyOpen,
+    not_fit_for: v.notFitFor,
+    first_timer_note: v.firstTimerNote,
     price_rationale: v.priceRationale,
     // 본인 폴더 사진만 (DB도 한 번 더 확인)
     cover_path: values.coverPath && values.coverPath.startsWith(`${member.id}/`) ? values.coverPath : null,
@@ -309,6 +314,7 @@ export async function couponConsentAction(_prev: FormState, formData: FormData):
   const member = await activeMember();
   if (!member) return LOGIN_REQUIRED;
   if (!member.roles.includes("host")) return NOT_HOST;
+  if (!COUPONS_ENABLED) return { status: "error", message: "쿠폰 기능은 지금 꺼져 있어요." };
   const parsed = couponConsentSchema.safeParse({ meetupId: formValue(formData, "meetupId"), accept: formValue(formData, "accept") });
   if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
   const supabase = await createSupabaseServerClient();
@@ -414,6 +420,10 @@ export async function duplicateMeetupAction(_prev: FormState, formData: FormData
       level: src.level,
       learning_outcomes: src.learning_outcomes,
       materials_note: src.materials_note,
+      taste_line: src.taste_line,
+      why_open: src.why_open,
+      not_fit_for: src.not_fit_for,
+      first_timer_note: src.first_timer_note,
       price_rationale: src.price_rationale,
     })
     .select("id")
@@ -426,8 +436,8 @@ export async function duplicateMeetupAction(_prev: FormState, formData: FormData
 const opensAtSchema = z.object({
   sessionId: z.uuid(),
   meetupId: z.uuid(),
-  opensDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
-  opensTime: z.string().regex(/^(\d{2}:\d{2})?$/),
+  opensDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).refine((v) => v === "" || isRealDate(v)),
+  opensTime: z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/),
 });
 
 /** 일정의 열림 시각 정하기·지우기 (둘 다 비우면 지움 = 바로 신청 가능). 규칙은 DB 함수가 최종 확인 */

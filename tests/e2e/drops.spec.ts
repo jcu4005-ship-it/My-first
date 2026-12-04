@@ -49,10 +49,11 @@ test("드롭: 호스트가 열림 시각을 정함 → 열리기 전 신청 불�
   await host.waitForLoadState("networkidle");
   const form = host.getByTestId("add-session-form");
   await form.getByLabel("날짜", { exact: true }).fill(kstDate(4));
-  await form.getByLabel("시작").fill("19:00");
-  await form.getByLabel("종료").fill("21:00");
+  await form.getByLabel("시작").selectOption("19:00");
+  await form.getByLabel("종료").selectOption("21:00");
   await form.getByLabel("동네 (공개)").fill("용산");
   await form.getByLabel("장소 이름 (공개)").fill("드롭 시험 장소 2");
+  await form.getByText("반복·열림 시각 설정").click();
   await form.getByLabel("오픈 일자").fill(kstDate(1));
   await form.getByRole("button", { name: "일정 추가" }).click();
   await expect(form.getByText("오픈 일자와 시각을 함께 입력하거나, 둘 다 비워 주세요.")).toBeVisible();
@@ -71,7 +72,9 @@ test("드롭: 호스트가 열림 시각을 정함 → 열리기 전 신청 불�
   await part.waitForLoadState("networkidle");
   await expect(part.getByTestId("drop-panel")).toBeVisible();
   await expect(part.getByTestId("drop-opens-label")).toContainText("내일 10:00에 열려요");
-  await expect(part.getByTestId("opens-countdown").first()).toBeVisible();
+  // 카운트다운은 숨김. 대신 "알림은 자리 약속이 아니에요" 안내
+  await expect(part.getByTestId("opens-countdown")).toHaveCount(0);
+  await expect(part.getByTestId("drop-panel")).toContainText("알림은 자리 약속이 아니에요");
   await expect(part.getByTestId("session-not-open")).toHaveCount(1);
   await expect(part.getByTestId("book-submit")).toBeVisible();
 

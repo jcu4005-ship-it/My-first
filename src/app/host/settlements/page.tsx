@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { brand } from "@/config/brand";
-import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice, formatShortDateTime, formatYmd } from "@/lib/format";
 import { percentLabel } from "@/lib/settings/queries";
@@ -40,11 +39,9 @@ export default async function HostSettlementsPage() {
   const live = rows.filter((r) => r.status !== "cancelled");
   const sum = (k: "gross_amount" | "commission_amount" | "net_amount", st?: Row["status"]) =>
     live.filter((r) => !st || r.status === st).reduce((n, r) => n + r[k], 0);
-  const freeNow = com ? new Date(com.free_until) > new Date() : false;
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8" data-testid="host-settlements">
         <Link href="/host" className="text-sm text-muted-foreground">← 호스트 홈</Link>
         <h1 className="mt-3 font-display text-3xl font-bold">정산</h1>
@@ -56,11 +53,7 @@ export default async function HostSettlementsPage() {
           {com && (
             <p className="mt-2">
               지금 내 수수료율 <b className="text-ember" data-testid="my-rate">{percentLabel(com.rate_bp)}</b>
-              {freeNow ? (
-                <> · 승인 후 수수료 0% 기간 (<b>{formatYmd(com.free_until)}</b>까지, 이후 {percentLabel(com.standard_rate_bp)})</>
-              ) : (
-                <> · 기본 수수료율</>
-              )}
+              <> · 기본 수수료율</>
             </p>
           )}
           <p className="mt-2 text-muted-foreground">
@@ -89,7 +82,7 @@ export default async function HostSettlementsPage() {
             아직 결제된 신청이 없어요. 무료 프로그램은 정산할 금액이 없어요.
           </p>
         ) : (
-          <div className="mt-6 overflow-x-auto rounded-xl border">
+          <div className="mt-6 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="정산 목록 표 (좌우로 스크롤)">
             <table className="w-full min-w-[620px] text-sm">
               <thead className="bg-secondary/60 text-left text-xs text-muted-foreground">
                 <tr>

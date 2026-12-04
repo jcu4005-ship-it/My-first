@@ -1,0 +1,48 @@
+name: Staging test accounts
+
+# 대표가 직접 써 볼 확인용 계정(소비자 1 + 호스트 1)을 "스테이징" DB에만 만듭니다. (운영은 건드리지 않음)
+# 안전장치: 수동 실행 + "staging" 입력 + GitHub Environment "staging" 승인, 운영 프로젝트와 같으면 중단,
+#           main 브랜치 실행 금지, 비밀번호·키는 로그에서 가림, 관리자 권한은 부여하지 않음
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '실행하려면 staging 을 입력하세요'
+        required: true
+      password:
+        description: '두 계정에 설정할 비밀번호 (10자 이상, 영문+숫자)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  accounts:
+    if: github.event.inputs.confirm == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.STAGING_PROJECT_REF || 'jgfjsvwlhfqommszeiqk' }}
+      PRODUCTION_PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      TEST_ACCOUNT_PASSWORD: ${{ github.event.inputs.password }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: 안전 확인
+        run: |
+          echo "::add-mask::$TEST_ACCOUNT_PASSWORD"
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::SUPABASE_ACCESS_TOKEN 이 staging Environment secrets에 없습니다"; exit 1; fi
+          if [ -n "$PRODUCTION_PROJECT_REF" ] && [ "$PROJECT_REF" = "$PRODUCTION_PROJECT_REF" ]; then
+            echo "::error::대상이 운영 프로젝트입니다. 중단합니다."; exit 1
+          fi
+          if [ "${{ github.ref_name }}" = "main" ]; then echo "::error::main(운영 브랜치)에서는 실행하지 않습니다"; exit 1; fi
+      - run: npm ci
+      - name: Supabase 키 조회
+        run: node scripts/staging/supabase-keys.mjs
+      - name: 확인 계정 만들기
+        run: node scripts/staging/create-test-accounts.mjs

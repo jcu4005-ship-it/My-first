@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { LogoWordmarkChair } from "@/components/brand/logo";
 import { ComingSoonFooter, ComingSoonHeader } from "@/components/coming-soon/parts";
 import { Button } from "@/components/ui/button";
 import { BUSINESS_INFO } from "@/config/business";
@@ -9,13 +8,13 @@ import { brand } from "@/config/brand";
 
 export const metadata: Metadata = {
   title: "곧 문을 엽니다",
-  description: "한 사람의 세계를 만나는 자리. 지금은 첫 크리에이터를 만나고 있어요.",
+  description: "라운디가 곧 문을 엽니다. 지금은 첫 크리에이터를 만나고 있어요.",
   robots: { index: false, follow: false }, // 정식 오픈 전에는 검색에 올리지 않음
 };
 
 const DOES = [
   { name: "발견", body: "몇 가지 질문으로 한 사람의 강점과 이야기를 찾아요." },
-  { name: "기획", body: "찾은 이야기를 4~10명이 둘러앉는 프로그램으로 함께 기획해요." },
+  { name: "기획", body: "찾은 이야기를 사람들이 둘러앉는 프로그램으로 함께 기획해요." },
   { name: "연결", body: "신청, 결제, 환불은 정식 오픈 후 라운디 안에서 이뤄져요." },
 ];
 
@@ -30,23 +29,11 @@ export default function ComingSoonPage() {
     <>
       <ComingSoonHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-10 sm:px-6" data-testid="coming-soon">
-        <div className="flex items-baseline justify-between text-[12px] text-muted-foreground">
-          <span className="cap">Issue 01 — Opening soon</span>
-          <span className="cap">Seoul</span>
-        </div>
-        <LogoWordmarkChair className="mt-4 w-full text-brand" testId="wordmark-chair" />
-        <hr className="mt-4 border-foreground" />
-
-        <section className="mt-14 max-w-3xl">
-          <h1 className="font-display text-[34px] leading-[1.25] font-light break-keep sm:text-[52px]">
-            한 사람의 <span className="font-normal text-brand">세계를</span>
-            <br />
-            만나는 자리, <span className="it-serif text-brand">곧 문을 엽니다.</span>
+        <section className="max-w-3xl pt-6 sm:pt-12">
+          <h1 className="font-display text-[40px] leading-[1.2] font-light break-keep sm:text-[64px]">
+            곧 <span className="it-serif text-brand">문을 엽니다.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
-            {brand.name}는 자기만의 이야기를 가진 사람과 4~10명이 둘러앉는 오프라인 프로그램을 만들어요. 지금은 처음 함께할 크리에이터를 만나고 있어요.
-          </p>
-          <p className="mt-4 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="coming-soon-notice">
+          <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="coming-soon-notice">
             프로그램 신청과 결제는 아직 열리지 않았어요. 정식 오픈 후에 시작돼요.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="coming-soon-cta">

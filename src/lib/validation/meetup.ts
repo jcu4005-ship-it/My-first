@@ -6,6 +6,11 @@ import { OFF_PLATFORM_MESSAGE, hasOffPlatformPayment } from "./off-platform";
 const text = (max: number, label: string) =>
   z.string().trim().max(max, `${label}은(는) ${max}자 이내로 입력해 주세요.`).refine((v) => !hasOffPlatformPayment(v), OFF_PLATFORM_MESSAGE);
 
+/** 참가자 화면에 나가는 이야기 칸: 결과 약속·지어낸 긴급성 표현은 쓸 수 없어요 */
+export const STORY_BANNED = ["보장", "마감 임박", "마감임박", "가장 쉬운", "가장 빠른", "놓치지", "반드시 친해", "100%"] as const;
+export const STORY_BANNED_MESSAGE = "‘보장’, ‘마감 임박’, ‘가장 쉬운’ 같은 결과 약속·재촉 표현은 쓸 수 없어요. 직접 보고 겪은 장면으로 적어 주세요.";
+const story = (max: number, label: string) => text(max, label).refine((v) => !STORY_BANNED.some((w) => v.includes(w)), STORY_BANNED_MESSAGE);
+
 export const MEETUP_TYPES = [
   { value: "class", label: "실습형 (실내)" },
   { value: "outdoor", label: "현장형 (출사·야외 수업)" },
@@ -79,6 +84,10 @@ export const meetupFormSchema = z.object({
   level: z.enum(["all", "beginner", "intermediate", "advanced"], "난이도를 선택해 주세요."),
   learningOutcomes: text(500, "수업 후 할 수 있는 것").min(10, "수업이 끝나면 무엇을 할 수 있게 되는지 10자 이상 적어 주세요."),
   materialsNote: text(300, "재료·도구 안내"),
+  tasteLine: story(80, "취향 한 줄"),
+  whyOpen: story(500, "이 자리를 여는 이유"),
+  notFitFor: story(500, "이런 분께는 맞지 않아요"),
+  firstTimerNote: story(500, "처음 오는 분께"),
   priceRationale: text(500, "가격 근거"),
   summary: z.string().trim().min(10, "한 줄 요약은 10자 이상이에요.").max(120, "한 줄 요약은 120자 이내로 입력해 주세요.").refine((v) => !hasOffPlatformPayment(v), OFF_PLATFORM_MESSAGE),
   description: z.string().trim().min(20, "소개는 20자 이상 입력해 주세요.").max(5000, "소개는 5000자 이내로 입력해 주세요.").refine((v) => !hasOffPlatformPayment(v), OFF_PLATFORM_MESSAGE),
@@ -99,18 +108,26 @@ export type MeetupFormInput = z.infer<typeof meetupFormSchema>;
 
 const KST_OFFSET = "+09:00";
 
+/** 실제로 있는 날짜인지(2월 31일 같은 값은 자바스크립트가 3월 3일로 바꿔 버려서 따로 확인) */
+export const isRealDate = (v: string) => {
+  const [y, m, d] = v.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 export const sessionFormSchema = z
   .object({
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 선택해 주세요."),
-    startTime: z.string().regex(/^\d{2}:\d{2}$/, "시작 시간을 선택해 주세요."),
-    endTime: z.string().regex(/^\d{2}:\d{2}$/, "끝나는 시간을 선택해 주세요."),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 선택해 주세요.").refine(isRealDate, "존재하는 날짜를 선택해 주세요."),
+    startTime: z.string().regex(TIME, "시작 시간을 선택해 주세요."),
+    endTime: z.string().regex(TIME, "끝나는 시간을 선택해 주세요."),
     area: z.string().trim().min(2, "동네를 입력해 주세요. (예: 성수동)").max(30),
     venueName: z.string().trim().min(2, "장소 이름을 입력해 주세요.").max(60),
     addressDetail: z.string().trim().max(200, "상세 주소는 200자 이내로 입력해 주세요."),
     capacity: z.coerce.number().int("정원을 숫자로 입력해 주세요.").min(1, "정원은 1명 이상이에요.").max(200, "정원은 200명 이하로 입력해 주세요."),
     // 열림 시각(드롭, 선택): 둘 다 비우면 지금처럼 바로 신청. 날짜·시각은 같이 입력
-    opensDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "오픈 일자를 확인해 주세요.").default(""),
-    opensTime: z.string().regex(/^(\d{2}:\d{2})?$/, "오픈 시각을 확인해 주세요.").default(""),
+    opensDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, "오픈 일자를 확인해 주세요.").refine((v) => v === "" || isRealDate(v), "존재하는 날짜를 선택해 주세요.").default(""),
+    opensTime: z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/, "오픈 시각을 확인해 주세요.").default(""),
   })
   .transform((v) => ({
     ...v,

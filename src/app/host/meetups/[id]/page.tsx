@@ -1,10 +1,10 @@
+import { COUPONS_ENABLED } from "@/config/platform-policy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { SiteHeader } from "@/components/site-header";
 import { brand } from "@/config/brand";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/guards";
@@ -48,7 +48,6 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8">
         <Link href="/host" className="text-sm text-muted-foreground">← 내 프로그램</Link>
         {saved && (
@@ -89,6 +88,27 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
           <p className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">반려 사유: {meetup.review_note}</p>
         )}
 
+        {(meetup.status === "draft" || meetup.status === "rejected") && (() => {
+          const items = [
+            { ok: sessions.some((x) => x.status !== "cancelled" && isFuture(x.starts_at)), label: "다가오는 일정 1개 이상", hint: "아래 ‘새 일정 추가’에서 날짜·장소·정원을 정해요" },
+            { ok: Boolean(meetup.cover_path), label: "대표 사진", hint: "‘내용 수정’에서 올려요 (선택이지만 신청이 훨씬 늘어요)", optional: true },
+            ...(meetup.price > 0 ? [{ ok: (meetup.price_rationale ?? "").trim().length >= 10, label: "가격 근거 10자 이상", hint: "유료 프로그램은 ‘내용 수정’에서 꼭 적어야 해요" }] : []),
+          ];
+          return (
+            <section className="mt-6 rounded-2xl bg-card/70 p-4" data-testid="submit-checklist">
+              <h2 className="text-[15px] font-semibold">검수 요청 전 확인</h2>
+              <ul className="mt-2 flex flex-col gap-1.5 text-sm">
+                {items.map((i) => (
+                  <li key={i.label} className={i.ok ? "text-forest" : i.optional ? "text-muted-foreground" : "text-destructive"} data-ok={i.ok}>
+                    {i.ok ? "✓" : i.optional ? "○" : "✗"} {i.label}
+                    {!i.ok && <span className="block pl-5 text-[13px] text-muted-foreground">{i.hint}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })()}
+
         <section className="mt-6 flex flex-wrap gap-3">
           {(meetup.status === "draft" || meetup.status === "rejected") && (
             <ActionForm action={meetupStatusAction} hidden={{ meetupId: meetup.id, action: "submit" }} label="검수 요청하기" variant="default" size="default" testId="submit-review" />
@@ -110,7 +130,7 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
           )}
         </section>
 
-        {meetup.price > 0 && (
+        {COUPONS_ENABLED && meetup.price > 0 && (
           <section className="mt-8 flex flex-col gap-3 border p-5" data-testid="coupon-consent" data-accept={meetup.accept_coupons ? "true" : "false"}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">참가자 할인 쿠폰</h2>

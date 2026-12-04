@@ -30,7 +30,7 @@ async function CommissionPrincipleText() {
   return (
     <>
       참가비는 {brand.name}에서 결제되고, 수수료 {percentLabel(st.commission_rate_bp)}를 뺀 금액을 정산해 드립니다.
-      {st.commission_free_months > 0 && <> 호스트 승인일부터 {st.commission_free_months}개월은 수수료 0%입니다.</>} 판매가 없으면 수수료도 없습니다.
+      {" "}판매가 없으면 수수료도 없습니다.
     </>
   );
 }
@@ -41,7 +41,7 @@ async function CommissionNote() {
   return (
     <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="commission-note">
       예) 참가비 30,000원 → 수수료 {rate} 제외 → 호스트 정산 {Math.round(30000 * (1 - st.commission_rate_bp / 10000)).toLocaleString("ko-KR")}원. 수수료율은 결제되는 순간의 비율로 고정되고, 프로그램이 끝나고 7일 뒤 정산이 확정됩니다.
-      {st.commission_free_months > 0 && <> 수수료 0% 기간({st.commission_free_months}개월) 동안에는 호스트가 프로그램마다 동의하면 {brand.name} 참가자 할인 쿠폰(최대 10%, 호스트 부담)을 쓸 수 있습니다.</>}{" "}
+      {" "}
       참가비는 반드시 {brand.name} 결제로만 받아요. 계좌 송금·현장 결제 안내는 할 수 없어요. 지금은 테스트 결제만 운영 중이며 실제 청구·지급은 없습니다.
     </p>
   );
@@ -82,10 +82,16 @@ const WE_DO = [
   { name: "브랜딩", body: "소개글과 프로필, 첫 모임의 분위기까지 당신의 말투로 다듬어 사람들에게 보여 드려요." },
 ];
 
+const PERKS = [
+  { name: "프로필 사진 촬영", body: "처음 승인받은 크리에이터에게 1회, 운영팀이 프로필 사진 촬영을 준비해 드려요. 비용은 받지 않아요." },
+  { name: "프로그램 함께 기획", body: "원하시면 운영팀이 프로그램 기획과 소개를 함께 다듬어요. 공동기획·브랜딩을 돕고, 별도 비용은 없어요." },
+  { name: "분기별 크리에이터 모임", body: "분기에 한 번 크리에이터끼리 만나는 세미나와 파티를 열어요. 일정이 정해지면 초대해요." },
+] as const;
+
 const ROADMAP: { phase: string; title: string; items: string[]; status: "now" | "next" | "later" }[] = [
   { phase: "Now", title: "첫 호스트와 함께", status: "now", items: ["호스트 지원·심사", "소개와 첫 프로그램 함께 다듬기", "프로그램 만들기·검수·공개", "신청·취소·환불 관리", "참가자 확인과 알림"] },
   { phase: "Next", title: "정식 오픈 준비", status: "next", items: ["실제 결제 연결(정산 계산은 준비됨)"] },
-  { phase: "Later", title: "함께 넓혀 갈 것", status: "later", items: ["멤버십과 멤버 우선 좌석", `${brand.name} Originals`, "참가자에서 호스트로 성장하는 과정", "프로그램 기획 지원 서비스", "문화·예술 분야로 확장"] },
+  { phase: "Later", title: "함께 넓혀 갈 것", status: "later", items: [`${brand.name} Originals`, "참가자에서 호스트로 성장하는 과정", "프로그램 기획 지원 서비스", "문화·예술 분야로 확장"] },
 ];
 
 export default function ForHostsPage() {
@@ -127,6 +133,19 @@ export default function ForHostsPage() {
           <Suspense fallback={<p className="mt-4 h-24 rounded-xl bg-notice" data-testid="commission-note" />}>
             <CommissionNote />
           </Suspense>
+        </Section>
+
+        {/* 크리에이터 혜택 */}
+        <Section aria-labelledby="perks-title">
+          <SectionTitle id="perks-title">승인된 크리에이터에게</SectionTitle>
+          <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4" data-testid="host-perks">
+            {PERKS.map((t) => (
+              <li key={t.name} className="rounded-2xl border border-border/70 bg-card px-5 py-4">
+                <span className="block font-display text-lg font-bold text-forest">{t.name}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{t.body}</span>
+              </li>
+            ))}
+          </ul>
         </Section>
 
         {/* 라운디가 함께하는 일 */}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { LEGAL_DOCUMENTS } from "@/config/legal";
 import { formValue, type FormState } from "@/lib/forms";
+import { roleHome } from "@/lib/auth/role-home";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { requestOrigin } from "@/lib/site-url";
 import { getAppSettings } from "@/lib/settings/queries";
@@ -102,7 +103,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "email_not_confirmed") {
       return { status: "error", message: "이메일 인증을 완료한 뒤 로그인해 주세요.", values };
@@ -110,7 +111,16 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     if (error.status === 429) return { status: "error", message: "로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.", values };
     return { status: "error", message: "이메일 또는 비밀번호가 올바르지 않습니다.", values };
   }
-  redirect(safeNextPath(formValue(formData, "next")));
+  // 가려던 화면(next)이 있으면 그곳으로, 없으면 내 역할의 첫 화면으로 (관리자·호스트·참가자는 서로 다른 서비스 입구)
+  let landing = "/me";
+  if (signedIn?.user) {
+    const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", signedIn.user.id);
+    landing = roleHome((roleRows ?? []).map((r) => r.role as string));
+    // 방금 로그인한 세션은 2단계 인증 전(aal1)이라 관리자 화면은 항상 인증 화면을 먼저 거칩니다 → 처음부터 인증 화면으로 보내
+    // (관리자 화면으로 갔다가 되돌려지는 중간 단계 없이) 주소와 화면이 어긋나지 않게 함
+    if (landing === "/admin") landing = "/admin/mfa?next=%2Fadmin";
+  }
+  redirect(safeNextPath(formValue(formData, "next"), landing));
 }
 
 export async function signOutAction(): Promise<void> {
