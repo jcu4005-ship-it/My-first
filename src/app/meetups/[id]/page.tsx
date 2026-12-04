@@ -13,7 +13,7 @@ import { Photo } from "@/components/media/photo";
 import { RecordRecentlyViewed } from "@/components/recently-viewed";
 import { categoryStyle } from "@/components/meetups/category-style";
 import { SaveButton } from "@/components/saved";
-import { EditorialCover } from "@/components/meetups/editorial-cover";
+import { BlueCover } from "@/components/meetups/blue-cover";
 import { CircleCard, seatLine } from "@/components/meetups/circle-card";
 import { ShareBar } from "@/components/meetups/share-bar";
 import { ReviewSection } from "@/components/reviews/review-list";
@@ -171,7 +171,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                 priority
                 sizes="(min-width: 1024px) 58vw, 100vw"
                 className={coverIsCreator ? "object-[50%_18%]" : undefined}
-                fallback={<EditorialCover category={meetup.category_slug} title={meetup.title} size="hero" showTitle={false} showLabel={false} className="!bg-[#dfe6e0] !text-[#111827]" />}
+                fallback={<BlueCover seed={meetup.id} initial={meetup.host?.display_name.slice(0, 1) ?? meetup.title.slice(0, 1)} />}
               />
               <SaveButton
                 item={{ id: meetup.id, title: meetup.title, meta: next ? `${formatDate(next.starts_at)} · ${next.area}` : "" }}
@@ -230,6 +230,28 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
                   경력 · {meetup.host.career}
                 </p>
+              )}
+
+              {/* 2-1. 한눈에: 다음 일정의 날짜·장소·정원·참가비 (실제 값) */}
+              {next && (
+                <dl className="mt-6 grid grid-cols-2 border border-border bg-card text-[14.5px] [&>div]:border-border [&>div]:p-3.5 [&>div:nth-child(odd)]:border-r [&>div:nth-child(-n+2)]:border-b" data-testid="key-facts">
+                  <div>
+                    <dt className="text-[12.5px] text-muted-foreground">날짜</dt>
+                    <dd className="mt-0.5 font-semibold">{formatDate(next.starts_at)} {formatTime(next.starts_at)}{more > 0 && <span className="font-normal text-muted-foreground"> 외 {more}회</span>}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12.5px] text-muted-foreground">장소</dt>
+                    <dd className="mt-0.5 font-semibold">{next.area}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12.5px] text-muted-foreground">정원</dt>
+                    <dd className="mt-0.5 font-semibold">{next.capacity}명</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12.5px] text-muted-foreground">참가비</dt>
+                    <dd className="mt-0.5 font-semibold">{meetup.price > 0 ? formatPrice(meetup.price) : "무료"}</dd>
+                  </div>
+                </dl>
               )}
 
               {/* 3. 휴대폰: 원 (PC는 오른쪽에) */}
