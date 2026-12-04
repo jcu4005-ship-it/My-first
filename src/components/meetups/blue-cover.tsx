@@ -15,7 +15,7 @@ function pick(seed: string) {
   return SHADES[h % SHADES.length];
 }
 
-export function BlueCover({ seed, initial }: { seed: string; initial: string }) {
+export function BlueCover({ seed, initial, large }: { seed: string; initial: string; large?: boolean }) {
   const c = pick(seed);
   return (
     <span aria-hidden className="absolute inset-0 flex items-center justify-center overflow-hidden" style={{ backgroundColor: c.bg }}>
@@ -29,7 +29,7 @@ export function BlueCover({ seed, initial }: { seed: string; initial: string }) 
           <circle key={r} cx="100" cy="100" r={r} />
         ))}
       </svg>
-      <span className="relative font-display text-[5.5rem] leading-none font-bold text-[#F4F1EA]">{initial}</span>
+      <span className={`relative font-display leading-none font-bold text-[#F4F1EA] ${large ? "text-[10rem]" : "text-[5.5rem]"}`}>{initial}</span>
     </span>
   );
 }
