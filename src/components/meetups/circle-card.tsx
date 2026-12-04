@@ -32,7 +32,7 @@ export function hostVerified(h: { headline?: string | null; bio?: string | null;
  * 프로그램 카드 (갤러리 스타일): 큰 사진(크리에이터) → 제목 → 크리에이터·날짜·장소 → 참가비·남은 자리 → 환불 날짜 → 후기.
  * 후기는 실제 공개 후기가 있을 때만. 샘플은 "샘플" 표시.
  */
-export function CircleCard({ meetup, categoryName, trust, large }: { meetup: MeetupCardData; categoryName: string; trust?: ReviewSummary; large?: boolean }) {
+export function CircleCard({ meetup, categoryName, trust, large, tall }: { meetup: MeetupCardData; categoryName: string; trust?: ReviewSummary; large?: boolean; tall?: boolean }) {
   const s = meetup.nextSession;
   const d = ticketDate(s.starts_at);
   const line = seatLine(s);
@@ -44,7 +44,7 @@ export function CircleCard({ meetup, categoryName, trust, large }: { meetup: Mee
   return (
     <div className="relative h-full">
       <Link href={`/meetups/${meetup.id}`} className="group block h-full" data-testid="meetup-card">
-        <span className={cn("relative block overflow-hidden bg-[linear-gradient(160deg,#e3ded0,#cfc9ba)]", large ? "aspect-[3/2]" : "aspect-[4/5]")}>
+        <span className={cn("relative block overflow-hidden bg-[linear-gradient(160deg,#e3ded0,#cfc9ba)]", large ? "aspect-[3/2]" : tall ? "aspect-[4/5]" : "aspect-[3/2] sm:aspect-[4/5]")}>
           <Photo
             src={face}
             alt={host ? `${host.display_name} 크리에이터 사진` : meetup.title}
@@ -60,13 +60,14 @@ export function CircleCard({ meetup, categoryName, trust, large }: { meetup: Mee
         </span>
         <span className="cap cap-kr mt-3 flex justify-between gap-2 text-muted-foreground">
           <span>{d.md} {d.wd} {d.time}{more > 0 && ` 외 ${more}회`}</span>
-          <span>{s.area}</span>
+          <span>{s.area} · 정원 {s.capacity}명</span>
         </span>
         <h3 className={cn("font-display mt-1.5 line-clamp-2 leading-snug break-keep group-hover:underline group-hover:underline-offset-4", large ? "text-[24px]" : "text-[19px]")}>{meetup.title}</h3>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[14px] leading-snug text-muted-foreground">
           {host && <span className="inline-flex items-center gap-1 font-semibold text-foreground">{host.display_name}{verified && <BadgeCheck aria-label="운영팀 심사를 통과한 크리에이터" className="size-4 text-brand" strokeWidth={1.8} />}</span>}
-          <span className="sr-only">{categoryName}</span>
+          {categoryName && <span className="text-[12.5px] before:mr-1.5 before:content-['·']">{categoryName}</span>}
         </p>
+        {meetup.summary && <p className="mt-1.5 line-clamp-2 text-[14px] leading-snug break-keep text-muted-foreground" data-testid="card-summary">{meetup.summary}</p>}
         <p className="mt-2 flex items-baseline justify-between gap-2 border-t border-border pt-2 text-[15px]">
           <b className="font-num font-medium">{meetup.price > 0 ? formatPrice(meetup.price) : "무료"}</b>
           <b className={cn("text-right text-[13.5px] font-semibold", line.closed ? "text-muted-foreground" : "text-brand")} data-testid="card-seats">
@@ -110,7 +111,7 @@ export function CircleGrid({
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
             {rest.map((m, i) => (
               <div key={m.id} className={i % 2 === 1 ? "mt-10 lg:mt-0" : undefined}>
-                <CircleCard meetup={m} categoryName={name(m)} trust={t(m)} />
+                <CircleCard meetup={m} categoryName={name(m)} trust={t(m)} tall />
               </div>
             ))}
           </div>
@@ -119,7 +120,7 @@ export function CircleGrid({
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4" data-testid="meetup-grid">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-9 sm:grid-cols-2 lg:grid-cols-4" data-testid="meetup-grid">
       {meetups.map((m) => (
         <CircleCard key={m.id} meetup={m} categoryName={name(m)} trust={t(m)} />
       ))}

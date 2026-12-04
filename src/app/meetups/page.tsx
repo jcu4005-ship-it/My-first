@@ -71,7 +71,7 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
                 type="search"
                 defaultValue={q}
                 maxLength={40}
-                placeholder="무엇을, 누구에게 배우고 싶나요? (예: 사진, 용산)"
+                placeholder="배우고 싶은 것 (예: 사진, 용산)"
                 className="h-12 min-w-0 flex-1 rounded-2xl border border-border bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-gold focus:outline-none sm:text-sm"
               />
               <button type="submit" className="h-12 shrink-0 rounded-2xl bg-foreground px-5 text-sm font-bold text-background hover:bg-foreground/90">검색</button>
@@ -98,7 +98,7 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
           </div>
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6" data-testid="list-filters">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="조건으로 좁히기">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="조건으로 좁히기">
             {[
               { key: "free", label: "무료만", on: filters.free, patch: { free: filters.free ? undefined : "1" } },
               { key: "seats", label: "자리 남은 것", on: filters.seats, patch: { seats: filters.seats ? undefined : "1" } },
@@ -107,12 +107,12 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
               { key: "price", label: "낮은 가격순", on: filters.sort === "price", patch: { sort: filters.sort === "price" ? undefined : "price" } },
             ].map((f) => (
               <Link key={f.key} href={hrefWith(f.patch)} aria-current={f.on ? "true" : undefined} data-testid={`filter-${f.key}`}
-                className={`inline-flex h-9 items-center rounded-full border px-4 text-sm ${f.on ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-card text-foreground/80 hover:border-foreground/40"}`}>
+                className={`inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm ${f.on ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-card text-foreground/80 hover:border-foreground/40"}`}>
                 {f.label}
               </Link>
             ))}
             {anyFilter && (
-              <Link href={hrefWith({ free: undefined, seats: undefined, when: undefined, sort: undefined })} className="inline-flex h-9 items-center px-2 text-sm underline underline-offset-4" data-testid="filter-reset">
+              <Link href={hrefWith({ free: undefined, seats: undefined, when: undefined, sort: undefined })} className="inline-flex h-10 shrink-0 items-center whitespace-nowrap px-2 text-sm underline underline-offset-4" data-testid="filter-reset">
                 조건 지우기
               </Link>
             )}
