@@ -106,17 +106,6 @@ export default async function Home() {
         {/* 1. 첫 화면: 설명 문구 없이 지금 열리는 프로그램과 그 크리에이터가 먼저 (2026-12 개편) */}
         <HomeStage meetups={all} people={people} />
 
-        {/* 1-0. 검색과 분야 (표지 아래, 가볍게) */}
-        <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:px-6" data-testid="home-intro">
-          <form action="/meetups" method="get" role="search" className="flex h-14 items-center gap-3 border-b-[1.5px] border-foreground">
-            <label htmlFor="home-search" className="it-serif text-[26px]">Search</label>
-            <input id="home-search" name="q" type="search" maxLength={40} placeholder="배우고 싶은 것, 크리에이터" className="h-full min-w-0 flex-1 bg-transparent text-[15.5px] outline-none placeholder:text-muted-foreground" />
-            <button type="submit" aria-label="검색" className="flex size-10 shrink-0 items-center justify-center hover:text-brand">
-              <ArrowRight aria-hidden className="size-5" strokeWidth={1.4} />
-            </button>
-          </form>
-        </section>
-
         {/* 1-1. 이번 주 열리는 자리: 큰 사진 갤러리 */}
         <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6" data-testid="home-open">
           <Head en="This week" title="이번 주 갈 수 있는 원" href="/meetups" more={`${openOnes.length}개 · 전체 보기`} />

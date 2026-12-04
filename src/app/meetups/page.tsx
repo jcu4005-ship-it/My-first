@@ -51,30 +51,9 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
       <SiteHeader />
       <main className="flex-1">
         <section className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-          <h1 className="text-[34px] leading-tight font-display font-bold tracking-[-0.02em] break-keep sm:text-[52px]">
-            {active ? active.name : info ? info.ko : "지금 열린 원"}
+          <h1 className={active || info ? "text-[34px] leading-tight font-display font-bold tracking-[-0.02em] break-keep sm:text-[52px]" : "sr-only"}>
+            {active ? active.name : info ? info.ko : "프로그램 둘러보기"}
           </h1>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <form action="/meetups" method="get" role="search" className="flex w-full gap-2 sm:max-w-md" data-testid="program-search">
-              {active ? <input type="hidden" name="category" value={active.slug} /> : pillar && <input type="hidden" name="pillar" value={pillar} />}
-              {filters.free && <input type="hidden" name="free" value="1" />}
-              {filters.seats && <input type="hidden" name="seats" value="1" />}
-              {filters.when && <input type="hidden" name="when" value={filters.when} />}
-              {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
-              <label htmlFor="search" className="sr-only">프로그램 검색</label>
-              <input
-                id="search"
-                name="q"
-                type="search"
-                defaultValue={q}
-                maxLength={40}
-                placeholder="배우고 싶은 것 (예: 사진, 용산)"
-                className="h-12 min-w-0 flex-1 rounded-2xl border border-border bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-gold focus:outline-none sm:text-sm"
-              />
-              <button type="submit" className="h-12 shrink-0 rounded-2xl bg-foreground px-5 text-sm font-bold text-background hover:bg-foreground/90">검색</button>
-            </form>
-
-          </div>
         </section>
         <div className="sticky top-16 z-20 mt-3 border-b border-border/70 bg-background/95 backdrop-blur">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

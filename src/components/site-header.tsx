@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Search } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Suspense } from "react";
 
 import { displayName } from "@/config/brand";
@@ -122,9 +122,6 @@ export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boole
             </Suspense>
           </div>
           <div className="flex items-center gap-2">
-            <Link href="/meetups#search" className={iconButton} aria-label="프로그램 검색">
-              <Search aria-hidden strokeWidth={1.6} />
-            </Link>
             <Suspense fallback={<div className="h-10 w-10" />}>
               <AccountNav />
             </Suspense>
