@@ -8,14 +8,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PILLARS, isPillar, pillarInfo } from "@/config/pillars";
 import { listCategories, listUpcomingMeetups } from "@/lib/meetups/queries";
-import { normalizeQuery, searchMeetups } from "@/lib/meetups/search";
+import { filterMeetups, normalizeQuery, parseFilters, searchMeetups } from "@/lib/meetups/search";
 import { getHostReviewSummaries } from "@/lib/reviews/queries";
 
 export const metadata: Metadata = { title: "프로그램 둘러보기" };
 export const instant = false;
 
 export default async function MeetupsPage({ searchParams }: PageProps<"/meetups">) {
-  const sp = (await searchParams) as { category?: string; pillar?: string; q?: string };
+  const sp = (await searchParams) as { category?: string; pillar?: string; q?: string; free?: string; seats?: string; when?: string; sort?: string };
+  const filters = parseFilters(sp);
   const q = normalizeQuery(sp.q);
   const categories = await listCategories();
   const active = categories.find((c) => c.slug === sp.category);
@@ -27,7 +28,19 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
   const pillarSlugs = new Set(pillarCategories.map((c) => c.slug));
   const names = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
   const inScope = all.filter((m) => (active ? m.category_slug === active.slug : pillar ? pillarSlugs.has(m.category_slug) : true));
-  const meetups = searchMeetups(inScope, q, { categoryName: (slug) => names[slug] });
+  const meetups = filterMeetups(searchMeetups(inScope, q, { categoryName: (slug) => names[slug] }), filters);
+  const anyFilter = Boolean(filters.free || filters.seats || filters.when || filters.sort);
+  // 필터 버튼: 누를 때마다 지금 고른 분야·검색어·다른 필터는 그대로 유지
+  const hrefWith = (patch: Record<string, string | undefined>) => {
+    const p = new URLSearchParams();
+    if (active) p.set("category", active.slug);
+    else if (pillar) p.set("pillar", pillar);
+    if (q) p.set("q", q);
+    const cur: Record<string, string | undefined> = { free: filters.free ? "1" : undefined, seats: filters.seats ? "1" : undefined, when: filters.when, sort: filters.sort };
+    for (const [k, val] of Object.entries({ ...cur, ...patch })) if (val) p.set(k, val);
+    const qs = p.toString();
+    return qs ? `/meetups?${qs}` : "/meetups";
+  };
   const counts = all.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.category_slug]: (acc[m.category_slug] ?? 0) + 1 }), {});
   const chipCategories = pillarCategories.filter((c) => counts[c.slug] || c.slug === active?.slug);
   const info = pillarInfo(pillar);
@@ -47,6 +60,10 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
             <form action="/meetups" method="get" role="search" className="flex w-full gap-2 sm:max-w-md" data-testid="program-search">
               {active ? <input type="hidden" name="category" value={active.slug} /> : pillar && <input type="hidden" name="pillar" value={pillar} />}
+              {filters.free && <input type="hidden" name="free" value="1" />}
+              {filters.seats && <input type="hidden" name="seats" value="1" />}
+              {filters.when && <input type="hidden" name="when" value={filters.when} />}
+              {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
               <label htmlFor="search" className="sr-only">프로그램 검색</label>
               <input
                 id="search"
@@ -80,6 +97,27 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
             <CategoryChips categories={chipCategories} counts={counts} active={active?.slug} allHref={pillar ? `/meetups?pillar=${pillar}` : "/meetups"} />
           </div>
         </div>
+        <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6" data-testid="list-filters">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="조건으로 좁히기">
+            {[
+              { key: "free", label: "무료만", on: filters.free, patch: { free: filters.free ? undefined : "1" } },
+              { key: "seats", label: "자리 남은 것", on: filters.seats, patch: { seats: filters.seats ? undefined : "1" } },
+              { key: "week", label: "7일 안", on: filters.when === "week", patch: { when: filters.when === "week" ? undefined : "week" } },
+              { key: "weekend", label: "이번 주말", on: filters.when === "weekend", patch: { when: filters.when === "weekend" ? undefined : "weekend" } },
+              { key: "price", label: "낮은 가격순", on: filters.sort === "price", patch: { sort: filters.sort === "price" ? undefined : "price" } },
+            ].map((f) => (
+              <Link key={f.key} href={hrefWith(f.patch)} aria-current={f.on ? "true" : undefined} data-testid={`filter-${f.key}`}
+                className={`inline-flex h-9 items-center rounded-full border px-4 text-sm ${f.on ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-card text-foreground/80 hover:border-foreground/40"}`}>
+                {f.label}
+              </Link>
+            ))}
+            {anyFilter && (
+              <Link href={hrefWith({ free: undefined, seats: undefined, when: undefined, sort: undefined })} className="inline-flex h-9 items-center px-2 text-sm underline underline-offset-4" data-testid="filter-reset">
+                조건 지우기
+              </Link>
+            )}
+          </div>
+        </div>
         <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
           <p className="mb-5 text-sm text-muted-foreground" data-testid="result-count">
             {q ? (
@@ -100,6 +138,12 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
           )}
           {meetups.length ? (
             <CircleGrid meetups={meetups} categoryNames={names} trust={trust} />
+          ) : anyFilter && !q ? (
+            <div className="rounded-3xl border border-dashed border-border px-6 py-16 text-center" data-testid="filter-empty">
+              <p className="text-xl font-extrabold">조건에 맞는 프로그램이 없어요</p>
+              <p className="mt-2 text-sm text-muted-foreground">조건을 하나 줄이면 더 많이 보여요.</p>
+              <Link href={hrefWith({ free: undefined, seats: undefined, when: undefined, sort: undefined })} className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">조건 지우기</Link>
+            </div>
           ) : q ? (
             <div className="rounded-3xl border border-dashed border-border px-6 py-16 text-center" data-testid="search-empty">
               <p className="text-xl font-extrabold">&ldquo;{q}&rdquo;에 맞는 프로그램이 없어요</p>

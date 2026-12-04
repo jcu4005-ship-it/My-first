@@ -37,3 +37,29 @@ describe("프로그램 검색", () => {
     expect(normalizeQuery(["배열"])).toBe("");
   });
 });
+
+import { filterMeetups, parseFilters } from "@/lib/meetups/search";
+
+describe("목록 필터", () => {
+  const now = Date.parse("2026-12-07T00:00:00Z"); // 월요일 (한국 09시)
+  const mk = (id: string, price: number, startsAt: string, reserved: number, capacity = 4) => {
+    const s = { id, starts_at: startsAt, ends_at: startsAt, area: "a", venue_name: "v", capacity, reserved_count: reserved, status: "open" as const, opens_at: null };
+    return { id, title: id, summary: "", price, category_slug: "x", cover_image_url: null, is_sample: false, host: null, nextSession: s, upcomingSessions: [s] } as unknown as MeetupCardData;
+  };
+  const items = [
+    mk("free-full", 0, "2026-12-09T05:00:00Z", 4),
+    mk("paid-sat", 30000, "2026-12-12T05:00:00Z", 1),
+    mk("cheap-far", 10000, "2026-12-30T05:00:00Z", 0),
+  ];
+  const ids = (f: Parameters<typeof filterMeetups>[1]) => filterMeetups(items, f, now).map((x) => x.id);
+  it("무료·자리·기간 조건", () => {
+    expect(ids({ free: true })).toEqual(["free-full"]);
+    expect(ids({ seats: true })).toEqual(["paid-sat", "cheap-far"]);
+    expect(ids({ when: "week" })).toEqual(["free-full", "paid-sat"]);
+    expect(ids({ when: "weekend" })).toEqual(["paid-sat"]);
+  });
+  it("낮은 가격순과 주소 값 해석", () => {
+    expect(ids({ sort: "price" })).toEqual(["free-full", "cheap-far", "paid-sat"]);
+    expect(parseFilters({ free: "1", when: "bad", sort: "price" })).toMatchObject({ free: true, when: undefined, sort: "price" });
+  });
+});

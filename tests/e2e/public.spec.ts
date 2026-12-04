@@ -427,6 +427,21 @@ test("프로그램 검색: 머리글 돋보기 → 검색창, 제목·크리에�
   await expect(page).toHaveURL(/\/meetups$/);
 });
 
+test("목록 필터: 무료만·자리 남은 것 누르면 주소에 반영되고 검색어와 함께 유지, 조건 지우기", async ({ page }) => {
+  await page.goto("/meetups");
+  await page.getByTestId("filter-free").click();
+  await expect(page).toHaveURL(/free=1/);
+  await expect(page.getByTestId("filter-free")).toHaveAttribute("aria-current", "true");
+  await page.getByTestId("filter-seats").click();
+  await expect(page).toHaveURL(/free=1.*seats=1|seats=1.*free=1/);
+  await page.getByTestId("program-search").getByRole("searchbox").fill("절대없는검색어zz");
+  await page.getByTestId("program-search").getByRole("button", { name: "검색" }).click();
+  await expect(page).toHaveURL(/free=1/);
+  await page.goto("/meetups?when=weekend&free=1&seats=1&sort=price&q=");
+  await page.getByTestId("filter-reset").first().click();
+  await expect(page).toHaveURL(/\/meetups$/);
+});
+
 test("로고 규칙(대표 지시): 머리글의 ROUNDI 글자 O는 시그니처 의자 모양 (일반 글자 O 금지)", async ({ page }) => {
   for (const url of ["/meetups", "/hosts", "/drops"]) {
     await page.goto(url);
