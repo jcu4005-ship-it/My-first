@@ -92,6 +92,21 @@ export function MeetupForm({
         />
       </section>
 
+      <section className={section} aria-labelledby="step-story" data-testid="story-section">
+        <header>
+          <h2 id="step-story" className="font-display text-lg font-bold">
+            내 이야기 (선택)
+          </h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            비워 두면 상세 화면에서 그 칸은 보이지 않아요. ‘보장’, ‘마감 임박’, ‘가장 쉬운’ 같은 약속·재촉 표현은 쓸 수 없어요.
+          </p>
+        </header>
+        <Field name="tasteLine" label="내 취향 한 줄" defaultValue={v.tasteLine} error={e.tasteLine} hint="예: 오래 쓴 만년필의 글씨체를 좋아해요 (80자 이내)" />
+        <TextareaField name="whyOpen" label="이 자리를 여는 이유" rows={3} defaultValue={v.whyOpen} error={e.whyOpen} hint="직함이나 경력 대신, 왜 이 자리를 열고 싶은지 내 말로." />
+        <TextareaField name="notFitFor" label="이런 분께는 맞지 않아요" rows={2} defaultValue={v.notFitFor} error={e.notFitFor} hint="경험 조건만 적어요. 예: 오래 서 있어야 해요 / 소리가 커요 / 손에 물감이 묻어요. 사람의 나이·직업으로 가르지 않아요." />
+        <TextareaField name="firstTimerNote" label="처음 오는 분께" rows={3} defaultValue={v.firstTimerNote} error={e.firstTimerNote} hint="혼자 오는 분이 있는지, 첫 10분에 무엇을 하는지, 준비물. 사실만 적어 주세요." />
+      </section>
+
       <section className={section} aria-labelledby="step-3">
         <header>
           <h2 id="step-3" className="font-display text-lg font-bold">

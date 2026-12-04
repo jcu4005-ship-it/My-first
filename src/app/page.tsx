@@ -201,7 +201,7 @@ export default async function Home() {
                     className="inline-flex h-13 items-center justify-center rounded-xl bg-gold px-7 text-[16px] font-bold text-gold-ink hover:bg-gold/90"
                     data-testid="home-cta"
                   >
-                    {hero.is_sample ? "자세히 보기" : "이 자리에 앉기"}
+                    {hero.is_sample ? "자세히 보기" : "자리 신청"}
                   </Link>
                   {hero.host && (
                     <Link href={hostHref(hero.host)} className="inline-flex h-13 items-center justify-center rounded-xl border border-border px-6 text-[15px] font-semibold hover:border-foreground/50">

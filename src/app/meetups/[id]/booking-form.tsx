@@ -200,7 +200,7 @@ export function BookingForm({
         <Button size="lg" className={INFO_BUTTON} disabled>내가 연 프로그램이에요</Button>
       ) : firstAvailable ? (
         <Button type="submit" size="lg" className="h-14 w-full rounded-xl bg-gold text-[16px] font-bold text-gold-ink hover:bg-gold/90" disabled={pending || !sessionId} data-testid="book-submit">
-          {pending ? "자리 잡는 중…" : `이 자리에 앉기 · ${formatPrice(applied ? applied.total : price * quantity)}`}
+          {pending ? "자리 잡는 중…" : `자리 신청 · ${formatPrice(applied ? applied.total : price * quantity)}`}
         </Button>
       ) : (
         <Button size="lg" className={INFO_BUTTON} disabled>{sessions.some((x) => x.notYetOpen) ? "아직 열리지 않았어요" : "신청 가능한 일정이 없어요"}</Button>

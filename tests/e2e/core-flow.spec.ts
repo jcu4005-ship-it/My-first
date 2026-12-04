@@ -127,6 +127,13 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await host.getByLabel("가격 근거 (유료 프로그램은 필수)").fill("2시간 첨삭 포함, 4명 정원, 첨삭 양식 제공");
   await host.getByLabel("1회 신청 가능 인원").selectOption("2");
   await host.getByLabel("진행 순서 (한 줄에 하나)").fill("14:00 인사\n14:20 문장 나누기");
+  // 내 이야기 칸: 결과 약속 표현은 막고, 쓴 칸만 상세에 보임
+  await host.getByLabel("내 취향 한 줄").fill("고쳐 쓴 문장이 더 좋다고 믿어요");
+  await host.getByLabel("이 자리를 여는 이유").fill("첫 글을 쓰는 분과 같은 책상에 앉아 보고 싶었어요.");
+  await host.getByLabel("처음 오는 분께").fill("친해지는 가장 쉬운 방법이에요");
+  await host.getByRole("button", { name: "저장하고 일정 추가하기" }).click();
+  await expect(host.getByText("결과 약속·재촉 표현은 쓸 수 없어요")).toBeVisible();
+  await host.getByLabel("처음 오는 분께").fill("첫 10분은 자기소개 없이 각자 쓴 문장 한 줄을 읽어요.");
   await host.getByRole("button", { name: "저장하고 일정 추가하기" }).click();
   await expect(host.getByTestId("saved-notice")).toBeVisible();
   await expect(host.getByTestId("manage-title")).toHaveText(title);
@@ -170,6 +177,10 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await p.goto(meetupUrl);
   await expect(p.getByTestId("class-level")).toHaveText("입문");
   await expect(p.getByTestId("learning-outcomes")).toContainText("내 문장을 스스로 퇴고할 수 있어요.");
+  await expect(p.getByTestId("taste-line")).toContainText("고쳐 쓴 문장이 더 좋다고 믿어요");
+  await expect(p.getByTestId("why-open")).toContainText("같은 책상에 앉아");
+  await expect(p.getByTestId("first-timer")).toContainText("첫 10분");
+  await expect(p.getByTestId("not-fit-for")).toHaveCount(0); // 안 쓴 칸은 제목째 숨김
   await expect(p.getByTestId("host-career")).toContainText("출판사 에세이 편집자 10년");
   await p.getByLabel("신청 인원").selectOption("2");
   await p.getByTestId("book-submit").click();

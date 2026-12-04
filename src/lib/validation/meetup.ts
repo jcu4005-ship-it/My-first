@@ -6,6 +6,11 @@ import { OFF_PLATFORM_MESSAGE, hasOffPlatformPayment } from "./off-platform";
 const text = (max: number, label: string) =>
   z.string().trim().max(max, `${label}은(는) ${max}자 이내로 입력해 주세요.`).refine((v) => !hasOffPlatformPayment(v), OFF_PLATFORM_MESSAGE);
 
+/** 참가자 화면에 나가는 이야기 칸: 결과 약속·지어낸 긴급성 표현은 쓸 수 없어요 */
+export const STORY_BANNED = ["보장", "마감 임박", "마감임박", "가장 쉬운", "가장 빠른", "놓치지", "반드시 친해", "100%"] as const;
+export const STORY_BANNED_MESSAGE = "‘보장’, ‘마감 임박’, ‘가장 쉬운’ 같은 결과 약속·재촉 표현은 쓸 수 없어요. 직접 보고 겪은 장면으로 적어 주세요.";
+const story = (max: number, label: string) => text(max, label).refine((v) => !STORY_BANNED.some((w) => v.includes(w)), STORY_BANNED_MESSAGE);
+
 export const MEETUP_TYPES = [
   { value: "class", label: "실습형 (실내)" },
   { value: "outdoor", label: "현장형 (출사·야외 수업)" },
@@ -79,6 +84,10 @@ export const meetupFormSchema = z.object({
   level: z.enum(["all", "beginner", "intermediate", "advanced"], "난이도를 선택해 주세요."),
   learningOutcomes: text(500, "수업 후 할 수 있는 것").min(10, "수업이 끝나면 무엇을 할 수 있게 되는지 10자 이상 적어 주세요."),
   materialsNote: text(300, "재료·도구 안내"),
+  tasteLine: story(80, "취향 한 줄"),
+  whyOpen: story(500, "이 자리를 여는 이유"),
+  notFitFor: story(500, "이런 분께는 맞지 않아요"),
+  firstTimerNote: story(500, "처음 오는 분께"),
   priceRationale: text(500, "가격 근거"),
   summary: z.string().trim().min(10, "한 줄 요약은 10자 이상이에요.").max(120, "한 줄 요약은 120자 이내로 입력해 주세요.").refine((v) => !hasOffPlatformPayment(v), OFF_PLATFORM_MESSAGE),
   description: z.string().trim().min(20, "소개는 20자 이상 입력해 주세요.").max(5000, "소개는 5000자 이내로 입력해 주세요.").refine((v) => !hasOffPlatformPayment(v), OFF_PLATFORM_MESSAGE),

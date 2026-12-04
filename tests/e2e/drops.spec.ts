@@ -72,7 +72,9 @@ test("드롭: 호스트가 열림 시각을 정함 → 열리기 전 신청 불�
   await part.waitForLoadState("networkidle");
   await expect(part.getByTestId("drop-panel")).toBeVisible();
   await expect(part.getByTestId("drop-opens-label")).toContainText("내일 10:00에 열려요");
-  await expect(part.getByTestId("opens-countdown").first()).toBeVisible();
+  // 카운트다운은 숨김. 대신 "알림은 자리 약속이 아니에요" 안내
+  await expect(part.getByTestId("opens-countdown")).toHaveCount(0);
+  await expect(part.getByTestId("drop-panel")).toContainText("알림은 자리 약속이 아니에요");
   await expect(part.getByTestId("session-not-open")).toHaveCount(1);
   await expect(part.getByTestId("book-submit")).toBeVisible();
 

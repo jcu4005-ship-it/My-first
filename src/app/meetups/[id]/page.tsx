@@ -23,7 +23,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { getCurrentMember } from "@/lib/auth/session";
 import { myConfirmedSessionIds } from "@/lib/bookings/queries";
-import { durationLabel, formatDate, formatPrice, formatTime, secondsUntil } from "@/lib/format";
+import { durationLabel, formatDate, formatPrice, formatTime } from "@/lib/format";
 import { getFollowState } from "@/lib/hosting/follows";
 import { getHost, getMeetup, listCategories, listHostActivity, listUpcomingMeetups } from "@/lib/meetups/queries";
 import { isDemoProfile } from "@/lib/hosting/demo";
@@ -38,7 +38,6 @@ import { listMyWaitlist } from "@/lib/bookings/waitlist";
 import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
 import { isNotYetOpen, opensLabel } from "@/lib/meetups/drops";
 import { listMyOpenAlerts } from "@/lib/meetups/open-alerts";
-import { OpensCountdown } from "@/components/meetups/opens-countdown";
 import { OpenAlertButton } from "@/components/meetups/open-alert-button";
 
 export const instant = false;
@@ -123,8 +122,8 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
   const avatar = meetup.host ? creatorPhoto(meetup.host) : null;
   // 신청할 수 없는 프로그램(샘플·베타 유료)은 버튼이 신청되는 것처럼 보이지 않게
   const cannotBook = viewerState === "sample" || viewerState === "beta_paid";
-  const ctaShort = cannotBook ? (viewerState === "sample" ? "예시 프로그램 · 신청 불가" : "지금은 신청 불가 · 일정 보기") : anyOpen ? "이 자리에 앉기" : nextUnopened ? "열리면 알림 받기" : "대기 · 일정 보기";
-  const cta = cannotBook ? ctaShort : anyOpen ? `이 자리에 앉기 · ${formatPrice(meetup.price)}` : nextUnopened ? `${opensLabel(nextUnopened.opens_at as string)}에 열려요` : "원이 가득 찼어요 · 일정 보기";
+  const ctaShort = cannotBook ? (viewerState === "sample" ? "예시 프로그램 · 신청 불가" : "지금은 신청 불가 · 일정 보기") : anyOpen ? "자리 신청" : nextUnopened ? "열리면 알려 드려요" : "대기 신청";
+  const cta = cannotBook ? ctaShort : anyOpen ? `자리 신청 · ${formatPrice(meetup.price)}` : nextUnopened ? "열리면 알려 드려요" : "대기 신청";
   // 소개를 아직 쓰지 않은 호스트(이름·분야만 등록)에게는 "심사 통과" 표시를 붙이지 않음
   const hostVerified = Boolean(meetup.host && (meetup.host.bio || meetup.host.headline) && !isDemoProfile(meetup.host));
   const more = meetup.upcomingSessions.length - 1;
@@ -332,14 +331,15 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                   )}
                   {unopened.length > 0 && !cannotBook && (
                     <div className="mb-5 rounded-[22px] border border-gold/50 bg-card p-5" data-testid="drop-panel">
-                      <p className="text-[13.5px] font-bold text-forest">정해진 시각에 열려요</p>
+                      <p className="text-[13.5px] font-bold text-forest">준비 중인 원</p>
                       <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em]" data-testid="drop-opens-label">
                         {opensLabel(nextUnopened!.opens_at as string)}에 열려요
                       </p>
                       <p className="mt-1 text-[15px] text-muted-foreground">
-                        열리기 전에는 신청할 수 없어요. 열리는 순간 먼저 신청한 분부터 자리가 정해져요. 자리 수는 실제 정원이에요.
+                        열리기 전에는 신청할 수 없어요. 알림은 자리 약속이 아니에요. 열리면 바로 알려 드릴게요.
                       </p>
-                      <OpensCountdown className="mt-4" opensAt={nextUnopened!.opens_at as string} initialSeconds={secondsUntil(nextUnopened!.opens_at as string)} />
+                      {/* 카운트다운은 숨김 처리 (대표 결정 대기) — 다시 켜려면 OpensCountdown을 import하고 아래 주석을 풀어요
+                      <OpensCountdown className="mt-4" opensAt={nextUnopened!.opens_at as string} initialSeconds={secondsUntil(nextUnopened!.opens_at as string)} /> */}
                       {viewerState !== "own" && (
                         <div className="mt-4 flex flex-col gap-2.5">
                           {unopened.slice(0, 3).map((u) => (
@@ -390,6 +390,14 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                 <p className="text-[14px] font-semibold text-muted-foreground">프로그램 소개</p>
                 <h2 className="mt-1 font-display text-[24px] leading-snug font-bold tracking-[-0.02em] break-keep">{meetup.title}</h2>
                 <div className="mt-6">
+                  {meetup.taste_line && (
+                    <p className="mb-6 font-display text-[19px] leading-snug font-bold tracking-[-0.01em] break-keep" data-testid="taste-line">“{meetup.taste_line}”</p>
+                  )}
+                  {meetup.why_open && (
+                    <Block title="이 자리를 여는 이유" testId="why-open">
+                      <p className="text-[16.5px] leading-[1.9] whitespace-pre-line">{meetup.why_open}</p>
+                    </Block>
+                  )}
                   <Block title="이런 시간이에요">
                     {coverIsCreator && meetup.cover_image_url && (
                       <figure className="relative mb-5 aspect-[16/10] overflow-hidden rounded-[14px] bg-linen" data-testid="program-photo">
@@ -401,6 +409,11 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                   {audience.length > 0 && (
                     <Block title="이런 분께 추천해요">
                       <NumberedList items={audience} />
+                    </Block>
+                  )}
+                  {meetup.not_fit_for && (
+                    <Block title="이런 분께는 맞지 않아요" testId="not-fit-for">
+                      <NumberedList items={lines(meetup.not_fit_for)} />
                     </Block>
                   )}
                   {(outcomes.length > 0 || meetup.materials_note) && (
@@ -424,6 +437,11 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                           </li>
                         ))}
                       </ol>
+                    </Block>
+                  )}
+                  {meetup.first_timer_note && (
+                    <Block title="처음 오는 분께" testId="first-timer">
+                      <p className="text-[16.5px] leading-[1.9] whitespace-pre-line">{meetup.first_timer_note}</p>
                     </Block>
                   )}
                 </div>

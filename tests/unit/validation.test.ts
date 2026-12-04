@@ -83,3 +83,15 @@ describe("로그인 후 이동 주소 검증 (열린 리디렉트 방지)", () =
     expect(safeNextPath(input)).toBe(expected);
   });
 });
+
+import { STORY_BANNED, meetupFormSchema as _schema } from "@/lib/validation/meetup";
+
+describe("이야기 칸 금지 표현", () => {
+  it("보장·마감 임박 같은 표현을 막는다", () => {
+    expect(STORY_BANNED).toContain("마감 임박");
+    const base = { title: "글쓰기 첫걸음 모임", categorySlug: "writing", meetupType: "class", level: "all", learningOutcomes: "에세이 한 편을 쓸 수 있어요", materialsNote: "", priceRationale: "", summary: "에세이 한 편을 같이 써요 좋아요", description: "좋은 에세이의 구조를 배우고 한 편을 씁니다 같이", price: "0", maxQuantity: "1", targetAudience: "", requirements: "", whatToBring: "", agenda: "", refundPolicyText: "", tasteLine: "", whyOpen: "", notFitFor: "", firstTimerNote: "" };
+    expect(_schema.safeParse(base).success).toBe(true);
+    expect(_schema.safeParse({ ...base, firstTimerNote: "마감 임박이라 서두르세요" }).success).toBe(false);
+    expect(_schema.safeParse({ ...base, tasteLine: "친해지는 가장 쉬운 방법" }).success).toBe(false);
+  });
+});

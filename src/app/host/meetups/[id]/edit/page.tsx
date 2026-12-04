@@ -46,6 +46,10 @@ export default async function EditMeetupPage({ params }: PageProps<"/host/meetup
               level: meetup.level,
               learningOutcomes: meetup.learning_outcomes,
               materialsNote: meetup.materials_note,
+              tasteLine: meetup.taste_line,
+              whyOpen: meetup.why_open,
+              notFitFor: meetup.not_fit_for,
+              firstTimerNote: meetup.first_timer_note,
               priceRationale: meetup.price_rationale,
               coverPath: meetup.cover_path ?? "",
             }}

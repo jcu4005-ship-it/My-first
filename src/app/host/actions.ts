@@ -30,7 +30,7 @@ export async function saveMeetupAction(_prev: FormState, formData: FormData): Pr
   if (!member.roles.includes("host")) return NOT_HOST;
 
   const keys = ["title", "categorySlug", "meetupType", "summary", "description", "price", "maxQuantity",
-    "targetAudience", "requirements", "whatToBring", "agenda", "refundPolicyText", "level", "learningOutcomes", "materialsNote", "priceRationale", "coverPath"];
+    "targetAudience", "requirements", "whatToBring", "agenda", "refundPolicyText", "level", "learningOutcomes", "materialsNote", "tasteLine", "whyOpen", "notFitFor", "firstTimerNote", "priceRationale", "coverPath"];
   const values = Object.fromEntries(keys.map((k) => [k, formValue(formData, k)]));
   const parsed = meetupFormSchema.safeParse(values);
   if (!parsed.success) {
@@ -53,6 +53,10 @@ export async function saveMeetupAction(_prev: FormState, formData: FormData): Pr
     level: v.level,
     learning_outcomes: v.learningOutcomes,
     materials_note: v.materialsNote,
+    taste_line: v.tasteLine,
+    why_open: v.whyOpen,
+    not_fit_for: v.notFitFor,
+    first_timer_note: v.firstTimerNote,
     price_rationale: v.priceRationale,
     // 본인 폴더 사진만 (DB도 한 번 더 확인)
     cover_path: values.coverPath && values.coverPath.startsWith(`${member.id}/`) ? values.coverPath : null,
@@ -416,6 +420,10 @@ export async function duplicateMeetupAction(_prev: FormState, formData: FormData
       level: src.level,
       learning_outcomes: src.learning_outcomes,
       materials_note: src.materials_note,
+      taste_line: src.taste_line,
+      why_open: src.why_open,
+      not_fit_for: src.not_fit_for,
+      first_timer_note: src.first_timer_note,
       price_rationale: src.price_rationale,
     })
     .select("id")
