@@ -36,7 +36,7 @@ import { BookingForm } from "./booking-form";
 import { WaitlistPanel } from "./waitlist-panel";
 import { listMyWaitlist } from "@/lib/bookings/waitlist";
 import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
-import { isNotYetOpen, opensLabel } from "@/lib/meetups/drops";
+import { isNotYetOpen, kstDaysFromToday, opensLabel } from "@/lib/meetups/drops";
 import { listMyOpenAlerts } from "@/lib/meetups/open-alerts";
 import { OpenAlertButton } from "@/components/meetups/open-alert-button";
 
@@ -173,6 +173,11 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                 className={coverIsCreator ? "object-[50%_18%]" : undefined}
                 fallback={<BlueCover seed={meetup.id} initial={meetup.host?.display_name.slice(0, 1) ?? meetup.title.slice(0, 1)} />}
               />
+              {next && (
+                <span className="absolute top-3 left-3 bg-white px-2.5 py-1 font-num text-[13px] font-semibold text-[#193B63]" data-testid="detail-dday">
+                  {kstDaysFromToday(next.starts_at) <= 0 ? "D-DAY" : `D-${kstDaysFromToday(next.starts_at)}`}
+                </span>
+              )}
               <SaveButton
                 item={{ id: meetup.id, title: meetup.title, meta: next ? `${formatDate(next.starts_at)} · ${next.area}` : "" }}
                 tone="dark"

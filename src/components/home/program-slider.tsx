@@ -20,6 +20,8 @@ export type ProgramSlide = {
   seats: string;
   closed: boolean;
   sample: boolean;
+  /** "D-3" · "D-DAY" (실제 일정 기준) */
+  dday: string;
 };
 
 const INTERVAL_MS = 2000;
@@ -63,10 +65,11 @@ export function ProgramSlider({ slides }: { slides: ProgramSlide[] }) {
       onBlur={() => setPaused(false)}
     >
       <div className="grid md:grid-cols-[1.05fr_1fr]">
-        {/* 크리에이터 사진 (맨 위) */}
+        {/* 크리에이터 사진 (맨 위) — 휴대폰에서는 사진이 화면 대부분을 채우고 그 위에 프로그램 정보 */}
+        <div className="relative">
         <Link
           href={cur.hostHref}
-          className="group relative block aspect-[4/3.2] overflow-hidden bg-muted md:aspect-auto md:min-h-[420px]"
+          className="group relative block aspect-[4/5] overflow-hidden bg-muted md:aspect-auto md:min-h-[420px]"
           data-testid="cover-story"
           aria-label={`${cur.name} — ${cur.role}`}
         >
@@ -85,15 +88,31 @@ export function ProgramSlider({ slides }: { slides: ProgramSlide[] }) {
               )}
             />
           ))}
-          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#252b33]/75 to-transparent px-5 pt-14 pb-4 text-white sm:px-6" aria-hidden>
-            <span className="cap cap-kr block text-[11.5px] opacity-85">with</span>
-            <span className="font-display mt-0.5 block text-[28px] leading-tight">{cur.name}</span>
+          <span className="absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-[#252b33]/75 to-transparent px-6 pt-14 pb-4 text-white md:block" aria-hidden>
+            <span className="font-display block text-[28px] leading-tight">{cur.name}</span>
             <span className="block text-[13.5px] opacity-90">{cur.role}</span>
           </span>
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0d1c33]/92 via-[#0d1c33]/35 to-transparent md:hidden" />
         </Link>
+        {/* 휴대폰 전용: 사진 위 정보 */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-6 text-white md:hidden">
+          <div className="flex items-center gap-2 text-[13px]">
+            <span className="bg-white px-2 py-0.5 font-num font-semibold text-[#193B63]">{cur.dday}</span>
+            <span className="opacity-90">{cur.name} · {cur.role}</span>
+            {cur.sample && <span className="opacity-80">· 샘플</span>}
+          </div>
+          <p className="font-display mt-2 text-[30px] leading-[1.2] font-bold break-keep">{cur.title}</p>
+          <p className="mt-2 text-[14px] opacity-90">{cur.when} · {cur.place}</p>
+          <p className="mt-1 text-[14px]"><b className="font-num">{cur.price}</b><span className="ml-2 opacity-90">{cur.seats}</span></p>
+          <Link href={cur.href} className="pointer-events-auto mt-4 inline-flex h-12 items-center gap-2 bg-white px-6 text-[15px] font-bold text-[#193B63]">
+            {cur.sample ? "자세히 보기" : "자리 보기"}
+            <ArrowRight aria-hidden className="size-4" strokeWidth={1.8} />
+          </Link>
+        </div>
+        </div>
 
         {/* 프로그램: 제목·날짜·장소·참가비·남은 자리 (사진 아래) */}
-        <div key={at} className="fade-in flex flex-col justify-between bg-soft px-5 py-5 sm:px-9 sm:py-10">
+        <div key={at} className="fade-in hidden flex-col justify-between bg-soft px-5 py-5 sm:px-9 sm:py-10 md:flex">
           <p className="cap cap-kr text-[12px] text-brand">
             Program {String(at + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
             {cur.sample && <span className="ml-2 text-muted-foreground">· 샘플</span>}
@@ -122,7 +141,7 @@ export function ProgramSlider({ slides }: { slides: ProgramSlide[] }) {
       </div>
 
       {slides.length > 1 && (
-        <div className="mt-4 flex gap-1.5 px-5 sm:px-0" data-testid="home-slider-dots">
+        <div className="absolute inset-x-5 top-4 flex gap-1.5 md:static md:mt-4 md:px-0" data-testid="home-slider-dots">
           {slides.map((s, n) => (
             <button
               key={s.href}
@@ -130,7 +149,7 @@ export function ProgramSlider({ slides }: { slides: ProgramSlide[] }) {
               onClick={() => setI(n)}
               aria-label={`${s.title} 프로그램 보기`}
               aria-current={n === at}
-              className={cn("h-[3px] transition-all", n === at ? "w-8 bg-foreground" : "w-4 bg-border hover:bg-muted-foreground")}
+              className={cn("h-[3px] transition-all", n === at ? "w-8 bg-white md:bg-foreground" : "w-4 bg-white/50 hover:bg-white/80 md:bg-border md:hover:bg-muted-foreground")}
             />
           ))}
         </div>

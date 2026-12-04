@@ -3,6 +3,7 @@ import { seatLine } from "@/components/meetups/circle-card";
 import { pillarInfo } from "@/config/pillars";
 import { formatPrice, ticketDate } from "@/lib/format";
 import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
+import { kstDaysFromToday } from "@/lib/meetups/drops";
 import type { HostDetail, MeetupCardData } from "@/lib/meetups/queries";
 
 /*
@@ -34,6 +35,7 @@ export function HomeStage({ meetups, people }: { meetups: MeetupCardData[]; peop
         seats: line.text,
         closed: line.closed,
         sample: m.is_sample,
+        dday: kstDaysFromToday(s.starts_at) <= 0 ? "D-DAY" : `D-${kstDaysFromToday(s.starts_at)}`,
       },
     ];
   });

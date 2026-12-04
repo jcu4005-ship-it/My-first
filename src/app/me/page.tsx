@@ -13,6 +13,7 @@ import { formatPrice, formatShortDateTime, formatTime, isFuture, ticketDate } fr
 import { APPLICATION_STATUS_LABEL, getMyApplication } from "@/lib/hosting/applications";
 import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
 import { listMyFollowedHosts } from "@/lib/hosting/follows";
+import { kstDaysFromToday } from "@/lib/meetups/drops";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { PrivateForm, ProfileForm } from "./forms";
@@ -96,7 +97,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
 
       {/* 2. 다가오는 예약 */}
       <section data-testid="me-upcoming">
-        <Heading href="/me/bookings" linkLabel="전체 보기">다가오는 예약</Heading>
+        <Heading href="/me/bookings" linkLabel="전체 보기">다음 일정</Heading>
         {upcoming.length === 0 ? (
           <div className="rounded-[18px] border-[1.5px] border-dashed border-border bg-card/60 px-5 py-6 text-center text-sm text-muted-foreground">
             아직 예약한 프로그램이 없어요.
@@ -106,9 +107,28 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           </div>
         ) : (
           <ul className="flex flex-col gap-2.5">
-            {upcoming.slice(0, 2).map((b) => {
+            {upcoming.slice(0, 2).map((b, idx) => {
               const d = ticketDate(b.starts_at);
               const confirmed = b.status === "confirmed";
+              if (idx === 0) {
+                const n = kstDaysFromToday(b.starts_at);
+                return (
+                  <li key={b.booking_id}>
+                    <Link href={confirmed ? "/me/bookings" : `/checkout/${b.booking_id}`} className="block bg-[#193B63] p-5 text-white" data-testid="me-next">
+                      <span className="flex items-center gap-2 text-[13px]">
+                        <span className="bg-white px-2 py-0.5 font-num font-semibold text-[#193B63]">{n <= 0 ? "D-DAY" : `D-${n}`}</span>
+                        <span className="opacity-90">{confirmed ? "참가 확정" : "결제 대기"}</span>
+                      </span>
+                      <span className="font-display mt-3 block text-[24px] leading-snug font-bold break-keep">{b.title}</span>
+                      <span className="mt-2 block text-[14.5px] opacity-95">{d.md} ({d.wd}) {d.time} · {b.area}</span>
+                      {!confirmed && (
+                        <span className="mt-1 block text-[13.5px] opacity-90">{formatPrice(b.total_price)}{b.hold_expires_at ? ` · ${formatTime(b.hold_expires_at)}까지 결제` : ""}</span>
+                      )}
+                      {confirmed && b.address_detail && <span className="mt-3 block border-t border-white/25 pt-3 text-[13.5px]">상세 주소 · {b.address_detail}</span>}
+                    </Link>
+                  </li>
+                );
+              }
               return (
                 <li key={b.booking_id}>
                   <Link href={confirmed ? "/me/bookings" : `/checkout/${b.booking_id}`} className="ticket grid grid-cols-[78px_1fr] overflow-hidden">
