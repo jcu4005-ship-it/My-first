@@ -12,7 +12,7 @@ export type AppSettings = {
   commission_free_months: number;
 };
 
-const SAFE_DEFAULT: AppSettings = { invite_only: true, paid_bookings_enabled: false, commission_rate_bp: 2000, commission_free_months: 6 };
+const SAFE_DEFAULT: AppSettings = { invite_only: true, paid_bookings_enabled: false, commission_rate_bp: 2000, commission_free_months: 0 };
 
 /** 2000 → "20%" */
 export function percentLabel(bp: number): string {

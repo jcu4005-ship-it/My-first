@@ -39,7 +39,6 @@ export default async function HostSettlementsPage() {
   const live = rows.filter((r) => r.status !== "cancelled");
   const sum = (k: "gross_amount" | "commission_amount" | "net_amount", st?: Row["status"]) =>
     live.filter((r) => !st || r.status === st).reduce((n, r) => n + r[k], 0);
-  const freeNow = com ? new Date(com.free_until) > new Date() : false;
 
   return (
     <>
@@ -54,11 +53,7 @@ export default async function HostSettlementsPage() {
           {com && (
             <p className="mt-2">
               지금 내 수수료율 <b className="text-ember" data-testid="my-rate">{percentLabel(com.rate_bp)}</b>
-              {freeNow ? (
-                <> · 승인 후 수수료 0% 기간 (<b>{formatYmd(com.free_until)}</b>까지, 이후 {percentLabel(com.standard_rate_bp)})</>
-              ) : (
-                <> · 기본 수수료율</>
-              )}
+              <> · 기본 수수료율</>
             </p>
           )}
           <p className="mt-2 text-muted-foreground">
