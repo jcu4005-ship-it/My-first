@@ -6,7 +6,7 @@ import { CategoryChips } from "@/components/meetups/category-chips";
 import { CircleGrid } from "@/components/meetups/circle-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { PILLARS, isPillar, pillarInfo } from "@/config/pillars";
+import { isPillar, pillarInfo } from "@/config/pillars";
 import { listCategories, listUpcomingMeetups } from "@/lib/meetups/queries";
 import { filterMeetups, normalizeQuery, parseFilters, searchMeetups } from "@/lib/meetups/search";
 import { getHostReviewSummaries } from "@/lib/reviews/queries";
@@ -54,9 +54,6 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
           <h1 className="text-[34px] leading-tight font-display font-bold tracking-[-0.02em] break-keep sm:text-[52px]">
             {active ? active.name : info ? info.ko : "지금 열린 원"}
           </h1>
-          <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
-            {active ? active.description : info ? info.description : "한 사람을 중심으로 사람들이 둘러앉는 자리. 가까운 날짜 순으로 보여 드려요."}
-          </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
             <form action="/meetups" method="get" role="search" className="flex w-full gap-2 sm:max-w-md" data-testid="program-search">
               {active ? <input type="hidden" name="category" value={active.slug} /> : pillar && <input type="hidden" name="pillar" value={pillar} />}
@@ -76,20 +73,7 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
               />
               <button type="submit" className="h-12 shrink-0 rounded-2xl bg-foreground px-5 text-sm font-bold text-background hover:bg-foreground/90">검색</button>
             </form>
-            <nav aria-label="대분류" className="relative flex max-w-full gap-1.5 overflow-x-auto no-scrollbar">
-              {[{ slug: undefined, label: "All", ko: "전체" }, ...PILLARS].map((p) => (
-                <Link
-                  key={p.label}
-                  href={p.slug ? `/meetups?pillar=${p.slug}` : "/meetups"}
-                  aria-current={pillar === p.slug ? "page" : undefined}
-                  data-testid="pillar-tab"
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm whitespace-nowrap transition-colors ${pillar === p.slug ? "border-foreground bg-foreground font-bold text-background" : "border-border bg-card text-foreground/80 hover:border-foreground/40"}`}
-                >
-                  {p.ko}
-                  <span className="sr-only"> ({p.label})</span>
-                </Link>
-              ))}
-            </nav>
+
           </div>
         </section>
         <div className="sticky top-16 z-20 mt-3 border-b border-border/70 bg-background/95 backdrop-blur">

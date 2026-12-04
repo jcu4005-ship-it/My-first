@@ -195,8 +195,7 @@ test("첫 호스트(이름·분야만): 목록과 상세에 '소개 준비 중'(
 
 test("프로그램 목록: 3대 분류 탭과 세부 분야", async ({ page }) => {
   test.skip(!samples, "샘플 데이터 없음");
-  await page.goto("/meetups");
-  await page.getByTestId("pillar-tab").filter({ hasText: "Knowledge" }).click();
+  await page.goto("/meetups?pillar=knowledge"); // 대분류 탭은 화면에서 뺐고 주소로만 남김
   await expect(page).toHaveURL(/pillar=knowledge/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("지식·관점");
   await expect(page.getByTestId("meetup-card").filter({ hasText: "철학자의 질문" })).toHaveCount(1);

@@ -10,7 +10,6 @@ import { CircleGrid, hostVerified, seatLine } from "@/components/meetups/circle-
 import { collectDrops, DropList } from "@/components/meetups/drop-list";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeStage } from "@/components/home/home-stage";
-import { PillarCards } from "@/components/home/pillar-cards";
 import { SiteHeader } from "@/components/site-header";
 import { HomeProofs, VerifiedChip } from "@/components/trust/proofs";
 import { getCurrentMember } from "@/lib/auth/session";
@@ -20,7 +19,7 @@ import { listMyFollowedHosts } from "@/lib/hosting/follows";
 import { isNotYetOpen } from "@/lib/meetups/drops";
 import { listMyOpenAlerts } from "@/lib/meetups/open-alerts";
 import { getHost, listCategories, listFeaturedHosts, listUpcomingMeetups, type MeetupCardData } from "@/lib/meetups/queries";
-import { REFUND_RULES, refundNowLine } from "@/lib/payments/refund-policy";
+import { refundNowLine } from "@/lib/payments/refund-policy";
 import { getHostReviewSummaries } from "@/lib/reviews/queries";
 
 /*
@@ -116,7 +115,6 @@ export default async function Home() {
               <ArrowRight aria-hidden className="size-5" strokeWidth={1.4} />
             </button>
           </form>
-          <div className="mt-5"><PillarCards people={people} /></div>
         </section>
 
         {/* 1-1. 이번 주 열리는 자리: 큰 사진 갤러리 */}
@@ -241,37 +239,13 @@ export default async function Home() {
           <HomeProofs startsAt={hero?.nextSession.starts_at ?? null} />
         </section>
 
-        {/* 5. 운영 방식 (흰색 패널) */}
-        <section className="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6" data-testid="home-how">
-          <div>
-            <Head en="How it works" title="라운디는 이렇게 운영해요" />
-            <div className="mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
-              <div>
-                <b className="text-[17px]">1. 사람과 먼저 대화해요</b>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">운영팀이 질문으로 그 사람만의 강점과 이야기를 찾고, 함께 기획한 크리에이터만 원을 열 수 있어요.</p>
-              </div>
-              <div>
-                <b className="text-[17px]">2. 공개 전에 검수해요</b>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">모든 프로그램은 내용·가격·장소를 검수한 뒤 공개해요. 외부 결제 유도는 막아요.</p>
-              </div>
-              <div>
-                <b className="text-[17px]">3. 같은 환불 기준</b>
-                <ul className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
-                  {REFUND_RULES.map((r) => (
-                    <li key={r.when}>
-                      {r.when} · <b className="text-foreground">{r.percent === 0 ? "환불 없음" : `${r.percent}%`}</b>
-                    </li>
-                  ))}
-                  <li>크리에이터 사정으로 취소 · <b className="text-foreground">전액</b></li>
-                </ul>
-              </div>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-[15px] font-semibold">
-              <Link href="/about" className="underline-offset-4 hover:underline" data-testid="home-about">라운디 이야기</Link>
-              <Link href="/refund" className="underline-offset-4 hover:underline">취소·환불 정책</Link>
-              <Link href="/help" className="underline-offset-4 hover:underline">고객센터</Link>
-              <Link href="/become-a-host" className="underline-offset-4 hover:underline">크리에이터 지원</Link>
-            </div>
+        {/* 5. 바로가기 (설명 글은 두지 않음 — 소개는 SNS에서) */}
+        <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-how">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-[15px] font-semibold">
+            <Link href="/about" className="underline-offset-4 hover:underline" data-testid="home-about">라운디 이야기</Link>
+            <Link href="/refund" className="underline-offset-4 hover:underline">취소·환불 정책</Link>
+            <Link href="/help" className="underline-offset-4 hover:underline">고객센터</Link>
+            <Link href="/become-a-host" className="underline-offset-4 hover:underline">크리에이터 지원</Link>
           </div>
         </section>
 
