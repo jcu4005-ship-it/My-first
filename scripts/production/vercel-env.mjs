@@ -2,9 +2,9 @@
 /**
  * 운영 Vercel(Production) 환경에 운영 Supabase 키를 연결합니다.
  *  - 기본은 미리보기(APPLY!=yes): 무엇을 넣을지·이미 있는지만 출력하고 아무것도 바꾸지 않습니다.
- *  - APPLY=yes: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY 를 Production 에만 설정
+ *  - APPLY=yes: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY / NEXT_PUBLIC_APP_ENV(=production) 를 Production 에만 설정
  *  - REDEPLOY=yes: main 을 Production 으로 다시 배포하고 READY 까지 기다림 (배포 후 /api/health 확인은 워크플로가 함)
- * 키 값은 어디에도 출력하지 않습니다. 기존 SITE_MODE(coming_soon)·APP_ENV 등 다른 운영 값은 건드리지 않습니다.
+ * 키 값은 어디에도 출력하지 않습니다. 기존 SITE_MODE(coming_soon) 등 다른 운영 값은 건드리지 않습니다.
  */
 import { api, need, sleep } from "../staging/lib.mjs";
 
@@ -48,10 +48,12 @@ const desired = [
   { key: "NEXT_PUBLIC_SUPABASE_URL", value: `https://${ref}.supabase.co`, type: "plain" },
   { key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", value: publishable, type: "plain" },
   { key: "SUPABASE_SECRET_KEY", value: secret, type: "sensitive" },
+  // 운영 모드 표시 (비밀 아님). 없으면 사이트가 local 로 동작함
+  { key: "NEXT_PUBLIC_APP_ENV", value: "production", type: "plain" },
 ];
 const list = async () => (await api(`${V}/v10/projects/${project}/env?${q}`, { token: vToken }))?.envs ?? [];
 let envs = await list();
-const protectedKeys = ["NEXT_PUBLIC_APP_ENV", "NEXT_PUBLIC_SITE_URL", "SITE_MODE", "ALLOW_PRODUCTION_DEPLOY"];
+const protectedKeys = ["NEXT_PUBLIC_SITE_URL", "SITE_MODE", "ALLOW_PRODUCTION_DEPLOY"];
 console.log("\n[현재 Production 환경변수 — 이름과 범위만]");
 for (const e of envs.filter((x) => (x.target ?? []).includes("production"))) {
   console.log(`  ${e.key}  (${(e.target ?? []).join(",")}${e.type === "sensitive" ? ", Sensitive" : ""})`);
@@ -93,7 +95,7 @@ if (!apply) {
       process.exit(1);
     }
   }
-  console.log("\n확인 완료: 세 값이 Production 에만 설정됨");
+  console.log("\n확인 완료: 모든 값이 Production 에만 설정됨");
 }
 
 // 3) (선택) 운영 재배포
