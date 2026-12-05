@@ -4,7 +4,7 @@ name: Production Vercel connect
 # 기본은 미리보기(변경 없음). 실제 변경은 apply=yes, 재배포는 redeploy=yes 로 각각 다시 실행하고 매번 승인.
 # 안전장치: 수동 실행 + "production" 입력 + main 에서만 + Environment "production" 승인 +
 #           프로젝트 이름 roundi-prod 확인 + 스테이징 ref 와 같으면 중단 + Production 범위에만 설정.
-# 사이트 모드(SITE_MODE=coming_soon)·사이트 주소·운영 배포 승인값은 건드리지 않습니다.
+# 사이트 모드(SITE_MODE=coming_soon)는 open_site=yes 일 때만 삭제합니다. 사이트 주소·운영 배포 승인값은 건드리지 않습니다.
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +13,10 @@ on:
         required: true
       apply:
         description: 'Vercel Production 환경변수 실제 변경 (정확히 yes 일 때만, 기본 no = 미리보기)'
+        required: false
+        default: 'no'
+      open_site:
+        description: '본 사이트 열기: SITE_MODE(coming_soon) 삭제 (정확히 yes 일 때만, apply=yes 와 함께 실제 삭제, 재배포해야 반영)'
         required: false
         default: 'no'
       redeploy:
@@ -73,6 +77,7 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           APPLY: ${{ github.event.inputs.apply == 'yes' && 'yes' || 'no' }}
           REDEPLOY: ${{ github.event.inputs.redeploy == 'yes' && 'yes' || 'no' }}
+          OPEN_SITE: ${{ github.event.inputs.open_site == 'yes' && 'yes' || 'no' }}
         run: node scripts/production/vercel-env.mjs
       - name: "3. 운영 상태 확인 (재배포한 경우: /api/health)"
         if: github.event.inputs.redeploy == 'yes'
@@ -89,3 +94,9 @@ jobs:
             if (h.database !== "ok") p.push(`database=${h.database}`);
             if (p.length) { console.error("::error::" + p.join(", ")); process.exit(1); }
             console.log("확인 완료: 운영 · 결제 잠김 · Supabase 연결 · DB 응답 정상");' "$body"
+      - name: "4. 본 사이트가 열렸는지 확인 (open_site=yes + 재배포한 경우: 첫 화면에 '곧 문을 엽니다'가 없어야 함)"
+        if: github.event.inputs.open_site == 'yes' && github.event.inputs.redeploy == 'yes'
+        run: |
+          html=$(curl -sS --fail -L https://roundi.kr/)
+          if echo "$html" | grep -q "라운디가 곧 문을 엽니다"; then echo "::error::아직 '곧 문을 엽니다' 화면입니다"; exit 1; fi
+          echo "확인 완료: 본 사이트 첫 화면이 열려 있습니다"
