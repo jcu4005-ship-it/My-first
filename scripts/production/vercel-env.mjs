@@ -4,6 +4,7 @@
  *  - 기본은 미리보기(APPLY!=yes): 무엇을 넣을지·이미 있는지만 출력하고 아무것도 바꾸지 않습니다.
  *  - APPLY=yes: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY / NEXT_PUBLIC_APP_ENV(=production) 를 Production 에만 설정
  *  - REDEPLOY=yes: main 을 Production 으로 다시 배포하고 READY 까지 기다림 (배포 후 /api/health 확인은 워크플로가 함)
+ *  - OPEN_SITE=yes: Production 의 SITE_MODE(coming_soon)를 지워 본 사이트를 엽니다 (미리보기에서는 "→ 삭제"만 표시, APPLY=yes 일 때 실제 삭제). 재배포해야 화면에 반영됩니다.
  * 키 값은 어디에도 출력하지 않습니다. 기존 SITE_MODE(coming_soon) 등 다른 운영 값은 건드리지 않습니다.
  */
 import { api, need, sleep } from "../staging/lib.mjs";
@@ -15,6 +16,7 @@ const project = need("VERCEL_PROJECT");
 const team = need("VERCEL_TEAM_SLUG");
 const apply = process.env.APPLY === "yes";
 const redeploy = process.env.REDEPLOY === "yes";
+const openSite = process.env.OPEN_SITE === "yes";
 const q = `slug=${encodeURIComponent(team)}`;
 const V = "https://api.vercel.com";
 const SB = `https://api.supabase.com/v1/projects/${ref}`;
@@ -58,11 +60,21 @@ console.log("\n[현재 Production 환경변수 — 이름과 범위만]");
 for (const e of envs.filter((x) => (x.target ?? []).includes("production"))) {
   console.log(`  ${e.key}  (${(e.target ?? []).join(",")}${e.type === "sensitive" ? ", Sensitive" : ""})`);
 }
-for (const k of protectedKeys) {
+for (const k of protectedKeys.filter((k) => !(openSite && k === "SITE_MODE"))) {
   if (!envs.some((e) => e.key === k && (e.target ?? []).includes("production"))) console.log(`::warning::${k} 가 Production 에 없습니다`);
 }
 
 let blocked = false;
+const siteModeEnvs = envs.filter((e) => e.key === "SITE_MODE" && (e.target ?? []).includes("production"));
+if (openSite) {
+  console.log("\n[사이트 열기: SITE_MODE 삭제]");
+  const mixed = siteModeEnvs.filter((e) => (e.target ?? []).length !== 1);
+  if (mixed.length) {
+    console.error(`::error::SITE_MODE 가 Production 외 범위와 함께 묶여 있습니다 (${mixed.map((e) => e.target.join(",")).join(" / ")}). 자동으로 고치지 않고 중단합니다.`);
+    blocked = true;
+  } else if (siteModeEnvs.length === 0) console.log("SITE_MODE 가 이미 없습니다 (본 사이트 상태)");
+  else console.log(`→ 삭제  SITE_MODE  (Production만, ${siteModeEnvs.length}개)`);
+}
 console.log("\n[이번에 넣을 값]");
 for (const d of desired) {
   const mine = envs.filter((e) => e.key === d.key && (e.target ?? []).includes("production"));
@@ -87,7 +99,17 @@ if (!apply) {
     });
     console.log(`설정 완료: ${d.key} (Production)`);
   }
+  if (openSite) {
+    for (const e of siteModeEnvs) {
+      await api(`${V}/v9/projects/${project}/env/${e.id}?${q}`, { token: vToken, method: "DELETE" });
+      console.log("삭제 완료: SITE_MODE (Production)");
+    }
+  }
   envs = await list();
+  if (openSite && envs.some((e) => e.key === "SITE_MODE" && (e.target ?? []).includes("production"))) {
+    console.error("::error::SITE_MODE 가 아직 Production 에 남아 있습니다");
+    process.exit(1);
+  }
   for (const d of desired) {
     const ok = envs.some((e) => e.key === d.key && (e.target ?? []).length === 1 && e.target[0] === "production");
     if (!ok) {
