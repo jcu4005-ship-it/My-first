@@ -1,0 +1,91 @@
+name: Production Vercel connect
+
+# 운영 Vercel(Production)에 운영 Supabase 키를 연결하고 필요하면 운영 재배포합니다.
+# 기본은 미리보기(변경 없음). 실제 변경은 apply=yes, 재배포는 redeploy=yes 로 각각 다시 실행하고 매번 승인.
+# 안전장치: 수동 실행 + "production" 입력 + main 에서만 + Environment "production" 승인 +
+#           프로젝트 이름 roundi-prod 확인 + 스테이징 ref 와 같으면 중단 + Production 범위에만 설정.
+# 사이트 모드(SITE_MODE=coming_soon)·사이트 주소·운영 배포 승인값은 건드리지 않습니다.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '실행하려면 production 을 입력하세요'
+        required: true
+      apply:
+        description: 'Vercel Production 환경변수 실제 변경 (정확히 yes 일 때만, 기본 no = 미리보기)'
+        required: false
+        default: 'no'
+      redeploy:
+        description: '운영 재배포 (정확히 yes 일 때만, 기본 no)'
+        required: false
+        default: 'no'
+
+concurrency:
+  group: production-vercel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  production-vercel:
+    if: github.event.inputs.confirm == 'production'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      STAGING_PROJECT_REF: ${{ vars.STAGING_PROJECT_REF || 'jgfjsvwlhfqommszeiqk' }}
+      EXPECTED_PROJECT_NAME: roundi-prod
+      VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT || 'my-first' }}
+      VERCEL_TEAM_SLUG: ${{ vars.VERCEL_TEAM_SLUG || 'jcu4005-7409' }}
+      DEPLOY_BRANCH: ${{ github.ref_name }}
+    steps:
+      - name: 안전 확인 (브랜치·식별자·비밀값 존재 — 값은 출력하지 않음)
+        env:
+          HAS_SB_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+          HAS_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+        run: |
+          if [ "$DEPLOY_BRANCH" != "main" ]; then echo "::error::운영은 main 브랜치에서만 실행합니다"; exit 1; fi
+          if [ -z "$PROJECT_REF" ]; then echo "::error::PRODUCTION_PROJECT_REF 변수가 없습니다"; exit 1; fi
+          if [ "$HAS_SB_TOKEN" != "true" ]; then echo "::error::SUPABASE_ACCESS_TOKEN 비밀값이 production 환경에 없습니다"; exit 1; fi
+          if [ "$HAS_VERCEL_TOKEN" != "true" ]; then echo "::error::VERCEL_TOKEN 비밀값이 production 환경에 없습니다"; exit 1; fi
+          if [ "$PROJECT_REF" = "$STAGING_PROJECT_REF" ]; then echo "::error::대상이 스테이징 프로젝트입니다. 중단합니다."; exit 1; fi
+          echo "확인 완료: main 브랜치 · 운영 ref 설정됨 · 비밀값 존재"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: "1. 운영 Supabase 프로젝트 이름 확인 (roundi-prod 가 아니면 중단)"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          code=$(curl -sS -o project.json -w '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF")
+          if [ "$code" != "200" ]; then echo "::error::운영 프로젝트 조회 실패 (HTTP $code)"; exit 1; fi
+          node -e '
+            const p = JSON.parse(require("fs").readFileSync("project.json", "utf8"));
+            if (p.name !== process.env.EXPECTED_PROJECT_NAME || p.ref !== process.env.PROJECT_REF) { console.error("::error::프로젝트 이름 또는 ref가 다릅니다. 중단합니다."); process.exit(1); }
+            console.log(`확인 완료: 프로젝트 이름 ${p.name}`);'
+          rm -f project.json
+      - name: "2. Vercel Production 환경변수 미리보기 / 변경 / 재배포"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APPLY: ${{ github.event.inputs.apply == 'yes' && 'yes' || 'no' }}
+          REDEPLOY: ${{ github.event.inputs.redeploy == 'yes' && 'yes' || 'no' }}
+        run: node scripts/production/vercel-env.mjs
+      - name: "3. 운영 상태 확인 (재배포한 경우: /api/health)"
+        if: github.event.inputs.redeploy == 'yes'
+        run: |
+          sleep 15
+          body=$(curl -sS --fail https://roundi.kr/api/health)
+          echo "$body"
+          node -e '
+            const h = JSON.parse(process.argv[1]); const p = [];
+            if (h.appEnv !== "production") p.push(`appEnv=${h.appEnv}`);
+            if (h.livePaymentsEnabled !== false) p.push("livePaymentsEnabled");
+            if (!h.integrations?.supabase) p.push("Supabase 미연결");
+            if (!h.integrations?.supabaseServer) p.push("서버 비밀키 미설정");
+            if (h.database !== "ok") p.push(`database=${h.database}`);
+            if (p.length) { console.error("::error::" + p.join(", ")); process.exit(1); }
+            console.log("확인 완료: 운영 · 결제 잠김 · Supabase 연결 · DB 응답 정상");' "$body"

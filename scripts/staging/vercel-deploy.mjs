@@ -23,9 +23,11 @@ const vars = [
 ];
 
 // 같은 이름이 Production/Development에 들어 있으면 지움 (스테이징 값이 운영에 섞이지 않도록)
+// 단, Production 전용(target=["production"])으로 운영 워크플로(production-vercel.yml)가 넣은 운영 키는 지우지 않음
 const existing = await api(`${V}/v10/projects/${project}/env?${q}`, { token });
 for (const env of existing?.envs ?? []) {
-  if (vars.some((v) => v.key === env.key) && (env.target ?? []).some((t) => t !== "preview")) {
+  const productionOnly = (env.target ?? []).length === 1 && env.target[0] === "production";
+  if (vars.some((v) => v.key === env.key) && !productionOnly && (env.target ?? []).some((t) => t !== "preview")) {
     await api(`${V}/v9/projects/${project}/env/${env.id}?${q}`, { token, method: "DELETE" });
     console.log(`기존 ${env.key} (${(env.target ?? []).join(",")}) 제거`);
   }
