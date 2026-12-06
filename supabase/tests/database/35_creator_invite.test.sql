@@ -1,7 +1,7 @@
 -- 메이트 지원서에서 호스트로 초대: 관리자만 초대, 1회용 코드, 가입 시 지원서 연결, 본인 것만 미리 채움
 begin;
 \ir _helpers.psql
-select plan(14);
+select plan(13);
 
 select pg_temp.create_member('ci_admin@test.local', 'ciAdmin') as a \gset
 select pg_temp.create_member('ci_user@test.local', 'ciUser') as u \gset
