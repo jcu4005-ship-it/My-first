@@ -15,7 +15,7 @@ const base = {
   consent: "on",
 };
 
-describe("크리에이터 지원 입력 검사", () => {
+describe("메이트 지원 입력 검사", () => {
   it("필수 항목만 채워도 통과하고, 번호는 숫자만 남긴다", () => {
     const r = creatorApplicationSchema.safeParse(base);
     expect(r.success).toBe(true);

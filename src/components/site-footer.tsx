@@ -8,10 +8,10 @@ import { isComingSoon } from "@/lib/site-mode";
 const LINKS = [
   { href: "/meetups", label: "프로그램" },
   { href: "/drops", label: "곧 열리는 원" },
-  { href: "/hosts", label: "크리에이터" },
+  { href: "/hosts", label: "메이트" },
   { href: "/journal", label: "저널" },
   { href: "/about", label: "라운디 이야기" },
-  { href: "/become-a-host", label: "크리에이터 안내" },
+  { href: "/become-a-host", label: "메이트 안내" },
   { href: "/signup", label: "회원가입" },
   { href: "/help", label: "고객센터" },
 ];

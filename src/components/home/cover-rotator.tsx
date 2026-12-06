@@ -11,7 +11,7 @@ export type CoverSlide = { href: string; name: string; role: string; photo: stri
 const INTERVAL_MS = 2000;
 
 /**
- * 메인 표지 사진: 크리에이터 사진이 2초마다 바뀝니다(서서히 겹쳐 바뀜).
+ * 메인 표지 사진: 메이트 사진이 2초마다 바뀝니다(서서히 겹쳐 바뀜).
  * - 마우스를 올리거나 키보드로 가리키면 멈춥니다(읽는 중에 바뀌지 않게).
  * - 기기에서 "동작 줄이기"를 켠 사람에게는 자동으로 바꾸지 않습니다. 아래 점을 눌러 넘길 수 있어요.
  * - 사진은 처음부터 모두 겹쳐 두고 투명도만 바꿔서, 바뀔 때 빈 화면이 생기지 않습니다.
@@ -50,7 +50,7 @@ export function CoverRotator({ slides }: { slides: CoverSlide[] }) {
         href={cur.href}
         className="group relative block aspect-[4/5] overflow-hidden rounded-[2px] bg-linen"
         data-testid="cover-story"
-        aria-label={`표지 크리에이터 ${cur.name} — ${cur.role}`}
+        aria-label={`표지 메이트 ${cur.name} — ${cur.role}`}
       >
         {slides.map((s, n) => (
           <Image

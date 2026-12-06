@@ -13,7 +13,7 @@ import { addCreatorNoteAction, revealCreatorContactAction, setCreatorStatusActio
 import { NoteForm, StatusForm } from "../creator-forms";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "크리에이터 지원 상세" };
+export const metadata: Metadata = { title: "메이트 지원 상세" };
 export const instant = false;
 
 export default async function AdminCreatorDetailPage({ params }: PageProps<"/admin/creators/[id]">) {
@@ -39,7 +39,7 @@ export default async function AdminCreatorDetailPage({ params }: PageProps<"/adm
 
   return (
     <div className="max-w-3xl" data-testid="creator-detail" data-status={app.status}>
-      <Link href="/admin/creators" className="text-sm text-muted-foreground">← 크리에이터 지원</Link>
+      <Link href="/admin/creators" className="text-sm text-muted-foreground">← 메이트 지원</Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-bold">{app.name}</h1>
         <StatusPill tone={app.status === "new" ? "warn" : app.status === "collaborating" ? "ok" : "muted"}>{creatorStatusLabel(app.status)}</StatusPill>

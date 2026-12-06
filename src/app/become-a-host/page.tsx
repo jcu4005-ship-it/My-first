@@ -83,9 +83,9 @@ const WE_DO = [
 ];
 
 const PERKS = [
-  { name: "프로필 사진 촬영", body: "처음 승인받은 크리에이터에게 1회, 운영팀이 프로필 사진 촬영을 준비해 드려요. 비용은 받지 않아요." },
+  { name: "프로필 사진 촬영", body: "처음 승인받은 메이트에게 1회, 운영팀이 프로필 사진 촬영을 준비해 드려요. 비용은 받지 않아요." },
   { name: "프로그램 함께 기획", body: "원하시면 운영팀이 프로그램 기획과 소개를 함께 다듬어요. 공동기획·브랜딩을 돕고, 별도 비용은 없어요." },
-  { name: "분기별 크리에이터 모임", body: "분기에 한 번 크리에이터끼리 만나는 세미나와 파티를 열어요. 일정이 정해지면 초대해요." },
+  { name: "분기별 메이트 모임", body: "분기에 한 번 메이트끼리 만나는 세미나와 파티를 열어요. 일정이 정해지면 초대해요." },
 ] as const;
 
 const ROADMAP: { phase: string; title: string; items: string[]; status: "now" | "next" | "later" }[] = [
@@ -106,7 +106,7 @@ export default function ForHostsPage() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">
               <Link href="/apply">
-                크리에이터 지원하기
+                메이트 지원하기
                 <ArrowRight aria-hidden strokeWidth={1.8} />
               </Link>
             </Button>
@@ -135,9 +135,9 @@ export default function ForHostsPage() {
           </Suspense>
         </Section>
 
-        {/* 크리에이터 혜택 */}
+        {/* 메이트 혜택 */}
         <Section aria-labelledby="perks-title">
-          <SectionTitle id="perks-title">승인된 크리에이터에게</SectionTitle>
+          <SectionTitle id="perks-title">승인된 메이트에게</SectionTitle>
           <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4" data-testid="host-perks">
             {PERKS.map((t) => (
               <li key={t.name} className="rounded-2xl border border-border/70 bg-card px-5 py-4">
@@ -228,7 +228,7 @@ export default function ForHostsPage() {
               당신만의 이야기가 있다면, 먼저 들려주세요.
             </p>
             <Button asChild size="lg">
-              <Link href="/apply">크리에이터 지원하기</Link>
+              <Link href="/apply">메이트 지원하기</Link>
             </Button>
           </div>
         </Section>

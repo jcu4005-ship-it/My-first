@@ -14,7 +14,7 @@ import { Photo } from "@/components/media/photo";
 export type DropItem = { meetup: MeetupCardData; session: Session };
 
 /**
- * 곧 열리는 원 목록 — 열림 시각 · 프로그램 · 크리에이터 · 정원 · 알림 버튼.
+ * 곧 열리는 원 목록 — 열림 시각 · 프로그램 · 메이트 · 정원 · 알림 버튼.
  * withCountdown: 가장 가까운 한 줄에 카운트다운. 숫자는 실제 열림 시각·정원만.
  */
 export function DropList({
@@ -49,7 +49,7 @@ export function DropList({
                     {photo ? <Photo src={photo} alt="" sizes="24px" fallback={null} className="object-[50%_18%]" /> : <span aria-hidden>{host?.display_name.slice(0, 1)}</span>}
                   </span>
                   <span className="truncate">{host?.display_name}</span>
-                  {hostVerified(host) && <BadgeCheck aria-label="운영팀 심사를 통과한 크리에이터" className="size-4 shrink-0 text-forest" strokeWidth={2} />}
+                  {hostVerified(host) && <BadgeCheck aria-label="운영팀 심사를 통과한 메이트" className="size-4 shrink-0 text-forest" strokeWidth={2} />}
                   {followed && <span className="shrink-0 rounded-full border border-gold/60 px-2 py-0.5 text-[13.5px] font-semibold text-forest">팔로우 중</span>}
                 </p>
                 <p className="mt-1 text-[14.5px] text-muted-foreground">

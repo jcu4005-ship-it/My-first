@@ -9,7 +9,7 @@ import { sendKakaoMemo } from "./kakao";
 
 const MESSAGES = {
   host: { text: "새 호스트 지원서가 도착했어요. 관리자 화면에서 확인해 주세요.", path: "/admin/hosts" },
-  creator: { text: "새 크리에이터 지원이 접수되었어요. 관리자 화면에서 확인해 주세요.", path: "/admin/creators" },
+  creator: { text: "새 메이트 지원이 접수되었어요. 관리자 화면에서 확인해 주세요.", path: "/admin/creators" },
 } as const;
 
 /**

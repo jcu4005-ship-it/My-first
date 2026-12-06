@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { CREATOR_APPLICATION_KEYS, creatorApplicationSchema } from "@/lib/validation/creator-application";
 
-/** 크리에이터 지원 접수 (로그인 없이 가능). 검증·중복 방지는 DB 함수가 다시 확인 */
+/** 메이트 지원 접수 (로그인 없이 가능). 검증·중복 방지는 DB 함수가 다시 확인 */
 export async function submitCreatorApplicationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   // 자동 입력 방지용 숨은 칸: 사람은 비워 둠. 채워져 있으면 성공한 척하고 저장하지 않음
   if (formValue(formData, "website") !== "") {

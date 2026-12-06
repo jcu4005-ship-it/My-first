@@ -20,7 +20,7 @@ async function ogImageOf(page: import("@playwright/test").Page, path: string) {
   expect(res.size).toBeGreaterThan(10_000);
 }
 
-test("공유 미리보기 카드: 메인·크리에이터·프로그램 페이지에 이미지 카드가 붙는다", async ({ page }) => {
+test("공유 미리보기 카드: 메인·메이트·프로그램 페이지에 이미지 카드가 붙는다", async ({ page }) => {
   await ogImageOf(page, "/");
   await page.goto("/hosts");
   const creator = await page.locator('a[href^="/hosts/"]').first().getAttribute("href");

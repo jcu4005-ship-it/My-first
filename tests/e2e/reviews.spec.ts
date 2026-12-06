@@ -143,7 +143,7 @@ test("후기: 출석 체크 → 참가자 후기(별점·검사) → 공개 → 
   await part.reload();
   await expect(part.getByTestId("my-review-item").filter({ hasText: title }).getByTestId("review-done")).toBeVisible();
 
-  // 4. 공개: 프로그램 상세·크리에이터 페이지 (닉네임만)
+  // 4. 공개: 프로그램 상세·메이트 페이지 (닉네임만)
   await part.goto(`/meetups/${meetupId}`);
   const pub = part.getByTestId("reviews").getByTestId("review-item");
   await expect(pub).toHaveCount(1);

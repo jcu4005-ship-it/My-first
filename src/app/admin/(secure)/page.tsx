@@ -41,13 +41,13 @@ export default async function Page() {
   const numbers = [
     { label: "회원", value: o?.members_total ?? 0, sub: `최근 7일 +${o?.members_new_7d ?? 0}` },
     { label: "최근 7일 확정 신청", value: o?.bookings_7d ?? 0, sub: `다가오는 참가 ${o?.bookings_upcoming ?? 0}건`, href: "/admin/bookings" },
-    { label: "활동 중인 크리에이터", value: o?.hosts_approved ?? 0, sub: "테스트·샘플 제외" },
+    { label: "활동 중인 메이트", value: o?.hosts_approved ?? 0, sub: "테스트·샘플 제외" },
     { label: "평균 별점", value: o?.avg_rating != null ? Number(o.avg_rating).toFixed(1) : "–", sub: `최근 7일 후기 ${o?.reviews_7d ?? 0} · 가림 ${o?.reviews_hidden ?? 0}`, href: "/admin/reviews" },
   ];
   const staleCount = typeof stale.data === "number" ? stale.data : 0;
   const cards = [
     { href: "/admin/meetups", label: "검수 대기 프로그램", value: meetups.count ?? 0 },
-    { href: "/admin/creators", label: "신규 크리에이터 지원", value: creators.count ?? 0 },
+    { href: "/admin/creators", label: "신규 메이트 지원", value: creators.count ?? 0 },
     { href: "/admin/hosts", label: "심사 대기 호스트", value: hosts.count ?? 0 },
     { href: "/admin/meetups?status=published", label: "공개 중인 실제 프로그램", value: published.count ?? 0 },
     { href: "/admin/settlements?status=pending", label: "정산 대기", value: Array.isArray(pendingSettlements.data) ? pendingSettlements.data.length : 0 },

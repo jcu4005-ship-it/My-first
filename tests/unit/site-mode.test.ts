@@ -26,7 +26,7 @@ describe("임시 공개 모드: 어떤 화면을 열어 두나", () => {
     }
   });
 
-  it("운영 DB가 연결되면 크리에이터 지원과 관리자 로그인·화면만 추가로 열고, 회원가입·결제·프로그램은 계속 막는다", () => {
+  it("운영 DB가 연결되면 메이트 지원과 관리자 로그인·화면만 추가로 열고, 회원가입·결제·프로그램은 계속 막는다", () => {
     for (const p of ["/apply", "/login", "/admin", "/admin/creators", "/auth/callback", "/forgot-password"]) {
       expect(comingSoonRoute(p, withDb), p).toEqual({ kind: "pass" });
     }

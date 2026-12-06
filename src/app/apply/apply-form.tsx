@@ -11,7 +11,7 @@ import { CREATOR_FIELDS } from "@/lib/creators/constants";
 
 import { submitCreatorApplicationAction } from "./actions";
 
-/** 크리에이터 지원: 필수 5개 + 연락처, 선택 2개. 제출하면 같은 자리에 접수 완료 화면 */
+/** 메이트 지원: 필수 5개 + 연락처, 선택 2개. 제출하면 같은 자리에 접수 완료 화면 */
 export function ApplyForm() {
   const [state, action, pending, version] = useFormAction(submitCreatorApplicationAction);
   const e = state.fieldErrors ?? {};

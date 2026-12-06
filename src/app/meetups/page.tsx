@@ -110,9 +110,9 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
           ) : q ? (
             <div className="rounded-3xl border border-dashed border-border px-6 py-16 text-center" data-testid="search-empty">
               <p className="text-xl font-extrabold">&ldquo;{q}&rdquo;에 맞는 프로그램이 없어요</p>
-              <p className="mt-2 text-sm text-muted-foreground">다른 단어로 찾아보거나, 크리에이터를 먼저 둘러보세요.</p>
+              <p className="mt-2 text-sm text-muted-foreground">다른 단어로 찾아보거나, 메이트를 먼저 둘러보세요.</p>
               <Link href={`/hosts?q=${encodeURIComponent(q)}`} className="mt-5 inline-block text-sm font-semibold underline-offset-4 hover:underline">
-                크리에이터에서 &ldquo;{q}&rdquo; 찾기
+                메이트에서 &ldquo;{q}&rdquo; 찾기
               </Link>
             </div>
           ) : (
@@ -122,7 +122,7 @@ export default async function MeetupsPage({ searchParams }: PageProps<"/meetups"
                 곧 새로운 프로그램이 열립니다. 이 분야의 이야기를 가진 분이라면 지원해 주세요.
               </p>
               <Link href="/apply" className="mt-5 inline-block text-sm font-semibold text-forest underline-offset-4 hover:underline">
-                크리에이터 지원하기
+                메이트 지원하기
               </Link>
             </div>
           )}

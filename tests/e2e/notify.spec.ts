@@ -18,7 +18,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("팔로우 알림·안내: 팔로우한 크리에이터의 새 프로그램이 처음 공개되면 알림, 일정이 지난 공개 프로그램은 호스트에게 '목록에 안 보여요' 안내", async ({ browser }) => {
+test("팔로우 알림·안내: 팔로우한 메이트의 새 프로그램이 처음 공개되면 알림, 일정이 지난 공개 프로그램은 호스트에게 '목록에 안 보여요' 안내", async ({ browser }) => {
   const h = await createMember("e2enfh");
   const hostName = `알림호스트${Date.now() % 10000}`;
   await makeApprovedHost(h.id, hostName);

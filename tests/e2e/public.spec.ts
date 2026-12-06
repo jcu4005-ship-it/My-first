@@ -7,7 +7,7 @@ test.beforeAll(requireTestEnv);
 // 샘플 데이터가 필요한 검사: 로컬·CI는 항상, 스테이징은 샘플을 넣은 경우(TEST_EXPECT_SAMPLES=yes)만
 const samples = !isStaging || process.env.TEST_EXPECT_SAMPLES === "yes";
 
-test("홈(모닥불 원): 크리에이터 얼굴 원 · 먼저 앉은 사람 · 당신 자리 → 상세, 잡지형 소개는 /about", async ({ page }) => {
+test("홈(모닥불 원): 메이트 얼굴 원 · 먼저 앉은 사람 · 당신 자리 → 상세, 잡지형 소개는 /about", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByTestId("home-circle");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -47,13 +47,13 @@ test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이�
   expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 프로그램이 보임
 });
 
-test("라운디 이야기(예전 메인) 제호와 표지: O 자리에 의자 로고, 크리에이터 사진이 2초마다 바뀌고 점으로 넘길 수 있다", async ({ page }) => {
+test("라운디 이야기(예전 메인) 제호와 표지: O 자리에 의자 로고, 메이트 사진이 2초마다 바뀌고 점으로 넘길 수 있다", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByTestId("wordmark-chair")).toBeVisible();
   const cover = page.getByTestId("cover-story");
   await expect(cover).toHaveAttribute("href", /^\/hosts\//);
   const dots = page.getByTestId("cover-dots").getByRole("button");
-  test.skip((await dots.count()) < 2, "사진 있는 크리에이터가 1명 이하");
+  test.skip((await dots.count()) < 2, "사진 있는 메이트가 1명 이하");
   const first = await cover.getAttribute("href");
   // 저절로 바뀜 (2초 간격, 여유 4초)
   await expect(cover).not.toHaveAttribute("href", first!, { timeout: 4000 });
@@ -68,7 +68,7 @@ test("라운디 이야기(잡지 표지): 카피·표지, 이번 호의 사람�
   await expect(page.getByRole("heading", { level: 1 })).toContainText("새로운 세계가 됩니다");
   await expect(page.getByText("Make time")).toHaveCount(0);
   await expect(page.getByTestId("hero-cta")).toHaveAttribute("href", "/hosts");
-  // 표지: 사진이 있는 크리에이터가 표지 인물, 누르면 그 사람의 페이지로
+  // 표지: 사진이 있는 메이트가 표지 인물, 누르면 그 사람의 페이지로
   await expect(page.getByTestId("cover-story")).toHaveAttribute("href", /^\/hosts\//);
   await expect(page.getByTestId("home-pillars").getByTestId("pillar-tile")).toHaveCount(3);
   await expect(page.getByTestId("sample-notice")).toBeVisible();
@@ -106,10 +106,10 @@ test("라운디 이야기 추천 카드: 남은 자리(글자)·참가비가 보
 
 test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
   await page.goto("/");
-  // 홈 맨 아래에 크리에이터 모집 안내(지원 3분)가 있고 바로 지원서로 연결된다
-  await expect(page.getByTestId("home-host-cta").filter({ visible: true }).getByRole("link", { name: "크리에이터 지원하기" })).toHaveAttribute("href", "/apply");
+  // 홈 맨 아래에 메이트 모집 안내(지원 3분)가 있고 바로 지원서로 연결된다
+  await expect(page.getByTestId("home-host-cta").filter({ visible: true }).getByRole("link", { name: "메이트 지원하기" })).toHaveAttribute("href", "/apply");
   await page.getByRole("navigation", { name: "주요 메뉴" }).or(page.getByRole("navigation", { name: "주요 메뉴 (모바일)" }))
-    .getByRole("link", { name: "크리에이터 지원", exact: true }).filter({ visible: true }).first().click();
+    .getByRole("link", { name: "메이트 지원", exact: true }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/become-a-host$/);
   const main = page.getByTestId("for-hosts");
   await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
@@ -117,10 +117,10 @@ test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 
   await expect(main.getByRole("heading", { name: "프로그램이 판매될 때만" })).toBeVisible();
   await expect(main.getByTestId("commission-note")).toContainText("결제로만 받아요");
   await expect(main.getByTestId("host-perks")).toContainText("프로필 사진 촬영");
-  await expect(main.getByTestId("host-perks")).toContainText("분기별 크리에이터 모임");
+  await expect(main.getByTestId("host-perks")).toContainText("분기별 메이트 모임");
   await expect(main.getByTestId("commission-note")).toContainText("수수료 20% 제외");
   await expect(main.getByTestId("roadmap")).toContainText("앞으로의 계획");
-  await main.getByRole("link", { name: "크리에이터 지원하기" }).first().click();
+  await main.getByRole("link", { name: "메이트 지원하기" }).first().click();
   await expect(page).toHaveURL(/\/apply$/); // 로그인 없이 바로 지원서
   await page.goto("/for-hosts"); // 예전 주소
   await expect(page).toHaveURL(/\/become-a-host$/);
@@ -142,14 +142,14 @@ test("호스트 목록: 옛 주소 연결, 운영팀 추천, 3대 분류 필터,
   await expect(cards.filter({ hasText: "기타 선생 민재" })).toHaveCount(0);
 
   await page.goto("/hosts");
-  await page.getByTestId("host-search").getByRole("textbox", { name: "크리에이터 검색" }).fill("기타");
+  await page.getByTestId("host-search").getByRole("textbox", { name: "메이트 검색" }).fill("기타");
   await page.getByTestId("host-search").getByRole("button", { name: "검색" }).click();
   await expect(page).toHaveURL(/q=/);
   await expect(page.getByTestId("host-card").filter({ visible: true })).toHaveCount(1);
   await expect(page.getByTestId("host-card").filter({ visible: true })).toContainText("기타 선생 민재");
 
   await page.goto("/hosts?q=" + encodeURIComponent("없는호스트이름xyz"));
-  await expect(page.getByTestId("empty-state")).toContainText("찾는 크리에이터가 없어요");
+  await expect(page.getByTestId("empty-state")).toContainText("찾는 메이트가 없어요");
 });
 
 test("저장: 카드의 북마크를 누르면 저장 화면에 모이고, 다시 누르면 빠진다 (이 기기에만 저장)", async ({ page }) => {
@@ -367,15 +367,15 @@ test("약관·방침 문서 구조: 개정일·시행일·버전 표시(확정 �
   }
   await page.goto("/terms");
   await expect(page.getByTestId("terms")).toContainText("참가자 취소");
-  await expect(page.getByTestId("terms")).toContainText("크리에이터 사정으로 취소");
+  await expect(page.getByTestId("terms")).toContainText("메이트 사정으로 취소");
   await expect(page.getByTestId("terms").getByTestId("business-info")).toContainText("통신판매 관련 고지");
   await page.goto("/privacy");
   const services = page.getByTestId("privacy-services");
   for (const name of ["Supabase", "Vercel", "결제대행사", "카카오톡", "AI 분석 도구"]) await expect(services).toContainText(name);
-  await expect(page.getByTestId("privacy-policy")).toContainText("크리에이터 지원 접수");
+  await expect(page.getByTestId("privacy-policy")).toContainText("메이트 지원 접수");
   await expect(page.getByTestId("privacy-officer")).toContainText("주찬욱");
   await page.goto("/refund");
-  await expect(page.getByTestId("refund-policy")).toContainText("참가자의 취소와 크리에이터의 취소는 환불 기준이 달라요");
+  await expect(page.getByTestId("refund-policy")).toContainText("참가자의 취소와 메이트의 취소는 환불 기준이 달라요");
 });
 
 test("가입 화면: 필수 약관 동의 칸마다 약관·방침 보기 링크", async ({ page }) => {
@@ -445,7 +445,7 @@ test("가상 소개(시연용): 가상임이 드러나고 '운영팀 확인' 표
   }
 });
 
-test("홈 맨 위: 머리글 바로 아래 프로그램 슬라이드, 크리에이터 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
+test("홈 맨 위: 머리글 바로 아래 프로그램 슬라이드, 메이트 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
   await page.goto("/");
   const slider = page.getByTestId("home-slider");
   await expect(slider).toBeVisible();

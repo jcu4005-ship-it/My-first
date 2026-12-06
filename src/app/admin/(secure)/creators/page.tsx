@@ -8,7 +8,7 @@ import { listCreatorApplications } from "@/lib/creators/queries";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "크리에이터 지원" };
+export const metadata: Metadata = { title: "메이트 지원" };
 export const instant = false;
 
 const TABS = [{ value: "all", label: "전체" }, ...CREATOR_STATUSES];
@@ -23,7 +23,7 @@ export default async function AdminCreatorsPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <h1 className="mb-2 font-display text-3xl font-bold">크리에이터 지원</h1>
+      <h1 className="mb-2 font-display text-3xl font-bold">메이트 지원</h1>
       <p className="mb-6 text-sm text-muted-foreground">로그인 없이 접수된 지원이에요. 확인하고 전화 인터뷰를 진행한 뒤 상태를 바꿔 주세요.</p>
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="지원 상태">
         {TABS.map((t) => (

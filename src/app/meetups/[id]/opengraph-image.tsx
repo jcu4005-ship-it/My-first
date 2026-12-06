@@ -8,12 +8,12 @@ export const alt = "프로그램 소개";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-/** 프로그램 공유 카드: 대표 사진(없으면 크리에이터 사진) · 제목 · 크리에이터 · 다음 일정 · 참가비 */
+/** 프로그램 공유 카드: 대표 사진(없으면 메이트 사진) · 제목 · 메이트 · 다음 일정 · 참가비 */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const m = /^[0-9a-f-]{36}$/.test(id) ? await getMeetup(id).catch(() => null) : null;
   if (!m) {
-    return ogCard({ kicker: "프로그램", title: "함께 둘러앉아 만나는 크리에이터의 세계" });
+    return ogCard({ kicker: "프로그램", title: "함께 둘러앉아 만나는 메이트의 세계" });
   }
   const next = m.nextSession;
   const category = await categoryNameOf(m.category_slug);

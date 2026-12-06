@@ -25,8 +25,8 @@ test("참가자: 로그인하면 마이 페이지, 참가자용 머리글·하�
   await expect(page.getByTestId("nav-host")).toHaveCount(0);
   await expect(page.getByTestId("nav-admin")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "주요 메뉴" })).toBeVisible();
-  // 참가자에게는 "크리에이터 지원" 안내가 보인다
-  await expect(page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "크리에이터 지원" })).toBeVisible();
+  // 참가자에게는 "메이트 지원" 안내가 보인다
+  await expect(page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "메이트 지원" })).toBeVisible();
 });
 
 test("호스트: 로그인하면 호스트 공간, 호스트 전용 머리글·메뉴·하단 탭(참가자 메뉴와 다름), 참가자 화면으로 오갈 수 있다", async ({ page }) => {

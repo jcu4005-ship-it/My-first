@@ -21,9 +21,9 @@ import { cn } from "@/lib/utils";
 /*
  * 라운디 이야기 (/about) — 예전 메인. 2026-11-20 홈이 "드롭 × 모닥불 원"으로 바뀌며 이곳으로 옮김(대표 결정).
  * "매달 발행되는 문화 잡지" (2026-11-17 대표 승인)
- * 제호 → 호 정보 띠 → 표지(이번 호 크리에이터 사진 + 카피 + 목차) → 이번 호의 사람들 → 그 사람을 만나는 방법(프로그램)
- * → 세 분야 → 저널 → 경험 원칙 → 크리에이터 모집
- * 원칙: 사람 먼저. 인용문은 크리에이터가 직접 쓴 "작업 철학"만 보여 줌(지어낸 문장 없음). 사진은 직접 올린 것 우선.
+ * 제호 → 호 정보 띠 → 표지(이번 호 메이트 사진 + 카피 + 목차) → 이번 호의 사람들 → 그 사람을 만나는 방법(프로그램)
+ * → 세 분야 → 저널 → 경험 원칙 → 메이트 모집
+ * 원칙: 사람 먼저. 인용문은 메이트가 직접 쓴 "작업 철학"만 보여 줌(지어낸 문장 없음). 사진은 직접 올린 것 우선.
  */
 
 /** 섹션 머리: 작은 영문 라벨 + 큰 제목 + 굵은 선 */
@@ -46,7 +46,7 @@ function Head({ en, title, id, href, more }: { en: string; title: React.ReactNod
   );
 }
 
-/** 크리에이터 특집의 세 가지 색 (사람마다 다른 인상) */
+/** 메이트 특집의 세 가지 색 (사람마다 다른 인상) */
 const TONES = [
   { box: "bg-navy text-[#f5f2ea]", sub: "text-[#c3cbdc]", line: "border-white/25" },
   { box: "bg-white text-[#17243a] ring-1 ring-[#e5e2da]", sub: "text-[#5e6879]", line: "border-white/25" },
@@ -77,7 +77,7 @@ const homeData = cache(async () => {
     listFeaturedHosts(8),
     listPublishedContents({ limit: 3 }),
   ]);
-  // 사진이 있는 크리에이터를 앞으로 (운영팀 추천 순서는 그 안에서 유지)
+  // 사진이 있는 메이트를 앞으로 (운영팀 추천 순서는 그 안에서 유지)
   const people = [...hosts].sort((a, b) => Number(Boolean(creatorPhoto(b))) - Number(Boolean(creatorPhoto(a))));
   return { categories, meetups, people, contents };
 });
@@ -108,7 +108,7 @@ async function Sections() {
       {/* 2. 이번 호의 사람들 */}
       {featured.length > 0 && (
         <section className="mt-16 sm:mt-28" aria-labelledby="hosts-title" data-testid="home-creators">
-          <Head en="Meet the creators" title="이번 호의 사람들" id="hosts-title" href="/hosts" more="모든 크리에이터" />
+          <Head en="Meet the creators" title="이번 호의 사람들" id="hosts-title" href="/hosts" more="모든 메이트" />
           <div className="mt-5 grid gap-4 sm:mt-7 sm:gap-6 lg:grid-cols-[7fr_5fr]">
             {featured.map((h, i) => (
               <CreatorFeature key={h.user_id} host={h} tone={i} program={firstProgramOf(meetups, h.user_id)} wide={i === 2 && featured.length === 3} />
@@ -239,7 +239,7 @@ function CreatorFeature({ host, tone, program, wide }: { host: HostDetail; tone:
             “{quote}”
           </p>
         ) : (
-          <p className={cn("mt-5 text-[14px]", t.sub)}>{host.bio ? host.bio.slice(0, 80) : "곧 자기만의 이야기를 들려줄 크리에이터예요."}</p>
+          <p className={cn("mt-5 text-[14px]", t.sub)}>{host.bio ? host.bio.slice(0, 80) : "곧 자기만의 이야기를 들려줄 메이트예요."}</p>
         )}
         {program && (
           <Link href={`/meetups/${program.id}`} className={cn("mt-auto flex items-center justify-between gap-3 border-t pt-3 text-[13px] hover:underline hover:underline-offset-4", t.line, "mt-8")}>
@@ -254,10 +254,10 @@ function CreatorFeature({ host, tone, program, wide }: { host: HostDetail; tone:
   );
 }
 
-/* ---------- 7. 크리에이터 모집 + 실제 심사 기준 ---------- */
+/* ---------- 7. 메이트 모집 + 실제 심사 기준 ---------- */
 
 const CURATION = [
-  { title: "크리에이터 심사", body: "지원서와 인터뷰를 운영팀이 직접 확인해요." },
+  { title: "메이트 심사", body: "지원서와 인터뷰를 운영팀이 직접 확인해요." },
   { title: "공개 전 검수", body: "모든 프로그램과 글은 검수를 거친 뒤에만 공개돼요." },
   { title: "작은 정원", body: "한 사람 한 사람을 볼 수 있는 인원으로만 열어요." },
 ];
@@ -281,7 +281,7 @@ function JoinBand() {
             href="/apply"
             className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-[#f3f0ea] px-6 text-[14.5px] font-bold text-forest-deep hover:bg-white"
           >
-            크리에이터로 지원하기
+            메이트로 지원하기
             <ArrowRight aria-hidden className="size-4" strokeWidth={1.8} />
           </Link>
         </div>

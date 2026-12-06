@@ -23,7 +23,7 @@ export default function RefundPolicyPage() {
         <LegalMeta doc="refund" />
         <DraftNote testId="refund-draft-note" />
         <p className="mt-6 leading-relaxed">
-          {brand.name}의 모든 프로그램은 같은 기준으로 환불돼요. 직전 취소는 크리에이터와 다른 참가자에게 영향이 커서, 날짜에 따라 환불 비율이 달라요.
+          {brand.name}의 모든 프로그램은 같은 기준으로 환불돼요. 직전 취소는 메이트와 다른 참가자에게 영향이 커서, 날짜에 따라 환불 비율이 달라요.
         </p>
 
         <LegalSection no={1} title="참가자가 취소할 때">
@@ -48,9 +48,9 @@ export default function RefundPolicyPage() {
           <ReviewNote doc="refund">참가자가 취소할 때의 환불 비율(3일 전까지 100% · 2~1일 전 50% · 당일 0%)이 청약철회, 소비자분쟁해결기준 등 관련 법령·기준과 충돌하지 않는지 확인합니다. 숫자는 대표 결정(2026-11-18)이고 시스템 계산과 같아요.</ReviewNote>
         </LegalSection>
 
-        <LegalSection no={2} title="크리에이터 사정으로 취소될 때">
-          <p>크리에이터가 일정을 취소하면 날짜와 관계없이 <b>전액 환불</b>돼요. 취소 사유와 함께 알림으로 알려 드려요. 참가자가 따로 취소 신청을 하지 않아도 돼요.</p>
-          <p>참가자의 취소와 크리에이터의 취소는 환불 기준이 달라요. 참가자가 취소하면 위 표의 비율이, 크리에이터 사정으로 취소되면 항상 전액이 적용돼요.</p>
+        <LegalSection no={2} title="메이트 사정으로 취소될 때">
+          <p>메이트가 일정을 취소하면 날짜와 관계없이 <b>전액 환불</b>돼요. 취소 사유와 함께 알림으로 알려 드려요. 참가자가 따로 취소 신청을 하지 않아도 돼요.</p>
+          <p>참가자의 취소와 메이트의 취소는 환불 기준이 달라요. 참가자가 취소하면 위 표의 비율이, 메이트 사정으로 취소되면 항상 전액이 적용돼요.</p>
         </LegalSection>
 
         <LegalSection no={3} title="환불 방법과 기간">
@@ -61,14 +61,14 @@ export default function RefundPolicyPage() {
 
         <LegalSection no={4} title="결제는 플랫폼 안에서만">
           <p>
-            참가비는 {brand.name} 결제로만 받아요. 크리에이터가 계좌 송금이나 현장 결제를 요청하면 따르지 마시고{" "}
+            참가비는 {brand.name} 결제로만 받아요. 메이트가 계좌 송금이나 현장 결제를 요청하면 따르지 마시고{" "}
             <Link href="/help/contact" className="underline underline-offset-4">고객센터</Link>로 알려 주세요. 플랫폼 밖에서 낸 돈은 환불을 도와드리기 어려워요.
           </p>
         </LegalSection>
 
         <LegalSection no={5} title="문의">
           <p>
-            환불이 기준과 다르게 처리됐거나 불가피한 사정(질병·사고 등)이 있다면 <Link href="/help/contact" className="underline underline-offset-4">1:1 문의</Link>로 알려 주세요. 운영팀이 크리에이터와 함께 확인해요.
+            환불이 기준과 다르게 처리됐거나 불가피한 사정(질병·사고 등)이 있다면 <Link href="/help/contact" className="underline underline-offset-4">1:1 문의</Link>로 알려 주세요. 운영팀이 메이트와 함께 확인해요.
           </p>
         </LegalSection>
       </main>

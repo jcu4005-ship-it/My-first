@@ -125,7 +125,7 @@ test("호스트 편의: 프로그램 복제 → 반복 일정 3회 한 번에 �
   await expect(other.getByTestId("saved-list")).toContainText(title);
 });
 
-test("크리에이터의 다른 프로그램 · 호스트 프로필 체크리스트", async ({ browser, page }) => {
+test("메이트의 다른 프로그램 · 호스트 프로필 체크리스트", async ({ browser, page }) => {
   const h = await createMember("e2eoph");
   await makeApprovedHost(h.id, `다른프로호스트${Date.now() % 10000}`);
   const a = await freeProgram(h.id, `첫 번째 프로그램 ${Date.now() % 100000}`, 6);
