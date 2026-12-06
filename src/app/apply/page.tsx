@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ApplyForm } from "./apply-form";
 
 export const metadata: Metadata = {
-  title: "크리에이터 지원",
+  title: "메이트 지원",
   description: "아직 구체적인 프로그램이 없어도 괜찮습니다. 1분이면 지원할 수 있어요.",
 };
 

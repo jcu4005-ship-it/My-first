@@ -35,7 +35,7 @@ export function MagazineCover({ meetups, people }: { meetups: MeetupCardData[]; 
 
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-4 sm:px-6 sm:pt-8 lg:grid-cols-[5fr_4.2fr_2.8fr] lg:gap-9">
         {/* 표지 사진 (휴대폰에서는 맨 위) */}
-        {/* 표지 사진 (휴대폰에서는 맨 위) — 사진이 있는 크리에이터를 2초마다 돌아가며 */}
+        {/* 표지 사진 (휴대폰에서는 맨 위) — 사진이 있는 메이트를 2초마다 돌아가며 */}
         <CoverRotator slides={slides} />
 
         <div className="flex flex-col justify-end lg:order-1 lg:pb-1">
@@ -54,7 +54,7 @@ export function MagazineCover({ meetups, people }: { meetups: MeetupCardData[]; 
           </p>
           <div className="mt-8 flex flex-wrap gap-2.5 sm:mt-10">
             <Link href="/hosts" className="cap cap-kr inline-flex h-[54px] items-center gap-3 border border-foreground bg-foreground px-6 text-background" data-testid="hero-cta">
-              크리에이터 만나 보기
+              메이트 만나 보기
               <ArrowRight aria-hidden className="size-4" strokeWidth={1.8} />
             </Link>
             <Link href="/meetups" className="cap cap-kr inline-flex h-[54px] items-center border border-foreground px-6">
@@ -65,7 +65,7 @@ export function MagazineCover({ meetups, people }: { meetups: MeetupCardData[]; 
 
         {/* 이번 호 목차 */}
         {index.length > 0 && (
-          <nav aria-label="이번 호의 크리에이터" className="lg:order-3">
+          <nav aria-label="이번 호의 메이트" className="lg:order-3">
             <p className="cap border-b border-foreground pb-2.5">In this issue</p>
             <ol>
               {index.map((h, i) => {

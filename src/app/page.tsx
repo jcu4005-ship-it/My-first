@@ -25,8 +25,8 @@ import { getHostReviewSummaries } from "@/lib/reviews/queries";
 /*
  * 홈 (드롭 × 모닥불 원 · 블루 디자인 시스템, 2026-11-21)
  * 1. 처음 온 사람이 바로 이해: 무엇을 하는 곳인지 + 믿을 이유(심사·결제/환불)
- * 2. 시그니처 원(콘텐츠보다 작게) + 크리에이터 이름·분야를 크게
- * 3. 지금 열린 원 · 크리에이터 · 운영 방식(아이보리)
+ * 2. 시그니처 원(콘텐츠보다 작게) + 메이트 이름·분야를 크게
+ * 3. 지금 열린 원 · 메이트 · 운영 방식(아이보리)
  * 숫자·후기는 실제 데이터만. 예전 잡지형 메인은 /about.
  */
 export const instant = false;
@@ -66,15 +66,15 @@ export default async function Home() {
     member ? listMyFollowedHosts(member.id).catch(() => []) : Promise.resolve([]),
     member && member.status === "active" ? listMyOpenAlerts() : Promise.resolve([]),
   ]);
-  // 표지 인물: 사진이 있는 크리에이터를 앞으로
+  // 표지 인물: 사진이 있는 메이트를 앞으로
   const people = [...featured].sort((a, b) => Number(Boolean(creatorPhoto(b))) - Number(Boolean(creatorPhoto(a))));
   const loggedIn = Boolean(member && member.status === "active");
   const alertOn = new Set(myAlerts.map((a) => a.session_id));
-  // 곧 열리는 원 (열림 시각이 정해진 회차, 가까운 순 3개 — 팔로우한 크리에이터 것이 있으면 먼저)
+  // 곧 열리는 원 (열림 시각이 정해진 회차, 가까운 순 3개 — 팔로우한 메이트 것이 있으면 먼저)
   const drops = collectDrops(all, isNotYetOpen);
   const followedIds = new Set(followed.map((f) => f.host.user_id));
   const openOnes = all.filter(open);
-  // 첫 화면 원: 팔로우한 크리에이터의 열린 원 → 신청할 수 있는(샘플 아닌) 원 중 많이 찬 것 → 샘플이라도
+  // 첫 화면 원: 팔로우한 메이트의 열린 원 → 신청할 수 있는(샘플 아닌) 원 중 많이 찬 것 → 샘플이라도
   const hero =
     openOnes.find((m) => !m.is_sample && m.host && followedIds.has(m.host.user_id)) ??
     [...openOnes].filter((m) => !m.is_sample).sort(byFill)[0] ??
@@ -103,7 +103,22 @@ export default async function Home() {
     <Blue>
       <SiteHeader />
       <main className="flex-1">
-        {/* 1. 첫 화면: 설명 문구 없이 지금 열리는 프로그램과 그 크리에이터가 먼저 (2026-12 개편) */}
+        {/* 0. 메이트 모집 띠: 처음 들어오면 바로 보이는 지원 버튼 (이미 호스트·관리자인 사람에게는 보이지 않음) */}
+        {!(member && (member.roles.includes("host") || member.roles.includes("admin"))) && (
+          <section className="border-b border-border/70 bg-brand/5" data-testid="home-mate-banner" aria-label="메이트 모집">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div>
+                <p className="text-[17px] font-semibold break-keep sm:text-[19px]">라운디 메이트를 모집해요</p>
+                <p className="mt-1 text-sm text-muted-foreground break-keep">지원은 3분이면 끝나고, 입장료는 없어요.</p>
+              </div>
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/apply">메이트 지원하기</Link>
+              </Button>
+            </div>
+          </section>
+        )}
+
+        {/* 1. 첫 화면: 설명 문구 없이 지금 열리는 프로그램과 그 메이트가 먼저 (2026-12 개편) */}
         <HomeStage meetups={all} people={people} />
 
         {/* 1-1. 이번 주 열리는 자리: 큰 사진 갤러리 */}
@@ -116,7 +131,7 @@ export default async function Home() {
           )}
         </section>
 
-        {/* 4. 크리에이터 */}
+        {/* 4. 메이트 */}
         {featured.length > 0 && (
           <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-creators">
             <div className="mb-0">
@@ -140,15 +155,15 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 2. 크리에이터 얼굴 카드 + 시그니처 원 */}
+        {/* 2. 메이트 얼굴 카드 + 시그니처 원 */}
         <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-circle">
-          <Head en="Your seat" title={hero ? (fromFollowed ? "팔로우한 크리에이터의 원에 자리가 있어요" : "당신 자리가 비어 있어요") : "곧 첫 원이 열려요"} />
+          <Head en="Your seat" title={hero ? (fromFollowed ? "팔로우한 메이트의 원에 자리가 있어요" : "당신 자리가 비어 있어요") : "곧 첫 원이 열려요"} />
           {hero && s && d && line ? (
             <div className="grid overflow-hidden border border-border bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               <div className="relative min-h-[260px] bg-navy-2 md:min-h-[340px]">
                 {face && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={face} alt={hero.host ? `${hero.host.display_name} 크리에이터 사진` : ""} className="absolute inset-0 size-full object-cover object-[50%_12%]" />
+                  <img src={face} alt={hero.host ? `${hero.host.display_name} 메이트 사진` : ""} className="absolute inset-0 size-full object-cover object-[50%_12%]" />
                 )}
                 {!face && (
                   <span aria-hidden className="absolute inset-0 flex items-center justify-center font-display text-[9rem] font-bold text-white/10">
@@ -191,7 +206,7 @@ export default async function Home() {
                   </span>
                 </div>
                 {heroTrust && heroTrust.count > 0 && heroTrust.avg != null && (
-                  <p className="mt-2 text-[14px] text-muted-foreground">★ {heroTrust.avg.toFixed(1)} · 이 크리에이터 후기 {heroTrust.count}개</p>
+                  <p className="mt-2 text-[14px] text-muted-foreground">★ {heroTrust.avg.toFixed(1)} · 이 메이트 후기 {heroTrust.count}개</p>
                 )}
                 {!line.closed && !line.notOpen && (
                   <p className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[14.5px] leading-snug" data-testid="home-refund-line">
@@ -209,7 +224,7 @@ export default async function Home() {
                   </Link>
                   {hero.host && (
                     <Link href={hostHref(hero.host)} className="inline-flex h-13 items-center justify-center rounded-xl border border-border px-6 text-[15px] font-semibold hover:border-foreground/50">
-                      크리에이터 소개 보기
+                      메이트 소개 보기
                     </Link>
                   )}
                 </div>
@@ -217,7 +232,7 @@ export default async function Home() {
             </div>
           ) : (
             <p className="rounded-[20px] border border-border bg-card p-5 text-[15px] leading-relaxed text-muted-foreground">
-              곧 첫 원이 열려요. 크리에이터를 팔로우하면 새 원이 열릴 때 알려 드려요.
+              곧 첫 원이 열려요. 메이트를 팔로우하면 새 원이 열릴 때 알려 드려요.
             </p>
           )}
         </section>
@@ -234,14 +249,14 @@ export default async function Home() {
             <Link href="/about" className="underline-offset-4 hover:underline" data-testid="home-about">라운디 이야기</Link>
             <Link href="/refund" className="underline-offset-4 hover:underline">취소·환불 정책</Link>
             <Link href="/help" className="underline-offset-4 hover:underline">고객센터</Link>
-            <Link href="/become-a-host" className="underline-offset-4 hover:underline">크리에이터 지원</Link>
+            <Link href="/become-a-host" className="underline-offset-4 hover:underline">메이트 지원</Link>
           </div>
         </section>
 
-        {/* 6. 크리에이터 모집 (호스트 확보가 지금 가장 중요) */}
+        {/* 6. 메이트 모집 (호스트 확보가 지금 가장 중요) */}
         <section className="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6" data-testid="home-host-cta" aria-labelledby="home-host-cta-title">
           <div className="border-t border-foreground pt-8">
-            <p className="cap-kr text-[13px] font-semibold text-brand">— 크리에이터 모집</p>
+            <p className="cap-kr text-[13px] font-semibold text-brand">— 메이트 모집</p>
             <h2 id="home-host-cta-title" className="font-display mt-3 text-[28px] leading-[1.3] font-light break-keep sm:text-[36px]">
               당신만의 세계가 있다면,<br />
               <span className="it-serif text-brand">먼저 들려주세요.</span>
@@ -251,7 +266,7 @@ export default async function Home() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button asChild size="lg">
-                <Link href="/apply">크리에이터 지원하기</Link>
+                <Link href="/apply">메이트 지원하기</Link>
               </Button>
               <Link href="/become-a-host" className="text-[15px] font-semibold underline underline-offset-4">호스트 안내 보기</Link>
             </div>

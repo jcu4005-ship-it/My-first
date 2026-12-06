@@ -27,7 +27,7 @@ const SELECT = "id, applied_at, name, field, strength, experience, motivation, l
 export async function listCreatorApplications(): Promise<CreatorApplicationRow[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("creator_applications").select(SELECT).order("applied_at", { ascending: false }).limit(500);
-  if (error) throw new Error(`크리에이터 지원 목록 조회 실패: ${error.message}`);
+  if (error) throw new Error(`메이트 지원 목록 조회 실패: ${error.message}`);
   return (data ?? []) as CreatorApplicationRow[];
 }
 

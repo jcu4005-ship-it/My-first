@@ -16,7 +16,7 @@ export const instant = false;
 
 const DAYS = 7;
 
-/** 정해진 시각에 열리는 원 — 앞으로 7일, 날짜별로 묶고 팔로우한 크리에이터를 먼저. 열림 시각·정원은 모두 실제 값 */
+/** 정해진 시각에 열리는 원 — 앞으로 7일, 날짜별로 묶고 팔로우한 메이트를 먼저. 열림 시각·정원은 모두 실제 값 */
 export default async function DropsPage() {
   const member = await getCurrentMember().catch(() => null);
   const loggedIn = Boolean(member && member.status === "active");
@@ -31,7 +31,7 @@ export default async function DropsPage() {
   const week = all.filter((d) => kstDaysFromToday(d.session.opens_at as string) < DAYS);
   const later = all.length - week.length;
 
-  // 날짜별 묶음 (열림 시각 순, 같은 시각이면 팔로우한 크리에이터 먼저)
+  // 날짜별 묶음 (열림 시각 순, 같은 시각이면 팔로우한 메이트 먼저)
   const byDay = new Map<string, DropItem[]>();
   for (const d of week) {
     const k = kstDateKey(d.session.opens_at as string);
@@ -55,7 +55,7 @@ export default async function DropsPage() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-10 sm:px-6 sm:pt-12">
         <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.02em] sm:text-[44px]">곧 열리는 원</h1>
         <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
-          크리에이터가 정한 시각에 열리는 원이에요. 열리기 전에는 신청할 수 없고, 알림을 켜 두면 열리기 1시간 전과 열리는 순간에 알려 드려요.
+          메이트가 정한 시각에 열리는 원이에요. 열리기 전에는 신청할 수 없고, 알림을 켜 두면 열리기 1시간 전과 열리는 순간에 알려 드려요.
         </p>
 
         {days.length > 0 ? (
@@ -102,7 +102,7 @@ export default async function DropsPage() {
           <div className="mt-8 rounded-[24px] border border-dashed border-border px-6 py-14 text-center" data-testid="drops-empty">
             <p className="font-display text-[22px] font-bold">아직 예정된 원이 없어요</p>
             <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-              크리에이터가 열림 시각을 정하면 이곳에 나타나요. 지금 바로 신청할 수 있는 원은 &lsquo;둘러보기&rsquo;에서 볼 수 있어요.
+              메이트가 열림 시각을 정하면 이곳에 나타나요. 지금 바로 신청할 수 있는 원은 &lsquo;둘러보기&rsquo;에서 볼 수 있어요.
             </p>
             <Link href="/meetups" className="mt-5 inline-flex h-12 items-center rounded-xl bg-primary px-6 text-[15px] font-bold text-primary-foreground hover:bg-primary/90">
               지금 열린 원 둘러보기

@@ -48,7 +48,7 @@ export function BookingForm({
   state: "guest" | "sample" | "own" | "ok" | "beta_paid";
   /** 호스트가 쿠폰 허용에 동의한 유료 프로그램 */
   acceptCoupons?: boolean;
-  /** 원 가운데 크리에이터 얼굴(없으면 첫 글자) */
+  /** 원 가운데 메이트 얼굴(없으면 첫 글자) */
   face?: string | null;
   initial?: string;
 }) {

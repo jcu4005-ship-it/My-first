@@ -134,7 +134,7 @@ export function MeetupGrid({
 }
 
 /**
- * 프로그램 한 줄 (메인 "그 사람을 만나는 방법"): 번호 · 크리에이터 얼굴(없으면 프로그램 사진) · with 이름 · 제목 · 일정과 남은 자리 · 참가비.
+ * 프로그램 한 줄 (메인 "그 사람을 만나는 방법"): 번호 · 메이트 얼굴(없으면 프로그램 사진) · with 이름 · 제목 · 일정과 남은 자리 · 참가비.
  * 사람 → 프로그램 순서로 읽히도록. 남은 자리는 글자로만.
  */
 export function MeetupRow({ meetup, index, categoryName }: { meetup: MeetupCardData; index: number; categoryName: string }) {

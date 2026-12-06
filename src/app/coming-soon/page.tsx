@@ -8,7 +8,7 @@ import { brand } from "@/config/brand";
 
 export const metadata: Metadata = {
   title: "곧 문을 엽니다",
-  description: "라운디가 곧 문을 엽니다. 지금은 첫 크리에이터를 만나고 있어요.",
+  description: "라운디가 곧 문을 엽니다. 지금은 첫 메이트를 만나고 있어요.",
   robots: { index: false, follow: false }, // 정식 오픈 전에는 검색에 올리지 않음
 };
 
@@ -20,7 +20,7 @@ const DOES = [
 
 /**
  * 임시 공개 페이지. 운영 DB가 없어도 열리도록 DB를 읽지 않는다. (임시 공개 모드에서는 "/" 요청이 이 화면으로 연결됨)
- * 크리에이터 지원 버튼은 지원 접수가 열려 있을 때(DB 연결)만 보이고, 아니면 문의 이메일을 안내한다.
+ * 메이트 지원 버튼은 지원 접수가 열려 있을 때(DB 연결)만 보이고, 아니면 문의 이메일을 안내한다.
  */
 export default function ComingSoonPage() {
   const applyOpen = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -39,16 +39,16 @@ export default function ComingSoonPage() {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="coming-soon-cta">
             {applyOpen ? (
               <Button asChild size="lg">
-                <Link href="/apply">크리에이터 지원하기</Link>
+                <Link href="/apply">메이트 지원하기</Link>
               </Button>
             ) : email ? (
               <Button asChild size="lg">
-                <a href={`mailto:${email}`}>크리에이터 문의하기</a>
+                <a href={`mailto:${email}`}>메이트 문의하기</a>
               </Button>
             ) : null}
             <Link href="/terms" className="text-[15px] font-semibold underline underline-offset-4">이용약관 보기</Link>
           </div>
-          {!applyOpen && email && <p className="mt-3 text-sm text-muted-foreground">크리에이터 지원은 이메일로 문의해 주세요. {email}</p>}
+          {!applyOpen && email && <p className="mt-3 text-sm text-muted-foreground">메이트 지원은 이메일로 문의해 주세요. {email}</p>}
         </section>
 
         <section className="mt-20" aria-labelledby="does-title">

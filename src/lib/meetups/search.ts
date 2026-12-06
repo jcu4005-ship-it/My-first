@@ -10,7 +10,7 @@ export function normalizeQuery(raw: unknown): string {
 }
 
 /**
- * 프로그램 검색: 제목·요약·크리에이터 이름·직업·분야 이름·동네·장소 이름에서 찾음.
+ * 프로그램 검색: 제목·요약·메이트 이름·직업·분야 이름·동네·장소 이름에서 찾음.
  * 여러 단어는 모두 들어 있어야 함 (예: "용산 사진").
  */
 export function searchMeetups(

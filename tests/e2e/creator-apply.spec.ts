@@ -25,7 +25,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("크리에이터 지원: 로그인 없이 1분 지원 → 검증·중복 방지 → 접수 완료, 관리자만 열람·상태 변경·인터뷰 메모, 연락처는 사유를 적어야 보임", async ({ browser }) => {
+test("메이트 지원: 로그인 없이 1분 지원 → 검증·중복 방지 → 접수 완료, 관리자만 열람·상태 변경·인터뷰 메모, 연락처는 사유를 적어야 보임", async ({ browser }) => {
   const stamp = `${Date.now() % 1000000}`.padStart(6, "0");
   const phone = `010-${stamp.slice(0, 4)}-${stamp.slice(2, 6)}`;
   const name = `지원자${stamp}`;

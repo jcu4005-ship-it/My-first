@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * 모든 문장은 지금 사이트에 이미 있는 규칙·실제 숫자만 쓴다. 없는 것(후기·소개 글)은 없다고 말한다.
  */
 
-/** 운영팀 확인 표시 (심사를 마치고 소개까지 채운 크리에이터에게만) */
+/** 운영팀 확인 표시 (심사를 마치고 소개까지 채운 메이트에게만) */
 export function VerifiedChip({ className, tone = "deep" }: { className?: string; tone?: "deep" | "light" }) {
   return (
     <span
@@ -57,7 +57,7 @@ export function CheckLine({ children, className }: { children: React.ReactNode; 
   );
 }
 
-/** 운영팀이 확인한 것 (크리에이터 상세) */
+/** 운영팀이 확인한 것 (메이트 상세) */
 export function VerifiedChecklist({ className }: { className?: string }) {
   return (
     <div className={cn("rounded-[20px] border border-border bg-card p-4 sm:p-5", className)} data-testid="verified-checklist">
@@ -93,7 +93,7 @@ export function HomeProofs({ startsAt }: { startsAt?: string | null }) {
       </ProofRow>
       <ProofRow no="02" title="결제는 라운디 안에서만">개인 계좌로 보내 달라는 요청은 따르지 말고 운영팀에 알려 주세요.</ProofRow>
       <ProofRow no="03" title="취소 규칙을 날짜로 알려 드려요">
-        프로그램 날짜 기준으로 환불이 달라져요. 크리에이터가 취소하면 전액 환불돼요.
+        프로그램 날짜 기준으로 환불이 달라져요. 메이트가 취소하면 전액 환불돼요.
         {startsAt ? <RefundLadder startsAt={startsAt} className="mt-3" /> : null}
       </ProofRow>
       <ProofRow no="04" title="후기는 참가한 분만 써요">아직 후기가 없다면 없다고 그대로 보여 드려요. 지어내지 않아요.</ProofRow>

@@ -114,7 +114,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
     <Blue>
       <SiteHeader />
       <main className="flex-1">
-        {/* 1. 크리에이터: 큰 사진 + 이름 */}
+        {/* 1. 메이트: 큰 사진 + 이름 */}
         <div className="mx-auto w-full max-w-3xl sm:px-6 sm:pt-8">
           <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted sm:aspect-[16/11] sm:rounded-[28px]" data-testid="host-avatar">
             <Photo
@@ -205,7 +205,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
           {!introPending && !host.is_sample && !demo && <VerifiedChecklist className="mt-4" />}
           {demo && (
             <p className="mt-4 border border-border bg-muted px-4 py-3 text-[14px] leading-relaxed" data-testid="demo-profile-notice">
-              <b>가상 소개 (시연용)</b> — 이 크리에이터의 소개·경력·한 줄은 화면 확인용으로 만든 예시 문구예요. 실제 소개가 아니고, 운영팀이 확인한 내용도 아니에요.
+              <b>가상 소개 (시연용)</b> — 이 메이트의 소개·경력·한 줄은 화면 확인용으로 만든 예시 문구예요. 실제 소개가 아니고, 운영팀이 확인한 내용도 아니에요.
             </p>
           )}
           {/* 팔로워 수 (화면 읽기·검사용 문장) */}
@@ -248,7 +248,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
           {introPending ? (
             <div className="rounded-[20px] border border-dashed border-border px-5 py-8 text-center" data-testid="host-intro-pending">
               <p className="font-semibold">소개 준비 중</p>
-              <p className="mt-1 text-sm text-muted-foreground">{host.display_name} 크리에이터가 직접 소개를 쓰고 있어요.</p>
+              <p className="mt-1 text-sm text-muted-foreground">{host.display_name} 메이트가 직접 소개를 쓰고 있어요.</p>
               <Link href="/help" className="mt-3 inline-block text-sm font-semibold text-forest underline underline-offset-4">궁금한 점은 운영팀에 1:1로 물어보세요</Link>
             </div>
           ) : (
@@ -318,7 +318,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
           </section>
         )}
 
-        {/* 5. 포트폴리오 · 크리에이터의 글 (운영팀 검토를 거쳐 공개된 글만) */}
+        {/* 5. 포트폴리오 · 메이트의 글 (운영팀 검토를 거쳐 공개된 글만) */}
         {portfolio.length > 0 && (
           <section className={wrap} data-testid="host-portfolio">
             {title("포트폴리오")}

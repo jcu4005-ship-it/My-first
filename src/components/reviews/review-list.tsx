@@ -65,7 +65,7 @@ export function ReviewSection({
               <p className="mt-2 text-[14.5px] leading-relaxed whitespace-pre-line break-keep">{r.body}</p>
               {r.host_reply && (
                 <div className="mt-3 border-l-2 border-forest/40 bg-linen/50 px-3.5 py-2.5 text-[14.5px]" data-testid="review-reply">
-                  <p className="text-[12.5px] font-bold tracking-[0.14em] text-forest">크리에이터의 답글</p>
+                  <p className="text-[12.5px] font-bold tracking-[0.14em] text-forest">메이트의 답글</p>
                   <p className="mt-1 leading-relaxed whitespace-pre-line">{r.host_reply}</p>
                 </div>
               )}

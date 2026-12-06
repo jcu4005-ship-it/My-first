@@ -127,7 +127,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
   // 소개를 아직 쓰지 않은 호스트(이름·분야만 등록)에게는 "심사 통과" 표시를 붙이지 않음
   const hostVerified = Boolean(meetup.host && (meetup.host.bio || meetup.host.headline) && !isDemoProfile(meetup.host));
   const more = meetup.upcomingSessions.length - 1;
-  // 맨 위 사진: 크리에이터 사진 우선(대표 결정), 없으면 프로그램 대표 사진
+  // 맨 위 사진: 메이트 사진 우선(대표 결정), 없으면 프로그램 대표 사진
   const coverPhoto = avatar ?? meetup.cover_image_url;
   const coverIsCreator = Boolean(avatar);
   const nextLeft = next ? seatsLeft(next) : 0;
@@ -163,7 +163,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
       <main className="flex-1 pb-28 lg:pb-0">
         <div className="mx-auto grid w-full max-w-6xl gap-8 sm:px-6 lg:grid-cols-[1fr_430px] lg:gap-11 lg:pt-8">
           <div className="min-w-0">
-            {/* 1. 표지: 크리에이터 사진(없으면 프로그램 대표 사진) + 제목 */}
+            {/* 1. 표지: 메이트 사진(없으면 프로그램 대표 사진) + 제목 */}
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:rounded-[28px] lg:aspect-[16/11]">
               <Photo
                 src={coverPhoto}
@@ -200,7 +200,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
               </h1>
             </div>
 
-            {/* 2. 크리에이터 */}
+            {/* 2. 메이트 */}
             <div className="px-4 sm:px-0">
               {meetup.host && (
                 <div className="mt-5 flex items-center gap-3">
@@ -211,7 +211,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                     <span className="min-w-0 text-[15px]">
                       <span className="flex items-center gap-1">
                         <b className="truncate group-hover:underline group-hover:underline-offset-4">{meetup.host.display_name}</b>
-                        {hostVerified && <BadgeCheck aria-label="운영팀 심사를 통과한 크리에이터" className="size-4 shrink-0 text-forest" strokeWidth={2} />}
+                        {hostVerified && <BadgeCheck aria-label="운영팀 심사를 통과한 메이트" className="size-4 shrink-0 text-forest" strokeWidth={2} />}
                       </span>
                       <span className="block truncate text-[13.5px] text-muted-foreground">
                         {meetup.host.occupation || meetup.host.headline}
@@ -324,10 +324,10 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                 </div>
               </article>
 
-              {/* 7. 크리에이터 소개 (아이보리) — 실제 등록된 정보만 */}
+              {/* 7. 메이트 소개 (아이보리) — 실제 등록된 정보만 */}
               {meetup.host && (
                 <section className="sheet mt-6 rounded-[24px] px-5 py-7 sm:px-8 sm:py-9" data-testid="host-intro">
-                  <p className="text-[14px] font-semibold text-muted-foreground">크리에이터 소개</p>
+                  <p className="text-[14px] font-semibold text-muted-foreground">메이트 소개</p>
                   <div className="mt-3 flex items-center gap-4">
                     <span className="relative flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted font-display text-2xl font-bold text-forest">
                       {avatar ? <Photo src={avatar} alt={`${meetup.host.display_name} 사진`} sizes="72px" fallback={null} className="object-[50%_15%]" /> : <span aria-hidden>{initial}</span>}
@@ -335,7 +335,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                     <div className="min-w-0">
                       <p className="flex items-center gap-1.5 text-[21px] font-bold tracking-[-0.02em]">
                         {meetup.host.display_name}
-                        {hostVerified && <BadgeCheck aria-label="운영팀 심사를 통과한 크리에이터" className="size-5 shrink-0 text-forest" strokeWidth={2} />}
+                        {hostVerified && <BadgeCheck aria-label="운영팀 심사를 통과한 메이트" className="size-5 shrink-0 text-forest" strokeWidth={2} />}
                       </p>
                       <p className="text-[15px] text-muted-foreground">{hostFull?.occupation || meetup.host.occupation || meetup.host.headline}</p>
                       {hostReviews.count > 0 && hostReviews.avg != null && (
@@ -348,7 +348,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                     <p className="mt-3 text-[16px] leading-[1.85] whitespace-pre-line">{hostFull.bio}</p>
                   ) : (
                     <p className="mt-4 rounded-xl border border-dashed border-border px-4 py-3 text-[15px] text-muted-foreground" data-testid="host-intro-pending">
-                      소개 준비 중 · {meetup.host.display_name} 크리에이터가 직접 소개를 쓰고 있어요.
+                      소개 준비 중 · {meetup.host.display_name} 메이트가 직접 소개를 쓰고 있어요.
                     </p>
                   )}
                   {(hostFull?.career || hostFull?.credentials || hostFull?.teaching_experience || (hostFull?.expertise?.length ?? 0) > 0) && (
@@ -473,7 +473,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                         "3일 전까지 100% · 2~1일 전 50% · 당일 환불 없음"
                       )}
                       <span className="mt-1 block text-[14px] text-muted-foreground">
-                        크리에이터 사정으로 취소되면 전액 환불 ·{" "}
+                        메이트 사정으로 취소되면 전액 환불 ·{" "}
                         <a href="#refund" className="underline underline-offset-4">자세히</a> · <Link href="/help/contact" className="underline underline-offset-4">문의하기</Link>
                       </span>
                     </dd>
@@ -576,7 +576,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                       </li>
                     ))}
                     <li className="flex justify-between border-b border-border py-2.5">
-                      <span>크리에이터 사정으로 취소</span>
+                      <span>메이트 사정으로 취소</span>
                       <b>전액 환불</b>
                     </li>
                   </ul>
@@ -585,7 +585,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                   </p>
                   {meetup.refund_policy_text && !meetup.is_sample && (
                     <p className="mt-3 text-[14.5px] leading-relaxed text-muted-foreground">
-                      <b className="mr-1.5 text-foreground">크리에이터 안내</b>
+                      <b className="mr-1.5 text-foreground">메이트 안내</b>
                       {meetup.refund_policy_text}
                     </p>
                   )}

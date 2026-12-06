@@ -6,7 +6,7 @@ import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
 import type { HostDetail, MeetupCardData } from "@/lib/meetups/queries";
 
 /**
- * 크리에이터 타일 (드롭 × 모닥불 원): 사진(없으면 분야 색 + 이름) · 이름 · 하는 일 · 다음 원 / 지금 남은 자리.
+ * 메이트 타일 (드롭 × 모닥불 원): 사진(없으면 분야 색 + 이름) · 이름 · 하는 일 · 다음 원 / 지금 남은 자리.
  * 많아져도 촘촘하게(휴대폰 3열 · PC 6열). 숫자는 실제 일정·예약 수만.
  */
 export function HostCard({
@@ -59,7 +59,7 @@ export function HostCard({
 }
 
 /**
- * 크리에이터 타일 (메인 "만나 볼 사람들"): 전시장의 작품처럼 사람을 크게 보여 줌.
+ * 메이트 타일 (메인 "만나 볼 사람들"): 전시장의 작품처럼 사람을 크게 보여 줌.
  * 사진이 없으면 이름 첫 글자를 큰 활자로. 아래에 이름·하는 일·분야·프로그램 수.
  */
 export function CreatorTile({ host, programCount }: { host: HostDetail; programCount: number }) {

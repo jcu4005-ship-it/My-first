@@ -24,6 +24,9 @@ async function AccountNav() {
         <Link href="/login" className="px-2 py-2 font-semibold text-foreground hover:text-forest">
           로그인
         </Link>
+        <Button asChild size="sm" variant="secondary" className="sm:hidden" data-testid="header-mate-apply">
+          <Link href="/apply">메이트 지원</Link>
+        </Button>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
         </Button>
@@ -77,9 +80,9 @@ async function UnreadBadge({ userId }: { userId: string }) {
 const NAV = [
   { href: "/meetups", label: "둘러보기" },
   { href: "/drops", label: "열리는 원" },
-  { href: "/hosts", label: "크리에이터" },
+  { href: "/hosts", label: "메이트" },
   { href: "/journal", label: "저널" },
-  { href: "/become-a-host", label: "크리에이터 지원" },
+  { href: "/become-a-host", label: "메이트 지원" },
 ];
 
 function MainNavLinks({ items }: { items: typeof NAV }) {
@@ -94,7 +97,7 @@ function MainNavLinks({ items }: { items: typeof NAV }) {
   );
 }
 
-/** 이미 호스트이거나 관리자인 사람에게는 "크리에이터 지원" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
+/** 이미 호스트이거나 관리자인 사람에게는 "메이트 지원" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
 async function MainNav() {
   const member = await getCurrentMember().catch(() => null);
   const isCreator = Boolean(member && (member.roles.includes("host") || member.roles.includes("admin")));

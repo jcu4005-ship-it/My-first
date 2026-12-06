@@ -45,10 +45,10 @@ test("열려 있지 않은 화면은 소개 페이지로 돌아가고, 약관·�
   }
 });
 
-test("운영 DB 연결 여부에 따라 크리에이터 지원이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
+test("운영 DB 연결 여부에 따라 메이트 지원이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
   await page.goto("/");
   if (hasDb) {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "크리에이터 지원하기" })).toHaveAttribute("href", "/apply");
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 지원하기" })).toHaveAttribute("href", "/apply");
     await page.goto("/apply");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("당신의 가능성을 발견합니다.");
     await page.goto("/login");
@@ -56,7 +56,7 @@ test("운영 DB 연결 여부에 따라 크리에이터 지원이 열리거나 �
     await page.goto("/signup"); // 회원가입은 계속 막힘
     await expect(page).toHaveURL(/\/$/);
   } else {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "크리에이터 문의하기" })).toHaveAttribute("href", /^mailto:/);
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 문의하기" })).toHaveAttribute("href", /^mailto:/);
     await page.goto("/apply");
     await expect(page).toHaveURL(/\/$/); // 저장할 DB가 없으므로 지원 접수는 닫혀 있음
     await page.goto("/admin");

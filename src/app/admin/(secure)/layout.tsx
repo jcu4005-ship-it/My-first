@@ -19,7 +19,7 @@ const GROUPS: AdminNavGroup[] = [
     title: "심사 · 검수",
     items: [
       { href: "/admin/meetups", label: "프로그램 심사" },
-      { href: "/admin/creators", label: "크리에이터 지원" },
+      { href: "/admin/creators", label: "메이트 지원" },
       { href: "/admin/hosts", label: "호스트 심사" },
       { href: "/admin/reviews", label: "후기 관리" },
       { href: "/admin/contents", label: "콘텐츠" },

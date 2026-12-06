@@ -24,13 +24,13 @@ export function seatLine(s: Session): { text: string; closed: boolean; left: num
   return { text: `${s.reserved_count}명 신청 · ${left}자리 남음`, closed: false, left };
 }
 
-/** 운영팀 심사를 거쳐 소개까지 마친 크리에이터 (샘플·소개 준비 중은 아님) */
+/** 운영팀 심사를 거쳐 소개까지 마친 메이트 (샘플·소개 준비 중은 아님) */
 export function hostVerified(h: { headline?: string | null; bio?: string | null; philosophy?: string | null; career?: string | null; is_sample?: boolean } | null | undefined) {
   return isVerifiedHost(h);
 }
 
 /**
- * 프로그램 카드 (갤러리 스타일): 큰 사진(크리에이터) → 제목 → 크리에이터·날짜·장소 → 참가비·남은 자리 → 환불 날짜 → 후기.
+ * 프로그램 카드 (갤러리 스타일): 큰 사진(메이트) → 제목 → 메이트·날짜·장소 → 참가비·남은 자리 → 환불 날짜 → 후기.
  * 후기는 실제 공개 후기가 있을 때만. 샘플은 "샘플" 표시.
  */
 export function CircleCard({ meetup, categoryName, trust, large, tall }: { meetup: MeetupCardData; categoryName: string; trust?: ReviewSummary; large?: boolean; tall?: boolean }) {
@@ -48,7 +48,7 @@ export function CircleCard({ meetup, categoryName, trust, large, tall }: { meetu
         <span className={cn("relative block overflow-hidden bg-[linear-gradient(160deg,#e3ded0,#cfc9ba)]", large ? "aspect-[3/2]" : tall ? "aspect-[4/5]" : "aspect-[3/2] sm:aspect-[4/5]")}>
           <Photo
             src={face}
-            alt={host ? `${host.display_name} 크리에이터 사진` : meetup.title}
+            alt={host ? `${host.display_name} 메이트 사진` : meetup.title}
             sizes={large ? "100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
             className="object-[50%_12%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             fallback={<BlueCover seed={meetup.id} initial={host?.display_name.slice(0, 1) ?? meetup.title.slice(0, 1)} />}
@@ -61,7 +61,7 @@ export function CircleCard({ meetup, categoryName, trust, large, tall }: { meetu
         </span>
         <h3 className={cn("font-display mt-1.5 line-clamp-2 leading-snug break-keep group-hover:underline group-hover:underline-offset-4", large ? "text-[24px]" : "text-[19px]")}>{meetup.title}</h3>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[14px] leading-snug text-muted-foreground">
-          {host && <span className="inline-flex items-center gap-1 font-semibold text-foreground">{host.display_name}{verified && <BadgeCheck aria-label="운영팀 심사를 통과한 크리에이터" className="size-4 text-brand" strokeWidth={1.8} />}</span>}
+          {host && <span className="inline-flex items-center gap-1 font-semibold text-foreground">{host.display_name}{verified && <BadgeCheck aria-label="운영팀 심사를 통과한 메이트" className="size-4 text-brand" strokeWidth={1.8} />}</span>}
           {categoryName && <span className="text-[12.5px] before:mr-1.5 before:content-['·']">{categoryName}</span>}
         </p>
         {meetup.summary && <p className="mt-1.5 line-clamp-2 text-[14px] leading-snug break-keep text-muted-foreground" data-testid="card-summary">{meetup.summary}</p>}
@@ -75,7 +75,7 @@ export function CircleCard({ meetup, categoryName, trust, large, tall }: { meetu
         {trust && trust.count > 0 && trust.avg != null && (
           <p className="mt-1.5 inline-flex items-center gap-1 text-[13.5px] text-muted-foreground" data-testid="card-reviews">
             <Star aria-hidden className="size-3.5 fill-foreground text-foreground" />
-            <b className="text-foreground">{trust.avg.toFixed(1)}</b> · 이 크리에이터 후기 {trust.count}개
+            <b className="text-foreground">{trust.avg.toFixed(1)}</b> · 이 메이트 후기 {trust.count}개
           </p>
         )}
       </Link>
@@ -92,7 +92,7 @@ export function CircleGrid({
 }: {
   meetups: MeetupCardData[];
   categoryNames: Record<string, string>;
-  /** 크리에이터별 실제 후기 요약 (있으면 카드에 표시) */
+  /** 메이트별 실제 후기 요약 (있으면 카드에 표시) */
   trust?: Record<string, ReviewSummary>;
   /** 첫 카드를 크게, 둘째 줄부터 엇갈려 배치 (홈 갤러리) */
   editorial?: boolean;

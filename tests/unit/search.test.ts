@@ -18,7 +18,7 @@ const names = { photo: "사진·영상", career: "커리어", music: "음악" } 
 const search = (q: string) => searchMeetups(list, q, { categoryName: (s) => names[s] }).map((x) => x.title);
 
 describe("프로그램 검색", () => {
-  it("제목·크리에이터·직업·분야·동네에서 찾는다", () => {
+  it("제목·메이트·직업·분야·동네에서 찾는다", () => {
     expect(search("사진")).toEqual(["휴대폰으로 찍는 골목 사진"]);
     expect(search("홍지완")).toEqual(["떨지 않고 3분 말하기"]);
     expect(search("보컬")).toEqual(["내 목소리 찾기"]);

@@ -248,7 +248,7 @@ export async function listHosts(opts: { pillar?: "knowledge" | "creators" | "exp
 export type HostActivity = { meetup_id: string; title: string; starts_at: string; capacity: number; reserved_count: number; is_sample: boolean };
 
 /**
- * 크리에이터 활동 기록: 이미 열렸던 회차(취소 제외, 공개된 프로그램만) — 실제 일정·정원·신청 수.
+ * 메이트 활동 기록: 이미 열렸던 회차(취소 제외, 공개된 프로그램만) — 실제 일정·정원·신청 수.
  * 신청 수는 그 회차에 자리를 잡은 수(출석 수 아님)라 화면에서도 "신청"으로만 표시.
  */
 export async function listHostActivity(hostId: string, limit = 8): Promise<HostActivity[]> {
