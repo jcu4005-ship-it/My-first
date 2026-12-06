@@ -16,12 +16,13 @@ export type CreatorApplicationRow = {
   status: string;
   status_changed_at: string;
   updated_at: string;
+  applicant_id: string | null;
 };
 
 export type CreatorNoteRow = { id: number; kind: string; body: string; author_id: string | null; created_at: string };
 
 // 연락처(contact_phone)는 일부러 뺌: 표에서 직접 읽을 수 없고 관리자 함수(admin_creator_application_contact)로만 열람
-const SELECT = "id, applied_at, name, field, strength, experience, motivation, link_url, wished_activity, consented_at, status, status_changed_at, updated_at";
+const SELECT = "id, applied_at, name, field, strength, experience, motivation, link_url, wished_activity, consented_at, status, status_changed_at, updated_at, applicant_id";
 
 /** 관리자: 지원 목록 (RLS: 관리자 2단계 인증만) */
 export async function listCreatorApplications(): Promise<CreatorApplicationRow[]> {

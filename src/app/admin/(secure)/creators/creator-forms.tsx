@@ -52,3 +52,28 @@ export function NoteForm({ action, id }: { action: Action; id: string }) {
     </form>
   );
 }
+
+/** 호스트로 초대: 코드와 보낼 안내 문구를 보여 줌 (복사해서 카톡 등으로 전달) */
+export function InviteForm({ action, id, name }: { action: Action; id: string; name: string }) {
+  const [state, formAction, pending] = useActionState(action, initialFormState);
+  const v = state.values;
+  const text = v
+    ? `[라운디 메이트 초대]\n${name}님, 라운디 메이트로 함께해 주세요.\n아래 링크에서 가입해 주세요. 초대 코드는 자동으로 입력돼요. (${new Date(v.expiresAt).toLocaleDateString("ko-KR")}까지, 1회 사용)\n${v.link}\n가입한 뒤 "호스트 지원"에서 지원서를 이어서 작성해 주세요. 지원 때 적어 주신 내용이 미리 채워져 있어요.`
+    : "";
+  return (
+    <div className="flex flex-col gap-3" data-testid="creator-invite">
+      <form action={formAction} className="flex flex-col gap-2">
+        <input type="hidden" name="id" value={id} />
+        <Button type="submit" size="sm" disabled={pending} className="self-start">{pending ? "만드는 중…" : "호스트로 초대"}</Button>
+        <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
+      </form>
+      {v && (
+        <div className="flex flex-col gap-2" data-testid="creator-invite-result">
+          <p className="text-sm">초대 코드: <b className="font-mono tracking-wider" data-testid="creator-invite-code">{v.code}</b></p>
+          <Textarea readOnly rows={7} value={text} aria-label="보낼 안내 문구" className="text-sm" />
+          <p className="text-xs text-muted-foreground">위 문구를 길게 눌러 복사해서 카톡 등으로 보내 주세요. 코드는 한 번만 쓸 수 있어요.</p>
+        </div>
+      )}
+    </div>
+  );
+}

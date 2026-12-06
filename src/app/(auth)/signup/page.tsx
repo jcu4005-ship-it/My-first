@@ -9,8 +9,11 @@ export const metadata: Metadata = { title: "회원가입" };
 // 초대제 여부를 매번 DB에서 읽음
 export const instant = false;
 
-export default async function SignUpPage() {
+export default async function SignUpPage({ searchParams }: PageProps<"/signup">) {
   const settings = await getAppSettings();
+  // 초대 링크(?invite=코드)로 들어오면 코드 칸을 미리 채움 (형식이 맞을 때만)
+  const raw = (await searchParams).invite;
+  const invite = typeof raw === "string" && /^[A-Za-z0-9-]{1,20}$/.test(raw) ? raw.toUpperCase() : undefined;
   return (
     <section>
       <h1 className="font-display text-3xl font-bold">회원가입</h1>
@@ -26,7 +29,7 @@ export default async function SignUpPage() {
         </Link>
       </p>
       <div className="mt-8">
-        <SignUpForm inviteOnly={settings.invite_only} />
+        <SignUpForm inviteOnly={settings.invite_only} initialInviteCode={invite} />
       </div>
     </section>
   );
