@@ -124,3 +124,35 @@ export function CircleGrid({
     </div>
   );
 }
+
+/** 홈용: 작은 네모 사진 + 제목·날짜·참가비만. 한눈에 많은 프로그램을 훑어볼 수 있게 */
+export function CompactGrid({ meetups }: { meetups: MeetupCardData[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6" data-testid="meetup-grid">
+      {meetups.map((m) => {
+        const s = m.nextSession;
+        const d = ticketDate(s.starts_at);
+        const face = (m.host && creatorPhoto(m.host)) || m.cover_image_url;
+        return (
+          <li key={m.id}>
+            <Link href={`/meetups/${m.id}`} className="group block" data-testid="meetup-card">
+              <span className="relative block aspect-square overflow-hidden bg-[linear-gradient(160deg,#e3ded0,#cfc9ba)]">
+                <Photo
+                  src={face}
+                  alt={m.host ? `${m.host.display_name} 메이트 사진` : m.title}
+                  sizes="(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 33vw"
+                  className="object-[50%_12%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  fallback={<BlueCover seed={m.id} initial={m.host?.display_name.slice(0, 1) ?? m.title.slice(0, 1)} />}
+                />
+                {m.is_sample && <span className="absolute top-1.5 left-1.5 bg-card/95 px-1.5 py-0.5 text-[11px] font-semibold">샘플</span>}
+              </span>
+              <h3 className="mt-2 line-clamp-2 text-[13.5px] leading-snug font-semibold break-keep group-hover:underline group-hover:underline-offset-4">{m.title}</h3>
+              <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{d.md} {d.wd} · {s.area}</p>
+              <p className="font-num text-[12.5px] font-medium">{m.price > 0 ? formatPrice(m.price) : "무료"}</p>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

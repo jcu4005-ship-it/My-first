@@ -6,7 +6,7 @@ import { SeatCircle } from "@/components/brand/seat-circle";
 import { HostCard } from "@/components/hosts/host-card";
 import { Blue } from "@/components/layout/blue";
 import { SampleBadge, seatsLeft } from "@/components/meetups/badges";
-import { CircleGrid, hostVerified, seatLine } from "@/components/meetups/circle-card";
+import { CompactGrid, hostVerified, seatLine } from "@/components/meetups/circle-card";
 import { collectDrops, DropList } from "@/components/meetups/drop-list";
 import { SiteFooter } from "@/components/site-footer";
 import { HomeStage } from "@/components/home/home-stage";
@@ -69,6 +69,7 @@ export default async function Home() {
   // 표지 인물: 사진이 있는 메이트를 앞으로
   const people = [...featured].sort((a, b) => Number(Boolean(creatorPhoto(b))) - Number(Boolean(creatorPhoto(a))));
   const loggedIn = Boolean(member && member.status === "active");
+  const isCreator = Boolean(member && (member.roles.includes("host") || member.roles.includes("admin")));
   const alertOn = new Set(myAlerts.map((a) => a.session_id));
   // 곧 열리는 원 (열림 시각이 정해진 회차, 가까운 순 3개 — 팔로우한 메이트 것이 있으면 먼저)
   const drops = collectDrops(all, isNotYetOpen);
@@ -103,21 +104,6 @@ export default async function Home() {
     <Blue>
       <SiteHeader />
       <main className="flex-1">
-        {/* 0. 메이트 모집 띠: 처음 들어오면 바로 보이는 지원 버튼 (이미 메이트·관리자인 사람에게는 보이지 않음) */}
-        {!(member && (member.roles.includes("host") || member.roles.includes("admin"))) && (
-          <section className="border-b border-border/70 bg-brand/5" data-testid="home-mate-banner" aria-label="메이트 모집">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <div>
-                <p className="text-[17px] font-semibold break-keep sm:text-[19px]">라운디 메이트를 모집해요</p>
-                <p className="mt-1 text-sm text-muted-foreground break-keep">지원은 3분이면 끝나고, 입장료는 없어요.</p>
-              </div>
-              <Button asChild size="lg" className="w-full sm:w-auto">
-                <Link href="/apply">메이트 지원하기</Link>
-              </Button>
-            </div>
-          </section>
-        )}
-
         {/* 0-1. 대표 문구: 처음 온 사람이 무엇을 하는 곳인지 바로 알 수 있게 (2026-12 대표 확정) */}
         <section className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14" data-testid="home-tagline" aria-label="라운디 소개">
           <p className="font-display text-[30px] leading-[1.3] font-light break-keep sm:text-[46px]">한 사람의 이야기에서 시작되는 오프라인 모임</p>
@@ -127,13 +113,33 @@ export default async function Home() {
         {/* 1. 첫 화면: 설명 문구 없이 지금 열리는 프로그램과 그 메이트가 먼저 (2026-12 개편) */}
         <HomeStage meetups={all} people={people} />
 
+        {/* 1-0. 두 갈래 입구: 참가자는 프로그램으로, 메이트가 되고 싶은 사람은 지원으로 (이미 메이트·관리자는 참가자 쪽만) */}
+        <section className="mx-auto mt-8 w-full max-w-6xl px-4 sm:px-6" data-testid="home-two-paths" aria-label="어떻게 시작할까요">
+          <div className={`grid gap-3 ${isCreator ? "" : "sm:grid-cols-2"}`}>
+            <Link href="/meetups" className="block border border-foreground p-5 sm:p-6" data-testid="home-path-join">
+              <span className="text-[12.5px] text-muted-foreground">참가자라면</span>
+              <b className="font-display mt-1 block text-[22px] leading-snug">참여하고 싶어요</b>
+              <span className="mt-1.5 block text-[14.5px] leading-relaxed break-keep text-muted-foreground">새로운 취향을 만나는 프로그램을 둘러봐요.</span>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-bold underline underline-offset-4">프로그램 보러 가기 <ArrowRight aria-hidden className="size-4" /></span>
+            </Link>
+            {!isCreator && (
+              <Link href="/apply" className="block border border-brand bg-brand p-5 text-white sm:p-6" data-testid="home-path-host">
+                <span className="text-[12.5px] text-white/80">메이트라면</span>
+                <b className="font-display mt-1 block text-[22px] leading-snug">열고 싶어요</b>
+                <span className="mt-1.5 block text-[14.5px] leading-relaxed break-keep text-white/90">내 취향과 전문성으로 나만의 프로그램을 열어요.</span>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-bold underline underline-offset-4">3분 지원하기 <ArrowRight aria-hidden className="size-4" /></span>
+              </Link>
+            )}
+          </div>
+        </section>
+
         {/* 1-1. 이번 주 열리는 자리: 큰 사진 갤러리 */}
         <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6" data-testid="home-open">
-          <Head en="This week" title="이번 주 갈 수 있는 원" href="/meetups" more={`${openOnes.length}개 · 전체 보기`} />
+          <Head en="이번 주" title="지금 신청할 수 있는 프로그램" href="/meetups" more={`${openOnes.length}개 · 전체 보기`} />
           {gallery.length ? (
-            <CircleGrid meetups={gallery} categoryNames={names} trust={trust} editorial />
+            <CompactGrid meetups={gallery} />
           ) : (
-            <p className="rounded-[20px] border border-dashed border-border px-5 py-8 text-center text-[15px] text-muted-foreground">지금 열린 자리가 아직 없어요.</p>
+            <p className="rounded-[20px] border border-dashed border-border px-5 py-8 text-center text-[15px] text-muted-foreground">지금 열린 프로그램이 아직 없어요.</p>
           )}
         </section>
 
@@ -141,7 +147,7 @@ export default async function Home() {
         {featured.length > 0 && (
           <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-creators">
             <div className="mb-0">
-              <Head en="The creators" title="원을 여는 사람들" href="/hosts" />
+              <Head en="메이트" title="프로그램을 여는 메이트" href="/hosts" />
             </div>
             <div className="grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6">
               {featured.map((h) => (
@@ -155,7 +161,7 @@ export default async function Home() {
         {homeDrops.length > 0 && (
           <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-drops">
             <div className="mb-0">
-              <Head en="Coming up" title="준비 중인 원" href="/drops" more={`${drops.length}개 · 전체 보기`} />
+              <Head en="준비 중" title="준비 중인 프로그램" href="/drops" more={`${drops.length}개 · 전체 보기`} />
             </div>
             <DropList items={homeDrops} alertOn={alertOn} loggedIn={loggedIn} followedIds={followedIds} />
           </section>
@@ -163,7 +169,7 @@ export default async function Home() {
 
         {/* 2. 메이트 얼굴 카드 + 시그니처 원 */}
         <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-circle">
-          <Head en="Your seat" title={hero ? (fromFollowed ? "팔로우한 메이트의 원에 자리가 있어요" : "당신 자리가 비어 있어요") : "곧 첫 원이 열려요"} />
+          <Head en="내 자리" title={hero ? (fromFollowed ? "팔로우한 메이트의 프로그램에 자리가 있어요" : "당신 자리가 비어 있어요") : "곧 첫 프로그램이 열려요"} />
           {hero && s && d && line ? (
             <div className="grid overflow-hidden border border-border bg-card md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               <div className="relative min-h-[260px] bg-navy-2 md:min-h-[340px]">
@@ -238,14 +244,14 @@ export default async function Home() {
             </div>
           ) : (
             <p className="rounded-[20px] border border-border bg-card p-5 text-[15px] leading-relaxed text-muted-foreground">
-              곧 첫 원이 열려요. 메이트를 팔로우하면 새 원이 열릴 때 알려 드려요.
+              곧 첫 프로그램이 열려요. 메이트를 팔로우하면 새 프로그램이 열릴 때 알려 드려요.
             </p>
           )}
         </section>
 
         {/* 2-0. 신청하기 전에, 직접 확인하세요 (약속 옆에 증거) */}
         <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:px-6">
-          <Head en="Before you book" title="신청하기 전에, 직접 확인하세요" />
+          <Head en="신청 전에" title="신청하기 전에, 직접 확인하세요" />
           <HomeProofs startsAt={hero?.nextSession.starts_at ?? null} />
         </section>
 
