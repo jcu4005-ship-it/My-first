@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "마이페이지" };
 // 권한 확인이 끝나기 전에는 응답을 시작하지 않음 → 권한 없으면 HTTP 403
 export const instant = false;
 
-const ROLE_LABEL = { participant: "참가자", host: "호스트", admin: "관리자" } as const;
+const ROLE_LABEL = { participant: "참가자", host: "메이트", admin: "관리자" } as const;
 const sheet = "rounded-[20px] border border-border bg-card";
 
 function Heading({ children, href, linkLabel }: { children: React.ReactNode; href?: string; linkLabel?: string }) {
@@ -64,8 +64,8 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
     { href: "/me/bookings", label: "내 예약", sub: `${upcoming.length}건`, icon: Ticket },
     { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", icon: Mail, dot: Boolean(unread) },
     isHost
-      ? { href: "/host", label: "호스트 공간", sub: "프로그램 관리", icon: LayoutDashboard }
-      : { href: "/become-a-host/apply", label: "호스트 되기", sub: application ? APPLICATION_STATUS_LABEL[application.status] : "지원서 쓰기", icon: Sparkles },
+      ? { href: "/host", label: "메이트 공간", sub: "프로그램 관리", icon: LayoutDashboard }
+      : { href: "/become-a-host/apply", label: "메이트 되기", sub: application ? APPLICATION_STATUS_LABEL[application.status] : "지원서 쓰기", icon: Sparkles },
     ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면", icon: ShieldCheck }] : []),
   ];
 
@@ -178,16 +178,16 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
         })}
       </nav>
 
-      {/* 4. 팔로우한 호스트 */}
+      {/* 4. 팔로우한 메이트 */}
       <section data-testid="me-following">
         <Heading>
-          팔로우한 호스트 <span className="font-sans text-sm font-normal text-muted-foreground">{followed.length}명</span>
+          팔로우한 메이트 <span className="font-sans text-sm font-normal text-muted-foreground">{followed.length}명</span>
         </Heading>
         {followed.length === 0 ? (
           <div className="rounded-[18px] border-[1.5px] border-dashed border-border bg-card/60 px-5 py-6 text-sm text-muted-foreground">
-            아직 팔로우한 호스트가 없어요. 마음에 드는 호스트를 팔로우하면 새 프로그램을 여기서 바로 볼 수 있어요.
+            아직 팔로우한 메이트가 없어요. 마음에 드는 메이트를 팔로우하면 새 프로그램을 여기서 바로 볼 수 있어요.
             <Link href="/hosts" className="mt-2 block font-semibold text-forest underline-offset-4 hover:underline">
-              호스트 둘러보기
+              메이트 둘러보기
             </Link>
           </div>
         ) : (
@@ -242,7 +242,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
               <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
             <div className="pb-4">
-              <p className="mb-3 text-xs text-muted-foreground">본인만 볼 수 있으며 호스트에게 공개되지 않습니다.</p>
+              <p className="mb-3 text-xs text-muted-foreground">본인만 볼 수 있으며 메이트에게 공개되지 않습니다.</p>
               <PrivateForm phone={priv?.phone ?? null} birthYear={priv?.birth_year ?? null} />
             </div>
           </details>

@@ -85,7 +85,7 @@ test("호스트 팔로우: 비로그인 안내 → 로그인 후 팔로우 → �
   // 회원: 마이페이지 빈 상태 → 팔로우 → 목록
   const m = await createMember("e2efm");
   await login(page, m.email, "/me");
-  await expect(page.getByTestId("me-following")).toContainText("아직 팔로우한 호스트가 없어요");
+  await expect(page.getByTestId("me-following")).toContainText("아직 팔로우한 메이트가 없어요");
   await page.goto(path);
   await page.getByTestId("follow-button").click();
   await expect(page.getByTestId("follow-button")).toHaveAttribute("aria-pressed", "true");
