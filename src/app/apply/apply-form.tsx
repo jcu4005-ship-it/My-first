@@ -57,7 +57,7 @@ export function ApplyForm() {
       <fieldset className="flex flex-col gap-8">
         <legend className="cap-kr mb-6 text-[13px] font-semibold text-muted-foreground">선택 질문 · 비워 두셔도 돼요</legend>
 
-        <Field name="link" label="6. 운영 중인 SNS 또는 포트폴리오가 있나요?" defaultValue={v.link} error={e.link} placeholder="https://" inputMode="url" />
+        <Field name="link" label="6. 운영 중인 SNS 또는 포트폴리오가 있나요?" defaultValue={v.link} error={e.link} placeholder="인스타그램 아이디나 주소 (선택)" />
 
         <TextareaField name="wish" label="7. 사람들과 함께 해보고 싶은 활동이 있나요?" rows={3} defaultValue={v.wish} error={e.wish}
           placeholder="아직 생각해 본 적 없다면 비워두셔도 됩니다." />
