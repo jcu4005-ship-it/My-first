@@ -8,7 +8,7 @@ export type AppSettings = {
   paid_bookings_enabled: boolean;
   /** 플랫폼 수수료율 (1/100 %, 2000 = 20%) */
   commission_rate_bp: number;
-  /** 호스트 승인일부터 수수료 0%인 기간(개월) */
+  /** 메이트 승인일부터 수수료 0%인 기간(개월) */
   commission_free_months: number;
 };
 

@@ -138,7 +138,7 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
               수수료 0% 기간 동안에는 {brand.name}이 발급한 쿠폰(최대 10% 할인)을 이 프로그램에 쓸 수 있게 해 주세요.
-              할인 금액은 호스트 정산액에서 빠져요. 예: 참가비 4만 원에 10% 쿠폰이면 3만 6천 원을 받아요. 언제든 철회할 수 있고, 이미 받은 신청에는 영향이 없어요.
+              할인 금액은 메이트 정산액에서 빠져요. 예: 참가비 4만 원에 10% 쿠폰이면 3만 6천 원을 받아요. 언제든 철회할 수 있고, 이미 받은 신청에는 영향이 없어요.
             </p>
             {meetup.accept_coupons && meetup.coupons_consented_at && (
               <p className="text-xs text-muted-foreground">동의한 시각: {formatDateTime(meetup.coupons_consented_at)}</p>

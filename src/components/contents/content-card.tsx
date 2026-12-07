@@ -5,7 +5,7 @@ import type { ContentCard as ContentCardData } from "@/lib/contents/queries";
 import { contentCoverUrl, contentTypeInfo } from "@/lib/contents/types";
 import { formatYmd } from "@/lib/format";
 
-/** 저널 카드: 대표 사진(없으면 제목 표지), 종류, 제목, 요약, 호스트 */
+/** 저널 카드: 대표 사진(없으면 제목 표지), 종류, 제목, 요약, 메이트 */
 export function ContentCard({ content, className = "" }: { content: ContentCardData; className?: string }) {
   const cover = contentCoverUrl(content.cover_path);
   const type = contentTypeInfo(content.type);

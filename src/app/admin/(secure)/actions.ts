@@ -78,7 +78,7 @@ export async function setStatusAction(_prev: FormState, formData: FormData): Pro
   return { status: "success", message: "회원 상태를 변경했습니다." };
 }
 
-/** 호스트 신청 승인·반려 (승인 시 host 역할 부여, 감사 기록) */
+/** 메이트 신청 승인·반려 (승인 시 host 역할 부여, 감사 기록) */
 const applicationReviewSchema = z.object({
   applicationId: z.uuid(),
   action: z.enum(["start_review", "request_revision", "approve", "reject"]),
@@ -88,11 +88,11 @@ const applicationReviewSchema = z.object({
 const REVIEW_DONE = {
   start_review: "심사를 시작했어요.",
   request_revision: "수정을 요청했어요. 지원자에게 알림이 가요.",
-  approve: "승인했어요. 공개 호스트 프로필이 만들어졌어요. 다음 단계: 호스트가 프로그램을 만들고 일정 추가 후 검수를 요청하면 '프로그램 심사'에 올라와요. 거기서 공개 승인해야 프로그램 목록에 보여요.",
+  approve: "승인했어요. 공개 메이트 프로필이 만들어졌어요. 다음 단계: 메이트가 프로그램을 만들고 일정 추가 후 검수를 요청하면 '프로그램 심사'에 올라와요. 거기서 공개 승인해야 프로그램 목록에 보여요.",
   reject: "반려했어요. 지원자에게 알림이 가요.",
 } as const;
 
-/** 호스트 지원서 심사 — 서버에서 관리자(aal2) 확인 후 DB 관리자 함수 (상태 전환·메모 필수·감사 기록·알림은 DB가 처리) */
+/** 메이트 지원서 심사 — 서버에서 관리자(aal2) 확인 후 DB 관리자 함수 (상태 전환·메모 필수·감사 기록·알림은 DB가 처리) */
 export async function reviewApplicationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = applicationReviewSchema.safeParse({
@@ -151,7 +151,7 @@ const listingSchema = z.object({
     .refine((v) => v === null || (Number.isInteger(v) && v >= 1 && v <= 99), "추천 순서는 1~99 사이 숫자예요."),
 });
 
-/** 호스트 목록 정보: 대표 분류·운영팀 추천 (DB 관리자 함수, 감사 기록) */
+/** 메이트 목록 정보: 대표 분류·운영팀 추천 (DB 관리자 함수, 감사 기록) */
 export async function updateHostListingAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = listingSchema.safeParse({
@@ -180,7 +180,7 @@ const hostActiveSchema = z.object({
   reason: z.string().trim().min(5, "사유를 5자 이상 입력해 주세요.").max(500),
 });
 
-/** 호스트 활동 중지·재개 (사유 필수, 감사 기록·알림은 DB 함수가 남김) */
+/** 메이트 활동 중지·재개 (사유 필수, 감사 기록·알림은 DB 함수가 남김) */
 export async function setHostActiveAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = hostActiveSchema.safeParse({
@@ -207,7 +207,7 @@ const hostSlugSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{1,40}[a-z0-9]$/, "영문 소문자·숫자·하이픈 3~42자로 입력해 주세요."),
 });
 
-/** 호스트 공개 주소(slug) 변경 — 예전 주소는 더 이상 연결되지 않으므로 신중히 */
+/** 메이트 공개 주소(slug) 변경 — 예전 주소는 더 이상 연결되지 않으므로 신중히 */
 export async function setHostSlugAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = hostSlugSchema.safeParse({ userId: formValue(formData, "userId"), slug: formValue(formData, "slug") });
@@ -224,7 +224,7 @@ export async function setHostSlugAction(_prev: FormState, formData: FormData): P
 const couponCreateSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9-]{2,18}[A-Z0-9]$/, "코드는 영문 대문자·숫자·하이픈 4~20자로 입력해 주세요."),
   name: z.string().trim().min(2, "이름을 2자 이상 입력해 주세요.").max(40),
-  percent: z.coerce.number().int().min(1).max(10, "할인율은 최대 10%예요 (호스트 동의 한도)."),
+  percent: z.coerce.number().int().min(1).max(10, "할인율은 최대 10%예요 (메이트 동의 한도)."),
   firstOnly: z.enum(["on", "off"]),
   max: z.string().trim().regex(/^\d*$/, "사용 한도는 숫자로 입력해 주세요."),
   endsOn: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "날짜를 확인해 주세요.").refine((v) => v === "" || isRealDate(v), "존재하는 날짜를 입력해 주세요."),
@@ -445,7 +445,7 @@ export async function advanceSettlementAction(_prev: FormState, formData: FormDa
   const { error } = await supabase.rpc("admin_advance_settlement", { p_id: parsed.data.id, p_action: parsed.data.action, p_memo: parsed.data.memo });
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/settlements");
-  return { status: "success", message: parsed.data.action === "confirm" ? "정산을 확정했어요." : "지급 완료로 기록했어요. 호스트에게 알림이 가요." };
+  return { status: "success", message: parsed.data.action === "confirm" ? "정산을 확정했어요." : "지급 완료로 기록했어요. 메이트에게 알림이 가요." };
 }
 
 /** 빈 칸·공백을 0으로 바꿔 버리는 z.coerce.number 의 함정을 막음 (수수료가 조용히 0%가 되는 실수 방지) */

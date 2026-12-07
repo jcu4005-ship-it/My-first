@@ -11,7 +11,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hostHref } from "@/lib/hosting/avatar";
 
 /** 앞으로 7일 안의 (취소되지 않은) 일정, 날짜순 */
-/** 호스트 화면 프로그램 묶음: 공개된 것부터, 검수·수정·작성 중은 따로 */
+/** 메이트 화면 프로그램 묶음: 공개된 것부터, 검수·수정·작성 중은 따로 */
 const MEETUP_GROUPS: { key: string; title: string; hint: string; statuses: string[] }[] = [
   { key: "published", title: "공개 중", hint: "검수를 통과해 참가자에게 보이는 프로그램이에요.", statuses: ["published"] },
   { key: "review", title: "검수 대기", hint: "운영팀이 확인하고 있어요. 승인되면 공개돼요.", statuses: ["pending_review"] },
@@ -42,7 +42,7 @@ type HostStats = {
   followers: number;
 };
 
-export const metadata: Metadata = { title: "호스트" };
+export const metadata: Metadata = { title: "메이트" };
 export const instant = false;
 
 export default async function HostDashboard() {
@@ -74,7 +74,7 @@ export default async function HostDashboard() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8" data-testid="host-home">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs tracking-[0.25em] text-brand">HOST</p>
+            <p className="text-xs tracking-[0.25em] text-brand">메이트</p>
             <h1 className="mt-1 font-display text-3xl font-bold">{host.display_name}</h1>
             <span className="mt-1 flex gap-4 text-sm">
               <Link href={hostHref(host)} className="text-muted-foreground underline underline-offset-4">공개 프로필 보기</Link>

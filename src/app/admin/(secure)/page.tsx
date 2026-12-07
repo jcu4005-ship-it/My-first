@@ -27,7 +27,7 @@ export default async function Page() {
   const admin = await requireAdmin("/admin");
   const supabase = await createSupabaseServerClient();
   const [hosts, meetups, published, stale, support, creators, pendingSettlements] = await Promise.all([
-    // 호스트 지원은 지원서 표(host_applications)로 옮겨졌어요: 제출·심사 중인 지원서
+    // 메이트 지원은 지원서 표(host_applications)로 옮겨졌어요: 제출·심사 중인 지원서
     supabase.from("host_applications").select("id", { count: "exact", head: true }).in("status", ["submitted", "reviewing"]),
     supabase.from("meetups").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
     supabase.from("meetups").select("id", { count: "exact", head: true }).eq("status", "published").eq("is_sample", false),
@@ -48,7 +48,7 @@ export default async function Page() {
   const cards = [
     { href: "/admin/meetups", label: "검수 대기 프로그램", value: meetups.count ?? 0 },
     { href: "/admin/creators", label: "신규 메이트 지원", value: creators.count ?? 0 },
-    { href: "/admin/hosts", label: "심사 대기 호스트", value: hosts.count ?? 0 },
+    { href: "/admin/hosts", label: "심사 대기 메이트", value: hosts.count ?? 0 },
     { href: "/admin/meetups?status=published", label: "공개 중인 실제 프로그램", value: published.count ?? 0 },
     { href: "/admin/settlements?status=pending", label: "정산 대기", value: Array.isArray(pendingSettlements.data) ? pendingSettlements.data.length : 0 },
     { href: "/admin/support", label: "답변 대기 문의", value: support.count ?? 0 },

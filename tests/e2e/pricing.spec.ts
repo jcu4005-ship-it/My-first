@@ -7,7 +7,7 @@ test.beforeAll(requireTestEnv);
 
 test("참가비: 공개 후 내리면 바로 반영, 올리면 다시 검수(공개 목록에서 내려감)", async ({ page, browser }) => {
   const h = await createMember("e2eprh");
-  await makeApprovedHost(h.id, `가격호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `가격메이트${Date.now() % 10000}`);
   const title = `가격 테스트 프로그램 ${Date.now() % 100000}`;
   const { data: m, error } = await adminApi()
     .from("meetups")

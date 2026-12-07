@@ -44,7 +44,7 @@ const CARD_SELECT = "id, slug, type, title, summary, cover_path, published_at, i
 const MINE_SELECT =
   "id, slug, type, status, title, summary, body, cover_path, host_id, author_id, related_meetup_id, review_note, submitted_at, published_at, updated_at, is_sample";
 
-/** 공개된 콘텐츠 목록 (RLS: 공개 + 호스트 승인 상태만) */
+/** 공개된 콘텐츠 목록 (RLS: 공개 + 메이트 승인 상태만) */
 export async function listPublishedContents(opts: { type?: ContentType; hostId?: string; limit?: number } = {}): Promise<ContentCard[]> {
   const supabase = await createSupabaseServerClient();
   let q = supabase.from("contents").select(CARD_SELECT).eq("status", "published").order("published_at", { ascending: false });
@@ -53,7 +53,7 @@ export async function listPublishedContents(opts: { type?: ContentType; hostId?:
   if (opts.limit && opts.hostId) q = q.limit(opts.limit);
   const { data, error } = await q.returns<ContentCard[]>();
   if (error) throw new Error(`콘텐츠 목록 조회 실패: ${error.message}`);
-  // 특정 호스트 화면이 아니면 자동 테스트 호스트의 글은 숨김
+  // 특정 메이트 화면이 아니면 자동 테스트 메이트의 글은 숨김
   if (opts.hostId) return data ?? [];
   const visible = (data ?? []).filter((c) => !c.host?.is_test);
   return opts.limit ? visible.slice(0, opts.limit) : visible;
@@ -123,7 +123,7 @@ export async function getContentForAdmin(id: string): Promise<AdminContentRow | 
   return data ?? null;
 }
 
-/** 콘텐츠에 연결할 수 있는 공개 프로그램 (호스트 글이면 그 호스트의 프로그램만) */
+/** 콘텐츠에 연결할 수 있는 공개 프로그램 (메이트 글이면 그 메이트의 프로그램만) */
 export async function listLinkableMeetups(hostId: string | null): Promise<{ id: string; title: string }[]> {
   const supabase = await createSupabaseServerClient();
   let q = supabase.from("meetups").select("id, title").eq("status", "published").order("created_at", { ascending: false }).limit(100);

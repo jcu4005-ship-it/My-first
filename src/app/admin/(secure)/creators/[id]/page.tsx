@@ -51,9 +51,9 @@ export default async function AdminCreatorDetailPage({ params }: PageProps<"/adm
       </section>
 
       <section className="mt-4 flex flex-col gap-3 border p-5" aria-labelledby="invite-title">
-        <p id="invite-title" className="font-semibold">호스트로 초대</p>
+        <p id="invite-title" className="font-semibold">메이트로 초대</p>
         {app.applicant_id ? (
-          <p className="text-sm text-muted-foreground" data-testid="creator-joined">이미 가입했어요. 가입한 뒤 호스트 지원서를 쓰면 <Link href="/admin/hosts" className="underline underline-offset-4">호스트 심사</Link>에 들어와요.</p>
+          <p className="text-sm text-muted-foreground" data-testid="creator-joined">이미 가입했어요. 가입한 뒤 메이트 지원서를 쓰면 <Link href="/admin/hosts" className="underline underline-offset-4">메이트 심사</Link>에 들어와요.</p>
         ) : app.status === "rejected" ? (
           <p className="text-sm text-muted-foreground">거절한 지원서는 초대할 수 없어요. 상태를 바꾼 뒤 다시 해 주세요.</p>
         ) : (

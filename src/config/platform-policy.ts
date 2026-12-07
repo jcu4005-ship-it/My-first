@@ -11,12 +11,12 @@ export const LOCKED = {
   autoSettlementEnabled: false,
   /** 실결제는 PG 계약·정산 구조 확인 + 승인 전까지 비활성 (env.ts에서도 차단) */
   livePaymentsEnabled: false,
-  /** 예약 1건당 인원 허용 범위 (호스트가 이 범위 안에서 프로그램별 설정) */
+  /** 예약 1건당 인원 허용 범위 (메이트가 이 범위 안에서 프로그램별 설정) */
   bookingQuantity: { min: 1, max: 4, default: 1 },
   /** 인원 변경·부분 취소는 MVP 제외 */
   partialCancellationEnabled: false,
   bookingQuantityChangeEnabled: false,
-  /** 호스트 사유 취소 시 환불율(%) — 법적 최소 보호선 */
+  /** 메이트 사유 취소 시 환불율(%) — 법적 최소 보호선 */
   hostCancellationRefundPercent: 100,
 } as const;
 
@@ -36,7 +36,7 @@ export const INITIAL_SETTINGS = {
 
 /**
  * 참가자 할인 쿠폰 기능 스위치. 2026-11-27 대표 결정으로 "일단 끔".
- * - false 이면 쿠폰 관련 화면(관리자 메뉴·호스트 동의·신청 화면 입력칸·안내 문구)이 모두 숨겨지고, 서버도 쿠폰 사용·발급·동의를 막습니다.
+ * - false 이면 쿠폰 관련 화면(관리자 메뉴·메이트 동의·신청 화면 입력칸·안내 문구)이 모두 숨겨지고, 서버도 쿠폰 사용·발급·동의를 막습니다.
  * - DB 표와 함수는 그대로 둡니다(기존 구조·데이터 무영향). true 로 바꾸면 기능이 다시 열립니다.
  */
 export const COUPONS_ENABLED = false as boolean;

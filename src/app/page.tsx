@@ -103,7 +103,7 @@ export default async function Home() {
     <Blue>
       <SiteHeader />
       <main className="flex-1">
-        {/* 0. 메이트 모집 띠: 처음 들어오면 바로 보이는 지원 버튼 (이미 호스트·관리자인 사람에게는 보이지 않음) */}
+        {/* 0. 메이트 모집 띠: 처음 들어오면 바로 보이는 지원 버튼 (이미 메이트·관리자인 사람에게는 보이지 않음) */}
         {!(member && (member.roles.includes("host") || member.roles.includes("admin"))) && (
           <section className="border-b border-border/70 bg-brand/5" data-testid="home-mate-banner" aria-label="메이트 모집">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -259,7 +259,7 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 6. 메이트 모집 (호스트 확보가 지금 가장 중요) */}
+        {/* 6. 메이트 모집 (메이트 확보가 지금 가장 중요) */}
         <section className="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6" data-testid="home-host-cta" aria-labelledby="home-host-cta-title">
           <div className="border-t border-foreground pt-8">
             <p className="cap-kr text-[13px] font-semibold text-brand">— 메이트 모집</p>
@@ -274,7 +274,7 @@ export default async function Home() {
               <Button asChild size="lg">
                 <Link href="/apply">메이트 지원하기</Link>
               </Button>
-              <Link href="/become-a-host" className="text-[15px] font-semibold underline underline-offset-4">호스트 안내 보기</Link>
+              <Link href="/become-a-host" className="text-[15px] font-semibold underline underline-offset-4">메이트 안내 보기</Link>
             </div>
           </div>
         </section>

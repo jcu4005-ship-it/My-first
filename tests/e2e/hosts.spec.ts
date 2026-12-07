@@ -23,7 +23,7 @@ const PNG = Buffer.from(
   "base64",
 );
 
-test("호스트 상세: 이름 주소, 직업·작업 철학, 프로그램 구분, 예전 주소 연결", async ({ page }) => {
+test("메이트 상세: 이름 주소, 직업·작업 철학, 프로그램 구분, 예전 주소 연결", async ({ page }) => {
   test.skip(!samples, "샘플 데이터 없음");
   await page.goto("/hosts/a0000000-0000-4000-8000-000000000003"); // 예전 주소 (사용자 id)
   await expect(page).toHaveURL(/\/hosts\/minjae-guitar$/);
@@ -39,16 +39,16 @@ test("호스트 상세: 이름 주소, 직업·작업 철학, 프로그램 구�
   expect(res?.status()).toBe(404);
 });
 
-test("호스트 프로필 관리: 직업·작업 철학 저장, 사진 올리기, 공개 페이지 반영", async ({ page }) => {
+test("메이트 프로필 관리: 직업·작업 철학 저장, 사진 올리기, 공개 페이지 반영", async ({ page }) => {
   const h = await createMember("e2epf");
-  await makeApprovedHost(h.id, `프로필호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `프로필메이트${Date.now() % 10000}`);
   await login(page, h.email, "/host");
   await page.getByTestId("edit-profile-link").click();
   await expect(page).toHaveURL(/\/host\/profile$/);
 
   const form = page.getByTestId("host-profile-form");
   await form.getByLabel("나를 소개하는 한 줄").fill("광고 사진가 · 스튜디오 운영");
-  await form.getByLabel("호스트 소개").fill("10년간 브랜드 광고 사진을 찍었습니다. 빛을 읽는 법을 알려 드려요.");
+  await form.getByLabel("메이트 소개").fill("10년간 브랜드 광고 사진을 찍었습니다. 빛을 읽는 법을 알려 드려요.");
   await form.getByLabel("모임에서 중요하게 여기는 것 (선택)").fill("장비보다 보는 눈을 먼저 기릅니다.");
   await form.getByLabel("경력").fill("광고 사진 스튜디오 포토그래퍼 10년, 브랜드 캠페인 다수");
   await form.getByTestId("avatar-input").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
@@ -68,9 +68,9 @@ test("호스트 프로필 관리: 직업·작업 철학 저장, 사진 올리기
   await expect(page.getByTestId("host-avatar").locator("img")).toHaveAttribute("src", /host-avatars/);
 });
 
-test("호스트 팔로우: 비로그인 안내 → 로그인 후 팔로우 → 마이페이지 목록 → 취소", async ({ page, browser }) => {
+test("메이트 팔로우: 비로그인 안내 → 로그인 후 팔로우 → 마이페이지 목록 → 취소", async ({ page, browser }) => {
   const h = await createMember("e2efh");
-  const hostName = `팔로우호스트${Date.now() % 10000}`;
+  const hostName = `팔로우메이트${Date.now() % 10000}`;
   await makeApprovedHost(h.id, hostName);
   const { data } = await adminApi().from("host_profiles").select("slug").eq("user_id", h.id).single();
   const path = `/hosts/${data!.slug}`;
@@ -85,7 +85,7 @@ test("호스트 팔로우: 비로그인 안내 → 로그인 후 팔로우 → �
   // 회원: 마이페이지 빈 상태 → 팔로우 → 목록
   const m = await createMember("e2efm");
   await login(page, m.email, "/me");
-  await expect(page.getByTestId("me-following")).toContainText("아직 팔로우한 호스트가 없어요");
+  await expect(page.getByTestId("me-following")).toContainText("아직 팔로우한 메이트가 없어요");
   await page.goto(path);
   await page.getByTestId("follow-button").click();
   await expect(page.getByTestId("follow-button")).toHaveAttribute("aria-pressed", "true");
@@ -102,7 +102,7 @@ test("호스트 팔로우: 비로그인 안내 → 로그인 후 팔로우 → �
   await expect(page.getByTestId("follow-button")).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByTestId("follower-count")).toHaveText("팔로워 0명");
 
-  // 호스트 본인 페이지에는 팔로우 버튼 없음
+  // 메이트 본인 페이지에는 팔로우 버튼 없음
   const self = await (await newContext(browser)).newPage();
   await login(self, h.email, path);
   await expect(self.getByTestId("host-name")).toHaveText(hostName);
@@ -110,9 +110,9 @@ test("호스트 팔로우: 비로그인 안내 → 로그인 후 팔로우 → �
   await self.context().close();
 });
 
-test("관리자 호스트 관리: 주소 변경 → 활동 중지(공개 화면에서 사라짐) → 재개 → 이력", async ({ page, browser }) => {
+test("관리자 메이트 관리: 주소 변경 → 활동 중지(공개 화면에서 사라짐) → 재개 → 이력", async ({ page, browser }) => {
   const h = await createMember("e2emh");
-  const hostName = `관리호스트${Date.now() % 10000}`;
+  const hostName = `관리메이트${Date.now() % 10000}`;
   await makeApprovedHost(h.id, hostName);
   const a = await createMember("e2ema");
   await grantRoleDirect(a.id, "admin");
@@ -161,9 +161,9 @@ test("관리자 호스트 관리: 주소 변경 → 활동 중지(공개 화면�
   await expect(history).toContainText("활동 재개");
 });
 
-test("프로그램 대표 사진: 호스트가 올리면 상세 화면에 보이고, 공개 중 변경은 감사 기록", async ({ page }) => {
+test("프로그램 대표 사진: 메이트가 올리면 상세 화면에 보이고, 공개 중 변경은 감사 기록", async ({ page }) => {
   const h = await createMember("e2ecov");
-  await makeApprovedHost(h.id, `사진호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `사진메이트${Date.now() % 10000}`);
   const { data: m, error } = await adminApi().from("meetups").insert({ host_id: h.id, category_slug: "writing", title: `사진 테스트 프로그램 ${Date.now() % 100000}`,
     summary: "대표 사진 테스트용 프로그램입니다", description: "대표 사진 테스트용 프로그램의 상세 설명입니다. 충분히 길게 적습니다.",
     price: 0, max_quantity_per_booking: 1, learning_outcomes: "사진을 올릴 수 있어요.", status: "published", published_at: new Date().toISOString() }).select("id").single();
@@ -185,9 +185,9 @@ test("프로그램 대표 사진: 호스트가 올리면 상세 화면에 보이
   await expect(page.locator(`img[src*="meetup-covers"]`).first()).toBeVisible();
 });
 
-test("자동 테스트 호스트 숨김: is_test 이면 목록·검색에서 빠지고, 주소로는 그대로 열린다 (기록 유지)", async ({ page }) => {
+test("자동 테스트 메이트 숨김: is_test 이면 목록·검색에서 빠지고, 주소로는 그대로 열린다 (기록 유지)", async ({ page }) => {
   const m = await createMember("hidden");
-  const name = `숨김호스트${m.id.slice(0, 6)}`;
+  const name = `숨김메이트${m.id.slice(0, 6)}`;
   await makeApprovedHost(m.id, name);
   const search = `/hosts?q=${encodeURIComponent(name)}`;
 

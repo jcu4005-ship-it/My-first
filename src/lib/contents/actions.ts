@@ -15,7 +15,7 @@ import { CONTENT_KEYS, contentDraftSchema, contentReadySchema } from "@/lib/vali
 import { CONTENT_COVER_BUCKET } from "./types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NOT_ALLOWED: FormState = { status: "error", message: "승인된 호스트나 관리자만 콘텐츠를 쓸 수 있어요." };
+const NOT_ALLOWED: FormState = { status: "error", message: "승인된 메이트나 관리자만 콘텐츠를 쓸 수 있어요." };
 
 function revalidateContent(slug?: string) {
   revalidatePath("/journal");
@@ -25,7 +25,7 @@ function revalidateContent(slug?: string) {
 }
 
 /**
- * 콘텐츠 저장 / 검토 요청(호스트) / 바로 공개(관리자 본인 글).
+ * 콘텐츠 저장 / 검토 요청(메이트) / 바로 공개(관리자 본인 글).
  * 권한은 화면·이 서버 처리·DB 함수에서 각각 확인합니다.
  */
 export async function saveContentAction(_prev: FormState, formData: FormData): Promise<FormState> {

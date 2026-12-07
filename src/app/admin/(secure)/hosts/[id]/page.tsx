@@ -57,7 +57,7 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
 
   return (
     <div className="max-w-3xl" data-testid="application-detail" data-status={app.status}>
-      <Link href="/admin/hosts" className="text-sm text-muted-foreground">← 호스트 심사</Link>
+      <Link href="/admin/hosts" className="text-sm text-muted-foreground">← 메이트 심사</Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-bold">{app.display_name || "(이름 없음)"}</h1>
         <StatusPill tone={app.status === "approved" ? "ok" : app.status === "rejected" ? "muted" : "warn"}>{APPLICATION_STATUS_LABEL[app.status]}</StatusPill>

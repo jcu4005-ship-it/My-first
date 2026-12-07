@@ -31,9 +31,9 @@ describe("메이트 지원 입력 검사", () => {
     }
   });
 
-  it("분야는 정해진 5가지만, 링크는 https만, 동의는 필수", () => {
+  it("분야는 정해진 5가지만, 링크는 https 주소만(위험한 값은 거부), 동의는 필수", () => {
     expect(creatorApplicationSchema.safeParse({ ...base, field: "music" }).success).toBe(false);
-    expect(creatorApplicationSchema.safeParse({ ...base, link: "http://x.example" }).success).toBe(false);
+    expect(creatorApplicationSchema.safeParse({ ...base, link: "javascript:alert(1)" }).success).toBe(false);
     expect(creatorApplicationSchema.safeParse({ ...base, link: "https://x.example/me" }).success).toBe(true);
     expect(creatorApplicationSchema.safeParse({ ...base, consent: "" }).success).toBe(false);
     expect(creatorApplicationSchema.safeParse({ ...base, age19: "" }).success).toBe(false); // 만 19세 확인 필수

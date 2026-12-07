@@ -174,7 +174,7 @@ export async function listHostApplications(): Promise<HostApplication[]> {
     .eq("is_sample", false)
     .order("applied_at", { ascending: false })
     .limit(100);
-  if (error) throw new Error(`호스트 신청 조회 실패: ${error.message}`);
+  if (error) throw new Error(`메이트 신청 조회 실패: ${error.message}`);
   return (data ?? []) as HostApplication[];
 }
 

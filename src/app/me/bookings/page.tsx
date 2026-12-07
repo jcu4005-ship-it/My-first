@@ -38,7 +38,7 @@ function BookingCard({ b, highlight }: { b: MyBooking; highlight: boolean }) {
         ) : b.status === "pending_payment" ? (
           <StatusPill tone="warn">결제 대기</StatusPill>
         ) : (
-          <StatusPill>{b.status === "cancelled_by_user" ? "취소함" : "호스트 취소"}</StatusPill>
+          <StatusPill>{b.status === "cancelled_by_user" ? "취소함" : "메이트 취소"}</StatusPill>
         )}
         {b.payment_status === "refunded" && <StatusPill tone="muted">{formatPrice(b.refunded_amount ?? 0)} 환불 완료</StatusPill>}
         {b.payment_status === "paid" && <StatusPill tone="muted">결제 완료 (테스트)</StatusPill>}
@@ -54,7 +54,7 @@ function BookingCard({ b, highlight }: { b: MyBooking; highlight: boolean }) {
         <span className="truncate">{b.area} · {b.venue_name}</span>
       </p>
       <p className="mt-3 flex items-center justify-between border-t border-border/70 pt-3 text-sm">
-        <span className="text-muted-foreground">{b.quantity}명 · 호스트 {b.host_name}</span>
+        <span className="text-muted-foreground">{b.quantity}명 · 메이트 {b.host_name}</span>
         <span className="font-num font-semibold">{formatPrice(b.total_price)}</span>
       </p>
       {b.status === "pending_payment" && (

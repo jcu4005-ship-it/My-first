@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 import { hostApplicationAction } from "./actions";
 
-/** 호스트 지원서: 임시 저장 / 제출 (같은 폼, 버튼으로 구분) */
+/** 메이트 지원서: 임시 저장 / 제출 (같은 폼, 버튼으로 구분) */
 export function ApplicationForm({ defaults }: { defaults: Record<string, string> }) {
   const [state, action, pending, version] = useFormAction(hostApplicationAction);
   const e = state.fieldErrors ?? {};
@@ -18,7 +18,7 @@ export function ApplicationForm({ defaults }: { defaults: Record<string, string>
 
       <fieldset className="flex flex-col gap-5">
         <legend className="eyebrow mb-2 text-muted-foreground">01 · 기본 정보</legend>
-        <Field name="displayName" label="활동 이름" defaultValue={v.displayName} error={e.displayName} hint="프로그램과 호스트 페이지에 보이는 이름이에요." />
+        <Field name="displayName" label="활동 이름" defaultValue={v.displayName} error={e.displayName} hint="프로그램과 메이트 페이지에 보이는 이름이에요." />
         <Field name="contactPhone" label="휴대폰 번호" type="tel" inputMode="tel" defaultValue={v.contactPhone} error={e.contactPhone}
           placeholder="010-1234-5678" hint="심사 연락용이에요. 운영팀과 본인만 볼 수 있고 공개되지 않아요." />
         <Field name="instagram" label="인스타그램 (선택)" defaultValue={v.instagram} error={e.instagram} placeholder="@아이디" />
@@ -54,7 +54,7 @@ export function ApplicationForm({ defaults }: { defaults: Record<string, string>
       <label className="flex items-start gap-3 text-sm" data-testid="age19">
         <input type="checkbox" name="age19" defaultChecked={state.values?.age19 === "on"} className="mt-0.5 size-4" />
         <span>
-          만 19세 이상입니다. (호스트는 만 19세 이상만 지원할 수 있어요.)
+          만 19세 이상입니다. (메이트는 만 19세 이상만 지원할 수 있어요.)
           {e.age19 && <span className="mt-1 block text-destructive">{e.age19}</span>}
         </span>
       </label>

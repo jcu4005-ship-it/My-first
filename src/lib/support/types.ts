@@ -1,7 +1,7 @@
 export const SUPPORT_CATEGORIES = [
   { value: "booking", label: "신청·결제" },
   { value: "refund", label: "취소·환불" },
-  { value: "hosting", label: "호스트·프로그램 운영" },
+  { value: "hosting", label: "메이트·프로그램 운영" },
   { value: "account", label: "계정·로그인" },
   { value: "safety", label: "신고·안전" },
   { value: "other", label: "기타" },

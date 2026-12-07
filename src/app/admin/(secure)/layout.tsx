@@ -6,7 +6,7 @@ import { COUPONS_ENABLED } from "@/config/platform-policy";
 
 import { signOutAction } from "@/app/(auth)/actions";
 
-/** 업무별로 묶은 관리자 메뉴 (참가자·호스트 화면과 다른, 운영 전용 구조) */
+/** 업무별로 묶은 관리자 메뉴 (참가자·메이트 화면과 다른, 운영 전용 구조) */
 const GROUPS: AdminNavGroup[] = [
   {
     title: "운영 현황",
@@ -20,7 +20,7 @@ const GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin/meetups", label: "프로그램 심사" },
       { href: "/admin/creators", label: "메이트 지원" },
-      { href: "/admin/hosts", label: "호스트 심사" },
+      { href: "/admin/hosts", label: "메이트 심사" },
       { href: "/admin/reviews", label: "후기 관리" },
       { href: "/admin/contents", label: "콘텐츠" },
     ],
@@ -57,7 +57,7 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
             <span className="cap rounded-full border border-background/60 px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
           </Link>
           <nav aria-label="계정" className="flex items-center gap-4 text-sm whitespace-nowrap">
-            <Link href="/host" className="hidden text-background/75 hover:text-background sm:inline">호스트 공간</Link>
+            <Link href="/host" className="hidden text-background/75 hover:text-background sm:inline">메이트 공간</Link>
             <Link href="/" className="text-background/75 hover:text-background" data-testid="admin-to-consumer">사이트 보기</Link>
             <form action={signOutAction}>
               <button type="submit" className="text-background/75 hover:text-background" data-testid="admin-signout">로그아웃</button>

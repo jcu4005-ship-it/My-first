@@ -7,7 +7,7 @@ describe("roleHome: 로그인 직후 역할별 첫 화면", () => {
     expect(roleHome(["participant"])).toBe("/me");
     expect(roleHome([])).toBe("/me");
   });
-  it("호스트는 /host", () => {
+  it("메이트는 /host", () => {
     expect(roleHome(["participant", "host"])).toBe("/host");
   });
   it("관리자는 /admin (여러 역할이면 관리자가 우선)", () => {

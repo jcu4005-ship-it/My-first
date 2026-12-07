@@ -40,10 +40,10 @@ export default async function NotificationsPage() {
               <li key={n.id} data-testid="notification" data-kind={n.kind}>
                 <Link href={n.link ?? "/me"} className={`block rounded-2xl border p-4 transition-colors hover:border-navy/40 ${n.read_at ? "border-border bg-card/50" : "border-gold/50 bg-card"}`}>
                   <div className="flex justify-between gap-3">
-                    <p className={n.read_at ? "font-medium text-foreground/80" : "font-semibold"}>{!n.read_at && <span className="mr-2 inline-block h-[3px] w-3 rounded-full bg-gold align-middle" aria-label="읽지 않음" />}{n.title}</p>
+                    <p className={n.read_at ? "font-medium text-foreground/80" : "font-semibold"}>{!n.read_at && <span className="mr-2 inline-block h-[3px] w-3 rounded-full bg-gold align-middle" aria-label="읽지 않음" />}{n.title.replaceAll("호스트", "메이트")}</p>
                     <time className="shrink-0 text-[13px] text-muted-foreground">{formatShortDateTime(n.created_at)}</time>
                   </div>
-                  {n.body && <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>}
+                  {n.body && <p className="mt-1 text-sm text-muted-foreground">{n.body.replaceAll("호스트", "메이트")}</p>}
                 </Link>
               </li>
             ))}

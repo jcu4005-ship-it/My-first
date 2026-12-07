@@ -12,14 +12,14 @@ import { Card, PageHero, Section, SectionTitle } from "@/components/layout/page-
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "호스트 안내",
+  title: "메이트 안내",
   description: "입장료 없이, 프로그램이 판매될 때만. 메이트 정책과 혜택을 안내합니다.",
 };
 
 /*
- * 호스트 정책 안내 (사업 계획 v1.1 기준).
+ * 메이트 정책 안내 (사업 계획 v1.1 기준).
  * - 확정된 정책(2026-11-17 대표 결정): 입장료 없음, 신청·결제는 플랫폼에서만, 판매 금액에서 수수료를 뺀 금액 정산,
- *   호스트 승인일부터 일정 기간 수수료 0%(대신 호스트 동의 시 최대 10% 참가자 쿠폰, 호스트 부담), 경력 심사
+ *   메이트 승인일부터 일정 기간 수수료 0%(대신 메이트 동의 시 최대 10% 참가자 쿠폰, 메이트 부담), 경력 심사
  * - 수수료율·0% 기간 숫자는 운영 설정(DB)에서 읽어 표시 — 관리자가 바꾸면 화면도 같이 바뀜
  */
 
@@ -40,7 +40,7 @@ async function CommissionNote() {
   const rate = percentLabel(st.commission_rate_bp);
   return (
     <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="commission-note">
-      예) 참가비 30,000원 → 수수료 {rate} 제외 → 호스트 정산 {Math.round(30000 * (1 - st.commission_rate_bp / 10000)).toLocaleString("ko-KR")}원. 수수료율은 결제되는 순간의 비율로 고정되고, 프로그램이 끝나고 7일 뒤 정산이 확정됩니다.
+      예) 참가비 30,000원 → 수수료 {rate} 제외 → 메이트 정산 {Math.round(30000 * (1 - st.commission_rate_bp / 10000)).toLocaleString("ko-KR")}원. 수수료율은 결제되는 순간의 비율로 고정되고, 프로그램이 끝나고 7일 뒤 정산이 확정됩니다.
       {" "}
       참가비는 반드시 {brand.name} 결제로만 받아요. 계좌 송금·현장 결제 안내는 할 수 없어요. 지금은 테스트 결제만 운영 중이며 실제 청구·지급은 없습니다.
     </p>
@@ -48,7 +48,7 @@ async function CommissionNote() {
 }
 
 const PRINCIPLES: { no: string; title: string; body: React.ReactNode }[] = [
-  { no: "01", title: "입장료는 없습니다", body: "호스트가 되는 데 드는 비용은 없습니다. 돈을 낸다고 호스트가 되지도 않습니다. 심사로만 함께합니다." },
+  { no: "01", title: "입장료는 없습니다", body: "메이트가 되는 데 드는 비용은 없습니다. 돈을 낸다고 메이트가 되지도 않습니다. 심사로만 함께합니다." },
   {
     no: "02",
     title: "프로그램이 판매될 때만",
@@ -73,7 +73,7 @@ const PROMISES = [
   "참가자의 연락처와 개인정보는 공개되지 않습니다. 상세 주소는 참가 확정 후 참가자에게만 안내됩니다.",
   "프로그램에 적은 '참가자가 얻는 것'은 참가자와의 약속입니다.",
   "수익을 나누는 관계에서 프로그램을 홍보할 때는 '광고' 또는 '유료 협찬' 표시를 해 주세요.",
-  "호스트 사정으로 일정이 취소되면 참가자에게는 전액 환불됩니다.",
+  "메이트 사정으로 일정이 취소되면 참가자에게는 전액 환불됩니다.",
 ];
 
 const WE_DO = [

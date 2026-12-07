@@ -46,14 +46,14 @@ export default async function AdminSettlementsPage({ searchParams }: PageProps<"
     <div data-testid="admin-settlements">
       <h1 className="font-display text-3xl font-bold">정산 관리</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        참가비는 모두 플랫폼 결제로만 받고, 호스트에게는 수수료를 뺀 금액을 정산해요. 수수료율은 결제 순간의 비율로 고정돼요.
+        참가비는 모두 플랫폼 결제로만 받고, 메이트에게는 수수료를 뺀 금액을 정산해요. 수수료율은 결제 순간의 비율로 고정돼요.
         이 화면은 확정·지급을 <b>기록</b>만 해요(자동 송금 없음). 지금은 테스트 결제라 실제 지급 대상이 아니에요.
       </p>
 
       <section className="mt-6 rounded-xl border p-5">
         <h2 className="font-semibold">수수료 설정</h2>
         <p className="mt-1 mb-4 text-sm text-muted-foreground">
-          현재 <b data-testid="current-rate">{percentLabel(settings.commission_rate_bp)}</b> · 호스트 승인 후 <b>{settings.commission_free_months}개월</b>은 0%. 바꾸면 앞으로 결제되는 신청부터 적용돼요.
+          현재 <b data-testid="current-rate">{percentLabel(settings.commission_rate_bp)}</b> · 메이트 승인 후 <b>{settings.commission_free_months}개월</b>은 0%. 바꾸면 앞으로 결제되는 신청부터 적용돼요.
         </p>
         <CommissionForm ratePercent={settings.commission_rate_bp / 100} freeMonths={settings.commission_free_months} />
       </section>
@@ -67,7 +67,7 @@ export default async function AdminSettlementsPage({ searchParams }: PageProps<"
         ))}
       </nav>
       <p className="mt-3 text-sm" data-testid="settlement-sum">
-        합계 · 참가비 {formatPrice(total("gross_amount"))} · 수수료 {formatPrice(total("commission_amount"))} · 호스트 정산 <b>{formatPrice(total("net_amount"))}</b>
+        합계 · 참가비 {formatPrice(total("gross_amount"))} · 수수료 {formatPrice(total("commission_amount"))} · 메이트 정산 <b>{formatPrice(total("net_amount"))}</b>
       </p>
 
       {rows.length === 0 ? (
@@ -101,7 +101,7 @@ export default async function AdminSettlementsPage({ searchParams }: PageProps<"
                 {r.status === "confirmed" && (
                   <ActionForm action={advanceSettlementAction} hidden={{ id: r.id, action: "paid" }} label="지급 완료 기록"
                     note={{ name: "memo", placeholder: "메모 (5자 이상, 예: 11/30 이체 완료)" }} className="mt-3" testId="settlement-paid"
-                    confirmText="시스템 밖에서 실제로 송금을 마쳤나요? 지급 완료로 기록하면 호스트에게 알림이 가요." />
+                    confirmText="시스템 밖에서 실제로 송금을 마쳤나요? 지급 완료로 기록하면 메이트에게 알림이 가요." />
                 )}
               </li>
             );

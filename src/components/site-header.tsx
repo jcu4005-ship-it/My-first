@@ -43,7 +43,7 @@ async function AccountNav() {
       )}
       {member.roles.includes("host") && (
         <Link href="/host" className={link} data-testid="nav-host">
-          호스트 공간
+          메이트 공간
         </Link>
       )}
       <Link href="/me/bookings" className={link}>
@@ -108,7 +108,7 @@ function MainNavLinks({ items }: { items: NavItem[] }) {
   );
 }
 
-/** 이미 호스트이거나 관리자인 사람에게는 "메이트 혜택·지원하기" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
+/** 이미 메이트이거나 관리자인 사람에게는 "메이트 혜택·지원하기" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
 async function MainNav() {
   const member = await getCurrentMember().catch(() => null);
   const isCreator = Boolean(member && (member.roles.includes("host") || member.roles.includes("admin")));
@@ -117,7 +117,7 @@ async function MainNav() {
 
 /**
  * 사이트 머리글: 이름 + 큰 메뉴 4개(PC) + 검색·알림 아이콘.
- * 휴대폰에서는 위쪽 메뉴 대신 아래 탭 막대(홈·탐색·호스트·예약·마이)를 씁니다.
+ * 휴대폰에서는 위쪽 메뉴 대신 아래 탭 막대(홈·탐색·메이트·예약·마이)를 씁니다.
  * tabBar=false: 아래쪽에 자체 고정 버튼이 있는 화면(프로그램 상세)에서 탭 막대를 숨김.
  */
 export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boolean; masthead?: boolean }) {

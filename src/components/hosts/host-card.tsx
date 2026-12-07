@@ -49,7 +49,7 @@ export function HostCard({
         ) : (
           <span className="text-muted-foreground">{next}</span>
         )}
-        {host.is_sample && <span className="text-muted-foreground">· 샘플 호스트</span>}
+        {host.is_sample && <span className="text-muted-foreground">· 샘플 메이트</span>}
         {!host.is_sample && !host.bio && !host.headline && (
           <span className="text-muted-foreground" data-testid="host-pending">소개 준비 중</span>
         )}

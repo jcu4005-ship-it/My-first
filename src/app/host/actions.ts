@@ -16,7 +16,7 @@ import { getMyMeetup } from "@/lib/hosting/queries";
 import { hostProfileSchema, isRealDate, meetupFormSchema, sessionFormSchema } from "@/lib/validation/meetup";
 
 const LOGIN_REQUIRED: FormState = { status: "error", message: "로그인이 필요합니다." };
-const NOT_HOST: FormState = { status: "error", message: "승인된 호스트만 할 수 있어요." };
+const NOT_HOST: FormState = { status: "error", message: "승인된 메이트만 할 수 있어요." };
 
 async function activeMember() {
   const m = await getCurrentMember();
@@ -263,7 +263,7 @@ export async function hostCancelMeetupAction(_prev: FormState, formData: FormDat
 const PROFILE_KEYS = ["displayName", "occupation", "headline", "bio", "philosophy", "expertise", "career", "credentials",
   "portfolioUrl", "teachingExperience", "instagram", "avatarPath"] as const;
 
-/** 승인된 호스트: 공개 프로필 수정 (RLS: 본인 행만, 상태·추천·주소는 수정 권한 없음) */
+/** 승인된 메이트: 공개 프로필 수정 (RLS: 본인 행만, 상태·추천·주소는 수정 권한 없음) */
 export async function updateHostProfileAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await activeMember();
   if (!member) return LOGIN_REQUIRED;
@@ -309,7 +309,7 @@ export async function updateHostProfileAction(_prev: FormState, formData: FormDa
 
 const couponConsentSchema = z.object({ meetupId: z.uuid(), accept: z.enum(["true", "false"]) });
 
-/** 쿠폰 허용 동의·철회 — 할인(최대 10%)은 호스트 부담. 동의 기록은 DB 함수가 남김 */
+/** 쿠폰 허용 동의·철회 — 할인(최대 10%)은 메이트 부담. 동의 기록은 DB 함수가 남김 */
 export async function couponConsentAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await activeMember();
   if (!member) return LOGIN_REQUIRED;
@@ -327,7 +327,7 @@ export async function couponConsentAction(_prev: FormState, formData: FormData):
 
 const attendanceSchema = z.object({ meetupId: z.uuid(), bookingId: z.uuid(), attended: z.enum(["true", "false"]) });
 
-/** 출석 체크 (참석/불참) — 프로그램이 시작된 뒤, 담당 호스트만 (DB가 다시 확인) */
+/** 출석 체크 (참석/불참) — 프로그램이 시작된 뒤, 담당 메이트만 (DB가 다시 확인) */
 export async function markAttendanceAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await activeMember();
   if (!member) return LOGIN_REQUIRED;

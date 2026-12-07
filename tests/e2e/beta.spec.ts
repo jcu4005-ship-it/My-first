@@ -45,7 +45,7 @@ test("비공개 베타: 관리자 설정(사유·감사 기록) → 초대 코�
   try {
     // 0. 준비: 초대제를 켜기 전에 필요한 계정·프로그램을 만듦 (켠 뒤에는 코드 없이 계정을 만들 수 없음)
     const h = await createMember("e2ebth");
-    await makeApprovedHost(h.id, `베타호스트${Date.now() % 10000}`);
+    await makeApprovedHost(h.id, `베타메이트${Date.now() % 10000}`);
     const paidId = await publishedProgram(h.id, `베타 유료 프로그램 ${Date.now() % 100000}`, 30000);
     const freeId = await publishedProgram(h.id, `베타 무료 프로그램 ${Date.now() % 100000}`, 0);
     const p = await createMember("e2ebtp");

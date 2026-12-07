@@ -25,16 +25,16 @@ function kstDate(daysAhead: number) {
   return d.toISOString().slice(0, 10);
 }
 
-test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 → 프로그램 등록·일정 → 검수 → 공개 → 참가 신청 → 호스트 확인 → 취소", async ({ browser }) => {
+test("메이트 지원서(임시 저장·수정 요청·재제출) → 승인 → 프로그램 등록·일정 → 검수 → 공개 → 참가 신청 → 메이트 확인 → 취소", async ({ browser }) => {
   const hostUser = await createMember("flowh");
   const adminUser = await createMember("flowa");
   await grantRoleDirect(adminUser.id, "admin");
   try {
   const participant = await createMember("flowp");
-  const hostName = `호스트${uniqueNickname("").slice(0, 6)}`;
+  const hostName = `메이트${uniqueNickname("").slice(0, 6)}`;
   const title = `흐름 테스트 글쓰기 프로그램 ${Date.now() % 100000}`;
 
-  // 1. 호스트 지원: 임시 저장 → 필수 항목 검사 → 제출
+  // 1. 메이트 지원: 임시 저장 → 필수 항목 검사 → 제출
   const host = await loginPage(browser, hostUser.email);
   await host.goto("/host");
   await expect(host).toHaveURL(/\/become-a-host\/apply$/);
@@ -111,7 +111,7 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await expect(admin.getByTestId("approved-manage-link")).toHaveAttribute("href", /\/admin\/hosts\/profile\//); // 승인된 지원서에서 바로 활동 중지·관리로 이동
   await expect(admin.getByTestId("application-history")).toContainText("수정 요청");
 
-  // 3. 호스트: 프로그램 만들기 → 일정 추가 → 검수 요청
+  // 3. 메이트: 프로그램 만들기 → 일정 추가 → 검수 요청
   await host.goto("/host");
   await expect(host.getByTestId("host-home")).toBeVisible();
   await host.getByRole("link", { name: "새 프로그램 만들기" }).click();
@@ -197,7 +197,7 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await expect(p.getByTestId("booked-notice")).toBeVisible();
   const card = p.getByTestId("booking-card").filter({ hasText: title });
   await expect(card).toContainText("참가 확정");
-  await expect(card).toContainText("2명 · 호스트");
+  await expect(card).toContainText("2명 · 메이트");
   await expect(card).toContainText("30,000원");
   await expect(card).toContainText("결제 완료 (테스트)");
   await expect(card.getByTestId("booking-address")).toContainText("연남로 1");
@@ -211,12 +211,12 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await guest.goto(meetupUrl);
   await expect(guest.getByText("연남로 1")).toHaveCount(0);
 
-  // 6. 호스트: 참가자·신청 인원 확인
+  // 6. 메이트: 참가자·신청 인원 확인
   await host.reload();
   await expect(host.getByTestId("session-seats")).toHaveText("신청 2 / 4명");
   await expect(host.getByTestId("participant-list")).toContainText(participant.nickname);
 
-  // 호스트에게 새 신청 알림
+  // 메이트에게 새 신청 알림
   const manageUrl = host.url();
   await host.goto("/me/notifications");
   await expect(host.getByTestId("notification").filter({ hasText: "새 참가 신청" }).first()).toBeVisible();
@@ -230,7 +230,7 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await host.goto(manageUrl);
   await expect(host.getByTestId("session-seats")).toHaveText("신청 0 / 4명");
 
-  // 8. 다시 신청·결제 후 호스트가 일정 취소 → 참가자 전액 환불·알림
+  // 8. 다시 신청·결제 후 메이트가 일정 취소 → 참가자 전액 환불·알림
   await p.goto(meetupUrl);
   await p.getByTestId("book-submit").click();
   await p.getByTestId("pay-test").click();
@@ -238,14 +238,14 @@ test("호스트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await host.goto(manageUrl);
   await expect(host.getByTestId("session-seats")).toHaveText("신청 1 / 4명");
   const cancelForm = host.getByTestId("cancel-session");
-  await cancelForm.getByPlaceholder("취소 사유 (신청자에게 전달)").fill("호스트 개인 사정으로 취소합니다");
+  await cancelForm.getByPlaceholder("취소 사유 (신청자에게 전달)").fill("메이트 개인 사정으로 취소합니다");
   await cancelForm.getByRole("button").click();
   await expect(host.getByTestId("host-session")).toContainText("취소됨");
   await p.goto("/me/bookings");
-  const byHost = p.getByTestId("booking-card").filter({ hasText: "호스트 취소" });
+  const byHost = p.getByTestId("booking-card").filter({ hasText: "메이트 취소" });
   await expect(byHost.first()).toContainText("15,000원 환불 완료");
   await p.goto("/me/notifications");
-  await expect(p.getByTestId("notification").filter({ hasText: "호스트가 일정을 취소" }).first()).toContainText("호스트 개인 사정");
+  await expect(p.getByTestId("notification").filter({ hasText: "메이트가 일정을 취소" }).first()).toContainText("메이트 개인 사정");
   } finally {
     // 테스트용 관리자 권한은 남기지 않음
     await revokeRoleDirect(adminUser.id, "admin");

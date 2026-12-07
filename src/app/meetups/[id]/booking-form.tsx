@@ -46,7 +46,7 @@ export function BookingForm({
   sessions: BookingSession[];
   /** guest: 비로그인, sample: 샘플, own: 내 프로그램, ok: 신청 가능 */
   state: "guest" | "sample" | "own" | "ok" | "beta_paid";
-  /** 호스트가 쿠폰 허용에 동의한 유료 프로그램 */
+  /** 메이트가 쿠폰 허용에 동의한 유료 프로그램 */
   acceptCoupons?: boolean;
   /** 원 가운데 메이트 얼굴(없으면 첫 글자) */
   face?: string | null;

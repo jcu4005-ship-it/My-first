@@ -14,7 +14,7 @@ import { setHostActiveAction, setHostSlugAction } from "../../../actions";
 import { HostListingForm } from "../../listing-form";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata: Metadata = { title: "호스트 관리" };
+export const metadata: Metadata = { title: "메이트 관리" };
 export const instant = false;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,7 +42,7 @@ export default async function AdminHostProfilePage({ params }: PageProps<"/admin
 
   return (
     <div className="max-w-3xl" data-testid="admin-host" data-status={host.status}>
-      <Link href="/admin/hosts?tab=approved" className="text-sm text-muted-foreground">← 호스트 심사</Link>
+      <Link href="/admin/hosts?tab=approved" className="text-sm text-muted-foreground">← 메이트 심사</Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-bold">{host.display_name}</h1>
         <StatusPill tone={active ? "ok" : "warn"}>{active ? "활동 중" : "활동 중지"}</StatusPill>
@@ -75,7 +75,7 @@ export default async function AdminHostProfilePage({ params }: PageProps<"/admin
         {active ? (
           <>
             <p className="text-sm text-muted-foreground">
-              중지하면 호스트 페이지·프로그램·저널 글이 공개 화면에서 사라지고, 호스트는 새 프로그램을 만들 수 없어요. 프로그램과 글은 지워지지 않아 재개하면 다시 보여요.
+              중지하면 메이트 페이지·프로그램·저널 글이 공개 화면에서 사라지고, 메이트는 새 프로그램을 만들 수 없어요. 프로그램과 글은 지워지지 않아 재개하면 다시 보여요.
             </p>
             {upcoming > 0 ? (
               <p className="bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="upcoming-bookings">
@@ -83,8 +83,8 @@ export default async function AdminHostProfilePage({ params }: PageProps<"/admin
               </p>
             ) : (
               <ActionForm action={setHostActiveAction} hidden={{ userId, active: "false" }} label="활동 중지"
-                note={{ name: "reason", placeholder: "중지 사유 (5자 이상, 호스트에게 알림으로 전달돼요)" }}
-                confirmText="이 호스트의 활동을 중지할까요?" testId="deactivate-host" />
+                note={{ name: "reason", placeholder: "중지 사유 (5자 이상, 메이트에게 알림으로 전달돼요)" }}
+                confirmText="이 메이트의 활동을 중지할까요?" testId="deactivate-host" />
             )}
           </>
         ) : (

@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { applicationDraftSchema, applicationSubmitSchema } from "@/lib/validation/host-application";
 
 const base = {
-  displayName: "테스트 호스트", contactPhone: "010-1234-5678", pillar: "creators", fields: "사진", headline: "", bio: "", career: "",
+  displayName: "테스트 메이트", contactPhone: "010-1234-5678", pillar: "creators", fields: "사진", headline: "", bio: "", career: "",
   credentials: "", portfolioUrl: "", teachingExperience: "", instagram: "", valueToParticipants: "", preferredFormat: "",
   passion: "시간 가는 줄 모르고 하는 일을 적습니다", oftenAsked: "주변에서 자주 묻는 것을 적습니다",
   programProposal: "골목을 걸으며 사진을 찍고 이야기를 나누는 모임입니다", consent: "on", age19: "on",
 };
 
-describe("호스트 지원: 만 19세 이상 확인", () => {
+describe("메이트 지원: 만 19세 이상 확인", () => {
   it("확인 칸을 체크하면 제출할 수 있다", () => {
     expect(applicationSubmitSchema.safeParse(base).success).toBe(true);
   });

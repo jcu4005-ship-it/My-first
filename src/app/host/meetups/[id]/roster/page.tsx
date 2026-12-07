@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "출석부" };
 export const instant = false;
 
 /**
- * 출석부 (인쇄용) — 확정 참가자의 닉네임·인원만. 연락처는 보여 주지 않음(호스트도 볼 수 없음).
+ * 출석부 (인쇄용) — 확정 참가자의 닉네임·인원만. 연락처는 보여 주지 않음(메이트도 볼 수 없음).
  * 당일 종이로 체크하고, 끝난 뒤 프로그램 관리 화면에서 출석을 기록하면 후기 요청까지 이어져요.
  */
 export default async function RosterPage({ params, searchParams }: PageProps<"/host/meetups/[id]/roster">) {

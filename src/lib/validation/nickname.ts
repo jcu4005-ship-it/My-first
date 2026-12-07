@@ -9,7 +9,7 @@ export const NICKNAME_PATTERN = /^[가-힣A-Za-z0-9_.]+( [가-힣A-Za-z0-9_.]+)*
 const RESERVED = new Set([
   "admin", "administrator", "root", "system", "staff", "support", "official",
   "operator", "manager", "moderator", "host",
-  "관리자", "운영자", "운영팀", "고객센터", "공식", "매니저", "호스트",
+  "관리자", "운영자", "운영팀", "고객센터", "공식", "매니저", "메이트", "호스트",
 ]);
 
 /** 저장 형태: 유니코드 NFKC 정규화 + 앞뒤 공백 제거 + 연속 공백 1칸 */
