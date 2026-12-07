@@ -25,7 +25,18 @@ export default function CreatorApplyPage() {
           <br />
           아직 구체적인 프로그램이 없어도 괜찮습니다. 당신이 가진 가능성을 함께 발견해 보세요.
         </p>
-        <p className="mt-4 text-sm text-muted-foreground">작성은 3분이면 끝나요. 입장료는 없어요. 처음 연 프로그램 3번은 수수료도 없어요.</p>
+        <div className="mt-8" data-testid="mate-benefits">
+          <p className="cap-kr text-[12px] font-semibold tracking-wide text-brand">메이트가 되면</p>
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label="메이트 혜택">
+            {["프로필 촬영", "공동 기획", "브랜딩"].map((b) => (
+              <li key={b} className="rounded-full border border-primary bg-white px-5 py-2.5 text-[15px] font-semibold tracking-tight text-primary shadow-[0_1px_0_rgba(25,59,99,0.12)]">
+                {b}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">입장료 없음 · 처음 연 프로그램 3번은 수수료 없음</p>
+        </div>
+        <p className="mt-6 text-sm text-muted-foreground">작성은 3분이면 끝나요.</p>
         <div className="mt-12">
           <ApplyForm />
         </div>
