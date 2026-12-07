@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "호스트 안내",
-  description: "입장료 없이, 프로그램이 판매될 때만. 호스트 정책과 앞으로의 계획을 안내합니다.",
+  description: "입장료 없이, 프로그램이 판매될 때만. 메이트 정책과 혜택을 안내합니다.",
 };
 
 /*
@@ -21,7 +21,6 @@ export const metadata: Metadata = {
  * - 확정된 정책(2026-11-17 대표 결정): 입장료 없음, 신청·결제는 플랫폼에서만, 판매 금액에서 수수료를 뺀 금액 정산,
  *   호스트 승인일부터 일정 기간 수수료 0%(대신 호스트 동의 시 최대 10% 참가자 쿠폰, 호스트 부담), 경력 심사
  * - 수수료율·0% 기간 숫자는 운영 설정(DB)에서 읽어 표시 — 관리자가 바꾸면 화면도 같이 바뀜
- * - 앞으로의 계획은 "준비 중"으로 표시
  */
 
 /** 운영 설정(DB)의 수수료율·0% 기간을 읽는 부분만 따로 — 나머지 화면은 미리 만들어 둠 */
@@ -88,12 +87,6 @@ const PERKS = [
   { name: "분기별 메이트 모임", body: "분기에 한 번 메이트끼리 만나는 세미나와 파티를 열어요. 일정이 정해지면 초대해요." },
 ] as const;
 
-const ROADMAP: { phase: string; title: string; items: string[]; status: "now" | "next" | "later" }[] = [
-  { phase: "Now", title: "첫 호스트와 함께", status: "now", items: ["호스트 지원·심사", "소개와 첫 프로그램 함께 다듬기", "프로그램 만들기·검수·공개", "신청·취소·환불 관리", "참가자 확인과 알림"] },
-  { phase: "Next", title: "정식 오픈 준비", status: "next", items: ["실제 결제 연결(정산 계산은 준비됨)"] },
-  { phase: "Later", title: "함께 넓혀 갈 것", status: "later", items: [`${brand.name} Originals`, "참가자에서 호스트로 성장하는 과정", "프로그램 기획 지원 서비스", "문화·예술 분야로 확장"] },
-];
-
 export default function ForHostsPage() {
   return (
     <>
@@ -137,7 +130,7 @@ export default function ForHostsPage() {
 
         {/* 메이트 혜택 */}
         <Section aria-labelledby="perks-title">
-          <SectionTitle id="perks-title">승인된 메이트에게</SectionTitle>
+          <SectionTitle id="perks-title">라운디 메이트 혜택</SectionTitle>
           <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4" data-testid="host-perks">
             {PERKS.map((t) => (
               <li key={t.name} className="rounded-2xl border border-border/70 bg-card px-5 py-4">
@@ -192,34 +185,6 @@ export default function ForHostsPage() {
               ))}
             </ul>
           </Card>
-        </Section>
-
-        {/* 로드맵 */}
-        <Section aria-labelledby="roadmap-title" data-testid="roadmap">
-          <SectionTitle id="roadmap-title" description="아래 계획은 준비 중이며, 순서와 내용은 호스트·참가자와 함께 운영하며 바뀔 수 있습니다.">
-            앞으로의 계획
-          </SectionTitle>
-          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
-            {ROADMAP.map((r) => (
-              <div
-                key={r.phase}
-                className={r.status === "now" ? "rounded-2xl bg-forest p-5 text-cream" : "rounded-2xl border border-border/70 bg-card p-5"}
-              >
-                <p className={r.status === "now" ? "pill bg-white/15 text-cream" : "pill bg-linen text-muted-foreground"}>
-                  {r.status === "now" ? "지금" : r.status === "next" ? "다음" : "나중에"}
-                </p>
-                <h3 className="mt-3 text-lg font-bold">{r.title}</h3>
-                <ul className={`mt-3 flex flex-col gap-1.5 text-sm ${r.status === "now" ? "text-cream/85" : "text-muted-foreground"}`}>
-                  {r.items.map((it) => (
-                    <li key={it} className="flex gap-2">
-                      <span aria-hidden>·</span>
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
         </Section>
 
         <Section>

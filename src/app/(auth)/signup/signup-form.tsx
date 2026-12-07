@@ -34,7 +34,7 @@ function Check({ name, label, required, error, href }: { name: string; label: st
   );
 }
 
-export function SignUpForm({ inviteOnly = false }: { inviteOnly?: boolean }) {
+export function SignUpForm({ inviteOnly = false, initialInviteCode }: { inviteOnly?: boolean; initialInviteCode?: string }) {
   const [state, action, pending] = useActionState(signUpAction, initialFormState);
   const e = state.fieldErrors ?? {};
   return (
@@ -47,7 +47,7 @@ export function SignUpForm({ inviteOnly = false }: { inviteOnly?: boolean }) {
             label="초대 코드"
             autoComplete="off"
             required
-            defaultValue={state.values?.inviteCode}
+            defaultValue={state.values?.inviteCode ?? initialInviteCode}
             error={e.inviteCode}
             hint="지금은 초대받은 분만 가입할 수 있는 비공개 베타예요. 받은 초대 코드를 입력해 주세요."
           />

@@ -9,8 +9,8 @@ import { getCreatorApplication, listCreatorNotes } from "@/lib/creators/queries"
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { RevealForm } from "../../reveal-form";
-import { addCreatorNoteAction, revealCreatorContactAction, setCreatorStatusAction } from "../actions";
-import { NoteForm, StatusForm } from "../creator-forms";
+import { addCreatorNoteAction, inviteCreatorAction, revealCreatorContactAction, setCreatorStatusAction } from "../actions";
+import { InviteForm, NoteForm, StatusForm } from "../creator-forms";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "메이트 지원 상세" };
@@ -48,6 +48,20 @@ export default async function AdminCreatorDetailPage({ params }: PageProps<"/adm
       <section className="mt-6 flex flex-col gap-3 border p-5">
         <p className="font-semibold">지원 상태</p>
         <StatusForm action={setCreatorStatusAction} id={app.id} current={app.status} />
+      </section>
+
+      <section className="mt-4 flex flex-col gap-3 border p-5" aria-labelledby="invite-title">
+        <p id="invite-title" className="font-semibold">호스트로 초대</p>
+        {app.applicant_id ? (
+          <p className="text-sm text-muted-foreground" data-testid="creator-joined">이미 가입했어요. 가입한 뒤 호스트 지원서를 쓰면 <Link href="/admin/hosts" className="underline underline-offset-4">호스트 심사</Link>에 들어와요.</p>
+        ) : app.status === "rejected" ? (
+          <p className="text-sm text-muted-foreground">거절한 지원서는 초대할 수 없어요. 상태를 바꾼 뒤 다시 해 주세요.</p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">누르면 1회용 초대 코드가 만들어지고(30일), 상태가 &ldquo;협업 진행&rdquo;으로 바뀌어요. 아래 안내 문구를 지원자에게 보내 주세요.</p>
+            <InviteForm action={inviteCreatorAction} id={app.id} name={app.name} />
+          </>
+        )}
       </section>
 
       <dl className="mt-6 flex flex-col text-sm">

@@ -30,6 +30,7 @@ describe("플랫폼 밖 결제 안내 막기", () => {
     const base = {
       title: "떨지 않고 3분 말하기", categorySlug: "speech", meetupType: "class", level: "all",
       learningOutcomes: "3분 동안 떨지 않고 말할 수 있어요", materialsNote: "", priceRationale: "",
+      tasteLine: "", whyOpen: "", notFitFor: "", firstTimerNote: "",
       summary: "작은 자리에서 말하기 연습", description: "작은 자리에서 한 사람씩 연습합니다. 충분히 길게 적어요.",
       price: "30000", maxQuantity: "1", targetAudience: "", requirements: "", whatToBring: "", agenda: "", refundPolicyText: "",
     };

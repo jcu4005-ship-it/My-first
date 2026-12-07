@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { APPLICATION_STATUS_LABEL, getMyApplication, type HostApplicationRow } from "@/lib/hosting/applications";
 import { getMyHostProfile } from "@/lib/hosting/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { ApplicationForm } from "./application-form";
 
@@ -31,6 +32,16 @@ function toDefaults(a: HostApplicationRow | null): Record<string, string> {
   };
 }
 
+type CreatorPrefill = { name?: string; strength?: string; experience?: string; motivation?: string; link_url?: string | null; wished_activity?: string | null; contact_phone?: string };
+
+/** 메이트 지원서(초대받아 가입한 경우)의 내용을 호스트 지원서 칸에 미리 채움. 저장은 아니고, 본인이 확인·수정해서 제출 */
+function prefillToDefaults(p: CreatorPrefill): Record<string, string> {
+  return {
+    displayName: p.name ?? "", contactPhone: p.contact_phone ?? "", bio: p.strength ?? "", career: p.experience ?? "",
+    passion: p.motivation ?? "", portfolioUrl: p.link_url ?? "", programProposal: p.wished_activity ?? "",
+  };
+}
+
 function StatusTrack({ status }: { status: HostApplicationRow["status"] }) {
   const order = { draft: 0, revision_requested: 0, submitted: 1, reviewing: 2, approved: 3, rejected: 3 } as const;
   const at = order[status];
@@ -51,6 +62,12 @@ export default async function ApplyPage() {
   const host = await getMyHostProfile(member.id);
   if (host?.status === "approved" && member.roles.includes("host")) redirect("/host");
   const app = await getMyApplication(member.id);
+  let prefill: Record<string, string> | null = null;
+  if (!app) {
+    const supabase = await createSupabaseServerClient();
+    const { data } = await supabase.rpc("my_creator_application_prefill");
+    if (data && typeof data === "object" && !Array.isArray(data)) prefill = prefillToDefaults(data as CreatorPrefill);
+  }
   const editable = !app || app.status === "draft" || app.status === "revision_requested";
   const canReapply = app?.status === "rejected";
 
@@ -93,7 +110,14 @@ export default async function ApplyPage() {
             )}
 
             {editable || canReapply ? (
-              <ApplicationForm defaults={canReapply ? { ...toDefaults(app), consent: "" } : toDefaults(app)} />
+              <>
+                {prefill && (
+                  <p className="mb-4 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="creator-prefill-note">
+                    메이트 지원 때 적어 주신 내용을 미리 채워 두었어요. 확인하고 고쳐서 제출해 주세요.
+                  </p>
+                )}
+                <ApplicationForm defaults={canReapply ? { ...toDefaults(app), consent: "" } : prefill ?? toDefaults(app)} />
+              </>
             ) : (
               app && (
                 <section className="flex flex-col gap-4 text-sm" data-testid="application-summary">

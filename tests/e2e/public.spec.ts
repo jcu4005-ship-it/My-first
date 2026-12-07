@@ -23,9 +23,9 @@ test("홈(모닥불 원): 메이트 얼굴 원 · 먼저 앉은 사람 · 당신
   await expect(page.getByTestId("wordmark-chair").filter({ visible: true }).first()).toBeVisible();
 });
 
-test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이고, 머리글 로고 O는 의자다", async ({ page }) => {
+test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 주고 프로그램이 이어 보이며, 머리글 로고 O는 의자다", async ({ page }) => {
   await page.goto("/");
-  // 예전 첫 화면 문구 제거: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
+  // 대표 문구(2026-12 대표 확정)가 있고, 예전 첫 화면 문구는 그대로 없어야 함: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
   const topTexts = await page.evaluate(() => {
     const out: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -38,7 +38,8 @@ test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이�
     }
     return out.join(" | ");
   });
-  for (const t of ["한 사람의", "세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
+  await expect(page.getByTestId("home-tagline")).toContainText("한 사람의 이야기에서 시작되는 오프라인 모임");
+  for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
   const first = page.getByTestId("home-slider").or(page.getByTestId("home-open")).first();
@@ -104,12 +105,12 @@ test("라운디 이야기 추천 카드: 남은 자리(글자)·참가비가 보
   await expect(page.getByTestId("seat-table").filter({ visible: true }).first()).toBeVisible();
 });
 
-test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
+test("호스트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
   await page.goto("/");
   // 홈 맨 아래에 메이트 모집 안내(지원 3분)가 있고 바로 지원서로 연결된다
   await expect(page.getByTestId("home-host-cta").filter({ visible: true }).getByRole("link", { name: "메이트 지원하기" })).toHaveAttribute("href", "/apply");
   await page.getByRole("navigation", { name: "주요 메뉴" }).or(page.getByRole("navigation", { name: "주요 메뉴 (모바일)" }))
-    .getByRole("link", { name: "메이트 지원", exact: true }).filter({ visible: true }).first().click();
+    .getByRole("link", { name: "메이트 혜택", exact: true }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/become-a-host$/);
   const main = page.getByTestId("for-hosts");
   await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
@@ -119,7 +120,8 @@ test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 
   await expect(main.getByTestId("host-perks")).toContainText("프로필 사진 촬영");
   await expect(main.getByTestId("host-perks")).toContainText("분기별 메이트 모임");
   await expect(main.getByTestId("commission-note")).toContainText("수수료 20% 제외");
-  await expect(main.getByTestId("roadmap")).toContainText("앞으로의 계획");
+  await expect(main.getByRole("heading", { name: "라운디 메이트 혜택" })).toBeVisible();
+  await expect(main.getByTestId("roadmap")).toHaveCount(0);
   await main.getByRole("link", { name: "메이트 지원하기" }).first().click();
   await expect(page).toHaveURL(/\/apply$/); // 로그인 없이 바로 지원서
   await page.goto("/for-hosts"); // 예전 주소

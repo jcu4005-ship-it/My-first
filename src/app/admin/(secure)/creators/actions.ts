@@ -7,6 +7,7 @@ import { checkAdminForAction } from "@/lib/auth/guards";
 import { CREATOR_NOTE_KINDS, CREATOR_STATUSES } from "@/lib/creators/constants";
 import { formValue, type FormState } from "@/lib/forms";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
+import { requestOrigin } from "@/lib/site-url";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const FORBIDDEN: FormState = { status: "error", message: "관리자 2단계 인증이 필요합니다. 다시 로그인해 주세요." };
@@ -56,4 +57,24 @@ export async function revealCreatorContactAction(_prev: FormState, formData: For
   const { data, error } = await supabase.rpc("admin_creator_application_contact", { p_id: parsed.data.targetId, p_reveal: true, p_reason: parsed.data.reason });
   if (error || typeof data !== "string") return { status: "error", message: error ? rpcErrorMessage(error) : "열람하지 못했습니다." };
   return { status: "success", message: data };
+}
+
+/** 이 지원자를 호스트로 초대: 1회용 초대 코드를 만들고(30일), 협업 진행으로 바꿈. 이미 쓸 수 있는 코드가 있으면 그대로 보여 줌 */
+export async function inviteCreatorAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await checkAdminForAction())) return FORBIDDEN;
+  const parsed = id.safeParse(formValue(formData, "id"));
+  if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_invite_creator_application", { p_id: parsed.data });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  const r = data as { code?: unknown; expires_at?: unknown } | null;
+  if (!r || typeof r.code !== "string" || typeof r.expires_at !== "string") return { status: "error", message: "초대 코드를 받지 못했어요. 다시 시도해 주세요." };
+  const origin = await requestOrigin();
+  revalidatePath("/admin/creators");
+  revalidatePath(`/admin/creators/${parsed.data}`);
+  return {
+    status: "success",
+    message: "초대 코드를 만들었어요.",
+    values: { code: r.code, expiresAt: r.expires_at, link: `${origin}/signup?invite=${encodeURIComponent(r.code)}` },
+  };
 }

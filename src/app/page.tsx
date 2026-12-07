@@ -118,6 +118,12 @@ export default async function Home() {
           </section>
         )}
 
+        {/* 0-1. 대표 문구: 처음 온 사람이 무엇을 하는 곳인지 바로 알 수 있게 (2026-12 대표 확정) */}
+        <section className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14" data-testid="home-tagline" aria-label="라운디 소개">
+          <p className="font-display text-[30px] leading-[1.3] font-light break-keep sm:text-[46px]">한 사람의 이야기에서 시작되는 오프라인 모임</p>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed break-keep text-muted-foreground">메이트가 여는 프로그램을 둘러보고, 마음에 드는 자리에 신청해 보세요.</p>
+        </section>
+
         {/* 1. 첫 화면: 설명 문구 없이 지금 열리는 프로그램과 그 메이트가 먼저 (2026-12 개편) */}
         <HomeStage meetups={all} people={people} />
 
@@ -249,7 +255,7 @@ export default async function Home() {
             <Link href="/about" className="underline-offset-4 hover:underline" data-testid="home-about">라운디 이야기</Link>
             <Link href="/refund" className="underline-offset-4 hover:underline">취소·환불 정책</Link>
             <Link href="/help" className="underline-offset-4 hover:underline">고객센터</Link>
-            <Link href="/become-a-host" className="underline-offset-4 hover:underline">메이트 지원</Link>
+            <Link href="/become-a-host" className="underline-offset-4 hover:underline">메이트 혜택</Link>
           </div>
         </section>
 
