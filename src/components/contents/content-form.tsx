@@ -12,9 +12,9 @@ import { CONTENT_COVER_BUCKET, CONTENT_TYPES, type ContentStatus } from "@/lib/c
 import { initialFormState } from "@/lib/forms";
 
 /**
- * 콘텐츠 작성 폼 (호스트·관리자 공용). 본문은 일반 텍스트 — 줄바꿈만 그대로 보여 줍니다.
- * - 호스트: 임시 저장 / 검토 요청
- * - 관리자(본인 글): 저장 / 공개하기, 연결할 호스트 선택 가능
+ * 콘텐츠 작성 폼 (메이트·관리자 공용). 본문은 일반 텍스트 — 줄바꿈만 그대로 보여 줍니다.
+ * - 메이트: 임시 저장 / 검토 요청
+ * - 관리자(본인 글): 저장 / 공개하기, 연결할 메이트 선택 가능
  */
 export function ContentForm({
   scope,
@@ -67,7 +67,7 @@ export function ContentForm({
           hint="jpg·png·webp, 5MB 이하. 직접 찍었거나 사용 허락을 받은 사진만 올려 주세요."
         />
         {hosts && (
-          <SelectField name="hostId" label="연결할 호스트 (선택)" defaultValue={v.hostId ?? ""} error={e.hostId}
+          <SelectField name="hostId" label="연결할 메이트 (선택)" defaultValue={v.hostId ?? ""} error={e.hostId}
             options={[{ value: "", label: "없음 (운영팀 글)" }, ...hosts.map((h) => ({ value: h.user_id, label: h.display_name }))]} />
         )}
         <SelectField name="relatedMeetupId" label="관련 프로그램 (선택)" defaultValue={v.relatedMeetupId ?? ""} error={e.relatedMeetupId}

@@ -124,7 +124,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
   const cannotBook = viewerState === "sample" || viewerState === "beta_paid";
   const ctaShort = cannotBook ? (viewerState === "sample" ? "예시 프로그램 · 신청 불가" : "지금은 신청 불가 · 일정 보기") : anyOpen ? "자리 신청" : nextUnopened ? "열리면 알려 드려요" : "대기 신청";
   const cta = cannotBook ? ctaShort : anyOpen ? `자리 신청 · ${formatPrice(meetup.price)}` : nextUnopened ? "열리면 알려 드려요" : "대기 신청";
-  // 소개를 아직 쓰지 않은 호스트(이름·분야만 등록)에게는 "심사 통과" 표시를 붙이지 않음
+  // 소개를 아직 쓰지 않은 메이트(이름·분야만 등록)에게는 "심사 통과" 표시를 붙이지 않음
   const hostVerified = Boolean(meetup.host && (meetup.host.bio || meetup.host.headline) && !isDemoProfile(meetup.host));
   const more = meetup.upcomingSessions.length - 1;
   // 맨 위 사진: 메이트 사진 우선(대표 결정), 없으면 프로그램 대표 사진

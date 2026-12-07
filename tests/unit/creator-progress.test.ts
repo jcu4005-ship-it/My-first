@@ -13,12 +13,12 @@ describe("메이트 지원자 초대 진행 단계", () => {
     expect(creatorStep(null, [{ ...ok, is_active: false }], null, NOW)?.label).toBe("초대 코드 만료");
     expect(creatorStep(null, [{ ...ok, used_count: 1 }], null, NOW)?.label).toBe("초대 코드 만료");
   });
-  it("가입했고 호스트 지원서가 없으면 가입함", () => expect(creatorStep("u1", [ok], null, NOW)?.group).toBe("joined"));
-  it("호스트 지원서 상태를 따라감", () => {
-    expect(creatorStep("u1", [], "draft", NOW)?.label).toBe("호스트 지원서 작성 중");
+  it("가입했고 메이트 지원서가 없으면 가입함", () => expect(creatorStep("u1", [ok], null, NOW)?.group).toBe("joined"));
+  it("메이트 지원서 상태를 따라감", () => {
+    expect(creatorStep("u1", [], "draft", NOW)?.label).toBe("메이트 지원서 작성 중");
     expect(creatorStep("u1", [], "submitted", NOW)?.group).toBe("submitted");
-    expect(creatorStep("u1", [], "reviewing", NOW)?.label).toBe("호스트 심사 중");
-    expect(creatorStep("u1", [], "approved", NOW)?.label).toBe("호스트 승인");
-    expect(creatorStep("u1", [], "rejected", NOW)?.label).toBe("호스트 반려");
+    expect(creatorStep("u1", [], "reviewing", NOW)?.label).toBe("메이트 심사 중");
+    expect(creatorStep("u1", [], "approved", NOW)?.label).toBe("메이트 승인");
+    expect(creatorStep("u1", [], "rejected", NOW)?.label).toBe("메이트 반려");
   });
 });

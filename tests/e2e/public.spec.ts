@@ -105,7 +105,7 @@ test("라운디 이야기 추천 카드: 남은 자리(글자)·참가비가 보
   await expect(page.getByTestId("seat-table").filter({ visible: true }).first()).toBeVisible();
 });
 
-test("호스트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
+test("메이트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
   await page.goto("/");
   // 홈 맨 아래에 메이트 모집 안내(지원 3분)가 있고 바로 지원서로 연결된다
   await expect(page.getByTestId("home-host-cta").filter({ visible: true }).getByRole("link", { name: "메이트 지원하기" })).toHaveAttribute("href", "/apply");
@@ -128,7 +128,7 @@ test("호스트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메
   await expect(page).toHaveURL(/\/become-a-host$/);
 });
 
-test("호스트 목록: 옛 주소 연결, 운영팀 추천, 3대 분류 필터, 검색, 빈 결과", async ({ page }) => {
+test("메이트 목록: 옛 주소 연결, 운영팀 추천, 3대 분류 필터, 검색, 빈 결과", async ({ page }) => {
   test.skip(!samples, "샘플 데이터 없음");
   await page.goto("/experts");
   await expect(page).toHaveURL(/\/hosts$/);
@@ -150,7 +150,7 @@ test("호스트 목록: 옛 주소 연결, 운영팀 추천, 3대 분류 필터,
   await expect(page.getByTestId("host-card").filter({ visible: true })).toHaveCount(1);
   await expect(page.getByTestId("host-card").filter({ visible: true })).toContainText("기타 선생 민재");
 
-  await page.goto("/hosts?q=" + encodeURIComponent("없는호스트이름xyz"));
+  await page.goto("/hosts?q=" + encodeURIComponent("없는메이트이름xyz"));
   await expect(page.getByTestId("empty-state")).toContainText("찾는 메이트가 없어요");
 });
 
@@ -168,7 +168,7 @@ test("저장: 카드의 북마크를 누르면 저장 화면에 모이고, 다�
   await expect(page.getByTestId("saved-empty")).toBeVisible();
 });
 
-test("첫 호스트(이름·분야만): 목록과 상세에 '소개 준비 중'(가상 소개를 넣은 스테이징에서는 '가상 소개' 안내), 호스트에 샘플 표시 없음, 예시 프로그램은 샘플·신청 불가", async ({ page }) => {
+test("첫 메이트(이름·분야만): 목록과 상세에 '소개 준비 중'(가상 소개를 넣은 스테이징에서는 '가상 소개' 안내), 메이트에 샘플 표시 없음, 예시 프로그램은 샘플·신청 불가", async ({ page }) => {
   await page.goto("/hosts?q=" + encodeURIComponent("홍지완"));
   const card = page.getByTestId("host-card").filter({ visible: true });
   await expect(card).toHaveCount(1);
@@ -185,7 +185,7 @@ test("첫 호스트(이름·분야만): 목록과 상세에 '소개 준비 중'(
   else await expect(page.getByTestId("host-intro-pending")).toContainText("소개 준비 중");
   // 아직 지원·심사를 거치지 않았으므로 "심사 통과" 표시를 하지 않는다
   await expect(page.getByText("심사통과")).toHaveCount(0);
-  await expect(page.getByLabel("운영팀 심사를 통과한 호스트")).toHaveCount(0);
+  await expect(page.getByLabel("운영팀 심사를 통과한 메이트")).toHaveCount(0);
   // 예시 프로그램은 실제 이름이 붙으므로 반드시 "샘플" 표시, 신청 불가
   const programs = page.getByTestId("host-programs");
   await expect(programs.getByTestId("meetup-card")).toHaveCount(1);
@@ -219,7 +219,7 @@ test("목록: 프로그램 카테고리 필터, 비공개·비활성 카테고�
     .eq("status", "published")
     .in("category_slug", (active ?? []).map((c) => c.slug));
   const now = Date.now();
-  // 실제 목록은 자동 테스트 호스트(is_test)의 프로그램을 숨기므로 기대값에서도 뺀다 (스테이징에 지난 테스트 흔적이 쌓여도 어긋나지 않게)
+  // 실제 목록은 자동 테스트 메이트(is_test)의 프로그램을 숨기므로 기대값에서도 뺀다 (스테이징에 지난 테스트 흔적이 쌓여도 어긋나지 않게)
   const expected = (rows ?? []).filter((m) =>
     (m.host as { is_test?: boolean } | null)?.is_test !== true &&
     (m.sessions as { starts_at: string; status: string }[]).some((s) => s.status !== "cancelled" && new Date(s.starts_at).getTime() > now),
@@ -237,7 +237,7 @@ test("목록: 프로그램 카테고리 필터, 비공개·비활성 카테고�
   await expect(page).toHaveURL(/category=photo/);
   await expect(page.getByRole("heading", { level: 1, name: "사진·영상" })).toBeVisible();
   const photoCards = page.getByTestId("meetup-card").filter({ visible: true });
-  // 사진·영상: 샘플 1개 + 첫 호스트(양승효) 예시 1개
+  // 사진·영상: 샘플 1개 + 첫 메이트(양승효) 예시 1개
   await expect(photoCards).toHaveCount(2);
   await expect(photoCards.filter({ hasText: "필름 카메라" })).toHaveCount(1);
   await expect(photoCards.filter({ hasText: "골목 사진" })).toHaveCount(1);
@@ -246,7 +246,7 @@ test("목록: 프로그램 카테고리 필터, 비공개·비활성 카테고�
   await expect(page.getByTestId("empty-state")).toContainText("지원해 주세요");
 });
 
-test("상세: 난이도·배우는 것·일정·남은 자리·마감·호스트 경력·샘플 신청 불가 표시", async ({ page }) => {
+test("상세: 난이도·배우는 것·일정·남은 자리·마감·메이트 경력·샘플 신청 불가 표시", async ({ page }) => {
   test.skip(!samples, "샘플 데이터 없음");
   await page.goto("/meetups?category=music");
   await page.getByTestId("meetup-card").first().click();
@@ -264,7 +264,7 @@ test("상세: 난이도·배우는 것·일정·남은 자리·마감·호스트
   await page.getByTestId("host-link").click();
   await expect(page.getByTestId("host-name")).toHaveText("기타 선생 민재");
   await expect(page.getByTestId("host-credentials")).toContainText("세션 기타리스트");
-  // 샘플 호스트도 팔로우 가능 (비로그인은 로그인 안내 + 팔로워 수)
+  // 샘플 메이트도 팔로우 가능 (비로그인은 로그인 안내 + 팔로워 수)
   await expect(page).toHaveURL(/\/hosts\/minjae-guitar$/);
   await expect(page.locator('[data-testid=follow-login][href="/login?next=%2Fhosts%2Fminjae-guitar"]')).toBeVisible();
   await expect(page.getByTestId("follower-count")).toContainText("팔로워");
@@ -285,7 +285,7 @@ test("모바일: 메인 가로 밀림 없음, 상세 하단 고정 신청 바, �
   await page.close();
 });
 
-test("없는 프로그램·검토 중 프로그램·없는 호스트는 HTTP 404", async ({ page }) => {
+test("없는 프로그램·검토 중 프로그램·없는 메이트는 HTTP 404", async ({ page }) => {
   const { data: pending } = await adminApi().from("meetups").select("id").eq("status", "pending_review").limit(1);
   const paths = ["/meetups/00000000-0000-4000-8000-000000000000", "/meetups/not-a-uuid", "/hosts/00000000-0000-4000-8000-000000000000"];
   if (pending?.[0]) paths.push(`/meetups/${pending[0].id}`);
@@ -431,7 +431,7 @@ test("로고 규칙(대표 지시): 머리글의 ROUNDI 글자 O는 시그니처
 });
 
 test("가상 소개(시연용): 가상임이 드러나고 '운영팀 확인' 표시·체크리스트·본인 서명은 켜지지 않는다", async ({ page }) => {
-  test.skip(isStaging, "로컬 전용 (호스트 소개를 잠시 바꿨다가 되돌림)");
+  test.skip(isStaging, "로컬 전용 (메이트 소개를 잠시 바꿨다가 되돌림)");
   const admin = adminApi();
   const { data: before } = await admin.from("host_profiles").select("headline, bio, career, philosophy").eq("slug", "hong-jiwan").single();
   test.skip(!before || before.headline !== "" || before.bio !== "", "이미 소개가 채워져 있어 건너뜀");
@@ -440,7 +440,7 @@ test("가상 소개(시연용): 가상임이 드러나고 '운영팀 확인' 표
     await page.goto("/hosts/hong-jiwan");
     await expect(page.getByTestId("demo-profile-notice")).toBeVisible();
     await expect(page.getByTestId("verified-checklist")).toHaveCount(0);
-    await expect(page.getByLabel("운영팀 심사를 통과한 호스트")).toHaveCount(0);
+    await expect(page.getByLabel("운영팀 심사를 통과한 메이트")).toHaveCount(0);
     await expect(page.getByText("드림")).toHaveCount(0); // 본인 서명 없음
   } finally {
     await admin.from("host_profiles").update({ headline: "", bio: "", career: before?.career ?? "", philosophy: "" }).eq("slug", "hong-jiwan");

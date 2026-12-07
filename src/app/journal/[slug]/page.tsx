@@ -67,7 +67,7 @@ export default async function JournalArticlePage({ params }: PageProps<"/journal
                   fallback={<span className="absolute inset-0 flex items-center justify-center font-display text-2xl">{c.host.display_name.slice(0, 1)}</span>} />
               </span>
               <span>
-                <span className="block text-xs text-muted-foreground">글쓴 호스트</span>
+                <span className="block text-xs text-muted-foreground">글쓴 메이트</span>
                 <span className="font-semibold">{c.host.display_name}</span>
               </span>
             </Link>
@@ -83,7 +83,7 @@ export default async function JournalArticlePage({ params }: PageProps<"/journal
 
         {more.length > 0 && (
           <Section>
-            <SectionTitle>이 호스트의 다른 글</SectionTitle>
+            <SectionTitle>이 메이트의 다른 글</SectionTitle>
             <ContentGrid contents={more} />
           </Section>
         )}

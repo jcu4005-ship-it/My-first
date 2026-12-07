@@ -260,7 +260,7 @@
   }
   .perf::before { left: -21px; }
   .perf::after { right: -21px; }
-  /* 호스트 서명 ("— 민재 드림") */
+  /* 메이트 서명 ("— 민재 드림") */
   .sign {
     font-family: var(--font-display);
     @apply text-muted-foreground;

@@ -12,7 +12,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { ApplicationForm } from "./application-form";
 
-export const metadata: Metadata = { title: "호스트 지원" };
+export const metadata: Metadata = { title: "메이트 지원" };
 export const instant = false;
 
 const STEPS: { key: HostApplicationRow["status"]; label: string }[] = [
@@ -34,7 +34,7 @@ function toDefaults(a: HostApplicationRow | null): Record<string, string> {
 
 type CreatorPrefill = { name?: string; strength?: string; experience?: string; motivation?: string; link_url?: string | null; wished_activity?: string | null; contact_phone?: string };
 
-/** 메이트 지원서(초대받아 가입한 경우)의 내용을 호스트 지원서 칸에 미리 채움. 저장은 아니고, 본인이 확인·수정해서 제출 */
+/** 메이트 지원서(초대받아 가입한 경우)의 내용을 메이트 지원서 칸에 미리 채움. 저장은 아니고, 본인이 확인·수정해서 제출 */
 function prefillToDefaults(p: CreatorPrefill): Record<string, string> {
   return {
     displayName: p.name ?? "", contactPhone: p.contact_phone ?? "", bio: p.strength ?? "", career: p.experience ?? "",
@@ -76,14 +76,14 @@ export default async function ApplyPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8">
         <p className="eyebrow text-muted-foreground">Become a Host</p>
-        <h1 className="mt-2 font-display text-3xl font-medium sm:text-4xl">호스트 지원서</h1>
+        <h1 className="mt-2 font-display text-3xl font-medium sm:text-4xl">메이트 지원서</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           입장료는 없어요. 전문가가 아니어도 괜찮아요. 완벽한 답보다 솔직한 답을 기다려요. 운영팀이 확인한 뒤 결과를 알려 드려요.{" "}
-          <Link href="/become-a-host" className="underline underline-offset-4">호스트 정책 보기</Link>
+          <Link href="/become-a-host" className="underline underline-offset-4">메이트 정책 보기</Link>
         </p>
 
         {host?.status === "suspended" ? (
-          <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground">이용이 제한된 호스트 계정입니다. 운영팀에 문의해 주세요.</p>
+          <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground">이용이 제한된 메이트 계정입니다. 운영팀에 문의해 주세요.</p>
         ) : (
           <div className="mt-8 flex flex-col gap-8">
             {app && (

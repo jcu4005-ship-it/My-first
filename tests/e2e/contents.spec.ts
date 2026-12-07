@@ -25,7 +25,7 @@ const BODY = [
   "셔터를 누르기 전에 빛이 어디서 오는지, 그림자가 어느 쪽으로 지는지 먼저 살펴보세요. 이 짧은 습관이 사진을 바꿉니다. 이번 글에서는 그 연습 방법을 소개합니다.",
 ].join("\n");
 
-test("저널: 목록·종류 탭·상세(본문·호스트·관련 프로그램)·없는 글 404·최근 본 글", async ({ page }) => {
+test("저널: 목록·종류 탭·상세(본문·메이트·관련 프로그램)·없는 글 404·최근 본 글", async ({ page }) => {
   test.skip(!samples, "샘플 데이터 없음");
   await page.goto("/journal");
   await expect(page.getByTestId("content-card").first()).toBeVisible();
@@ -40,7 +40,7 @@ test("저널: 목록·종류 탭·상세(본문·호스트·관련 프로그램)
   await expect(page.getByTestId("content-host")).toHaveAttribute("href", "/hosts/filmlog-dohyun");
   await expect(page.getByTestId("content-related")).toBeVisible();
 
-  // 호스트 페이지에 포트폴리오·글 표시
+  // 메이트 페이지에 포트폴리오·글 표시
   await page.goto("/hosts/filmlog-dohyun");
   await expect(page.getByTestId("host-portfolio").getByTestId("content-card")).toHaveCount(1);
   await expect(page.getByTestId("host-journal").getByTestId("content-card")).toHaveCount(1);
@@ -63,10 +63,10 @@ test("저널: 목록·종류 탭·상세(본문·호스트·관련 프로그램)
   await expect(recent).toHaveCount(0);
 });
 
-test("콘텐츠: 호스트 작성 → 필수 항목 검사 → 검토 요청 → 관리자 보완 요청 → 재요청 → 공개 → 수정 시 재검토", async ({ browser }) => {
+test("콘텐츠: 메이트 작성 → 필수 항목 검사 → 검토 요청 → 관리자 보완 요청 → 재요청 → 공개 → 수정 시 재검토", async ({ browser }) => {
   test.setTimeout(120_000);
   const h = await createMember("e2ech");
-  const hostName = `글쓰는호스트${Date.now() % 10000}`;
+  const hostName = `글쓰는메이트${Date.now() % 10000}`;
   await makeApprovedHost(h.id, hostName);
   const adminUser = await createMember("e2eca");
   await grantRoleDirect(adminUser.id, "admin");
@@ -124,7 +124,7 @@ test("콘텐츠: 호스트 작성 → 필수 항목 검사 → 검토 요청 →
   await admin.getByTestId("content-detail").getByTestId("publish-content").getByRole("button").click();
   await expect(admin.getByTestId("content-detail")).toHaveAttribute("data-status", "published");
 
-  // 공개: 저널 목록·상세·호스트 페이지
+  // 공개: 저널 목록·상세·메이트 페이지
   await guest.goto("/journal");
   await guest.locator(`[data-testid=content-card][data-title="${title}"]`).click();
   await expect(guest.getByTestId("content-title")).toHaveText(title);
@@ -133,7 +133,7 @@ test("콘텐츠: 호스트 작성 → 필수 항목 검사 → 검토 요청 →
   await expect(guest.getByTestId("host-journal").locator(`[data-testid=content-card][data-title="${title}"]`)).toBeVisible();
   const publicUrl = (await guest.getByTestId("host-journal").locator(`[data-testid=content-card][data-title="${title}"]`).getAttribute("href"))!;
 
-  // 호스트가 공개 글을 고치면 다시 검토 필요 → 공개 화면에서 내려감
+  // 메이트가 공개 글을 고치면 다시 검토 필요 → 공개 화면에서 내려감
   await host.goto(contentUrl);
   await expect(host.getByTestId("view-published")).toBeVisible();
   await host.getByTestId("content-form").getByLabel("요약").fill("빛의 방향을 먼저 보는 습관에 대하여 (수정)");

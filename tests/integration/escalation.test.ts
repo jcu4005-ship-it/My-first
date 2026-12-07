@@ -85,7 +85,7 @@ describe("권한 상승 차단", () => {
     expect(v.error?.code).toBe("42501");
   });
 
-  it("호스트도 관리자 함수 호출 불가", async () => {
+  it("메이트도 관리자 함수 호출 불가", async () => {
     const r = await host.client.rpc("admin_set_user_role", { p_user_id: host.id, p_role: "admin", p_grant: true, p_reason: "host escalation" });
     expect(r.error?.code).toBe("42501");
   });
@@ -105,7 +105,7 @@ describe("개인정보 보호", () => {
     expect(rows[0].phone).toBe("01055556666");
   });
 
-  it("N9: 호스트는 참가자의 연락처를 조회할 수 없다", async () => {
+  it("N9: 메이트는 참가자의 연락처를 조회할 수 없다", async () => {
     const { data } = await host.client.from("profile_private").select("phone").in("user_id", [a.id, b.id]);
     expect(data).toEqual([]);
   });
@@ -160,7 +160,7 @@ describe("관리자 2단계 인증", () => {
       p_user_id: b.id,
       p_role: "host",
       p_grant: true,
-      p_reason: "통합 테스트 호스트 부여",
+      p_reason: "통합 테스트 메이트 부여",
     });
     expect(r.error).toBeNull();
     expect(await rolesOf(b.id)).toEqual(["host", "participant"].sort());
@@ -169,7 +169,7 @@ describe("관리자 2단계 인증", () => {
       .select("action, actor_id, target_id, reason")
       .eq("target_id", b.id)
       .eq("action", "role.grant");
-    expect(logs).toEqual([{ action: "role.grant", actor_id: admin.id, target_id: b.id, reason: "통합 테스트 호스트 부여" }]);
+    expect(logs).toEqual([{ action: "role.grant", actor_id: admin.id, target_id: b.id, reason: "통합 테스트 메이트 부여" }]);
   });
 
   it("N15: 관리자도 감사 기록을 수정·삭제할 수 없다", async () => {

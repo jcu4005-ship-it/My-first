@@ -111,7 +111,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     if (error.status === 429) return { status: "error", message: "로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.", values };
     return { status: "error", message: "이메일 또는 비밀번호가 올바르지 않습니다.", values };
   }
-  // 가려던 화면(next)이 있으면 그곳으로, 없으면 내 역할의 첫 화면으로 (관리자·호스트·참가자는 서로 다른 서비스 입구)
+  // 가려던 화면(next)이 있으면 그곳으로, 없으면 내 역할의 첫 화면으로 (관리자·메이트·참가자는 서로 다른 서비스 입구)
   let landing = "/me";
   if (signedIn?.user) {
     const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", signedIn.user.id);

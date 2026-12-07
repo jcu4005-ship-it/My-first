@@ -42,7 +42,7 @@ export function PrivateForm({ phone, birthYear }: { phone: string | null; birthY
         autoComplete="tel"
         defaultValue={state.values?.phone ?? phone ?? ""}
         error={e.phone}
-        hint="호스트에게 공개되지 않습니다. 예약 관련 운영 연락에만 사용합니다."
+        hint="메이트에게 공개되지 않습니다. 예약 관련 운영 연락에만 사용합니다."
       />
       <Field
         name="birthYear"

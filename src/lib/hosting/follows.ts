@@ -6,7 +6,7 @@ import { listUpcomingMeetups, type HostDetail, type MeetupCardData } from "@/lib
 const HOST_SELECT =
   "user_id, slug, display_name, headline, bio, expertise, instagram_handle, career, credentials, portfolio_url, teaching_experience, occupation, philosophy, avatar_path, primary_pillar, is_featured, featured_order, is_sample";
 
-/** 호스트 페이지용: 공개 팔로워 수 + (로그인했다면) 내가 팔로우 중인지 */
+/** 메이트 페이지용: 공개 팔로워 수 + (로그인했다면) 내가 팔로우 중인지 */
 export async function getFollowState(hostId: string, memberId: string | null) {
   const supabase = await createSupabaseServerClient();
   const [{ data: count }, mine] = await Promise.all([
@@ -20,7 +20,7 @@ export async function getFollowState(hostId: string, memberId: string | null) {
 
 export type FollowedHost = { host: HostDetail; next: MeetupCardData | null; followedAt: string };
 
-/** 마이페이지용: 내가 팔로우한 호스트(승인 상태만 보임) + 각 호스트의 가장 가까운 프로그램 */
+/** 마이페이지용: 내가 팔로우한 메이트(승인 상태만 보임) + 각 메이트의 가장 가까운 프로그램 */
 export async function listMyFollowedHosts(memberId: string): Promise<FollowedHost[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase

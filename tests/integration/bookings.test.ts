@@ -104,7 +104,7 @@ describe("참가 신청 동시성", () => {
     expect(after.status).toBe("pending_payment");
   });
 
-  it("호스트에게 보이는 참가자 정보에는 연락처가 없다", async () => {
+  it("메이트에게 보이는 참가자 정보에는 연락처가 없다", async () => {
     const { data, error } = await host.client.rpc("host_meetup_participants", { p_meetup_id: meetupId });
     expect(error).toBeNull();
     expect(data!.length).toBeGreaterThan(0);

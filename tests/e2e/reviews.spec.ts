@@ -37,9 +37,9 @@ async function freeProgram(hostId: string, title: string) {
   return { meetupId: m.id as string, sessionId: s.id as string };
 }
 
-test("다가오는 일정: 공유하기·캘린더 파일(상세 주소 없음), 호스트 공지 → 참가자 알림", async ({ browser, page }) => {
+test("다가오는 일정: 공유하기·캘린더 파일(상세 주소 없음), 메이트 공지 → 참가자 알림", async ({ browser, page }) => {
   const h = await createMember("e2ervh");
-  await makeApprovedHost(h.id, `공지호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `공지메이트${Date.now() % 10000}`);
   const { meetupId, sessionId } = await freeProgram(h.id, `공지 시험 프로그램 ${Date.now() % 100000}`);
   const p = await createMember("e2ervp");
   const { error } = await p.client.rpc("book_session", { p_session_id: sessionId, p_quantity: 1 });
@@ -66,7 +66,7 @@ test("다가오는 일정: 공유하기·캘린더 파일(상세 주소 없음),
   // 아직 후기 없음 표시 (지어낸 후기 없음)
   await expect(page.getByTestId("reviews-empty")).toBeVisible();
 
-  // 호스트 공지
+  // 메이트 공지
   const host = await loginPage(browser, h.email);
   await host.goto(`/host/meetups/${meetupId}`);
   await host.waitForLoadState("networkidle");
@@ -85,9 +85,9 @@ test("다가오는 일정: 공유하기·캘린더 파일(상세 주소 없음),
   await expect(part.getByText("입구는 건물 뒤편이에요. 5분 일찍 와 주세요.")).toBeVisible();
 });
 
-test("후기: 출석 체크 → 참가자 후기(별점·검사) → 공개 → 호스트 답글 → 관리자 가리기(사유·감사 기록) → 공개에서 빠짐", async ({ browser }) => {
+test("후기: 출석 체크 → 참가자 후기(별점·검사) → 공개 → 메이트 답글 → 관리자 가리기(사유·감사 기록) → 공개에서 빠짐", async ({ browser }) => {
   const h = await createMember("e2ervh2");
-  const hostName = `후기호스트${Date.now() % 10000}`;
+  const hostName = `후기메이트${Date.now() % 10000}`;
   await makeApprovedHost(h.id, hostName);
   const title = `후기 시험 프로그램 ${Date.now() % 100000}`;
   const { meetupId, sessionId } = await freeProgram(h.id, title);
@@ -103,7 +103,7 @@ test("후기: 출석 체크 → 참가자 후기(별점·검사) → 공개 → 
     .update({ starts_at: past.toISOString(), ends_at: new Date(past.getTime() + 2 * 3600000).toISOString() }).eq("id", sessionId);
   expect(mvErr).toBeNull();
 
-  // 1. 호스트: 출석 체크 (한 명 참석, 한 명 불참)
+  // 1. 메이트: 출석 체크 (한 명 참석, 한 명 불참)
   const host = await loginPage(browser, h.email);
   await host.goto(`/host/meetups/${meetupId}`);
   await host.waitForLoadState("networkidle");
@@ -150,7 +150,7 @@ test("후기: 출석 체크 → 참가자 후기(별점·검사) → 공개 → 
   await expect(pub).toContainText(p.nickname);
   await expect(part.getByTestId("review-summary")).toContainText("5.0");
 
-  // 5. 호스트: 활동 요약 + 답글
+  // 5. 메이트: 활동 요약 + 답글
   await host.goto("/host");
   await expect(host.getByTestId("host-stats")).toContainText("5.0");
   await host.getByTestId("host-reviews-link").click();

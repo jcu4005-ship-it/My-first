@@ -12,7 +12,7 @@ const STATUS_LABEL: Record<string, string> = {
   confirmed: "확정",
   pending_payment: "결제 대기",
   cancelled_by_user: "참가자 취소",
-  cancelled_by_host: "호스트 취소",
+  cancelled_by_host: "메이트 취소",
   expired: "만료",
 };
 const FILTERS = ["confirmed", "pending_payment", "cancelled_by_user", "cancelled_by_host"] as const;

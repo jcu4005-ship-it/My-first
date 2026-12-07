@@ -18,11 +18,11 @@ export default async function HostProfilePage() {
   return (
     <>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8">
-        <Link href="/host" className="text-sm text-muted-foreground">← 호스트 홈</Link>
+        <Link href="/host" className="text-sm text-muted-foreground">← 메이트 홈</Link>
         <p className="eyebrow mt-6 text-muted-foreground">Host Profile</p>
         <h1 className="mt-2 font-display text-3xl font-medium">프로필 관리</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          공개 호스트 페이지(<Link href={hostHref(host)} className="underline underline-offset-4">{hostHref(host)}</Link>)에 보이는 내용이에요.
+          공개 메이트 페이지(<Link href={hostHref(host)} className="underline underline-offset-4">{hostHref(host)}</Link>)에 보이는 내용이에요.
           주소와 추천 여부는 운영팀이 관리해요.
         </p>
         <div className="mt-8">

@@ -36,10 +36,10 @@ async function paidProgram(hostId: string, title: string, price: number) {
   return { meetupId: m.id as string, sessionId: s.id as string };
 }
 
-test("정산: 결제는 플랫폼에서만 → 0% 기간이 지난 호스트는 수수료 20% 빼고 정산 → 관리자 확정·지급 기록(감사) → 호스트 알림", async ({ browser, page }) => {
+test("정산: 결제는 플랫폼에서만 → 0% 기간이 지난 메이트는 수수료 20% 빼고 정산 → 관리자 확정·지급 기록(감사) → 메이트 알림", async ({ browser, page }) => {
   const h = await createMember("e2esth");
-  await makeApprovedHost(h.id, `정산호스트${Date.now() % 10000}`);
-  // 승인한 지 7개월 지난 호스트 (0% 기간 6개월이 끝남)
+  await makeApprovedHost(h.id, `정산메이트${Date.now() % 10000}`);
+  // 승인한 지 7개월 지난 메이트 (0% 기간 6개월이 끝남)
   await adminApi().from("host_profiles").update({ reviewed_at: new Date(Date.now() - 210 * 86400000).toISOString() }).eq("user_id", h.id);
   const title = `정산 시험 프로그램 ${Date.now() % 100000}`;
   const { meetupId, sessionId } = await paidProgram(h.id, title, 30000);
@@ -55,7 +55,7 @@ test("정산: 결제는 플랫폼에서만 → 0% 기간이 지난 호스트는 
   const { error: payErr } = await adminApi().rpc("confirm_payment", { p_booking_id: bookingId, p_provider: "mock", p_payment_key: `e2e_${bookingId}`, p_amount: 30000 });
   expect(payErr).toBeNull();
 
-  // 호스트: 수수료 20% 제외 금액
+  // 메이트: 수수료 20% 제외 금액
   const host = await loginPage(browser, h.email);
   await host.goto("/host/settlements");
   await expect(host.getByTestId("my-rate")).toHaveText("20%");
@@ -96,16 +96,16 @@ test("정산: 결제는 플랫폼에서만 → 0% 기간이 지난 호스트는 
   await admin.goto("/admin/audit");
   await expect(admin.locator(`[data-testid="audit-row"][data-action="settlement.paid"]`).first()).toBeVisible();
 
-  // 호스트: 지급 완료 + 알림
+  // 메이트: 지급 완료 + 알림
   await host.goto("/host/settlements");
   await expect(host.getByTestId("settlement-row").filter({ hasText: title })).toContainText("지급 완료");
   await host.goto("/me/notifications");
   await expect(host.getByText("정산금이 지급되었어요").first()).toBeVisible();
 });
 
-test("환불 기준: 프로그램 2일 전 참가자 취소 → 미리 보기 50% → 취소하면 절반 환불, 남은 금액은 호스트 정산", async ({ browser }) => {
+test("환불 기준: 프로그램 2일 전 참가자 취소 → 미리 보기 50% → 취소하면 절반 환불, 남은 금액은 메이트 정산", async ({ browser }) => {
   const h = await createMember("e2erfh");
-  await makeApprovedHost(h.id, `환불호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `환불메이트${Date.now() % 10000}`);
   await adminApi().from("host_profiles").update({ reviewed_at: new Date(Date.now() - 210 * 86400000).toISOString() }).eq("user_id", h.id);
   const title = `환불 기준 시험 ${Date.now() % 100000}`;
   const { sessionId } = await paidProgram(h.id, title, 30000);

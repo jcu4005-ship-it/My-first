@@ -153,7 +153,7 @@ export async function listUpcomingMeetups(
   if (opts.hostIds) query = query.in("host_id", opts.hostIds);
   const { data, error } = await query.returns<Row[]>();
   if (error) throw new Error(`프로그램 목록 조회 실패: ${error.message}`);
-  // 특정 호스트 화면이 아니면, 자동 테스트 호스트의 프로그램은 메인·목록·검색에서 숨김
+  // 특정 메이트 화면이 아니면, 자동 테스트 메이트의 프로그램은 메인·목록·검색에서 숨김
   const listing = !opts.hostId && !opts.hostIds;
   const cards = (data ?? [])
     .map(toCard)
@@ -187,7 +187,7 @@ export async function getMeetup(id: string): Promise<MeetupDetail | null> {
   } as MeetupDetail;
 }
 
-/** 호스트 조회: slug 또는 (예전 주소의) 사용자 id */
+/** 메이트 조회: slug 또는 (예전 주소의) 사용자 id */
 export async function getHost(idOrSlug: string): Promise<HostDetail | null> {
   const isId = UUID.test(idOrSlug);
   if (!isId && !/^[a-z0-9][a-z0-9-]{1,40}[a-z0-9]$/.test(idOrSlug)) return null;
@@ -198,7 +198,7 @@ export async function getHost(idOrSlug: string): Promise<HostDetail | null> {
     .eq(isId ? "user_id" : "slug", idOrSlug)
     .eq("status", "approved")
     .maybeSingle();
-  if (error) throw new Error(`호스트 조회 실패: ${error.message}`);
+  if (error) throw new Error(`메이트 조회 실패: ${error.message}`);
   return data;
 }
 
@@ -208,13 +208,13 @@ export async function listFeaturedHosts(limit = 4): Promise<HostDetail[]> {
     .from("host_profiles")
     .select(HOST_DETAIL_SELECT)
     .eq("status", "approved")
-    .eq("is_test", false) // 자동 테스트 호스트는 목록에서 숨김
+    .eq("is_test", false) // 자동 테스트 메이트는 목록에서 숨김
     // 운영팀 추천(featured) 먼저 — 팔로워 수 등 인기 지표는 순서에 쓰지 않음
     .order("is_featured", { ascending: false })
     .order("featured_order", { ascending: true, nullsFirst: false })
     .order("display_name", { ascending: true })
     .limit(limit);
-  if (error) throw new Error(`호스트 목록 조회 실패: ${error.message}`);
+  if (error) throw new Error(`메이트 목록 조회 실패: ${error.message}`);
   return data ?? [];
 }
 
@@ -225,10 +225,10 @@ export type HostListItem = HostDetail & {
 };
 
 /**
- * 호스트 목록: 승인된 호스트만 (RLS + status 조건).
+ * 메이트 목록: 승인된 메이트만 (RLS + status 조건).
  * - 분류: 대표 분류(primary_pillar) 또는 공개 중인 프로그램의 분류에 해당하면 포함
  * - 검색: 이름·한 줄 소개·전문 분야·경력 (대소문자 무시)
- * - 정렬: 다가오는 프로그램이 있는 호스트 먼저, 그다음 이름순 (팔로워 수는 쓰지 않음)
+ * - 정렬: 다가오는 프로그램이 있는 메이트 먼저, 그다음 이름순 (팔로워 수는 쓰지 않음)
  */
 export async function listHosts(opts: { pillar?: "knowledge" | "creators" | "experts"; q?: string } = {}): Promise<HostListItem[]> {
   const [hosts, meetups, categories] = await Promise.all([listFeaturedHosts(200), listUpcomingMeetups(), listCategories()]);

@@ -61,7 +61,7 @@ export default async function AdminMeetupsPage({ searchParams }: PageProps<"/adm
                 <>
                   <ActionForm action={reviewMeetupAction} hidden={{ meetupId: m.id, action: "publish", note: "" }} label="승인·공개" variant="default" testId="publish-meetup" />
                   <ActionForm action={reviewMeetupAction} hidden={{ meetupId: m.id, action: "reject" }} label="반려"
-                    note={{ name: "note", placeholder: "반려 사유 (5자 이상, 호스트에게 보여요)" }} />
+                    note={{ name: "note", placeholder: "반려 사유 (5자 이상, 메이트에게 보여요)" }} />
                 </>
               )}
               {current === "published" && (

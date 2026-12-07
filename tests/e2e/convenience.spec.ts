@@ -43,7 +43,7 @@ function kstDate(daysAhead: number) {
 
 test("참가자 편의: 확정 신청에 길찾기·내 캘린더(상세 주소 포함), 남의 신청 캘린더는 안 열림", async ({ browser }) => {
   const h = await createMember("e2ebth");
-  await makeApprovedHost(h.id, `도구호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `도구메이트${Date.now() % 10000}`);
   const title = `도구 시험 ${Date.now() % 100000}`;
   const { sessionId } = await freeProgram(h.id, title, 4);
   const p = await createMember("e2ebtp");
@@ -63,9 +63,9 @@ test("참가자 편의: 확정 신청에 길찾기·내 캘린더(상세 주소 
   expect(denied).toBe(404);
 });
 
-test("호스트 편의: 프로그램 복제 → 반복 일정 3회 한 번에 → 앞으로 7일·출석부 → 저장 수", async ({ browser }) => {
+test("메이트 편의: 프로그램 복제 → 반복 일정 3회 한 번에 → 앞으로 7일·출석부 → 저장 수", async ({ browser }) => {
   const h = await createMember("e2ehth");
-  await makeApprovedHost(h.id, `편의호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `편의메이트${Date.now() % 10000}`);
   const title = `편의 시험 ${Date.now() % 100000}`;
   const { meetupId, sessionId } = await freeProgram(h.id, title, 6);
   const p = await createMember("e2ehtp");
@@ -104,12 +104,12 @@ test("호스트 편의: 프로그램 복제 → 반복 일정 3회 한 번에 �
   await expect(host.getByTestId("saved-notice")).toContainText("복제했어요");
   await expect(host.getByTestId("host-session")).toHaveCount(0);
 
-  // 참가자가 저장 → 호스트에게 저장 수
+  // 참가자가 저장 → 메이트에게 저장 수
   const viewer = await loginPage(browser, p.email);
   await viewer.goto(`/meetups/${meetupId}`);
   await viewer.waitForLoadState("networkidle");
   await viewer.getByTestId("save-button").first().click();
-  // 저장은 버튼을 누른 뒤 서버에 기록됨 → 호스트 홈을 새로 열며 확인 (요소가 없으면 기다리지 않고 다음 번에 다시)
+  // 저장은 버튼을 누른 뒤 서버에 기록됨 → 메이트 홈을 새로 열며 확인 (요소가 없으면 기다리지 않고 다음 번에 다시)
   await expect.poll(async () => {
     await host.goto("/host");
     const saves = host.getByTestId("host-meetup-row").filter({ hasText: title }).filter({ hasNotText: "복사본" }).getByTestId("meetup-saves");
@@ -125,9 +125,9 @@ test("호스트 편의: 프로그램 복제 → 반복 일정 3회 한 번에 �
   await expect(other.getByTestId("saved-list")).toContainText(title);
 });
 
-test("메이트의 다른 프로그램 · 호스트 프로필 체크리스트", async ({ browser, page }) => {
+test("메이트의 다른 프로그램 · 메이트 프로필 체크리스트", async ({ browser, page }) => {
   const h = await createMember("e2eoph");
-  await makeApprovedHost(h.id, `다른프로호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `다른프로메이트${Date.now() % 10000}`);
   const a = await freeProgram(h.id, `첫 번째 프로그램 ${Date.now() % 100000}`, 6);
   const bTitle = `두 번째 프로그램 ${Date.now() % 100000}`;
   await freeProgram(h.id, bTitle, 6);

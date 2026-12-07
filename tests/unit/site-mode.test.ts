@@ -20,7 +20,7 @@ describe("임시 공개 모드: 어떤 화면을 열어 두나", () => {
     }
   });
 
-  it("열려 있지 않은 화면(프로그램·가입·결제·호스트 등)은 소개 페이지로 돌려보낸다", () => {
+  it("열려 있지 않은 화면(프로그램·가입·결제·메이트 등)은 소개 페이지로 돌려보낸다", () => {
     for (const p of ["/meetups", "/meetups/abc", "/signup", "/login", "/checkout/123", "/host", "/me", "/hosts/jiwan", "/journal", "/admin", "/apply"]) {
       expect(comingSoonRoute(p, noDb), p).toEqual({ kind: "redirect", to: "/" });
     }

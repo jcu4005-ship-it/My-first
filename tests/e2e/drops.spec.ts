@@ -23,10 +23,10 @@ function kstDate(daysAhead: number) {
   return d.toISOString().slice(0, 10);
 }
 
-test("드롭: 호스트가 열림 시각을 정함 → 열리기 전 신청 불가(화면·DB) → 알림 신청 → 열리면 알림 → 신청", async ({ browser }) => {
-  // 준비: 호스트 + 공개 프로그램 + 지금 바로 신청되는 일정 1개
+test("드롭: 메이트가 열림 시각을 정함 → 열리기 전 신청 불가(화면·DB) → 알림 신청 → 열리면 알림 → 신청", async ({ browser }) => {
+  // 준비: 메이트 + 공개 프로그램 + 지금 바로 신청되는 일정 1개
   const h = await createMember("e2edph");
-  await makeApprovedHost(h.id, `드롭호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `드롭메이트${Date.now() % 10000}`);
   const title = `드롭 시험 프로그램 ${Date.now() % 100000}`;
   const { data: m, error } = await adminApi().from("meetups")
     .insert({ host_id: h.id, category_slug: "writing", title, summary: "드롭 시험용 프로그램 요약입니다", description: "드롭 시험용 프로그램의 상세 설명입니다. 충분히 길게 적습니다.",
@@ -43,7 +43,7 @@ test("드롭: 호스트가 열림 시각을 정함 → 열리기 전 신청 불�
   const f = await createMember("e2edpf");
   await adminApi().from("host_follows").insert({ follower_id: f.id, host_id: h.id });
 
-  // 1. 호스트: 열림 시각이 있는 일정 추가 (날짜만 쓰면 안내, 둘 다 쓰면 저장)
+  // 1. 메이트: 열림 시각이 있는 일정 추가 (날짜만 쓰면 안내, 둘 다 쓰면 저장)
   const host = await loginPage(browser, h.email);
   await host.goto(`/host/meetups/${meetupId}`);
   await host.waitForLoadState("networkidle");
@@ -112,7 +112,7 @@ test("드롭: 호스트가 열림 시각을 정함 → 열리기 전 신청 불�
   await expect(part.getByTestId("drop-panel")).toHaveCount(0);
   await expect(part.getByTestId("session-not-open")).toHaveCount(0);
 
-  // 알림은 DB 예약 작업(매분)이 보냄: 알림 신청자·팔로워에게 각 1번, 호스트에게는 없음
+  // 알림은 DB 예약 작업(매분)이 보냄: 알림 신청자·팔로워에게 각 1번, 메이트에게는 없음
   await expect.poll(async () => {
     const { data } = await adminApi().from("notifications").select("user_id").eq("kind", "drop.opened").in("user_id", [p.id, f.id, h.id]).like("link", `/meetups/${meetupId}%`);
     return (data ?? []).map((r) => r.user_id as string).sort().join(",");

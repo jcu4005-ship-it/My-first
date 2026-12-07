@@ -52,7 +52,7 @@ export async function generateMetadata({
         title: host.display_name,
         description: host.occupation || host.headline,
       }
-    : { title: "호스트를 찾을 수 없습니다" };
+    : { title: "메이트를 찾을 수 없습니다" };
 }
 
 export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
@@ -77,7 +77,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
   const names = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
   const { soon, later } = splitBySoon(meetups);
   const avatar = creatorPhoto(host);
-  // 이름·분야만 먼저 올린 호스트(소개 미작성): "심사 통과" 표시 대신 "소개 준비 중"
+  // 이름·분야만 먼저 올린 메이트(소개 미작성): "심사 통과" 표시 대신 "소개 준비 중"
   const introPending = !host.philosophy && !host.bio && !host.headline;
   const demo = isDemoProfile(host);
   const expertise = [
@@ -132,7 +132,7 @@ export default async function HostPage({ params }: PageProps<"/hosts/[slug]">) {
               </div>
               <h1 className="mt-2 flex items-center gap-2 font-display text-[38px] leading-none font-bold tracking-[-0.02em] text-cream sm:text-[50px]">
                 <span data-testid="host-name">{host.display_name}</span>
-                {!introPending && !demo && <BadgeCheck aria-label="운영팀 심사를 통과한 호스트" className="size-6 shrink-0 text-white" strokeWidth={2} />}
+                {!introPending && !demo && <BadgeCheck aria-label="운영팀 심사를 통과한 메이트" className="size-6 shrink-0 text-white" strokeWidth={2} />}
               </h1>
               {host.occupation && (
                 <p className="mt-1.5 text-[15px] text-cream/85" data-testid="host-occupation">

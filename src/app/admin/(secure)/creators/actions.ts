@@ -59,7 +59,7 @@ export async function revealCreatorContactAction(_prev: FormState, formData: For
   return { status: "success", message: data };
 }
 
-/** 이 지원자를 호스트로 초대: 1회용 초대 코드를 만들고(30일), 협업 진행으로 바꿈. 이미 쓸 수 있는 코드가 있으면 그대로 보여 줌 */
+/** 이 지원자를 메이트로 초대: 1회용 초대 코드를 만들고(30일), 협업 진행으로 바꿈. 이미 쓸 수 있는 코드가 있으면 그대로 보여 줌 */
 export async function inviteCreatorAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = id.safeParse(formValue(formData, "id"));

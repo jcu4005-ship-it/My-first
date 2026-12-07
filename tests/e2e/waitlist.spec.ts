@@ -36,9 +36,9 @@ async function freeProgram(hostId: string, title: string, capacity = 6) {
   return { meetupId: m.id as string, sessionId: s.id as string };
 }
 
-test("대기 신청: 마감된 일정 → 대기 신청(내 예약에 표시, 호스트는 인원 수만) → 취소로 자리가 나면 알림 → 바로 신청 가능", async ({ browser }) => {
+test("대기 신청: 마감된 일정 → 대기 신청(내 예약에 표시, 메이트는 인원 수만) → 취소로 자리가 나면 알림 → 바로 신청 가능", async ({ browser }) => {
   const h = await createMember("e2ewlh");
-  await makeApprovedHost(h.id, `대기호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `대기메이트${Date.now() % 10000}`);
   const title = `대기 시험 프로그램 ${Date.now() % 100000}`;
   const { meetupId, sessionId } = await freeProgram(h.id, title, 1);
   const first = await createMember("e2ewl1");
@@ -83,7 +83,7 @@ test("대기 신청: 마감된 일정 → 대기 신청(내 예약에 표시, �
 
 test("무료 신청 취소: 내 예약에서 취소하면 참가자 본인 알림에 '신청을 취소했어요'", async ({ browser }) => {
   const h = await createMember("e2ecnh");
-  await makeApprovedHost(h.id, `취소알림호스트${Date.now() % 10000}`);
+  await makeApprovedHost(h.id, `취소알림메이트${Date.now() % 10000}`);
   const title = `취소 알림 시험 ${Date.now() % 100000}`;
   const { sessionId } = await freeProgram(h.id, title, 4);
   const p = await createMember("e2ecnp");

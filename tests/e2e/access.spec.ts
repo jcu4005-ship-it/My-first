@@ -23,7 +23,7 @@ test("비로그인: 보호 화면은 로그인으로 이동", async ({ page }) =
   }
 });
 
-test("참가자: 관리자 화면 403, 호스트 화면은 호스트 신청으로 안내", async ({ page }) => {
+test("참가자: 관리자 화면 403, 메이트 화면은 메이트 신청으로 안내", async ({ page }) => {
   const p = await createMember("e2ep");
   await login(page, p.email);
   await expect(page).toHaveURL(/\/me$/);
@@ -47,7 +47,7 @@ test("열린 리디렉트 차단: 외부 주소 next는 /me로 대체", async ({
   await expect(page).toHaveURL(`${new URL(testEnv.appUrl).origin}/me`);
 });
 
-test("호스트: 호스트 화면 가능, 관리자 화면 403", async ({ page }) => {
+test("메이트: 메이트 화면 가능, 관리자 화면 403", async ({ page }) => {
   const h = await createMember("e2eh");
   await makeApprovedHost(h.id);
   await login(page, h.email);
@@ -90,13 +90,13 @@ test("관리자: 2단계 인증 전에는 관리자 화면 불가 → OTP 등록
   await row.locator("summary").click();
   const roleForm = row.getByTestId("role-form");
   await roleForm.getByLabel("역할 변경", { exact: true }).selectOption("host:grant");
-  await roleForm.getByLabel("역할 변경 사유").fill("E2E 호스트 승인 테스트");
+  await roleForm.getByLabel("역할 변경 사유").fill("E2E 메이트 승인 테스트");
   await roleForm.getByRole("button", { name: "역할 변경" }).click();
   await expect(roleForm.getByTestId("form-success")).toBeVisible();
   await expect(row.getByTestId("member-roles")).toContainText("host");
 
   await page.goto("/admin/audit");
-  await expect(page.locator("[data-testid=audit-row][data-action='role.grant']").first()).toContainText("E2E 호스트 승인 테스트");
+  await expect(page.locator("[data-testid=audit-row][data-action='role.grant']").first()).toContainText("E2E 메이트 승인 테스트");
   await expect(page.locator("[data-testid=audit-row][data-action='pii.reveal']").first()).toContainText("본인 확인 요청 대응");
   } finally {
     await revokeRoleDirect(admin.id, "admin");

@@ -11,7 +11,7 @@ type Item = { href: string; label: string; match: (p: string) => boolean };
 const eq = (href: string) => (p: string) => p === href;
 const under = (href: string) => (p: string) => p === href || p.startsWith(`${href}/`);
 
-/** 호스트 업무 메뉴 (PC 머리글) */
+/** 메이트 업무 메뉴 (PC 머리글) */
 const ITEMS: Item[] = [
   { href: "/host", label: "대시보드", match: (p) => p === "/host" || (p.startsWith("/host/meetups") && !p.startsWith("/host/meetups/new")) },
   { href: "/host/meetups/new", label: "새 프로그램", match: eq("/host/meetups/new") },
@@ -24,7 +24,7 @@ const ITEMS: Item[] = [
 export function HostNav() {
   const pathname = usePathname() ?? "/host";
   return (
-    <nav aria-label="호스트 메뉴" className="hidden items-center gap-6 md:flex" data-testid="host-nav">
+    <nav aria-label="메이트 메뉴" className="hidden items-center gap-6 md:flex" data-testid="host-nav">
       {ITEMS.map((i) => {
         const active = i.match(pathname);
         return (
@@ -53,12 +53,12 @@ const TABS = [
   { href: "/host/profile", label: "프로필", icon: UserRound, match: (p: string) => ITEMS[5].match(p) || ITEMS[2].match(p) },
 ];
 
-/** 휴대폰 전용 호스트 하단 탭 (참가자 탭과 다른 메뉴) */
+/** 휴대폰 전용 메이트 하단 탭 (참가자 탭과 다른 메뉴) */
 export function HostTabBar() {
   const pathname = usePathname() ?? "/host";
   return (
     <nav
-      aria-label="호스트 메뉴 (모바일)"
+      aria-label="메이트 메뉴 (모바일)"
       data-tabbar
       data-testid="host-tabbar"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"

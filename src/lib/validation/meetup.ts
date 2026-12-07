@@ -29,7 +29,7 @@ export const CLASS_LEVEL_LABEL: Record<ClassLevel, string> = Object.fromEntries(
 ) as Record<ClassLevel, string>;
 
 export const hostApplicationSchema = z.object({
-  displayName: z.string().trim().min(2, "호스트 이름은 2자 이상이에요.").max(30, "호스트 이름은 30자 이내로 입력해 주세요."),
+  displayName: z.string().trim().min(2, "메이트 이름은 2자 이상이에요.").max(30, "메이트 이름은 30자 이내로 입력해 주세요."),
   headline: text(60, "한 줄 소개").min(5, "한 줄 소개를 5자 이상 입력해 주세요."),
   bio: text(2000, "소개").min(20, "어떤 프로그램을 열고 싶은지 20자 이상 소개해 주세요."),
   career: text(1000, "경력").min(20, "가르칠 분야의 경력을 20자 이상 적어 주세요."),
@@ -50,7 +50,7 @@ export const hostApplicationSchema = z.object({
     .refine((v) => v === "" || /^[A-Za-z0-9._]{1,30}$/.test(v), "인스타그램 아이디 형식을 확인해 주세요."),
 });
 
-/** 승인된 호스트의 공개 프로필 수정 (지원서 항목 + 직업·작업 철학·사진) */
+/** 승인된 메이트의 공개 프로필 수정 (지원서 항목 + 직업·작업 철학·사진) */
 export const hostProfileSchema = hostApplicationSchema.extend({
   occupation: text(60, "직업·전문 분야").min(2, "직업이나 전문 분야를 한 줄로 적어 주세요."),
   philosophy: text(1000, "작업 철학"),

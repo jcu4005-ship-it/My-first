@@ -10,7 +10,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { APPLICATION_KEYS, applicationDraftSchema, applicationSubmitSchema } from "@/lib/validation/host-application";
 
-/** 호스트 지원서: intent=save(임시 저장) | submit(제출). 상태 변경·필수 검사는 DB 함수가 다시 확인 */
+/** 메이트 지원서: intent=save(임시 저장) | submit(제출). 상태 변경·필수 검사는 DB 함수가 다시 확인 */
 export async function hostApplicationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };

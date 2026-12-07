@@ -29,7 +29,7 @@ export function MemberActions({ userId, roles, status }: { userId: string; roles
           />
           <select name="op" aria-label="역할 변경" className={selectClass} defaultValue="">
             <option value="" disabled>역할 변경 선택</option>
-            <option value={isHost ? "host:revoke" : "host:grant"}>{isHost ? "호스트 회수" : "호스트 부여"}</option>
+            <option value={isHost ? "host:revoke" : "host:grant"}>{isHost ? "메이트 회수" : "메이트 부여"}</option>
             <option value={isAdmin ? "admin:revoke" : "admin:grant"}>{isAdmin ? "관리자 회수" : "관리자 부여"}</option>
           </select>
           <Input name="reason" placeholder="사유 (5자 이상, 감사 기록에 남음)" aria-label="역할 변경 사유" />

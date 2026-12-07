@@ -7,7 +7,7 @@ import { toggleFollowAction } from "@/app/hosts/[slug]/actions";
 import { initialFormState } from "@/lib/forms";
 
 /**
- * 호스트 팔로우 버튼. tone="dark": 어두운 배경(호스트 페이지), "light": 밝은 배경 작은 알약 버튼(프로그램 상세).
+ * 메이트 팔로우 버튼. tone="dark": 어두운 배경(메이트 페이지), "light": 밝은 배경 작은 알약 버튼(프로그램 상세).
  * - 비로그인: 로그인 후 돌아오는 링크
  * - 본인: 표시하지 않음 (호출하는 쪽에서 처리)
  */
@@ -29,7 +29,7 @@ export function FollowButton({
   tone?: "dark" | "light";
   /** 팔로워 수 표시 (기본: dark만) */
   showCount?: boolean;
-  /** 줄 전체 폭을 채우는 큰 버튼 (호스트 명함) */
+  /** 줄 전체 폭을 채우는 큰 버튼 (메이트 명함) */
   stretch?: boolean;
 }) {
   const [state, action, pending] = useActionState(toggleFollowAction, initialFormState);

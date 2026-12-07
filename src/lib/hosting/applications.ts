@@ -95,7 +95,7 @@ export async function listApplicationHistory(id: string): Promise<ApplicationEve
 
 export type HostEvent = { id: number; action: string; reason: string | null; created_at: string; target_type: string };
 
-/** 관리자: 한 호스트의 처리 이력 (지원서 심사 + 호스트 상태·노출·주소 변경) */
+/** 관리자: 한 메이트의 처리 이력 (지원서 심사 + 메이트 상태·노출·주소 변경) */
 export async function listHostHistory(userId: string): Promise<HostEvent[]> {
   const supabase = await createSupabaseServerClient();
   const { data: apps } = await supabase.from("host_applications").select("id").eq("applicant_id", userId);
@@ -110,7 +110,7 @@ export async function listHostHistory(userId: string): Promise<HostEvent[]> {
   return (data ?? []) as HostEvent[];
 }
 
-/** 관리자: 호스트의 예정된 참가 신청 수 (활동 중지 전 확인용) */
+/** 관리자: 메이트의 예정된 참가 신청 수 (활동 중지 전 확인용) */
 export async function countUpcomingActiveBookings(hostId: string): Promise<number> {
   const supabase = await createSupabaseServerClient();
   const { count } = await supabase

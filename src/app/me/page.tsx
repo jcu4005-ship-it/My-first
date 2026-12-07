@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, LayoutDashboard, Mail, ShieldCheck, Sparkles, Ticket } from "lucide-react";
+import { CalendarPlus, ChevronRight, LayoutDashboard, Mail, ShieldCheck, Sparkles, Ticket } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { Blue } from "@/components/layout/blue";
@@ -66,6 +66,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
     isHost
       ? { href: "/host", label: "메이트 공간", sub: "프로그램 관리", icon: LayoutDashboard }
       : { href: "/become-a-host/apply", label: "메이트 되기", sub: application ? APPLICATION_STATUS_LABEL[application.status] : "지원서 쓰기", icon: Sparkles },
+    ...(isHost ? [{ href: "/host/meetups/new", label: "프로그램 만들기", sub: "새 프로그램 열기", icon: CalendarPlus }] : []),
     ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면", icon: ShieldCheck }] : []),
   ];
 

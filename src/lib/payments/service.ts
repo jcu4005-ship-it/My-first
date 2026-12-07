@@ -24,7 +24,7 @@ export async function refundBooking(
   if (lookupError || !payment || payment.status !== "paid" || !payment.payment_key) {
     return { ok: false, message: "환불할 결제를 찾을 수 없어요." };
   }
-  // 환불 금액은 DB의 플랫폼 환불 기준으로 계산(참가자 취소: 3일 전 100% · 2~1일 전 50% · 당일 0%, 호스트 취소: 100%)
+  // 환불 금액은 DB의 플랫폼 환불 기준으로 계산(참가자 취소: 3일 전 100% · 2~1일 전 50% · 당일 0%, 메이트 취소: 100%)
   const { data: amount, error: quoteError } = await admin.rpc("refund_amount_for", { p_booking_id: bookingId, p_cancel_status: cancelStatus });
   if (quoteError || typeof amount !== "number") return { ok: false, message: "환불 금액을 계산하지 못했어요." };
   if (amount > 0) {

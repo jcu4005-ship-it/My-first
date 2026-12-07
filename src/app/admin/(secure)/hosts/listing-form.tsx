@@ -9,7 +9,7 @@ import { initialFormState } from "@/lib/forms";
 
 import { updateHostListingAction } from "../actions";
 
-/** 승인된 호스트의 대표 분류·운영팀 추천 지정 */
+/** 승인된 메이트의 대표 분류·운영팀 추천 지정 */
 export function HostListingForm({
   userId,
   pillar,

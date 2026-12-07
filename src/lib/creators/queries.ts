@@ -50,7 +50,7 @@ export async function listCreatorNotes(applicationId: string): Promise<CreatorNo
   return (data ?? []) as CreatorNoteRow[];
 }
 
-/** 관리자: 지원서마다 초대·가입·호스트 지원서 진행 단계 (지원서 id → 단계). 관리자 2단계 인증 RLS로만 읽힘 */
+/** 관리자: 지원서마다 초대·가입·메이트 지원서 진행 단계 (지원서 id → 단계). 관리자 2단계 인증 RLS로만 읽힘 */
 export async function creatorProgress(apps: Pick<CreatorApplicationRow, "id" | "applicant_id">[]): Promise<Map<string, CreatorStep>> {
   const out = new Map<string, CreatorStep>();
   if (apps.length === 0) return out;

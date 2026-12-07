@@ -48,8 +48,8 @@ export default async function JournalPage({ searchParams }: PageProps<"/journal"
           ) : (
             <div className="rounded-3xl border border-dashed border-border px-6 py-16 text-center" data-testid="empty-state">
               <p className="font-display text-xl font-bold text-forest">아직 실린 글이 없어요</p>
-              <p className="mt-2 text-sm text-muted-foreground">호스트들의 첫 이야기를 준비하고 있어요.</p>
-              <Link href="/hosts" className="mt-5 inline-block text-sm font-semibold text-forest underline-offset-4 hover:underline">호스트 둘러보기</Link>
+              <p className="mt-2 text-sm text-muted-foreground">메이트들의 첫 이야기를 준비하고 있어요.</p>
+              <Link href="/hosts" className="mt-5 inline-block text-sm font-semibold text-forest underline-offset-4 hover:underline">메이트 둘러보기</Link>
             </div>
           )}
         </div>
