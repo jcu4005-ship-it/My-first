@@ -23,9 +23,9 @@ test("홈(모닥불 원): 메이트 얼굴 원 · 먼저 앉은 사람 · 당신
   await expect(page.getByTestId("wordmark-chair").filter({ visible: true }).first()).toBeVisible();
 });
 
-test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이고, 머리글 로고 O는 의자다", async ({ page }) => {
+test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 주고 프로그램이 이어 보이며, 머리글 로고 O는 의자다", async ({ page }) => {
   await page.goto("/");
-  // 예전 첫 화면 문구 제거: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
+  // 대표 문구(2026-12 대표 확정)가 있고, 예전 첫 화면 문구는 그대로 없어야 함: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
   const topTexts = await page.evaluate(() => {
     const out: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -38,7 +38,8 @@ test("홈 맨 위: 브랜드 설명 문구 없이 프로그램이 먼저 보이�
     }
     return out.join(" | ");
   });
-  for (const t of ["한 사람의", "세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
+  await expect(page.getByTestId("home-tagline")).toContainText("한 사람의 이야기에서 시작되는 오프라인 모임");
+  for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
   const first = page.getByTestId("home-slider").or(page.getByTestId("home-open")).first();
