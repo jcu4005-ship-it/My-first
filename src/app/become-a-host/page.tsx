@@ -30,6 +30,7 @@ async function CommissionPrincipleText() {
     <>
       참가비는 {brand.name}에서 결제되고, 수수료 {percentLabel(st.commission_rate_bp)}를 뺀 금액을 정산해 드립니다.
       {" "}판매가 없으면 수수료도 없습니다.
+      {" "}처음 여는 프로그램 3번은 수수료가 없어요.
     </>
   );
 }
