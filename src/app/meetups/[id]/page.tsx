@@ -397,7 +397,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-1.5 text-[15px] text-muted-foreground">아직 라운디에서 열린 원이 없어요. 이번이 첫 원이에요.</p>
+                      <p className="mt-1.5 text-[15px] text-muted-foreground">아직 라운디에서 열린 프로그램이 없어요. 이번이 첫 원이에요.</p>
                     )}
                   </div>
                   <Link href={hostHref(meetup.host)} className="mt-5 inline-flex h-11 items-center rounded-xl border border-border px-4 text-[15px] font-semibold hover:border-foreground/50">
@@ -502,7 +502,7 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                   )}
                   {unopened.length > 0 && !cannotBook && (
                     <div className="mb-5 rounded-[22px] border border-gold/50 bg-card p-5" data-testid="drop-panel">
-                      <p className="text-[13.5px] font-bold text-forest">준비 중인 원</p>
+                      <p className="text-[13.5px] font-bold text-forest">준비 중인 프로그램</p>
                       <p className="mt-1 font-display text-[22px] font-bold tracking-[-0.02em]" data-testid="drop-opens-label">
                         {opensLabel(nextUnopened!.opens_at as string)}에 열려요
                       </p>

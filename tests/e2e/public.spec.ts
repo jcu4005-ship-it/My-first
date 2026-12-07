@@ -496,3 +496,9 @@ test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async
   }
   await ctx.close();
 });
+
+test("홈: 두 갈래 입구 — 참가자는 프로그램으로, 메이트가 되고 싶은 사람은 지원으로", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("home-path-join")).toHaveAttribute("href", "/meetups");
+  await expect(page.getByTestId("home-path-host")).toHaveAttribute("href", "/apply");
+});
