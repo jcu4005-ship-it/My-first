@@ -104,12 +104,12 @@ test("라운디 이야기 추천 카드: 남은 자리(글자)·참가비가 보
   await expect(page.getByTestId("seat-table").filter({ visible: true }).first()).toBeVisible();
 });
 
-test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
+test("호스트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메뉴에서 진입", async ({ page }) => {
   await page.goto("/");
   // 홈 맨 아래에 메이트 모집 안내(지원 3분)가 있고 바로 지원서로 연결된다
   await expect(page.getByTestId("home-host-cta").filter({ visible: true }).getByRole("link", { name: "메이트 지원하기" })).toHaveAttribute("href", "/apply");
   await page.getByRole("navigation", { name: "주요 메뉴" }).or(page.getByRole("navigation", { name: "주요 메뉴 (모바일)" }))
-    .getByRole("link", { name: "메이트 지원", exact: true }).filter({ visible: true }).first().click();
+    .getByRole("link", { name: "메이트 혜택", exact: true }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/become-a-host$/);
   const main = page.getByTestId("for-hosts");
   await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
@@ -119,7 +119,8 @@ test("호스트 안내: 정책·과정·약속·로드맵, 지원하기 연결, 
   await expect(main.getByTestId("host-perks")).toContainText("프로필 사진 촬영");
   await expect(main.getByTestId("host-perks")).toContainText("분기별 메이트 모임");
   await expect(main.getByTestId("commission-note")).toContainText("수수료 20% 제외");
-  await expect(main.getByTestId("roadmap")).toContainText("앞으로의 계획");
+  await expect(main.getByRole("heading", { name: "라운디 메이트 혜택" })).toBeVisible();
+  await expect(main.getByTestId("roadmap")).toHaveCount(0);
   await main.getByRole("link", { name: "메이트 지원하기" }).first().click();
   await expect(page).toHaveURL(/\/apply$/); // 로그인 없이 바로 지원서
   await page.goto("/for-hosts"); // 예전 주소

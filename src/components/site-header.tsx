@@ -77,19 +77,30 @@ async function UnreadBadge({ userId }: { userId: string }) {
   );
 }
 
-const NAV = [
+const NAV: NavItem[] = [
   { href: "/meetups", label: "둘러보기" },
   { href: "/drops", label: "열리는 원" },
   { href: "/hosts", label: "메이트" },
   { href: "/journal", label: "저널" },
-  { href: "/become-a-host", label: "메이트 지원" },
+  { href: "/become-a-host", label: "메이트 혜택" },
+  { href: "/apply", label: "메이트 지원하기", highlight: true },
 ];
 
-function MainNavLinks({ items }: { items: typeof NAV }) {
+type NavItem = { href: string; label: string; highlight?: boolean };
+
+function MainNavLinks({ items }: { items: NavItem[] }) {
   return (
     <nav aria-label="주요 메뉴" className="hidden items-center gap-7 md:flex">
       {items.map((n) => (
-        <Link key={n.href} href={n.href} className="text-[13.5px] font-medium tracking-[0.02em] text-foreground/75 transition-colors hover:text-foreground">
+        <Link
+          key={n.href}
+          href={n.href}
+          className={
+            n.highlight
+              ? "rounded-full bg-primary px-4 py-1.5 text-[13.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              : "text-[13.5px] font-medium tracking-[0.02em] text-foreground/75 transition-colors hover:text-foreground"
+          }
+        >
           {n.label}
         </Link>
       ))}
@@ -97,11 +108,11 @@ function MainNavLinks({ items }: { items: typeof NAV }) {
   );
 }
 
-/** 이미 호스트이거나 관리자인 사람에게는 "메이트 지원" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
+/** 이미 호스트이거나 관리자인 사람에게는 "메이트 혜택·지원하기" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
 async function MainNav() {
   const member = await getCurrentMember().catch(() => null);
   const isCreator = Boolean(member && (member.roles.includes("host") || member.roles.includes("admin")));
-  return <MainNavLinks items={isCreator ? NAV.filter((n) => n.href !== "/become-a-host") : NAV} />;
+  return <MainNavLinks items={isCreator ? NAV.filter((n) => n.href !== "/become-a-host" && n.href !== "/apply") : NAV} />;
 }
 
 /**
