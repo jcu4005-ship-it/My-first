@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { normalizeSnsLink } from "./creator-application";
 import { OFF_PLATFORM_MESSAGE, hasOffPlatformPayment } from "./off-platform";
 
 /** 모든 글 입력칸: 길이 제한 + 플랫폼 밖 결제·연락 안내 금지 */
@@ -37,8 +38,13 @@ export const hostApplicationSchema = z.object({
   portfolioUrl: z
     .string()
     .trim()
-    .max(300, "링크는 300자 이내로 입력해 주세요.")
-    .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "https:// 로 시작하는 링크를 입력해 주세요."),
+    .transform(normalizeSnsLink)
+    .pipe(
+      z
+        .string()
+        .max(300, "링크는 300자 이내로 입력해 주세요.")
+        .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "링크 주소나 인스타그램 아이디를 확인해 주세요."),
+    ),
   teachingExperience: text(500, "수업 경험"),
   expertise: z
     .string()

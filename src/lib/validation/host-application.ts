@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { normalizeSnsLink } from "./creator-application";
+
 const t = (max: number, label: string) => z.string().trim().max(max, `${label}은(는) ${max}자 이내로 입력해 주세요.`);
 const phone = z
   .string()
@@ -9,8 +11,13 @@ const phone = z
 const url = z
   .string()
   .trim()
-  .max(300, "링크는 300자 이내로 입력해 주세요.")
-  .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "https:// 로 시작하는 링크를 입력해 주세요.");
+  .transform(normalizeSnsLink)
+  .pipe(
+    z
+      .string()
+      .max(300, "링크는 300자 이내로 입력해 주세요.")
+      .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "링크 주소나 인스타그램 아이디를 확인해 주세요."),
+  );
 const insta = z
   .string()
   .trim()
