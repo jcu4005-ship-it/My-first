@@ -1,16 +1,13 @@
-import { ogCard, OG_SIZE } from "@/lib/og/card";
+import { brandCard, OG_SIZE } from "@/lib/og/card";
 
-export const alt = "당신만의 세계가 누군가에게는 새로운 세계가 됩니다.";
+export const alt = "당신이 좋아하는 것, 누군가는 궁금해해요 · 라운디 메이트 모집";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-/** 사이트 기본 공유 카드 */
+/** 사이트 기본 공유 카드 (카톡·문자 미리보기) */
 export default async function Image() {
-  return ogCard({
-    kicker: "한 사람의 세계를 만나는 자리",
-    title: "당신만의 세계가 누군가에게는 새로운 세계가 됩니다.",
-    byline: "자기만의 이야기를 가진 메이트를 만나요",
-    photo: "/images/home/hero.jpg",
-    photoPosition: "50% 50%",
+  return brandCard({
+    title: "당신이 좋아하는 것, 누군가는 궁금해해요",
+    sub: "라운디 메이트 모집 · 나만의 프로그램을 열어 보세요",
   });
 }

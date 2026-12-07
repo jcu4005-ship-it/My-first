@@ -117,3 +117,34 @@ export async function ogCard(input: OgCardInput): Promise<ImageResponse> {
     { ...OG_SIZE, fonts: fontList },
   );
 }
+
+const NAVY = "#193B63";
+const NAVY_SOFT = "#23497A";
+
+/** 사이트 기본 공유 카드 (사진 없이 파란 배경 + 큰 문구) — 인스타 게시물과 같은 톤 */
+export async function brandCard(input: { title: string; sub: string }): Promise<ImageResponse> {
+  const fontList = await fonts();
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: NAVY, fontFamily: "Pretendard", position: "relative", overflow: "hidden" }}>
+        <div style={{ display: "flex", position: "absolute", right: -150, top: -60 }}>
+          <svg width={620} height={(620 * 1272) / 1176} viewBox={SYMBOL.viewBox} fill={NAVY_SOFT}>
+            <g transform={SYMBOL.transform}>
+              {SYMBOL.paths.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
+            </g>
+          </svg>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", padding: "56px 72px 56px 72px", width: "100%" }}>
+          <Wordmark width={250} color={PAPER} />
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "flex-end" }}>
+            <div style={{ display: "flex", fontSize: 78, fontWeight: 800, lineHeight: 1.16, letterSpacing: -3, color: PAPER, wordBreak: "keep-all", maxWidth: 820 }}>{input.title}</div>
+            <div style={{ display: "flex", marginTop: 26, fontSize: 30, fontWeight: 500, color: PAPER, opacity: 0.85 }}>{input.sub}</div>
+          </div>
+        </div>
+      </div>
+    ),
+    { ...OG_SIZE, fonts: fontList },
+  );
+}
