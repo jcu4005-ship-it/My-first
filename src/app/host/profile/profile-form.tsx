@@ -28,7 +28,7 @@ export function HostProfileForm({ userId, avatarPath, defaults }: { userId: stri
       <TextareaField name="career" label="경력" rows={3} defaultValue={v.career} error={e.career} />
       <Field name="credentials" label="자격증·수상·학력 (선택)" defaultValue={v.credentials} error={e.credentials} />
       <Field name="teachingExperience" label="사람들과 함께해 본 경험 (선택)" defaultValue={v.teachingExperience} error={e.teachingExperience} />
-      <Field name="portfolioUrl" label="포트폴리오 링크 (선택)" defaultValue={v.portfolioUrl} error={e.portfolioUrl} placeholder="https://" />
+      <Field name="portfolioUrl" label="포트폴리오 링크 (선택)" defaultValue={v.portfolioUrl} error={e.portfolioUrl} placeholder="링크 주소나 인스타그램 아이디" />
       <Field name="expertise" label="전문 분야 (쉼표로 구분)" defaultValue={v.expertise} error={e.expertise} />
       <Field name="instagram" label="인스타그램 (선택)" defaultValue={v.instagram} error={e.instagram} placeholder="@아이디" />
       <Button type="submit" size="lg" disabled={pending} className="self-start">{pending ? "저장 중…" : "프로필 저장"}</Button>

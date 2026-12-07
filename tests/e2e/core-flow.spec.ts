@@ -43,9 +43,9 @@ test("메이트 지원서(임시 저장·수정 요청·재제출) → 승인 �
   await appForm.getByLabel("휴대폰 번호", { exact: true }).fill("010-1234-5678");
   await appForm.getByLabel("시간 가는 줄 모르고 하는 일은 무엇인가요?").fill("짧음");
   await appForm.getByText("더 알려 주고 싶다면").click();
-  await appForm.getByLabel("포트폴리오·활동 링크 (선택)").fill("http://not-secure.example");
+  await appForm.getByLabel("포트폴리오·활동 링크 (선택)").fill("javascript:alert(1)");
   await appForm.getByRole("button", { name: "지원서 제출하기" }).click();
-  await expect(appForm.getByText("https:// 로 시작하는 링크")).toBeVisible();
+  await expect(appForm.getByText("링크 주소나 인스타그램 아이디를 확인")).toBeVisible();
   await expect(appForm.getByText("시간 가는 줄 모르고 하는 일을 10자 이상")).toBeVisible();
   await expect(appForm.getByText("자주 묻거나 부탁하는 것을 10자 이상")).toBeVisible();
   await expect(appForm.getByText("동의해 주세요")).toBeVisible();

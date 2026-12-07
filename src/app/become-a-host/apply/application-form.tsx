@@ -42,7 +42,7 @@ export function ApplicationForm({ defaults }: { defaults: Record<string, string>
         <summary className="cursor-pointer text-sm font-medium">더 알려 주고 싶다면 (선택)</summary>
         <div className="mt-4 flex flex-col gap-5">
           <TextareaField name="career" label="경력·자격 (선택)" rows={3} defaultValue={v.career} error={e.career} />
-          <Field name="portfolioUrl" label="포트폴리오·활동 링크 (선택)" defaultValue={v.portfolioUrl} error={e.portfolioUrl} placeholder="https://" />
+          <Field name="portfolioUrl" label="포트폴리오·활동 링크 (선택)" defaultValue={v.portfolioUrl} error={e.portfolioUrl} placeholder="링크 주소나 인스타그램 아이디" />
         </div>
       </details>
 
