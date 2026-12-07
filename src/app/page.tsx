@@ -249,7 +249,7 @@ export default async function Home() {
             <Link href="/about" className="underline-offset-4 hover:underline" data-testid="home-about">라운디 이야기</Link>
             <Link href="/refund" className="underline-offset-4 hover:underline">취소·환불 정책</Link>
             <Link href="/help" className="underline-offset-4 hover:underline">고객센터</Link>
-            <Link href="/become-a-host" className="underline-offset-4 hover:underline">메이트 지원</Link>
+            <Link href="/become-a-host" className="underline-offset-4 hover:underline">메이트 혜택</Link>
           </div>
         </section>
 
