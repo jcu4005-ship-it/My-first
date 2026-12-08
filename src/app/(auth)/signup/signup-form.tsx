@@ -9,7 +9,7 @@ import { initialFormState } from "@/lib/forms";
 
 import { signUpAction } from "../actions";
 
-function Check({ name, label, required, error, href }: { name: string; label: string; required?: boolean; error?: string; href?: string }) {
+export function Check({ name, label, required, error, href }: { name: string; label: string; required?: boolean; error?: string; href?: string }) {
   return (
     <div>
       <label className="flex items-start gap-3 text-sm">

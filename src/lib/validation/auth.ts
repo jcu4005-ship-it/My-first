@@ -63,6 +63,28 @@ export const signUpSchema = z
     }
   });
 
+/** 간편 로그인(카카오 등) 가입 확인 화면: 닉네임·동의·(초대제일 때) 초대 코드 */
+export const socialSignupSchema = z
+  .object({
+    nickname: nicknameSchema,
+    agreeTerms: checkbox,
+    agreePrivacy: checkbox,
+    confirmAge14: checkbox,
+    agreeMarketing: checkbox,
+    inviteCode: z
+      .string()
+      .trim()
+      .max(20, "초대 코드를 다시 확인해 주세요.")
+      .transform((v) => v.toUpperCase())
+      .optional()
+      .default(""),
+  })
+  .superRefine((v, ctx) => {
+    if (!v.agreeTerms) ctx.addIssue({ code: "custom", path: ["agreeTerms"], message: "이용약관에 동의해 주세요." });
+    if (!v.agreePrivacy) ctx.addIssue({ code: "custom", path: ["agreePrivacy"], message: "개인정보 수집·이용에 동의해 주세요." });
+    if (!v.confirmAge14) ctx.addIssue({ code: "custom", path: ["confirmAge14"], message: "만 14세 이상만 가입할 수 있습니다." });
+  });
+
 export const signInSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "비밀번호를 입력해 주세요.").max(200),

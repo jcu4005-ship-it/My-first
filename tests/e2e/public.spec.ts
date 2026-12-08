@@ -502,3 +502,10 @@ test("홈: 두 갈래 입구 — 참가자는 프로그램으로, 메이트가 �
   await expect(page.getByTestId("home-path-join")).toHaveAttribute("href", "/meetups");
   await expect(page.getByTestId("home-path-host")).toHaveAttribute("href", "/apply");
 });
+
+test("가입 마무리 화면은 로그인 없이는 열 수 없고, 카카오 버튼은 설정 전에는 보이지 않는다", async ({ page }) => {
+  await page.goto("/signup/complete");
+  await expect(page).toHaveURL(/\/login/);
+  await page.goto("/login");
+  await expect(page.getByTestId("kakao-login")).toHaveCount(0);
+});
