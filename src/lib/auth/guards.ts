@@ -2,7 +2,7 @@ import "server-only";
 
 import { forbidden, redirect } from "next/navigation";
 
-import { getCurrentMember, type AppRole, type CurrentMember } from "./session";
+import { getCurrentMember, getCurrentUser, type AppRole, type CurrentMember } from "./session";
 
 /**
  * 서버 권한 검사 — 화면(페이지)과 서버 처리(Server Action)에서 매번 호출합니다.
@@ -10,7 +10,11 @@ import { getCurrentMember, type AppRole, type CurrentMember } from "./session";
  */
 export async function requireMember(nextPath: string): Promise<CurrentMember> {
   const member = await getCurrentMember();
-  if (!member) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  if (!member) {
+    // 간편 로그인만 하고 가입 확인(닉네임·약관)을 마치지 않은 사람은 확인 화면으로
+    if (await getCurrentUser()) redirect(`/signup/complete?next=${encodeURIComponent(nextPath)}`);
+    redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  }
   return member;
 }
 

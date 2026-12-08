@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { KakaoButton } from "@/components/auth/kakao-button";
+import { cleanInvite, kakaoLoginEnabled } from "@/lib/auth/social";
 import { getAppSettings } from "@/lib/settings/queries";
 
 import { SignUpForm } from "./signup-form";
@@ -12,8 +14,7 @@ export const instant = false;
 export default async function SignUpPage({ searchParams }: PageProps<"/signup">) {
   const settings = await getAppSettings();
   // 초대 링크(?invite=코드)로 들어오면 코드 칸을 미리 채움 (형식이 맞을 때만)
-  const raw = (await searchParams).invite;
-  const invite = typeof raw === "string" && /^[A-Za-z0-9-]{1,20}$/.test(raw) ? raw.toUpperCase() : undefined;
+  const invite = cleanInvite((await searchParams).invite) || undefined;
   return (
     <section>
       <h1 className="font-display text-3xl font-bold">회원가입</h1>
@@ -28,6 +29,13 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
           로그인
         </Link>
       </p>
+      {kakaoLoginEnabled() && (
+        <div className="mt-8" data-testid="kakao-signup">
+          <KakaoButton invite={invite} label="카카오로 3초 만에 시작하기" />
+          <p className="mt-2 text-center text-xs text-muted-foreground">가입 뒤 닉네임과 약관 동의를 한 번 확인해요.</p>
+          <p className="mt-6 text-center text-xs text-muted-foreground">또는 이메일로 가입</p>
+        </div>
+      )}
       <div className="mt-8">
         <SignUpForm inviteOnly={settings.invite_only} initialInviteCode={invite} />
       </div>

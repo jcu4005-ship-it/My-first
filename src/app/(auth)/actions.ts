@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { LEGAL_DOCUMENTS } from "@/config/legal";
 import { formValue, type FormState } from "@/lib/forms";
 import { roleHome } from "@/lib/auth/role-home";
+import { cleanInvite } from "@/lib/auth/social";
+import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { requestOrigin } from "@/lib/site-url";
 import { getAppSettings } from "@/lib/settings/queries";
@@ -15,6 +17,7 @@ import {
   resetRequestSchema,
   signInSchema,
   signUpSchema,
+  socialSignupSchema,
 } from "@/lib/validation/auth";
 
 const GENERIC_ERROR = "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
@@ -169,4 +172,58 @@ export async function updatePasswordAction(_prev: FormState, formData: FormData)
     return { status: "error", message: GENERIC_ERROR };
   }
   redirect("/me?notice=password-updated");
+}
+
+
+/** 카카오로 시작하기: 카카오 로그인 화면으로 보냄. 돌아오면 /auth/callback 이 이어받음 */
+export async function kakaoSignInAction(formData: FormData): Promise<void> {
+  const invite = cleanInvite(formValue(formData, "invite"));
+  const next = safeNextPath(formValue(formData, "next"), "");
+  const origin = await requestOrigin();
+  const q = new URLSearchParams({ flow: "social" });
+  if (invite) q.set("invite", invite);
+  if (next) q.set("next", next);
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "kakao",
+    options: { redirectTo: `${origin}/auth/callback?${q.toString()}` },
+  });
+  if (error || !data?.url) redirect("/auth-error");
+  redirect(data.url);
+}
+
+/** 간편 로그인 가입 확인: 닉네임·약관 동의(·초대 코드)를 받아 회원으로 등록 */
+export async function completeSocialSignupAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = Object.fromEntries(
+    ["nickname", "agreeTerms", "agreePrivacy", "confirmAge14", "agreeMarketing", "inviteCode"].map((k) => [k, formValue(formData, k)]),
+  );
+  const values = { nickname: raw.nickname, inviteCode: raw.inviteCode };
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const parsed = socialSignupSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
+  const input = parsed.data;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("complete_social_signup", {
+    p_nickname: input.nickname,
+    p_terms_version: LEGAL_DOCUMENTS.terms.version,
+    p_privacy_version: LEGAL_DOCUMENTS.privacy.version,
+    p_marketing_version: LEGAL_DOCUMENTS.marketing.version,
+    p_age_14_plus: input.confirmAge14,
+    p_marketing: input.agreeMarketing,
+    p_invite_code: input.inviteCode,
+  });
+  if (error) {
+    const m = error.message ?? "";
+    if (m.includes("invite_required")) {
+      return { status: "error", fieldErrors: { inviteCode: "사용할 수 없는 초대 코드예요. 받은 코드를 다시 확인해 주세요." }, values };
+    }
+    if (m.includes("nickname_unavailable") || m.includes("nickname_required")) {
+      return { status: "error", fieldErrors: { nickname: "이미 사용 중이거나 사용할 수 없는 닉네임입니다." }, values };
+    }
+    if (m.includes("already_completed")) redirect("/me");
+    return { status: "error", message: GENERIC_ERROR, values };
+  }
+  const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+  redirect(safeNextPath(formValue(formData, "next"), roleHome((roleRows ?? []).map((r) => r.role as string))));
 }
