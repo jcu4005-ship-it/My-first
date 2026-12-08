@@ -25,69 +25,34 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("메이트 지원: 로그인 없이 1분 지원 → 검증·중복 방지 → 접수 완료, 관리자만 열람·상태 변경·인터뷰 메모, 연락처는 사유를 적어야 보임", async ({ browser }) => {
+test("메이트 지원 입구: 비로그인은 가입·로그인 안내, 로그인 회원은 지원서로 / 예전 접수 기록은 관리자만 열람·상태 변경·인터뷰 메모, 연락처는 사유를 적어야 보임", async ({ browser }) => {
   const stamp = `${Date.now() % 1000000}`.padStart(6, "0");
   const phone = `010-${stamp.slice(0, 4)}-${stamp.slice(2, 6)}`;
   const name = `지원자${stamp}`;
   createdName = name;
 
-  // 1. 비로그인 방문자가 지원
+  // 1. 비로그인 방문자: 안내 + 가입/로그인 후 지원 (공개 지원서 칸은 없음)
   const guest = await (await newContext(browser)).newPage();
   await guest.goto("/apply");
   await expect(guest.getByRole("heading", { level: 1 })).toHaveText("당신의 가능성을 발견합니다.");
-  const form = guest.getByTestId("creator-apply-form");
-  await expect(form.getByText("필수 질문 · 5개")).toBeVisible();
-  await expect(form.getByText("선택 질문 · 비워 두셔도 돼요")).toBeVisible();
+  await expect(guest.getByTestId("creator-apply-form")).toHaveCount(0);
+  const entry = guest.getByTestId("apply-entry");
+  await expect(entry.getByTestId("apply-signup")).toHaveAttribute("href", /\/signup\?next=%2Fbecome-a-host%2Fapply/);
+  await expect(entry.getByTestId("apply-login")).toHaveAttribute("href", /\/login\?next=%2Fbecome-a-host%2Fapply/);
 
-  // 필수 항목 검사: 빈 채로 제출하면 항목마다 안내
-  await form.getByRole("button", { name: "지원하기" }).click();
-  await expect(form.getByText("이름 또는 활동명을 2자 이상")).toBeVisible();
-  await expect(form.getByText("관심 분야를 선택해 주세요.")).toBeVisible();
-  await expect(form.getByText("잘하거나 자신 있는 것을 5자 이상")).toBeVisible();
-  await expect(form.getByText("동의해 주세요")).toBeVisible();
-
-  await form.getByLabel("1. 이름 또는 활동명").fill(name);
-  await form.getByLabel("예술·문화·창작").check();
-  await form.getByLabel("3. 본인이 다른 사람보다 잘하거나 자신 있는 것은 무엇인가요?").fill("골목의 오래된 가게를 사진으로 잘 남겨요");
-  await form.getByLabel("4. 지금까지 관련해서 해본 활동이나 경험이 있나요?").fill("동네 사진 모임을 2년 동안 운영했어요");
-  await form.getByLabel("5. ROUNDI와 함께해 보고 싶은 이유는 무엇인가요?").fill("내 경험을 사람들과 나누고 싶어요");
-  await form.getByLabel("연락받을 휴대폰 번호").fill("12345");
-  await form.getByLabel("6. 운영 중인 SNS 또는 포트폴리오가 있나요?").fill("javascript:alert(1)");
-  await form.getByTestId("age19").getByRole("checkbox").check();
-  await form.getByTestId("consent").getByRole("checkbox").check();
-  await form.getByRole("button", { name: "지원하기" }).click();
-  await expect(form.getByText("휴대폰 번호 형식을 확인")).toBeVisible();
-  await expect(form.getByText("SNS 주소나 인스타그램 아이디를 확인")).toBeVisible();
-  // 오류가 나도 쓴 내용은 그대로
-  await expect(form.getByLabel("1. 이름 또는 활동명")).toHaveValue(name);
-  await expect(form.getByLabel("예술·문화·창작")).toBeChecked();
-
-  await form.getByLabel("연락받을 휴대폰 번호").fill(phone);
-  await form.getByLabel("6. 운영 중인 SNS 또는 포트폴리오가 있나요?").fill("https://example.com/portfolio");
-  await form.getByRole("button", { name: "지원하기" }).click();
-  const done = guest.getByTestId("apply-done");
-  await expect(done).toContainText("지원이 접수되었습니다.");
-  await expect(done).toContainText("ROUNDI 운영팀이 지원 내용을 확인한 후 연락드리겠습니다.");
-  await expect(done).toContainText("짧은 대화를 통해 당신만의 가능성을 함께 발견해 보겠습니다.");
-
-  // 2. 같은 번호로 다시 지원하면 중복 접수 안 됨
-  await guest.goto("/apply");
-  const again = guest.getByTestId("creator-apply-form");
-  await again.getByLabel("1. 이름 또는 활동명").fill(`${name}중복`);
-  await again.getByLabel("지식·교육·인문").check();
-  await again.getByLabel("3. 본인이 다른 사람보다 잘하거나 자신 있는 것은 무엇인가요?").fill("글을 쓰고 다듬는 일을 잘해요");
-  await again.getByLabel("4. 지금까지 관련해서 해본 활동이나 경험이 있나요?").fill("출판사에서 편집을 했어요");
-  await again.getByLabel("5. ROUNDI와 함께해 보고 싶은 이유는 무엇인가요?").fill("새로운 활동을 해보고 싶어요");
-  await again.getByLabel("연락받을 휴대폰 번호").fill(phone.replace(/-/g, ""));
-  await again.getByTestId("age19").getByRole("checkbox").check();
-  await again.getByTestId("consent").getByRole("checkbox").check();
-  await again.getByRole("button", { name: "지원하기" }).click();
-  await expect(again.getByText("이미 접수된 지원이 있어요")).toBeVisible();
-  await expect(guest.getByTestId("apply-done")).toHaveCount(0);
+  // 2. 예전에 /apply 로 접수된 지원은 관리자 화면에서 계속 볼 수 있다 (기록 보존) — 접수는 DB 함수로 대신 넣음
+  const { error: seedError } = await adminApi().rpc("submit_creator_application", {
+    p_name: name, p_field: "art_culture", p_strength: "골목의 오래된 가게를 사진으로 잘 남겨요",
+    p_experience: "동네 사진 모임을 2년 동안 운영했어요", p_motivation: "내 경험을 사람들과 나누고 싶어요",
+    p_phone: phone, p_link: "https://example.com/portfolio", p_wish: null, p_consent: true,
+  });
+  expect(seedError).toBeNull();
 
   // 3. 일반 회원은 관리자 화면에 못 들어가고, 지원 정보도 못 본다 (로컬에서는 DB로도 확인)
   const member = await createMember("capm");
   const mp = await loginPage(browser, member.email);
+  await mp.goto("/apply");
+  await expect(mp).toHaveURL(/\/become-a-host\/apply/); // 로그인한 회원은 바로 메이트 지원서로
   const res = await mp.goto("/admin/creators");
   expect(res?.status()).toBe(403);
   const { data: leaked } = await member.client.from("creator_applications").select("id");

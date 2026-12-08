@@ -103,7 +103,7 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
             )}
             <ActionForm action={reviewApplicationAction} hidden={{ applicationId: app.id, action: "approve", note: "" }} label="승인" variant="default" testId="approve-host" />
           </div>
-          <ActionForm action={reviewApplicationAction} hidden={{ applicationId: app.id, action: "request_revision" }} label="수정 요청"
+          <ActionForm action={reviewApplicationAction} hidden={{ applicationId: app.id, action: "request_revision" }} label="보류 (수정 요청)"
             note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보여요)" }} testId="request-revision" />
           <ActionForm action={reviewApplicationAction} hidden={{ applicationId: app.id, action: "reject" }} label="반려"
             note={{ name: "note", placeholder: "반려 사유 (5자 이상, 지원자에게 보여요)" }} testId="reject-host" />

@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
+import { KakaoButton } from "@/components/auth/kakao-button";
 import { Blue } from "@/components/layout/blue";
 import { brand } from "@/config/brand";
+import { kakaoLoginEnabled } from "@/lib/auth/social";
+import { getCurrentUser } from "@/lib/auth/session";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
-import { ApplyForm } from "./apply-form";
+const APPLY_PATH = "/become-a-host/apply";
 
 export const metadata: Metadata = {
   title: "메이트 지원",
   description: "아직 구체적인 프로그램이 없어도 괜찮습니다. 3분이면 지원할 수 있어요.",
 };
 
-export default function CreatorApplyPage() {
+export const instant = false;
+
+/** 메이트 지원은 로그인한 회원이 한 곳(/become-a-host/apply)에서 합니다. 이 주소는 안내용 입구예요. */
+export default async function CreatorApplyPage() {
+  if (await getCurrentUser()) redirect(APPLY_PATH);
   return (
     <Blue>
       <SiteHeader />
@@ -37,8 +46,22 @@ export default function CreatorApplyPage() {
           <p className="mt-3 text-sm text-muted-foreground">입장료 없음 · 처음 연 프로그램 3번은 수수료 없음</p>
         </div>
         <p className="mt-6 text-sm text-muted-foreground">작성은 3분이면 끝나요.</p>
-        <div className="mt-12">
-          <ApplyForm />
+        <div className="mt-10 flex max-w-sm flex-col gap-3" data-testid="apply-entry">
+          {kakaoLoginEnabled() && <KakaoButton next={APPLY_PATH} label="카카오로 시작하고 지원하기" />}
+          <Link
+            href={`/signup?next=${encodeURIComponent(APPLY_PATH)}`}
+            className="flex h-12 items-center justify-center bg-primary text-[15px] font-semibold text-primary-foreground"
+            data-testid="apply-signup"
+          >
+            {kakaoLoginEnabled() ? "이메일로 가입하고 지원하기" : "회원가입하고 지원하기"}
+          </Link>
+          <p className="text-sm text-muted-foreground">
+            이미 회원이세요?{" "}
+            <Link href={`/login?next=${encodeURIComponent(APPLY_PATH)}`} className="underline underline-offset-4" data-testid="apply-login">
+              로그인하고 지원하기
+            </Link>
+          </p>
+          <p className="text-xs text-muted-foreground">가입한 모든 분은 먼저 참가자예요. 메이트 지원은 가입한 뒤에 하고, 운영팀이 확인하면 메이트 기능이 열려요.</p>
         </div>
       </main>
       <SiteFooter />

@@ -115,7 +115,7 @@ export async function reviewApplicationAction(_prev: FormState, formData: FormDa
 
 const meetupReviewSchema = z.object({
   meetupId: z.uuid(),
-  action: z.enum(["publish", "reject", "suspend", "unsuspend"]),
+  action: z.enum(["publish", "hold", "reject", "suspend", "unsuspend"]),
   note: z.string().trim().max(500),
 });
 
@@ -136,7 +136,7 @@ export async function reviewMeetupAction(_prev: FormState, formData: FormData): 
   });
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/meetups");
-  const done = { publish: "공개했어요.", reject: "반려했어요.", suspend: "정지했어요.", unsuspend: "다시 공개했어요." };
+  const done = { publish: "공개했어요.", hold: "수정을 요청했어요.", reject: "반려했어요.", suspend: "정지했어요.", unsuspend: "다시 공개했어요." };
   return { status: "success", message: done[parsed.data.action] };
 }
 

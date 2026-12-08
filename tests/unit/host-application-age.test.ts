@@ -21,4 +21,7 @@ describe("메이트 지원: 만 19세 이상 확인", () => {
   it("임시 저장은 확인 칸 없이도 된다", () => {
     expect(applicationDraftSchema.safeParse({ ...base, age19: "" }).success).toBe(true);
   });
+  it("프로그램 기획안(만들고 싶은 모임)은 비워도 제출할 수 있다 — 프로그램은 메이트 승인 뒤 따로 심사", () => {
+    expect(applicationSubmitSchema.safeParse({ ...base, programProposal: "" }).success).toBe(true);
+  });
 });

@@ -9,7 +9,7 @@ export const MEETUP_STATUS_LABEL: Record<MeetupStatus, string> = {
   draft: "작성 중",
   pending_review: "검수 대기",
   published: "공개 중",
-  rejected: "반려",
+  rejected: "수정 요청·반려",
   archived: "모집 종료",
   suspended: "운영 정지",
 };
@@ -89,6 +89,7 @@ export type EditableMeetup = {
   first_timer_note: string;
   status: MeetupStatus;
   review_note: string | null;
+  review_hold: boolean;
   accept_coupons: boolean;
   coupons_consented_at: string | null;
   price_rationale: string;
@@ -100,7 +101,7 @@ export async function getMyMeetup(userId: string, id: string): Promise<EditableM
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("meetups")
-    .select("id, host_id, title, category_slug, meetup_type, summary, description, price, max_quantity_per_booking, target_audience, requirements, what_to_bring, agenda, refund_policy_text, level, learning_outcomes, materials_note, taste_line, why_open, not_fit_for, first_timer_note, status, review_note, accept_coupons, coupons_consented_at, price_rationale, cover_path")
+    .select("id, host_id, title, category_slug, meetup_type, summary, description, price, max_quantity_per_booking, target_audience, requirements, what_to_bring, agenda, refund_policy_text, level, learning_outcomes, materials_note, taste_line, why_open, not_fit_for, first_timer_note, status, review_note, review_hold, accept_coupons, coupons_consented_at, price_rationale, cover_path")
     .eq("id", id)
     .eq("host_id", userId)
     .maybeSingle();
@@ -188,7 +189,7 @@ export async function listMeetupsByStatus(status: MeetupStatus): Promise<ReviewM
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("meetups")
-    .select("id, host_id, title, category_slug, meetup_type, summary, description, price, max_quantity_per_booking, target_audience, requirements, what_to_bring, agenda, refund_policy_text, level, learning_outcomes, materials_note, status, review_note, is_sample, price_rationale, host:host_profiles(display_name), sessions:meetup_sessions(id, starts_at, area, venue_name, capacity, reserved_count, status)")
+    .select("id, host_id, title, category_slug, meetup_type, summary, description, price, max_quantity_per_booking, target_audience, requirements, what_to_bring, agenda, refund_policy_text, level, learning_outcomes, materials_note, status, review_note, review_hold, is_sample, price_rationale, host:host_profiles(display_name), sessions:meetup_sessions(id, starts_at, area, venue_name, capacity, reserved_count, status)")
     .eq("status", status)
     .order("updated_at", { ascending: true })
     .limit(100);
