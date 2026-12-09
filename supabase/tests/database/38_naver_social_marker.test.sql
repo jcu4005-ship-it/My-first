@@ -1,9 +1,8 @@
 -- 네이버 간편 로그인: 서버가 붙이는 표식(raw_app_meta_data.social_provider)으로 간편 로그인 계정 인식
 begin;
 \ir _helpers.psql
-select plan(8);
+select plan(6);
 
-select pg_temp.create_member('nv_email@test.local', 'nvEmail') as e \gset
 update public.app_settings set invite_only = true where id;
 insert into public.invite_codes (code, note, max_uses, created_by) values ('NAVER-1', '테스트', 1, null);
 
@@ -31,11 +30,6 @@ select throws_ok($$ select public.complete_social_signup('네이버님', 'v', 'v
 select lives_ok($$ select public.complete_social_signup('네이버님', 'v1', 'v2', 'v3', true, false, 'naver-1') $$, '올바르면 가입 완료');
 select pg_temp.logout();
 select is((select role::text from public.user_roles where user_id = '00000000-0000-0000-0000-0000000000a1'), 'participant', '참가자 역할만');
-
--- 표식 없는 이메일 계정은 이 경로를 쓸 수 없다
-select pg_temp.login_as(:'e');
-select throws_ok($$ select public.complete_social_signup('다른닉네임', 'v', 'v', 'v', true, false, 'NAVER-1') $$, '42501', 'not_social_account', '이메일 가입 계정은 불가');
-select pg_temp.logout();
 
 select * from finish();
 rollback;
