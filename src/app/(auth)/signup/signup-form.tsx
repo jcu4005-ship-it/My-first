@@ -34,12 +34,13 @@ export function Check({ name, label, required, error, href }: { name: string; la
   );
 }
 
-export function SignUpForm({ inviteOnly = false, initialInviteCode }: { inviteOnly?: boolean; initialInviteCode?: string }) {
+export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { inviteOnly?: boolean; initialInviteCode?: string; next?: string }) {
   const [state, action, pending] = useActionState(signUpAction, initialFormState);
   const e = state.fieldErrors ?? {};
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <FormMessage message={state.message} />
+      {next && <input type="hidden" name="next" value={next} />}
       {inviteOnly && (
         <div className="rounded-2xl bg-forest/5 p-4" data-testid="invite-field">
           <Field

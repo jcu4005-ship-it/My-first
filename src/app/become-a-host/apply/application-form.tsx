@@ -34,8 +34,8 @@ export function ApplicationForm({ defaults }: { defaults: Record<string, string>
 
       <fieldset className="flex flex-col gap-5">
         <legend className="eyebrow mb-2 text-muted-foreground">03 · 만들고 싶은 모임</legend>
-        <TextareaField name="programProposal" label="만들고 싶은 모임을 편하게 적어 주세요" rows={4} defaultValue={v.programProposal} error={e.programProposal}
-          hint="아직 막연해도 괜찮아요. 어떤 사람들과, 어떤 분위기로 만나고 싶은지 적어 주세요. 운영팀이 함께 다듬어요." />
+        <TextareaField name="programProposal" label="만들고 싶은 모임을 편하게 적어 주세요 (선택)" rows={4} defaultValue={v.programProposal} error={e.programProposal}
+          hint="아직 막연하면 비워 두어도 돼요. 프로그램은 메이트가 된 뒤에 따로 제출하고 심사해요." />
       </fieldset>
 
       <details className="border p-4" open={Boolean(v.career || v.portfolioUrl)}>

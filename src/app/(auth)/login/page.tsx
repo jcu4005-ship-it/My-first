@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { KakaoButton } from "@/components/auth/kakao-button";
+import { NaverButton } from "@/components/auth/naver-button";
+import { naverLoginEnabled } from "@/lib/auth/naver";
 import { kakaoLoginEnabled } from "@/lib/auth/social";
 import { safeNextPath } from "@/lib/safe-redirect";
 
@@ -22,10 +24,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           회원가입
         </Link>
       </p>
-      {kakaoLoginEnabled() && (
-        <div className="mt-8">
-          <KakaoButton next={next} />
-          <p className="mt-6 text-center text-xs text-muted-foreground">또는 이메일로 로그인</p>
+      {(kakaoLoginEnabled() || naverLoginEnabled()) && (
+        <div className="mt-8 flex flex-col gap-2">
+          {kakaoLoginEnabled() && <KakaoButton next={next} />}
+          {naverLoginEnabled() && <NaverButton next={next} />}
+          <p className="mt-4 text-center text-xs text-muted-foreground">또는 이메일로 로그인</p>
         </div>
       )}
       <div className="mt-8">

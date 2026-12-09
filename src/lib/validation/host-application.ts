@@ -54,7 +54,6 @@ export const applicationSubmitSchema = applicationDraftSchema.superRefine((v, ct
   need(v.contactPhone !== "", "contactPhone", "연락받을 휴대폰 번호를 입력해 주세요.");
   need(v.passion.length >= 10, "passion", "시간 가는 줄 모르고 하는 일을 10자 이상 적어 주세요.");
   need(v.oftenAsked.length >= 10, "oftenAsked", "주변 사람들이 자주 묻거나 부탁하는 것을 10자 이상 적어 주세요.");
-  need(v.programProposal.length >= 20, "programProposal", "만들고 싶은 모임을 20자 이상 적어 주세요.");
   need(v.age19 === "on", "age19", "메이트는 만 19세 이상만 지원할 수 있어요.");
   need(v.consent === "on", "consent", "개인정보·제출 자료 이용에 동의해 주세요.");
 });

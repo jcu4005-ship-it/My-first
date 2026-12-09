@@ -55,11 +55,14 @@ export default async function AdminMeetupsPage({ searchParams }: PageProps<"/adm
                 ))}
               </ul>
             </details>
+            {m.status === "rejected" && <p className="mt-2 text-xs font-semibold">{m.review_hold ? "보류 (수정 요청)" : "반려"}</p>}
             {m.review_note && <p className="mt-2 text-xs text-muted-foreground">메모: {m.review_note}</p>}
             <div className="mt-4 flex flex-wrap items-start gap-4 border-t pt-4">
               {current === "pending_review" && (
                 <>
                   <ActionForm action={reviewMeetupAction} hidden={{ meetupId: m.id, action: "publish", note: "" }} label="승인·공개" variant="default" testId="publish-meetup" />
+                  <ActionForm action={reviewMeetupAction} hidden={{ meetupId: m.id, action: "hold" }} label="보류 (수정 요청)" testId="hold-meetup"
+                    note={{ name: "note", placeholder: "고칠 내용 (5자 이상, 메이트에게 보여요)" }} />
                   <ActionForm action={reviewMeetupAction} hidden={{ meetupId: m.id, action: "reject" }} label="반려"
                     note={{ name: "note", placeholder: "반려 사유 (5자 이상, 메이트에게 보여요)" }} />
                 </>

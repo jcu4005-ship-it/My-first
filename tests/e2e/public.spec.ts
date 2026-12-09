@@ -123,7 +123,7 @@ test("메이트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메
   await expect(main.getByRole("heading", { name: "라운디 메이트 혜택" })).toBeVisible();
   await expect(main.getByTestId("roadmap")).toHaveCount(0);
   await main.getByRole("link", { name: "메이트 지원하기" }).first().click();
-  await expect(page).toHaveURL(/\/apply$/); // 로그인 없이 바로 지원서
+  await expect(page).toHaveURL(/\/apply$/); // 비로그인은 안내 입구 (가입·로그인 후 지원서)
   await page.goto("/for-hosts"); // 예전 주소
   await expect(page).toHaveURL(/\/become-a-host$/);
 });
@@ -508,4 +508,5 @@ test("가입 마무리 화면은 로그인 없이는 열 수 없고, 카카오 �
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/login");
   await expect(page.getByTestId("kakao-login")).toHaveCount(0);
+  await expect(page.getByTestId("naver-login")).toHaveCount(0);
 });

@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 
-import { cleanInvite } from "@/lib/auth/social";
-import { roleHome } from "@/lib/auth/role-home";
+import { socialLandingPath } from "@/lib/auth/social-landing";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -24,19 +23,7 @@ export async function GET(request: NextRequest) {
       const supabase = await createSupabaseServerClient();
       const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error && data.user) {
-        const { data: profile } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
-        const next = safeNextPath(params.get("next"), "");
-        if (!profile) {
-          const q = new URLSearchParams();
-          const invite = cleanInvite(params.get("invite"));
-          if (invite) q.set("invite", invite);
-          if (next) q.set("next", next);
-          redirect(`/signup/complete${q.size ? `?${q.toString()}` : ""}`);
-        }
-        const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
-        const landing = roleHome((roleRows ?? []).map((r) => r.role as string));
-        // 관리자는 2단계 인증이 필요하므로 인증 화면부터
-        redirect(landing === "/admin" ? "/admin/mfa?next=%2Fadmin" : next || landing);
+        redirect(await socialLandingPath(supabase, data.user.id, safeNextPath(params.get("next"), ""), params.get("invite")));
       }
     }
     redirect("/auth-error");

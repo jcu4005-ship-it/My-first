@@ -85,7 +85,9 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
         </div>
 
         {meetup.status === "rejected" && meetup.review_note && (
-          <p className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">반려 사유: {meetup.review_note}</p>
+          <p className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive" data-testid="meetup-review-note">
+            {meetup.review_hold ? "수정 요청" : "반려 사유"}: {meetup.review_note}{meetup.review_hold ? " — 고친 뒤 다시 제출해 주세요." : ""}
+          </p>
         )}
 
         {(meetup.status === "draft" || meetup.status === "rejected") && (() => {

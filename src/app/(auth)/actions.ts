@@ -55,12 +55,13 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   }
 
   const origin = await requestOrigin();
-  const { error } = await supabase.auth.signUp({
+  const next = safeNextPath(formValue(formData, "next"), "/me");
+  const { data: signUpData, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       // Supabase 기본 메일 문구를 쓰는 경우 돌아올 주소
-      emailRedirectTo: `${origin}/auth/callback?flow=signup&next=/me`,
+      emailRedirectTo: `${origin}/auth/callback?flow=signup&next=${encodeURIComponent(next)}`,
       data: {
         nickname: input.nickname,
         ...(settings.invite_only ? { invite_code: input.inviteCode } : {}),
@@ -82,6 +83,10 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     if (error.code === "email_address_invalid") {
       return { status: "error", fieldErrors: { email: "사용할 수 없는 이메일 주소입니다." }, values };
     }
+    // 이메일 인증을 끈 설정에서는 이미 가입된 이메일이 이 오류로 돌아옴 (인증을 켠 설정에서는 이 오류가 없음)
+    if (error.code === "user_already_exists") {
+      return { status: "error", fieldErrors: { email: "이미 가입된 이메일이에요. 로그인하거나 비밀번호를 재설정해 주세요." }, values };
+    }
     if (error.code === "over_email_send_rate_limit" || error.status === 429) {
       return { status: "error", message: "요청이 많습니다. 잠시 후 다시 시도해 주세요.", values };
     }
@@ -96,7 +101,9 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     return { status: "error", message: GENERIC_ERROR, values };
   }
 
-  // 이미 가입된 이메일이어도 같은 안내를 보여 줘 가입 여부가 드러나지 않게 합니다.
+  // 이메일 인증이 꺼진 설정(Supabase 'Confirm email' 끔)이면 가입 즉시 로그인 상태가 되어 바로 이동합니다.
+  if (signUpData.session) redirect(next);
+  // 인증이 켜진 설정: 이미 가입된 이메일이어도 같은 안내를 보여 줘 가입 여부가 드러나지 않게 합니다.
   redirect("/check-email?type=signup");
 }
 
