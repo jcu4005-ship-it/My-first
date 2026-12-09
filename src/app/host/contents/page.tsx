@@ -25,7 +25,7 @@ export default async function HostContentsPage() {
         <Link href="/host" className="text-sm text-muted-foreground underline underline-offset-4">← 메이트 공간</Link>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow text-muted-foreground">Journal</p>
+            <p className="eyebrow text-muted-foreground">저널</p>
             <h1 className="mt-1 font-display text-3xl font-medium">내 콘텐츠</h1>
             <p className="mt-2 text-sm text-muted-foreground">작업기·노하우·포트폴리오를 쓰면 운영팀 검토 뒤 저널과 메이트 페이지에 공개돼요.</p>
           </div>
