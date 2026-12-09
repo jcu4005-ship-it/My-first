@@ -3,6 +3,7 @@ begin;
 \ir _helpers.psql
 select plan(8);
 
+select pg_temp.create_member('nv_email@test.local', 'nvEmail') as e \gset
 update public.app_settings set invite_only = true where id;
 insert into public.invite_codes (code, note, max_uses, created_by) values ('NAVER-1', '테스트', 1, null);
 
@@ -32,7 +33,6 @@ select pg_temp.logout();
 select is((select role::text from public.user_roles where user_id = '00000000-0000-0000-0000-0000000000a1'), 'participant', '참가자 역할만');
 
 -- 표식 없는 이메일 계정은 이 경로를 쓸 수 없다
-select pg_temp.create_member('nv_email@test.local', 'nvEmail') as e \gset
 select pg_temp.login_as(:'e');
 select throws_ok($$ select public.complete_social_signup('다른닉네임', 'v', 'v', 'v', true, false, 'NAVER-1') $$, '42501', 'not_social_account', '이메일 가입 계정은 불가');
 select pg_temp.logout();
