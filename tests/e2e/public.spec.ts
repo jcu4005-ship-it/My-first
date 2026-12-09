@@ -508,4 +508,5 @@ test("가입 마무리 화면은 로그인 없이는 열 수 없고, 카카오 �
   await expect(page).toHaveURL(/\/login/);
   await page.goto("/login");
   await expect(page.getByTestId("kakao-login")).toHaveCount(0);
+  await expect(page.getByTestId("naver-login")).toHaveCount(0);
 });

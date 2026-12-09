@@ -45,6 +45,10 @@ const envSchema = z.object({
   NEXT_PUBLIC_TOSS_CLIENT_KEY: optionalString,
   TOSS_SECRET_KEY: optionalString,
 
+  // 네이버 간편 로그인 (서버 전용 비밀값. NEXT_PUBLIC_NAVER_LOGIN=on 과 함께 설정해야 켜짐)
+  NAVER_CLIENT_ID: optionalString,
+  NAVER_CLIENT_SECRET: optionalString,
+
   // 운영자 카카오톡 알림 (모두 비우면 알림을 보내지 않음)
   KAKAO_REST_API_KEY: optionalString,
   KAKAO_REFRESH_TOKEN: optionalString,

@@ -42,7 +42,7 @@ export function CompleteSignupForm({ inviteOnly, initialInviteCode, next }: { in
       <fieldset className="mt-2 flex flex-col gap-3 rounded-xl border p-4">
         <legend className="px-1 text-sm font-medium">약관 동의</legend>
         <div className="rounded-lg bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
-          <p><strong className="text-foreground">수집 항목</strong> 카카오에서 받는 이메일, 닉네임</p>
+          <p><strong className="text-foreground">수집 항목</strong> 간편 로그인(카카오·네이버)에서 받는 이메일</p>
           <p><strong className="text-foreground">이용 목적</strong> 회원 식별, 로그인, 프로그램 신청 관리, 알림</p>
           <p><strong className="text-foreground">보관 기간</strong> 탈퇴 시 즉시 삭제·익명화 (법령상 보관이 필요한 기록 제외)</p>
           <p>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { KakaoButton } from "@/components/auth/kakao-button";
+import { NaverButton } from "@/components/auth/naver-button";
+import { naverLoginEnabled } from "@/lib/auth/naver";
 import { cleanInvite, kakaoLoginEnabled } from "@/lib/auth/social";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { getAppSettings } from "@/lib/settings/queries";
@@ -32,11 +34,12 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
           로그인
         </Link>
       </p>
-      {kakaoLoginEnabled() && (
-        <div className="mt-8" data-testid="kakao-signup">
-          <KakaoButton invite={invite} next={next} label="카카오로 3초 만에 시작하기" />
-          <p className="mt-2 text-center text-xs text-muted-foreground">가입 뒤 닉네임과 약관 동의를 한 번 확인해요.</p>
-          <p className="mt-6 text-center text-xs text-muted-foreground">또는 이메일로 가입</p>
+      {(kakaoLoginEnabled() || naverLoginEnabled()) && (
+        <div className="mt-8 flex flex-col gap-2" data-testid="kakao-signup">
+          {kakaoLoginEnabled() && <KakaoButton invite={invite} next={next} label="카카오로 3초 만에 시작하기" />}
+          {naverLoginEnabled() && <NaverButton invite={invite} next={next} label="네이버로 3초 만에 시작하기" />}
+          <p className="mt-1 text-center text-xs text-muted-foreground">가입 뒤 닉네임과 약관 동의를 한 번 확인해요.</p>
+          <p className="mt-4 text-center text-xs text-muted-foreground">또는 이메일로 가입</p>
         </div>
       )}
       <div className="mt-8">

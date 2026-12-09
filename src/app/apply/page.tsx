@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { KakaoButton } from "@/components/auth/kakao-button";
+import { NaverButton } from "@/components/auth/naver-button";
+import { naverLoginEnabled } from "@/lib/auth/naver";
 import { Blue } from "@/components/layout/blue";
 import { brand } from "@/config/brand";
 import { kakaoLoginEnabled } from "@/lib/auth/social";
@@ -48,12 +50,13 @@ export default async function CreatorApplyPage() {
         <p className="mt-6 text-sm text-muted-foreground">작성은 3분이면 끝나요.</p>
         <div className="mt-10 flex max-w-sm flex-col gap-3" data-testid="apply-entry">
           {kakaoLoginEnabled() && <KakaoButton next={APPLY_PATH} label="카카오로 시작하고 지원하기" />}
+          {naverLoginEnabled() && <NaverButton next={APPLY_PATH} label="네이버로 시작하고 지원하기" />}
           <Link
             href={`/signup?next=${encodeURIComponent(APPLY_PATH)}`}
             className="flex h-12 items-center justify-center bg-primary text-[15px] font-semibold text-primary-foreground"
             data-testid="apply-signup"
           >
-            {kakaoLoginEnabled() ? "이메일로 가입하고 지원하기" : "회원가입하고 지원하기"}
+            {kakaoLoginEnabled() || naverLoginEnabled() ? "이메일로 가입하고 지원하기" : "회원가입하고 지원하기"}
           </Link>
           <p className="text-sm text-muted-foreground">
             이미 회원이세요?{" "}
