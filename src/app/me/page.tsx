@@ -85,6 +85,11 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
             {member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}
             {joined && ` · 가입 ${joinedLabel(joined)}`}
           </p>
+          {member.email && (
+            <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground" data-testid="me-email">
+              로그인 이메일 · {member.email}
+            </p>
+          )}
         </div>
         <a href="#my-info" className="shrink-0 rounded-full border-[1.5px] border-border px-3 py-1.5 text-[13px] font-bold hover:border-gold">
           프로필 수정

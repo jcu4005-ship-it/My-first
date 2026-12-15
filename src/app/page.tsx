@@ -18,7 +18,7 @@ import { creatorPhoto, hostHref } from "@/lib/hosting/avatar";
 import { listMyFollowedHosts } from "@/lib/hosting/follows";
 import { isNotYetOpen } from "@/lib/meetups/drops";
 import { listMyOpenAlerts } from "@/lib/meetups/open-alerts";
-import { getHost, listCategories, listFeaturedHosts, listUpcomingMeetups, type MeetupCardData } from "@/lib/meetups/queries";
+import { getHost, listFeaturedHosts, listUpcomingMeetups, type MeetupCardData } from "@/lib/meetups/queries";
 import { refundNowLine } from "@/lib/payments/refund-policy";
 import { getHostReviewSummaries } from "@/lib/reviews/queries";
 
@@ -59,9 +59,8 @@ function Head({ en, title, href, more }: { en: string; title: React.ReactNode; h
 
 export default async function Home() {
   const member = await getCurrentMember().catch(() => null);
-  const [all, categories, featured, followed, myAlerts] = await Promise.all([
+  const [all, featured, followed, myAlerts] = await Promise.all([
     listUpcomingMeetups(),
-    listCategories(),
     listFeaturedHosts(6),
     member ? listMyFollowedHosts(member.id).catch(() => []) : Promise.resolve([]),
     member && member.status === "active" ? listMyOpenAlerts() : Promise.resolve([]),
@@ -87,7 +86,6 @@ export default async function Home() {
     .sort((a, b) => Number(followedIds.has(b.meetup.host?.user_id ?? "")) - Number(followedIds.has(a.meetup.host?.user_id ?? "")) || (a.session.opens_at as string).localeCompare(b.session.opens_at as string))
     .slice(0, 3)
     .sort((a, b) => (a.session.opens_at as string).localeCompare(b.session.opens_at as string));
-  const names = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
   const repOf = (hostId: string) => all.find((m) => m.host?.user_id === hostId) ?? null;
   const [heroHost, trust] = await Promise.all([
     hero?.host ? getHost(hero.host.user_id).catch(() => null) : Promise.resolve(null),
