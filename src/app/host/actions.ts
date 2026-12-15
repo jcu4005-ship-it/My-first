@@ -496,3 +496,32 @@ export async function setOpensAtAction(_prev: FormState, formData: FormData): Pr
   revalidatePath("/drops");
   return { status: "success", message: opensAt ? "열림 시각을 정했어요." : "열림 시각을 지웠어요. 지금부터 바로 신청할 수 있어요." };
 }
+
+const blockSchema = z.object({ meetupId: z.uuid(), bookingId: z.uuid() });
+
+/** 참가자 차단 — 신청 건으로 지정(메이트에게 참가자 ID가 보이지 않으므로). 앞으로의 새 신청만 막고, 이미 있는 신청은 그대로 */
+export async function blockBookerAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await activeMember();
+  if (!member) return LOGIN_REQUIRED;
+  const parsed = blockSchema.safeParse({ meetupId: formValue(formData, "meetupId"), bookingId: formValue(formData, "bookingId") });
+  if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("host_block_booker", { p_booking_id: parsed.data.bookingId });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath(`/host/meetups/${parsed.data.meetupId}`);
+  return { status: "success", message: "차단했어요. 이 분은 내 프로그램에 새로 신청할 수 없어요." };
+}
+
+const unblockSchema = z.object({ meetupId: z.uuid(), blockId: z.uuid() });
+
+export async function unblockAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await activeMember();
+  if (!member) return LOGIN_REQUIRED;
+  const parsed = unblockSchema.safeParse({ meetupId: formValue(formData, "meetupId"), blockId: formValue(formData, "blockId") });
+  if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("host_unblock", { p_block_id: parsed.data.blockId });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath(`/host/meetups/${parsed.data.meetupId}`);
+  return { status: "success", message: "차단을 풀었어요." };
+}
