@@ -138,15 +138,15 @@ export function EditSessionForm({ meetupId, session }: { meetupId: string; sessi
         <input type="hidden" name="sessionId" value={session.id} />
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field name="date" label="날짜" type="date" defaultValue={v.date ?? session.date} error={e.date} />
-          <SelectField name="startTime" label="시작" defaultValue={v.startTime ?? session.startTime} options={TIME_OPTIONS} error={e.startTime} />
-          <SelectField name="endTime" label="종료" defaultValue={v.endTime ?? session.endTime} options={TIME_OPTIONS} error={e.endTime} />
+          <Field idPrefix={`edit-${session.id}`} name="date" label="날짜" type="date" defaultValue={v.date ?? session.date} error={e.date} />
+          <SelectField idPrefix={`edit-${session.id}`} name="startTime" label="시작" defaultValue={v.startTime ?? session.startTime} options={TIME_OPTIONS} error={e.startTime} />
+          <SelectField idPrefix={`edit-${session.id}`} name="endTime" label="종료" defaultValue={v.endTime ?? session.endTime} options={TIME_OPTIONS} error={e.endTime} />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field name="area" label="동네 (공개)" defaultValue={v.area ?? session.area} error={e.area} />
-          <Field name="venueName" label="장소 이름 (공개)" defaultValue={v.venueName ?? session.venueName} error={e.venueName} />
+          <Field idPrefix={`edit-${session.id}`} name="area" label="동네 (공개)" defaultValue={v.area ?? session.area} error={e.area} />
+          <Field idPrefix={`edit-${session.id}`} name="venueName" label="장소 이름 (공개)" defaultValue={v.venueName ?? session.venueName} error={e.venueName} />
         </div>
-        <Field name="addressDetail" label="상세 주소 (확정 참가자에게만 공개)" defaultValue={v.addressDetail ?? session.addressDetail} error={e.addressDetail} />
+        <Field idPrefix={`edit-${session.id}`} name="addressDetail" label="상세 주소 (확정 참가자에게만 공개)" defaultValue={v.addressDetail ?? session.addressDetail} error={e.addressDetail} />
         <Button type="submit" size="sm" disabled={pending} className="self-start">수정 저장</Button>
       </form>
     </details>
