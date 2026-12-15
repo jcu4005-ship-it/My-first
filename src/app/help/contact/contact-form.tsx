@@ -10,7 +10,7 @@ import { SUPPORT_CATEGORIES } from "@/lib/support/types";
 
 import { createTicketAction } from "../actions";
 
-export function ContactForm({ bookings, defaultCategory }: { bookings: { id: string; label: string }[]; defaultCategory?: string }) {
+export function ContactForm({ bookings, defaultCategory, defaultSubject }: { bookings: { id: string; label: string }[]; defaultCategory?: string; defaultSubject?: string }) {
   const [state, action, pending, version] = useFormAction(createTicketAction);
   const e = state.fieldErrors ?? {};
   const v = state.status === "error" ? (state.values ?? {}) : {};
@@ -23,7 +23,7 @@ export function ContactForm({ bookings, defaultCategory }: { bookings: { id: str
         <SelectField name="bookingId" label="관련 신청 (선택)" defaultValue={v.bookingId ?? ""}
           options={[{ value: "", label: "선택 안 함" }, ...bookings.map((b) => ({ value: b.id, label: b.label }))]} />
       )}
-      <Field name="subject" label="제목" defaultValue={v.subject} error={e.subject} maxLength={80} />
+      <Field name="subject" label="제목" defaultValue={v.subject ?? defaultSubject} error={e.subject} maxLength={80} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="body">내용</Label>
         <Textarea id="body" name="body" rows={7} maxLength={2000} defaultValue={v.body} aria-invalid={e.body ? true : undefined}

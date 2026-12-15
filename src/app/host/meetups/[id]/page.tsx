@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { StatusPill } from "@/components/forms/controls";
 import { brand } from "@/config/brand";
 import { Button } from "@/components/ui/button";
@@ -15,13 +16,15 @@ import {
   couponConsentAction,
   duplicateMeetupAction,
   hostCancelMeetupAction,
+  blockBookerAction,
   hostCancelSessionAction,
+  unblockAction,
   markAttendanceAction,
   meetupStatusAction,
   sendSessionNoticeAction,
   sessionStatusAction,
 } from "../../actions";
-import { AddSessionForm, CapacityForm, OpensAtForm } from "./session-forms";
+import { AddSessionForm, CapacityForm, EditSessionForm, OpensAtForm } from "./session-forms";
 import { isNotYetOpen, kstDateKey, kstTime, opensLabel } from "@/lib/meetups/drops";
 
 /** 입력칸에 채울 한국 날짜·시각 */
@@ -45,6 +48,9 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
     listSessionOpensAt(meetup.id),
   ]);
   const editable = ["draft", "pending_review", "rejected", "published"].includes(meetup.status);
+  const blockedSupabase = await createSupabaseServerClient();
+  const { data: blockedRows } = await blockedSupabase.rpc("host_blocked_list");
+  const blocked = ((blockedRows ?? []) as { block_id: string; nickname: string }[]);
 
   return (
     <>
@@ -195,8 +201,10 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
                     future ? (
                       <ul className="mt-4 flex flex-wrap gap-2" data-testid="participant-list">
                         {people.map((p) => (
-                          <li key={p.booking_id} className="rounded-full bg-secondary px-3 py-1 text-sm">
+                          <li key={p.booking_id} className="flex items-center gap-1 rounded-full bg-secondary py-0.5 pl-3 pr-1 text-sm">
                             {p.nickname}{p.quantity > 1 ? ` 외 ${p.quantity - 1}명` : ""}
+                            <ActionForm action={blockBookerAction} hidden={{ meetupId: meetup.id, bookingId: p.booking_id }} label="차단" variant="ghost"
+                              confirmText="이 분을 차단할까요? 앞으로 내 프로그램에 새로 신청할 수 없어요. 지금 신청은 그대로 유지돼요." testId="block-booker" />
                           </li>
                         ))}
                       </ul>
@@ -245,6 +253,20 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
                   {editable && future && s.status !== "cancelled" && (
                     <div className="mt-4 flex flex-wrap items-start gap-3 border-t pt-4">
                       <CapacityForm meetupId={meetup.id} sessionId={s.id} capacity={s.capacity} />
+                      {s.reserved_count === 0 && (
+                        <EditSessionForm
+                          meetupId={meetup.id}
+                          session={{
+                            id: s.id,
+                            date: kstDateTime(s.starts_at).date,
+                            startTime: kstDateTime(s.starts_at).time,
+                            endTime: kstDateTime(s.ends_at).time,
+                            area: s.area,
+                            venueName: s.venue_name,
+                            addressDetail: s.address_detail ?? "",
+                          }}
+                        />
+                      )}
                       {s.status === "open" && future && s.reserved_count === 0 && (
                         <OpensAtForm meetupId={meetup.id} sessionId={s.id} current={opensAtBy[s.id] ? kstDateTime(opensAtBy[s.id]) : undefined} />
                       )}
@@ -261,6 +283,20 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
           </ul>
           {editable && <div className="mt-6"><AddSessionForm meetupId={meetup.id} /></div>}
         </section>
+
+        {blocked.length > 0 && (
+          <section className="mt-10" data-testid="blocked-list">
+            <h2 className="mb-3 text-lg font-semibold">차단한 분</h2>
+            <ul className="flex flex-col divide-y rounded-xl border">
+              {blocked.map((b) => (
+                <li key={b.block_id} className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
+                  <span>{b.nickname}</span>
+                  <ActionForm action={unblockAction} hidden={{ meetupId: meetup.id, blockId: b.block_id }} label="차단 해제" variant="ghost" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </>
   );

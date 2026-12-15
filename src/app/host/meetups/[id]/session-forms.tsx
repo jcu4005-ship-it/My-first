@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { initialFormState } from "@/lib/forms";
 
-import { addSessionAction, setOpensAtAction, updateCapacityAction } from "../../actions";
+import { addSessionAction, setOpensAtAction, updateCapacityAction, updateSessionAction } from "../../actions";
 
 /** 30분 간격 시간 선택지 (직접 입력하지 않아도 되게) */
 const TIME_OPTIONS = Array.from({ length: 36 }, (_, i) => {
@@ -120,5 +120,35 @@ export function OpensAtForm({ meetupId, sessionId, current }: { meetupId: string
         </span>
       )}
     </form>
+  );
+}
+
+type EditableSession = { id: string; date: string; startTime: string; endTime: string; area: string; venueName: string; addressDetail: string };
+
+/** 일정 수정 (날짜·시간·장소·주소). 신청자가 없는 일정에서만 보여 준다 */
+export function EditSessionForm({ meetupId, session }: { meetupId: string; session: EditableSession }) {
+  const [state, action, pending] = useActionState(updateSessionAction, initialFormState);
+  const e = state.fieldErrors ?? {};
+  const v = state.values ?? {};
+  return (
+    <details className="w-full rounded-xl border border-dashed p-4" data-testid="edit-session" open={state.status === "error" || undefined}>
+      <summary className="cursor-pointer text-sm font-semibold">일정 수정 (날짜·시간·장소·주소)</summary>
+      <form action={action} className="mt-4 flex flex-col gap-4" noValidate>
+        <input type="hidden" name="meetupId" value={meetupId} />
+        <input type="hidden" name="sessionId" value={session.id} />
+        <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field idPrefix={`edit-${session.id}`} name="date" label="날짜" type="date" defaultValue={v.date ?? session.date} error={e.date} />
+          <SelectField idPrefix={`edit-${session.id}`} name="startTime" label="시작" defaultValue={v.startTime ?? session.startTime} options={TIME_OPTIONS} error={e.startTime} />
+          <SelectField idPrefix={`edit-${session.id}`} name="endTime" label="종료" defaultValue={v.endTime ?? session.endTime} options={TIME_OPTIONS} error={e.endTime} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field idPrefix={`edit-${session.id}`} name="area" label="동네 (공개)" defaultValue={v.area ?? session.area} error={e.area} />
+          <Field idPrefix={`edit-${session.id}`} name="venueName" label="장소 이름 (공개)" defaultValue={v.venueName ?? session.venueName} error={e.venueName} />
+        </div>
+        <Field idPrefix={`edit-${session.id}`} name="addressDetail" label="상세 주소 (확정 참가자에게만 공개)" defaultValue={v.addressDetail ?? session.addressDetail} error={e.addressDetail} />
+        <Button type="submit" size="sm" disabled={pending} className="self-start">수정 저장</Button>
+      </form>
+    </details>
   );
 }

@@ -75,8 +75,7 @@ export default async function ApplyPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8">
-        <p className="eyebrow text-muted-foreground">Become a Host</p>
-        <h1 className="mt-2 font-display text-3xl font-medium sm:text-4xl">메이트 지원서</h1>
+        <h1 className="font-display text-3xl font-medium sm:text-4xl">메이트 지원서</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           입장료는 없어요. 전문가가 아니어도 괜찮아요. 완벽한 답보다 솔직한 답을 기다려요. 운영팀이 확인한 뒤 결과를 알려 드려요.{" "}
           <Link href="/become-a-host" className="underline underline-offset-4">메이트 정책 보기</Link>

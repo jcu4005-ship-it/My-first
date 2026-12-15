@@ -11,6 +11,7 @@ export function SelectField({
   defaultValue,
   error,
   className,
+  idPrefix,
 }: {
   name: string;
   label: string;
@@ -18,12 +19,15 @@ export function SelectField({
   defaultValue?: string;
   error?: string;
   className?: string;
+  /** 같은 화면에 같은 이름의 입력칸이 여러 폼에 있을 때 id 충돌을 피함 */
+  idPrefix?: string;
 }) {
+  const id = idPrefix ? `${idPrefix}-${name}` : name;
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <select
-        id={name}
+        id={id}
         name={name}
         defaultValue={defaultValue}
         aria-invalid={error ? true : undefined}

@@ -606,6 +606,12 @@ export default async function MeetupDetailPage({ params }: PageProps<"/meetups/[
                   </div>
                 </section>
               )}
+              <p className="mt-10 text-[13px] text-muted-foreground" data-testid="report-link">
+                불편하거나 위험하다고 느끼셨나요?{" "}
+                <Link href={`/help/contact?category=safety&subject=${encodeURIComponent(`[신고] ${meetup.title}`.slice(0, 80))}`} className="underline underline-offset-4 hover:text-foreground">
+                  이 프로그램 신고하기
+                </Link>
+              </p>
             </div>
           </div>
 

@@ -9,15 +9,17 @@ export function Field({
   label,
   error,
   hint,
+  idPrefix,
   ...inputProps
-}: { name: string; label: string; error?: string; hint?: string } & React.ComponentProps<"input">) {
-  const errorId = `${name}-error`;
-  const hintId = `${name}-hint`;
+}: { name: string; label: string; error?: string; hint?: string; /** 같은 화면에 같은 이름의 입력칸이 여러 폼에 있을 때 id 충돌을 피함 */ idPrefix?: string } & React.ComponentProps<"input">) {
+  const id = idPrefix ? `${idPrefix}-${name}` : name;
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
-        id={name}
+        id={id}
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={[error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") || undefined}
