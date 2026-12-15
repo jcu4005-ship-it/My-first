@@ -21,7 +21,7 @@ import {
   sendSessionNoticeAction,
   sessionStatusAction,
 } from "../../actions";
-import { AddSessionForm, CapacityForm, OpensAtForm } from "./session-forms";
+import { AddSessionForm, CapacityForm, EditSessionForm, OpensAtForm } from "./session-forms";
 import { isNotYetOpen, kstDateKey, kstTime, opensLabel } from "@/lib/meetups/drops";
 
 /** 입력칸에 채울 한국 날짜·시각 */
@@ -245,6 +245,20 @@ export default async function ManageMeetupPage({ params, searchParams }: PagePro
                   {editable && future && s.status !== "cancelled" && (
                     <div className="mt-4 flex flex-wrap items-start gap-3 border-t pt-4">
                       <CapacityForm meetupId={meetup.id} sessionId={s.id} capacity={s.capacity} />
+                      {s.reserved_count === 0 && (
+                        <EditSessionForm
+                          meetupId={meetup.id}
+                          session={{
+                            id: s.id,
+                            date: kstDateTime(s.starts_at).date,
+                            startTime: kstDateTime(s.starts_at).time,
+                            endTime: kstDateTime(s.ends_at).time,
+                            area: s.area,
+                            venueName: s.venue_name,
+                            addressDetail: s.address_detail ?? "",
+                          }}
+                        />
+                      )}
                       {s.status === "open" && future && s.reserved_count === 0 && (
                         <OpensAtForm meetupId={meetup.id} sessionId={s.id} current={opensAtBy[s.id] ? kstDateTime(opensAtBy[s.id]) : undefined} />
                       )}

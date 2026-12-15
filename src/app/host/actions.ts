@@ -13,7 +13,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { HOST_AVATAR_BUCKET } from "@/lib/hosting/avatar";
 import { getMyMeetup } from "@/lib/hosting/queries";
-import { hostProfileSchema, isRealDate, meetupFormSchema, sessionFormSchema } from "@/lib/validation/meetup";
+import { hostProfileSchema, isRealDate, meetupFormSchema, sessionEditSchema, sessionFormSchema } from "@/lib/validation/meetup";
 
 const LOGIN_REQUIRED: FormState = { status: "error", message: "로그인이 필요합니다." };
 const NOT_HOST: FormState = { status: "error", message: "승인된 메이트만 할 수 있어요." };
@@ -198,6 +198,40 @@ export async function updateCapacityAction(_prev: FormState, formData: FormData)
   if (!data?.length) return { status: "error", message: "변경할 수 없는 일정입니다." };
   revalidatePath(`/host/meetups/${parsed.data.meetupId}`);
   return { status: "success", message: "정원을 변경했어요." };
+}
+
+/** 일정 수정 — 날짜·시간·동네·장소·상세 주소. 신청자가 있는 일정은 바꾸지 않는다(참가자 안내가 필요하므로) */
+export async function updateSessionAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await activeMember();
+  if (!member) return LOGIN_REQUIRED;
+  const meetupId = formValue(formData, "meetupId");
+  const sessionId = formValue(formData, "sessionId");
+  if (!z.uuid().safeParse(meetupId).success || !z.uuid().safeParse(sessionId).success) return { status: "error", message: "잘못된 요청입니다." };
+  const values = Object.fromEntries(["date", "startTime", "endTime", "area", "venueName", "addressDetail"].map((k) => [k, formValue(formData, k)]));
+  const parsed = sessionEditSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
+  const v = parsed.data;
+  const supabase = await createSupabaseServerClient();
+  const { data: current } = await supabase.from("meetup_sessions").select("reserved_count, status").eq("id", sessionId).eq("meetup_id", meetupId).maybeSingle();
+  if (!current) return { status: "error", message: "수정할 수 없는 일정입니다.", values };
+  if (current.reserved_count > 0) {
+    return { status: "error", message: "신청자가 있는 일정은 직접 바꿀 수 없어요. 신청자에게 공지를 보내거나 일정을 취소해 주세요.", values };
+  }
+  const { data, error } = await supabase
+    .from("meetup_sessions")
+    .update({ starts_at: v.startsAt, ends_at: v.endsAt, area: v.area, venue_name: v.venueName, address_detail: v.addressDetail })
+    .eq("id", sessionId)
+    .eq("meetup_id", meetupId)
+    .select("id");
+  if (error) {
+    // 열림 시각이 새 시작 시각보다 늦으면 DB 제약이 막는다
+    const clash = error.message?.includes("meetup_sessions_opens_before_start");
+    return { status: "error", message: clash ? "열림 시각이 새 시작 시각보다 늦어요. 열림 시각을 먼저 바꿔 주세요." : rpcErrorMessage(error), values };
+  }
+  if (!data?.length) return { status: "error", message: "수정할 수 없는 일정입니다.", values };
+  revalidatePath(`/host/meetups/${meetupId}`);
+  revalidatePath(`/meetups/${meetupId}`);
+  return { status: "success", message: "일정을 수정했어요." };
 }
 
 const cancelSchema = z.object({

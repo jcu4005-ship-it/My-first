@@ -158,3 +158,27 @@ export const sessionFormSchema = z
       ctx.addIssue({ code: "custom", path: ["date"], message: "앞으로의 날짜와 시간을 선택해 주세요." });
     }
   });
+
+/** 일정 수정 (날짜·시간·장소·주소). 열림 시각·반복은 따로 다룬다 */
+export const sessionEditSchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜를 선택해 주세요.").refine(isRealDate, "존재하는 날짜를 선택해 주세요."),
+    startTime: z.string().regex(TIME, "시작 시간을 선택해 주세요."),
+    endTime: z.string().regex(TIME, "끝나는 시간을 선택해 주세요."),
+    area: z.string().trim().min(2, "동네를 입력해 주세요. (예: 용산구)").max(30),
+    venueName: z.string().trim().min(2, "장소 이름을 입력해 주세요.").max(60),
+    addressDetail: z.string().trim().max(200, "상세 주소는 200자 이내로 입력해 주세요."),
+  })
+  .transform((v) => ({
+    ...v,
+    startsAt: new Date(`${v.date}T${v.startTime}:00${KST_OFFSET}`).toISOString(),
+    endsAt: new Date(`${v.date}T${v.endTime}:00${KST_OFFSET}`).toISOString(),
+  }))
+  .superRefine((v, ctx) => {
+    if (new Date(v.endsAt) <= new Date(v.startsAt)) {
+      ctx.addIssue({ code: "custom", path: ["endTime"], message: "끝나는 시간은 시작 시간보다 늦어야 해요." });
+    }
+    if (new Date(v.startsAt).getTime() <= Date.now()) {
+      ctx.addIssue({ code: "custom", path: ["date"], message: "앞으로의 날짜와 시간을 선택해 주세요." });
+    }
+  });
