@@ -3,7 +3,7 @@ name: Production DB apply
 # 운영 Supabase에 DB 구조(마이그레이션)만 반영합니다. 샘플·시험 데이터·스테이징 설정은 넣지 않습니다.
 # 안전장치: 수동 실행 + "production" 입력 + main 브랜치에서만 + GitHub Environment "production" 승인자 승인,
 #           스테이징 프로젝트와 같으면 중단, 프로젝트 이름이 roundi-prod 가 아니면 중단,
-#           반영 뒤 초대제 켬·유료 신청 막음 상태를 JSON으로 확인
+#           반영 뒤 유료 신청 막음 상태를 JSON으로 확인 (가입 방식은 관리자 화면에서 정함)
 # 이 워크플로는 Vercel·도메인을 건드리지 않습니다.
 # 비밀값(SUPABASE_ACCESS_TOKEN, PRODUCTION_DB_PASSWORD)은 필요한 단계에만 전달합니다 (npm ci 등 설치 단계에는 전달하지 않음).
 on:
@@ -115,9 +115,10 @@ jobs:
             };
             const row = find(raw);
             if (!row) { console.error("::error::설정 행을 찾지 못했습니다. 중단합니다."); process.exit(1); }
-            if (row.invite_only !== true || row.paid_bookings_enabled !== false) {
-              console.error(`::error::초대제 켬·유료 신청 막음 상태가 아닙니다 (invite_only=${row.invite_only}, paid_bookings_enabled=${row.paid_bookings_enabled}).`);
+            // 가입 방식(초대 전용/공개)은 대표가 관리자 화면에서 정하므로 여기서는 값만 보여 주고, 유료 신청이 막혀 있는지만 확인
+            if (row.paid_bookings_enabled !== false) {
+              console.error(`::error::유료 신청이 막혀 있지 않습니다 (paid_bookings_enabled=${row.paid_bookings_enabled}).`);
               process.exit(1);
             }
-            console.log("확인 완료: 초대제 켬 · 유료 신청 막음");'
+            console.log(`확인 완료: 유료 신청 막음 (가입 방식: ${row.invite_only ? "초대 전용" : "공개"})`);'
           rm -f settings.json
