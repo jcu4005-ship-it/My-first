@@ -41,7 +41,7 @@ export function HomeStage({ meetups, people }: { meetups: MeetupCardData[]; peop
   });
   return (
     <section aria-label="지금 열리는 프로그램" className="mx-auto w-full max-w-6xl sm:px-6 sm:pt-6" data-testid="home-stage">
-      <h1 className="sr-only">지금 열리는 프로그램</h1>
+      <h2 className="sr-only">지금 열리는 프로그램</h2>
       <ProgramSlider slides={slides} />
     </section>
   );
