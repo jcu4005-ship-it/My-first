@@ -83,7 +83,7 @@ test("메이트(휴대폰): 메이트 전용 하단 탭 5개", async ({ page }) 
 });
 
 test("관리자: 로그인하면 2단계 인증을 거쳐 운영 대시보드, 참가자 하단 탭 없이 업무별 메뉴", async ({ page }) => {
-  const a = await createMember("e2eroleadm");
+  const a = await createMember("e2eradm");
   await grantRoleDirect(a.id, "admin");
   try {
     await login(page, a.email);

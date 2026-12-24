@@ -114,12 +114,13 @@ test("메이트 안내: 정책·과정·약속·혜택, 지원하기 연결, 메
   await expect(page).toHaveURL(/\/become-a-host$/);
   const main = page.getByTestId("for-hosts");
   await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(main.getByRole("heading", { name: "입장료는 없습니다" })).toBeVisible();
-  await expect(main.getByRole("heading", { name: "프로그램이 판매될 때만" })).toBeVisible();
-  await expect(main.getByTestId("commission-note")).toContainText("결제로만 받아요");
+  await expect(main.getByRole("heading", { name: "지원 비용은 없습니다" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "첫 프로그램은 참가비 없이" })).toBeVisible();
+  await expect(main.getByTestId("free-first-note")).toContainText("유료 결제를 받지 않아서");
+  await expect(main.getByTestId("host-perks")).toContainText("첫 프로그램 무료 운영");
   await expect(main.getByTestId("host-perks")).toContainText("프로필 사진 촬영");
   await expect(main.getByTestId("host-perks")).toContainText("분기별 메이트 모임");
-  await expect(main.getByTestId("commission-note")).toContainText("수수료 20% 제외");
+  await expect(main.getByText("수수료")).toHaveCount(0); // 지금은 유료 결제를 받지 않으므로 수수료·정산 숫자를 보이지 않는다
   await expect(main.getByRole("heading", { name: "라운디 메이트 혜택" })).toBeVisible();
   await expect(main.getByTestId("roadmap")).toHaveCount(0);
   await main.getByRole("link", { name: "메이트 지원하기" }).first().click();

@@ -28,7 +28,7 @@ export default async function CreatorApplyPage() {
     <Blue>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-10 pb-24 sm:px-8 sm:pt-16" data-testid="creator-apply">
-        <p className="cap-kr text-[13px] font-semibold text-brand">— 메이트 지원</p>
+        <p className="cap-kr text-[13px] font-semibold text-brand">— 창립 메이트 모집</p>
         <h1 className="font-display mt-3 text-[34px] leading-[1.25] font-light break-keep sm:text-[48px]">당신의 가능성을 발견합니다.</h1>
         <p className="mt-6 leading-relaxed text-muted-foreground">
           {brand.name}는 자신만의 경험과 관점을 가진 사람을 찾습니다.
@@ -39,13 +39,13 @@ export default async function CreatorApplyPage() {
         <div className="mt-8" data-testid="mate-benefits">
           <p className="cap-kr text-[12px] font-semibold tracking-wide text-brand">메이트가 되면</p>
           <ul className="mt-3 flex flex-wrap gap-2" aria-label="메이트 혜택">
-            {["프로필 촬영", "공동 기획", "브랜딩"].map((b) => (
+            {["첫 프로그램 무료 운영", "프로필 촬영", "공동 기획", "브랜딩"].map((b) => (
               <li key={b} className="rounded-full border border-primary bg-white px-5 py-2.5 text-[15px] font-semibold tracking-tight text-primary shadow-[0_1px_0_rgba(25,59,99,0.12)]">
                 {b}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-muted-foreground">입장료 없음 · 처음 연 프로그램 3번은 수수료 없음</p>
+          <p className="mt-3 text-sm text-muted-foreground">지원 비용 없음 · 첫 프로그램은 참가비 없이 운영해요. 지원 뒤 운영팀과 대화를 거쳐 선정해요.</p>
         </div>
         <p className="mt-6 text-sm text-muted-foreground">작성은 3분이면 끝나요.</p>
         <div className="mt-10 flex max-w-sm flex-col gap-3" data-testid="apply-entry">
