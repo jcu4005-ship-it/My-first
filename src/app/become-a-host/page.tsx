@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 
-import { Suspense } from "react";
-
 import { brand } from "@/config/brand";
-import { getAppSettings, percentLabel } from "@/lib/settings/queries";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Card, PageHero, Section, SectionTitle } from "@/components/layout/page-parts";
@@ -13,67 +10,41 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "메이트 안내",
-  description: "입장료 없이, 프로그램이 판매될 때만. 메이트 정책과 혜택을 안내합니다.",
+  description: "창립 메이트를 모집합니다. 첫 프로그램은 참가비 없이, 기획부터 프로필까지 함께 만듭니다.",
 };
 
 /*
- * 메이트 정책 안내 (사업 계획 v1.1 기준).
- * - 확정된 정책(2026-11-17 대표 결정): 입장료 없음, 신청·결제는 플랫폼에서만, 판매 금액에서 수수료를 뺀 금액 정산,
- *   메이트 승인일부터 일정 기간 수수료 0%(대신 메이트 동의 시 최대 10% 참가자 쿠폰, 메이트 부담), 경력 심사
- * - 수수료율·0% 기간 숫자는 운영 설정(DB)에서 읽어 표시 — 관리자가 바꾸면 화면도 같이 바뀜
+ * 창립 메이트 안내 (2026-12 사업 방향 전환 1단계).
+ * - 지금은 유료 결제를 받지 않고, 수수료·정산 숫자를 이 화면에 쓰지 않는다. (유료 운영이 정해지면 그때 안내)
+ * - 첫 프로그램은 참가비 없이 운영한다. 입장료(지원 비용)도 없다.
+ * - 아직 확정되지 않은 공간·메이트·후기는 실제인 것처럼 쓰지 않는다.
  */
 
-/** 운영 설정(DB)의 수수료율·0% 기간을 읽는 부분만 따로 — 나머지 화면은 미리 만들어 둠 */
-async function CommissionPrincipleText() {
-  const st = await getAppSettings();
-  return (
-    <>
-      참가비는 {brand.name}에서 결제되고, 수수료 {percentLabel(st.commission_rate_bp)}를 뺀 금액을 정산해 드립니다.
-      {" "}판매가 없으면 수수료도 없습니다.
-      {" "}처음 여는 프로그램 3번은 수수료가 없어요.
-    </>
-  );
-}
-
-async function CommissionNote() {
-  const st = await getAppSettings();
-  const rate = percentLabel(st.commission_rate_bp);
-  return (
-    <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="commission-note">
-      예) 참가비 30,000원 → 수수료 {rate} 제외 → 메이트 정산 {Math.round(30000 * (1 - st.commission_rate_bp / 10000)).toLocaleString("ko-KR")}원. 수수료율은 결제되는 순간의 비율로 고정되고, 프로그램이 끝나고 7일 뒤 정산이 확정됩니다.
-      {" "}
-      참가비는 반드시 {brand.name} 결제로만 받아요. 계좌 송금·현장 결제 안내는 할 수 없어요. 지금은 테스트 결제만 운영 중이며 실제 청구·지급은 없습니다.
-    </p>
-  );
-}
-
 const PRINCIPLES: { no: string; title: string; body: React.ReactNode }[] = [
-  { no: "01", title: "입장료는 없습니다", body: "메이트가 되는 데 드는 비용은 없습니다. 돈을 낸다고 메이트가 되지도 않습니다. 심사로만 함께합니다." },
+  { no: "01", title: "지원 비용은 없습니다", body: "메이트가 되는 데 드는 비용은 없습니다. 돈을 낸다고 메이트가 되지도 않습니다. 선정 과정을 거쳐 함께합니다." },
   {
     no: "02",
-    title: "프로그램이 판매될 때만",
-    body: (
-      <Suspense fallback={<>참가비는 {brand.name}에서 결제되고, 수수료를 뺀 금액을 정산해 드립니다.</>}>
-        <CommissionPrincipleText />
-      </Suspense>
-    ),
+    title: "첫 프로그램은 참가비 없이",
+    body: `처음 여는 프로그램은 참가비 없이 운영해요. 지금은 유료 결제를 받지 않습니다. 이후 유료 운영이 정해지면 조건을 먼저 안내해 드려요.`,
   },
 ];
 
 const STEPS = [
   { no: "01", title: "지원", body: "활동 이름과 연락처, 그리고 간단한 질문 3개에 답해 주세요. 3분이면 돼요." },
-  { no: "02", title: "대화와 심사", body: "운영팀이 답을 읽고 연락드려요. 질문 몇 가지를 더 나누며 강점을 함께 찾아요. 반려되면 사유를 알려 드리고, 보완해 다시 지원할 수 있습니다." },
-  { no: "03", title: "공동 기획", body: "운영팀과 함께 당신만의 첫 프로그램을 기획하고 일정을 추가합니다. 제목, 인원, 진행 순서, '참가자가 얻는 것'을 함께 정해요." },
-  { no: "04", title: "검수·공개", body: `운영팀 검수를 거쳐 공개됩니다. 신청·결제·취소·환불은 모두 ${brand.name}이 처리합니다.` },
-  { no: "05", title: "정산", body: "프로그램이 끝나고 7일이 지나 분쟁이 없으면 정산 대상이 됩니다. 월 2회, 운영팀이 직접 확인해 지급합니다." },
+  { no: "02", title: "대화와 선정", body: "운영팀이 답을 읽고 연락드려요. 질문 몇 가지를 더 나누며 강점을 함께 찾아요. 선정되지 않으면 사유를 알려 드리고, 보완해 다시 지원할 수 있습니다." },
+  { no: "03", title: "아이디어 구체화", body: "운영팀과 함께 당신만의 프로그램 아이디어를 구체화해요. 제목, 인원, 진행 순서, '참가자가 얻는 것'을 정해요." },
+  { no: "04", title: "첫 프로그램 준비", body: "소개글과 프로필, 일정을 만들고 운영팀 검수를 거쳐 공개해요." },
+  { no: "05", title: "실제 운영", body: "참가자가 신청하면 정원과 출석을 관리하고, 공지를 보내며 프로그램을 진행해요." },
+  { no: "06", title: "활동 기록 쌓기", body: "운영한 프로그램과 실제 참석자의 후기가 메이트 페이지에 쌓여요. 후기가 아직 없으면 없는 대로 보여 드려요." },
+  { no: "07", title: "반복 운영", body: "원하면 같은 프로그램을 다시 열거나 새 프로그램을 이어서 만들어요." },
 ];
 
 const PROMISES = [
-  `모든 신청과 결제는 ${brand.name} 프로그램 페이지에서 받습니다. 플랫폼 밖 거래는 받지 않습니다.`,
+  `모든 신청은 ${brand.name} 프로그램 페이지에서 받습니다. 플랫폼 밖 거래는 받지 않습니다.`,
   "참가자의 연락처와 개인정보는 공개되지 않습니다. 상세 주소는 참가 확정 후 참가자에게만 안내됩니다.",
   "프로그램에 적은 '참가자가 얻는 것'은 참가자와의 약속입니다.",
-  "수익을 나누는 관계에서 프로그램을 홍보할 때는 '광고' 또는 '유료 협찬' 표시를 해 주세요.",
-  "메이트 사정으로 일정이 취소되면 참가자에게는 전액 환불됩니다.",
+  "대가를 받고 프로그램을 홍보할 때는 '광고' 또는 '유료 협찬' 표시를 해 주세요.",
+  "메이트 사정으로 일정이 취소되면 참가자에게 바로 알리고, 참가비가 있었다면 전액 환불됩니다.",
 ];
 
 const WE_DO = [
@@ -83,8 +54,13 @@ const WE_DO = [
 ];
 
 const PERKS = [
+  { name: "첫 프로그램 무료 운영", body: "처음 여는 프로그램은 참가비 없이 운영해요. 메이트에게 받는 비용도 없어요." },
   { name: "프로필 사진 촬영", body: "처음 승인받은 메이트에게 1회, 운영팀이 프로필 사진 촬영을 준비해 드려요. 비용은 받지 않아요." },
   { name: "프로그램 함께 기획", body: "원하시면 운영팀이 프로그램 기획과 소개를 함께 다듬어요. 공동기획·브랜딩을 돕고, 별도 비용은 없어요." },
+  { name: "프로필·소개 페이지", body: "메이트 소개와 프로그램 소개 페이지를 운영팀이 함께 만들어요." },
+  { name: "참가자 모집 도움", body: "프로그램이 공개되면 라운디 화면에서 소개하고, 지인에게 보낼 초대 문구도 함께 써요." },
+  { name: "활동 이력과 포트폴리오", body: "운영한 프로그램, 실제 참석자의 후기, 저널 글이 한 곳에 모여 나의 활동 기록이 돼요." },
+  { name: "공간 연결 상담", body: "사용 허가가 확인된 공간 중에서 협의해 연결해요. 모든 프로그램에 공간을 약속하지는 않아요." },
   { name: "분기별 메이트 모임", body: "분기에 한 번 메이트끼리 만나는 세미나와 파티를 열어요. 일정이 정해지면 초대해요." },
 ] as const;
 
@@ -95,7 +71,7 @@ export default function ForHostsPage() {
       <main className="flex-1" data-testid="for-hosts">
         <PageHero
           title={<>당신의 세계를,<br />사람들과 나누는 자리로.</>}
-          description={<>전문가가 아니어도 괜찮아요. 입장료 없이 지원하고, 프로그램이 판매될 때만 함께 나눕니다. 소개와 첫 프로그램은 운영팀이 함께 다듬고, 모집과 결제, 운영은 {brand.name}이 맡습니다.</>}
+          description={<>창립 메이트를 모집해요. 전문가가 아니어도 괜찮아요. 지원 비용은 없고, 첫 프로그램은 참가비 없이 열어요. 소개와 첫 프로그램은 운영팀이 함께 다듬고, 모집과 운영은 {brand.name}이 도와요.</>}
         >
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -112,7 +88,7 @@ export default function ForHostsPage() {
 
         {/* 수익 원칙 */}
         <Section id="policy" className="scroll-mt-20" aria-labelledby="policy-title">
-          <SectionTitle id="policy-title">함께 버는 구조</SectionTitle>
+          <SectionTitle id="policy-title">처음에는 이렇게 시작해요</SectionTitle>
           <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {PRINCIPLES.map((p, i) => (
               <li key={p.no}>
@@ -124,9 +100,9 @@ export default function ForHostsPage() {
               </li>
             ))}
           </ol>
-          <Suspense fallback={<p className="mt-4 h-24 rounded-xl bg-notice" data-testid="commission-note" />}>
-            <CommissionNote />
-          </Suspense>
+          <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="free-first-note">
+            참가자 신청은 {brand.name} 프로그램 페이지에서만 받아요. 지금은 유료 결제를 받지 않아서, 참가비가 있는 프로그램은 신청을 받을 수 없어요.
+          </p>
         </Section>
 
         {/* 메이트 혜택 */}
@@ -157,8 +133,8 @@ export default function ForHostsPage() {
 
         {/* 과정 */}
         <Section aria-labelledby="steps-title">
-          <SectionTitle id="steps-title">지원부터 정산까지</SectionTitle>
-          <ol className="grid gap-3 sm:grid-cols-5 sm:gap-4">
+          <SectionTitle id="steps-title">지원부터 반복 운영까지</SectionTitle>
+          <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <li key={s.no} className="flex gap-4 rounded-2xl border border-border/70 bg-card p-4 sm:flex-col sm:gap-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-forest/10 text-sm font-bold text-forest">{i + 1}</span>
