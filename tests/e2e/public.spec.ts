@@ -7,20 +7,47 @@ test.beforeAll(requireTestEnv);
 // 샘플 데이터가 필요한 검사: 로컬·CI는 항상, 스테이징은 샘플을 넣은 경우(TEST_EXPECT_SAMPLES=yes)만
 const samples = !isStaging || process.env.TEST_EXPECT_SAMPLES === "yes";
 
-test("홈(모닥불 원): 메이트 얼굴 원 · 먼저 앉은 사람 · 당신 자리 → 상세, 잡지형 소개는 /about", async ({ page }) => {
+test("홈(매거진): 대표 문구 · 메이트 · 프로그램 3분류 · 창립 메이트 띠 · 공간(준비 중), 수수료 말은 없고, 라운디 이야기는 /about", async ({ page }) => {
   await page.goto("/");
-  const hero = page.getByTestId("home-circle");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const cta = page.getByTestId("home-cta").filter({ visible: true });
-  test.skip((await cta.count()) === 0, "열린 원이 없음");
-  await expect(hero.getByTestId("seat-table")).toBeVisible();
-  // 실제 예약 수로 쓴 한 줄
-  await expect(page.getByTestId("home-seat-line").filter({ visible: true })).toContainText(/(명 신청|첫 번째 자리예요) · \d+자리 남음/);
-  await expect(cta).toHaveAttribute("href", /^\/meetups\/[0-9a-f-]{36}#booking$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("새로운 경험이 되는 곳");
+  await expect(page.getByTestId("home-creators")).toBeVisible();
+  // 프로그램 3분류: 누르면 그 분류의 프로그램 목록으로
+  const chips = page.getByTestId("home-pillar-chip");
+  await expect(chips).toHaveCount(3);
+  await expect(chips.first()).toHaveAttribute("href", "/meetups?pillar=knowledge");
+  // 열린 프로그램이 있으면 상세로 연결, 없으면 있는 것처럼 채우지 않고 안내 문구
+  const cards = page.getByTestId("home-open").getByTestId("meetup-card");
+  if (await cards.count()) {
+    await expect(cards.first()).toHaveAttribute("href", /^\/meetups\/[0-9a-f-]{36}$/);
+  } else {
+    await expect(page.getByTestId("home-open-empty")).toContainText("첫 프로그램을 준비하고 있어요");
+  }
+  // 창립 메이트 띠: 첫 프로그램 참가비 없음·지원 비용 없음, 수수료·정산 숫자는 없음
+  const band = page.getByTestId("home-host-cta");
+  await expect(band).toContainText("첫 프로그램은 참가비 없이");
+  await expect(band).toContainText("선정 과정이 있어요");
+  await expect(band).not.toContainText("수수료");
+  await expect(band.getByRole("link", { name: "창립 메이트 지원하기" })).toHaveAttribute("href", "/apply");
+  // 공간은 준비 중: 확인되지 않은 공간을 실제처럼 보여 주지 않음
+  await expect(page.getByTestId("home-spaces")).toContainText("사용 허가가 확인된 공간만");
   await page.getByTestId("home-about").click();
   await expect(page).toHaveURL(/\/about$/);
   // 라운디 이야기에는 큰 제호가 있고, 로고 O는 의자
   await expect(page.getByTestId("wordmark-chair").filter({ visible: true }).first()).toBeVisible();
+});
+
+test("공간(준비 중): 확인된 공간만 소개한다는 안내, 파트너 문의로 연결, 아래 탭은 홈·프로그램·메이트·공간·마이", async ({ page, browser }) => {
+  await page.goto("/spaces");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("프로그램이 열리는 공간");
+  await expect(page.getByTestId("spaces-empty")).toContainText("공간을 준비하고 있어요");
+  await expect(page.getByTestId("space-partner-link")).toHaveAttribute("href", /^\/help\/contact\?subject=/);
+  const ctx = await newContext(browser, { viewport: { width: 390, height: 800 } });
+  const phone = await ctx.newPage();
+  await phone.goto("/spaces");
+  const tabs = phone.getByRole("navigation", { name: "주요 메뉴 (모바일)" }).getByRole("link");
+  await expect(tabs).toHaveText(["홈", "프로그램", "메이트", "공간", "마이"]);
+  await expect(tabs.nth(3)).toHaveAttribute("aria-current", "page");
+  await ctx.close();
 });
 
 test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 주고 프로그램이 이어 보이며, 머리글 로고 O는 의자다", async ({ page }) => {
@@ -38,11 +65,12 @@ test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 �
     }
     return out.join(" | ");
   });
-  await expect(page.getByTestId("home-tagline")).toContainText("한 사람의 이야기에서 시작되는 오프라인 모임");
+  await expect(page.getByTestId("home-tagline")).toContainText("당신만의 취향이");
+  await expect(page.getByTestId("home-tagline")).toContainText("새로운 경험이 되는 곳");
   for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
-  const first = page.getByTestId("home-slider").or(page.getByTestId("home-open")).first();
+  const first = page.getByTestId("home-slider").or(page.getByTestId("home-two-paths")).first(); // 사진이 있는 프로그램이 있으면 슬라이드, 없으면 입구 버튼이 첫 화면 안에 보임
   await expect(first).toBeVisible();
   const box = await first.boundingBox();
   expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 프로그램이 보임
@@ -471,7 +499,7 @@ test("홈 맨 위: 머리글 바로 아래 프로그램 슬라이드, 메이트 
 test("320px 폰: 주요 공개 화면에 가로 넘침이 없다", async ({ browser }) => {
   const ctx = await newContext(browser, { viewport: { width: 320, height: 700 } });
   const page = await ctx.newPage();
-  for (const path of ["/", "/about", "/meetups", "/hosts", "/journal", "/become-a-host", "/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
+  for (const path of ["/", "/about", "/meetups", "/hosts", "/journal", "/spaces", "/become-a-host", "/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
@@ -485,7 +513,7 @@ test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async
   // 홈의 프로그램 슬라이더가 2초마다 서서히 바뀌어, 바뀌는 중간 순간의 반투명 글자가 "대비 부족"으로 잘못 잡힘 → 모션 줄이기(슬라이더 정지)로 안정적으로 검사
   const ctx = await newContext(browser, { viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  for (const path of ["/", "/about", "/meetups", "/hosts", "/become-a-host", "/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
+  for (const path of ["/", "/about", "/meetups", "/hosts", "/spaces", "/become-a-host", "/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     await page.evaluate(axeSrc);
     const violations = await page.evaluate(async () => {
