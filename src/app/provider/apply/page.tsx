@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { requireActiveMember } from "@/lib/auth/guards";
+import {
+  PROVIDER_STATUS_LABEL,
+  getMyProviderApplication,
+  getMyProviderProfile,
+  getProviderCategories,
+  type ProviderApplicationRow,
+} from "@/lib/providers/queries";
+
+import { ProviderApplicationForm } from "./application-form";
+
+export const metadata: Metadata = { title: "전문가 입점 지원" };
+export const instant = false;
+
+function toDefaults(a: ProviderApplicationRow | null): Record<string, string> {
+  if (!a) return {};
+  return {
+    category: a.category_slug ?? "", displayName: a.display_name, headline: a.headline, bio: a.bio, career: a.career,
+    regions: a.regions.join(", "), styleTags: a.style_tags.join(", "), portfolioUrl: a.portfolio_url ?? "", videoUrl: a.video_url ?? "",
+    instagram: a.instagram_handle ?? "", serviceIntro: a.service_intro, consent: a.consented_at ? "on" : "",
+  };
+}
+
+export default async function ProviderApplyPage() {
+  const member = await requireActiveMember("/provider/apply");
+  const profile = await getMyProviderProfile(member.id);
+  if (profile?.status === "approved") redirect("/provider");
+  const [app, categories] = await Promise.all([getMyProviderApplication(member.id), getProviderCategories()]);
+  const editable = !app || app.status === "draft" || app.status === "revision_requested";
+  const canReapply = app?.status === "rejected";
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-apply-page">
+        <h1 className="font-display text-3xl font-medium sm:text-4xl">전문가 입점 지원</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          입점 비용은 없어요. 사회자, 축가·공연, 사진·영상, 웨딩플래너 분야의 전문가를 모시고 있어요. 운영팀이 작품과 경력을 확인한 뒤 결과를 알려 드려요.
+        </p>
+
+        {profile?.status === "suspended" ? (
+          <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground">이용이 제한된 전문가 계정입니다. 운영팀에 문의해 주세요.</p>
+        ) : (
+          <div className="mt-8 flex flex-col gap-8">
+            {app && (
+              <section className="border p-5" data-testid="provider-application-status" data-status={app.status}>
+                <div className="flex items-center justify-between">
+                  <p className="eyebrow text-muted-foreground">내 지원 상태</p>
+                  <span className="text-sm font-semibold">{PROVIDER_STATUS_LABEL[app.status]}</span>
+                </div>
+                {app.status === "revision_requested" && app.review_note && (
+                  <p className="mt-4 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-revision-note">
+                    <strong>운영팀 수정 요청:</strong> {app.review_note}
+                  </p>
+                )}
+                {app.status === "rejected" && (
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    {app.review_note ? `반려 사유: ${app.review_note}` : "이번 지원은 반려되었어요."} 내용을 보완해 새로 지원할 수 있어요.
+                  </p>
+                )}
+                {(app.status === "submitted" || app.status === "reviewing") && (
+                  <p className="mt-4 text-sm text-muted-foreground">심사 중이에요. 결과는 알림과 이 화면에서 확인할 수 있어요.</p>
+                )}
+              </section>
+            )}
+
+            {editable || canReapply ? (
+              <ProviderApplicationForm categories={categories} defaults={canReapply ? { ...toDefaults(app), consent: "" } : toDefaults(app)} />
+            ) : (
+              app && (
+                <section className="flex flex-col gap-4 text-sm" data-testid="provider-application-summary">
+                  <p className="eyebrow text-muted-foreground">제출한 내용</p>
+                  <dl className="flex flex-col">
+                    {([
+                      ["활동 이름", app.display_name],
+                      ["한 줄 소개", app.headline],
+                      ["자기소개", app.bio],
+                      ["경력", app.career],
+                      ["제공 서비스", app.service_intro],
+                    ] as const).filter(([, val]) => val).map(([k, val]) => (
+                      <div key={k} className="border-b py-3">
+                        <dt className="text-xs text-muted-foreground">{k}</dt>
+                        <dd className="mt-1 whitespace-pre-line">{val}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Button asChild variant="outline" className="self-start"><Link href="/me">마이페이지로</Link></Button>
+                </section>
+              )
+            )}
+          </div>
+        )}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

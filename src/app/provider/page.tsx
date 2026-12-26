@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { requireActiveMember } from "@/lib/auth/guards";
+import { VERIFICATION_LABEL, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
+
+export const metadata: Metadata = { title: "전문가 공간" };
+export const instant = false;
+
+/** 전문가 공간(1차): 입점 상태와 공개 프로필 미리보기. 포트폴리오·상품·일정 관리는 다음 단계에서 추가 */
+export default async function ProviderHomePage() {
+  const member = await requireActiveMember("/provider");
+  const profile = await getMyProviderProfile(member.id);
+  if (!profile) redirect("/provider/apply");
+  const [categories, portfolio] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id)]);
+  const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-home">
+        <h1 className="font-display text-3xl font-medium sm:text-4xl">전문가 공간</h1>
+        {profile.status === "suspended" && (
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-suspended">
+            활동이 일시 중지된 상태예요. 자세한 내용은 알림이나 1:1 문의로 확인해 주세요.
+          </p>
+        )}
+        <section className="mt-8 border p-5" data-testid="provider-profile-summary">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">{profile.display_name}</p>
+            <span className="text-xs text-muted-foreground">{category} · {VERIFICATION_LABEL[profile.verification_level] ?? profile.verification_level}</span>
+          </div>
+          {profile.headline && <p className="mt-2 text-sm">{profile.headline}</p>}
+          {profile.regions.length > 0 && <p className="mt-2 text-xs text-muted-foreground">활동 지역: {profile.regions.join(", ")}</p>}
+          {profile.bio && <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{profile.bio}</p>}
+        </section>
+
+        <section className="mt-6 border p-5">
+          <p className="font-semibold">포트폴리오 {portfolio.length}개</p>
+          {portfolio.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">아직 등록된 작품이 없어요.</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2 text-sm" data-testid="provider-portfolio-list">
+              {portfolio.map((p) => (
+                <li key={p.id}>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">{p.title || p.url}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <p className="mt-6 text-sm text-muted-foreground">
+          사진·영상 업로드, 상품과 가격, 예약 가능 일정 관리는 곧 열려요. 먼저 운영팀이 입점 정보를 확인하고 있어요.
+        </p>
+        <Button asChild variant="outline" className="mt-6"><Link href="/me">마이페이지로</Link></Button>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
