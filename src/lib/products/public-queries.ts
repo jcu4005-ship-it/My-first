@@ -71,3 +71,11 @@ export async function getPublicProduct(slug: string): Promise<PublicProductDetai
   const { data } = await supabase.rpc("public_get_product", { p_slug: slug });
   return (data as PublicProductDetail | null) ?? null;
 }
+
+/** 고객에게 보이는 열린 날짜 (공개 상품만, 오늘 이후) */
+export async function getPublicOpenDays(slug: string): Promise<string[]> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_product_open_days", { p_slug: slug, p_from: null, p_to: null });
+  return ((data ?? []) as { day: string }[]).map((r) => r.day);
+}

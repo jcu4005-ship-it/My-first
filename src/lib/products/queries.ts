@@ -135,3 +135,12 @@ export async function getProductVersionForAdmin(versionId: string): Promise<Admi
   const { data } = await supabase.rpc("admin_get_product_version", { p_version_id: versionId });
   return (data as AdminProductVersionDetail | null) ?? null;
 }
+
+export type ProductDay = { day: string; state: "open" | "closed" };
+
+/** 내 상품의 가용일 (오늘~1년, 기간 지정 가능) */
+export async function getMyProductDays(productId: string, from?: string, to?: string): Promise<ProductDay[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_product_days", { p_product_id: productId, p_from: from ?? null, p_to: to ?? null });
+  return (data ?? []) as ProductDay[];
+}

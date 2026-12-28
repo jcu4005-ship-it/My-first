@@ -61,6 +61,13 @@ draft ─제출→ submitted ─승인→ approved ─(새 승인이 나면)→ 
 - 단위: `tests/unit/product-validation.test.ts`
 - E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**
 
+## 7-1. 가용일 (S6, 마이그레이션 `20261229000100_product_availability.sql`)
+- 테이블 `product_availability(product_id, day, state open|closed)`. 직접 접근 권한 없음.
+- 사업자: `provider_set_product_days(상품, 날짜들, open|closed|clear)` (본인 상품만, 오늘~1년, 한 번에 62일, 판매 중지 상품 불가, 감사 로그), `my_product_days`.
+- 고객: `public_product_open_days(slug)` — 공개 조건을 만족한 상품의 **열린 날짜(오늘 이후)** 만.
+- 화면: `/provider/products/[id]/schedule`(월 달력), 고객 상세 "예약 가능한 날짜".
+- **정책 미확정이라 넣지 않은 것**: 하루 예약 건수(정원), 시간대, 예약 단위. 지금은 "그 날 예약 요청을 받을 수 있나"만 표시한다. 확정되면 컬럼 추가로 확장한다(`docs/OPEN_POLICIES.md`).
+
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.
 2. 사진 버킷은 공개 읽기(심사 전 사진의 주소를 알면 볼 수 있다). 해결안: 심사 전 사진은 비공개 경로 + 서명 주소.

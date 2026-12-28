@@ -132,6 +132,14 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
           <img src={publicImageUrl("product-photos", open.photos[0].path) ?? ""} alt="대표 사진" className="mt-6 aspect-[4/3] w-48 object-cover" />
         )}
 
+        {product.status !== "suspended" && (
+          <section className="mt-8 border p-5" data-testid="product-schedule-link">
+            <p className="font-semibold">예약 가능 날짜</p>
+            <p className="mt-2 text-sm text-muted-foreground">예약을 받을 수 있는 날을 달력에서 표시해요. 공개 중인 상품에만 고객에게 보여요.</p>
+            <Button asChild variant="outline" className="mt-4"><Link href={`/provider/products/${id}/schedule`}>날짜 관리</Link></Button>
+          </section>
+        )}
+
         <section className="mt-10" data-testid="product-versions">
           <h2 className="text-lg font-semibold">심사 이력</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm">
