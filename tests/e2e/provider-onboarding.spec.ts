@@ -116,10 +116,18 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await form.getByLabel("업태·종목").fill("서비스업 / 행사 진행");
     await form.getByTestId("business-document-input").setInputFiles(PDF);
     await expect(form.getByTestId("business-document-status")).toBeVisible({ timeout: 20_000 });
+    // 저장 직전에 선택칸 값이 남아 있어야 한다 (오류 후 폼이 다시 그려질 때 선택값이 사라지면 여기서 드러난다)
+    await expect(form.getByLabel("사업자 유형"), "저장 직전에 사업자 유형 선택이 사라졌어요").toHaveValue("individual");
+    await expect(form.getByLabel("사업장 지역(시·도)"), "저장 직전에 사업장 지역 선택이 사라졌어요").toHaveValue("서울");
     await form.getByRole("button", { name: "임시 저장" }).click();
     await expect(form.getByTestId("form-success")).toContainText("임시 저장");
     await page.reload();
     await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "draft");
+    // 새로고침 뒤에도 저장한 선택값이 그대로 보여야 한다 (저장된 값이 복원되는지)
+    const reloaded = page.getByTestId("provider-application-form");
+    await expect(reloaded.getByLabel("사업자 유형"), "새로고침 뒤 사업자 유형이 복원되지 않았어요").toHaveValue("individual");
+    await expect(reloaded.getByLabel("사업장 지역(시·도)"), "새로고침 뒤 사업장 지역이 복원되지 않았어요").toHaveValue("서울");
+    await expect(reloaded.getByLabel("지원 분야"), "새로고침 뒤 지원 분야가 복원되지 않았어요").toHaveValue("emcee");
     await expect(page.getByTestId("provider-application-form").getByLabel("한 줄 소개")).toHaveValue("따뜻하고 단정한 진행");
     await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue("1000000009");
     await expect(page.getByTestId("business-document-status")).toBeVisible();
@@ -192,6 +200,8 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(manage.getByRole("alert")).toContainText("5자 이상");
     await manage.getByTestId("provider-verify-documents").getByRole("textbox").fill("사업자등록증과 경력 증빙을 확인했습니다");
     await manage.getByTestId("provider-verify-documents").getByRole("button").click();
+    // 처리가 끝났다는 결과가 화면에 나온 뒤에 새로고침한다 (저장이 끝나기 전에 새로고침하면 옛 값이 보인다)
+    await expect(manage.getByTestId("provider-verify-documents").getByTestId("form-success")).toContainText("검증 수준을 바꿨어요");
     await admin.reload();
     await expect(admin.getByTestId("provider-verification-current")).toContainText("서류 확인");
 
