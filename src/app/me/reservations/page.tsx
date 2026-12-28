@@ -8,19 +8,38 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyOrders, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
+import { kstToday } from "@/lib/products/schedule";
+import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyOrders, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
 
-import { cancelReservationAction } from "./actions";
+import { cancelReservationAction, withdrawChangeAction } from "./actions";
 
 export const metadata: Metadata = { title: "내 예약 요청" };
 export const instant = false;
 
 const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
 
+function ChangeBlock({ reservationId, change, past }: { reservationId: string; change?: { request_id: string; kind: "cancel" | "reschedule"; new_day: string | null; status: keyof typeof CHANGE_STATUS_LABEL; response_note: string | null }; past: boolean }) {
+  return (
+    <div className="mt-3" data-testid="change-block">
+      {change && (
+        <p className="text-sm" data-testid="change-status" data-status={change.status}>
+          {CHANGE_KIND_LABEL[change.kind]}{change.new_day ? ` (${formatDate(change.new_day)}로)` : ""}: {CHANGE_STATUS_LABEL[change.status]}
+          {change.response_note ? ` — ${change.response_note}` : ""}
+        </p>
+      )}
+      {change?.status === "pending" && <ActionForm action={withdrawChangeAction} hidden={{ id: change.request_id }} label="요청 철회" testId="change-withdraw-form" className="mt-2" />}
+      {change?.status !== "pending" && !past && <Link href={`/me/reservations/${reservationId}/change`} className="inline-block text-sm font-semibold underline underline-offset-4" data-testid="change-link">취소·변경 요청</Link>}
+    </div>
+  );
+}
+
 export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
   await requireActiveMember("/me/reservations");
   const sp = await searchParams;
-  const [all, orders, reviewable] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable()]);
+  const [all, orders, reviewable, changes] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges()]);
+  const latestChange = new Map<string, (typeof changes)[number]>();
+  for (const c of [...changes].reverse()) latestChange.set(c.reservation_id, c); // 예약별 가장 최근 요청
+  const today = kstToday();
   const canReview = new Set(reviewable.map((r) => r.reservation_id));
   const inOrder = new Set(orders.flatMap((o) => o.items.map((i) => i.reservation_id)));
   const items = all.filter((r) => !inOrder.has(r.id)); // 패키지 주문에 속한 요청은 아래 주문 묶음에서 보여 준다
@@ -65,6 +84,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                       <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm" data-testid="my-order-item" data-status={i.status}>
                         <span><Link href={`/products/${i.product_slug}`} className="font-medium underline-offset-4 hover:underline">{i.product_title}</Link> <span className="text-muted-foreground">· {i.provider_name}</span></span>
                         <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
+                        {i.status === "accepted" && <Link href={`/me/reservations/${i.reservation_id}/change`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="change-link">취소·변경 요청</Link>}
                         {i.status === "accepted" && <Link href={`/me/disputes/new?reservation=${i.reservation_id}`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                         {canReview.has(i.reservation_id) && <Link href={`/me/reservations/${i.reservation_id}/review`} className="text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
                         {i.provider_note && <span className="w-full text-muted-foreground">사업자 메모: {i.provider_note}</span>}
@@ -102,8 +122,8 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                   <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소" confirmText="요청을 취소할까요?" testId="reservation-cancel-form" className="mt-3" />
                 )}
                 {canReview.has(r.id) && <Link href={`/me/reservations/${r.id}/review`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
-                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="ml-4 mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
-                {r.status === "accepted" && <p className="mt-3 text-xs text-muted-foreground">확정된 예약의 취소·변경은 사업자와 직접 이야기해 주세요. (앱에서의 취소는 정책이 정해지면 열려요)</p>}
+                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
+                {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={r.event_day < today} />}
               </li>
             ))}
           </ul>

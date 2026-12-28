@@ -119,3 +119,41 @@ export async function listReviewsForAdmin(hidden: boolean | null): Promise<Admin
   const { data } = await supabase.rpc("admin_list_reservation_reviews", { p_hidden: hidden });
   return (data ?? []) as AdminReviewRow[];
 }
+
+export type ChangeKind = "cancel" | "reschedule";
+export const CHANGE_KIND_LABEL: Record<ChangeKind, string> = { cancel: "취소 요청", reschedule: "날짜 변경 요청" };
+export const CHANGE_STATUS_LABEL = { pending: "사업자 확인 중", approved: "승인됨", rejected: "거절됨", withdrawn: "철회함" } as const;
+
+export type MyChange = {
+  request_id: string;
+  reservation_id: string;
+  kind: ChangeKind;
+  new_day: string | null;
+  reason: string | null;
+  status: keyof typeof CHANGE_STATUS_LABEL;
+  response_note: string | null;
+  created_at: string;
+};
+export async function getMyChanges(): Promise<MyChange[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_reservation_changes");
+  return (data ?? []) as MyChange[];
+}
+
+export type ProviderChange = {
+  request_id: string;
+  reservation_id: string;
+  product_title: string;
+  event_day: string;
+  customer_nickname: string;
+  kind: ChangeKind;
+  new_day: string | null;
+  reason: string | null;
+  status: string;
+  created_at: string;
+};
+export async function getProviderChanges(): Promise<ProviderChange[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("provider_reservation_changes");
+  return (data ?? []) as ProviderChange[];
+}

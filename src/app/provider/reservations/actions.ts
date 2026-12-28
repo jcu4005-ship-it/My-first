@@ -25,3 +25,18 @@ export async function respondReservationAction(_prev: FormState, formData: FormD
   revalidatePath("/provider/products");
   return { status: "success", message: action === "accept" ? "예약을 확정했어요. 같은 날 다른 요청은 자동으로 거절돼요." : "요청을 거절했어요." };
 }
+
+/** 고객의 취소·날짜 변경 요청 승인/거절 (날짜 열림/닫힘 처리와 알림은 DB가 한다) */
+export async function respondChangeAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
+  const id = formValue(formData, "id");
+  const action = formValue(formData, "action");
+  const note = formValue(formData, "note").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || (action !== "approve" && action !== "reject")) return { status: "error", message: "잘못된 요청입니다." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("provider_respond_reservation_change", { p_request_id: id, p_action: action, p_note: note });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath("/provider/reservations");
+  return { status: "success", message: action === "approve" ? "승인했어요." : "거절했어요." };
+}

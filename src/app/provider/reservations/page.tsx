@@ -7,9 +7,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { RESERVATION_STATUS_LABEL, getProviderReservations } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderReservations } from "@/lib/products/reservations";
 
-import { respondReservationAction } from "./actions";
+import { respondChangeAction, respondReservationAction } from "./actions";
 
 export const metadata: Metadata = { title: "받은 예약 요청" };
 export const instant = false;
@@ -18,7 +18,7 @@ const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled
 
 export default async function ProviderReservationsPage() {
   await requireActiveMember("/provider/reservations");
-  const items = await getProviderReservations();
+  const [items, changes] = await Promise.all([getProviderReservations(), getProviderChanges()]);
 
   return (
     <>
@@ -28,8 +28,27 @@ export default async function ProviderReservationsPage() {
         <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4">신고 내역</Link>
         <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">받은 예약 요청</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          수락하면 그 날짜는 닫히고, 같은 날의 다른 요청은 자동으로 거절돼요. 확정된 예약의 취소는 정책이 정해지면 열려요. 결제는 아직 없어요.
+          수락하면 그 날짜는 닫히고, 같은 날의 다른 요청은 자동으로 거절돼요. 확정된 예약의 취소·날짜 변경은 고객이 요청하면 여기서 승인하거나 거절해요. 결제는 아직 없어요.
         </p>
+        {changes.length > 0 && (
+          <section className="mt-8" data-testid="provider-changes">
+            <h2 className="font-semibold">취소·변경 요청 {changes.length}건</h2>
+            <ul className="mt-3 flex flex-col gap-3">
+              {changes.map((c) => (
+                <li key={c.request_id} className="border border-foreground p-4" data-testid="provider-change" data-kind={c.kind}>
+                  <p className="font-semibold">{c.product_title}</p>
+                  <p className="mt-1 text-sm">{CHANGE_KIND_LABEL[c.kind]} · 고객 {c.customer_nickname}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">행사일 {formatDate(c.event_day)}{c.new_day ? ` → ${formatDate(c.new_day)}` : ""}</p>
+                  {c.reason && <p className="mt-2 whitespace-pre-line text-sm">사유: {c.reason}</p>}
+                  <div className="mt-3 flex flex-col gap-2">
+                    <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "approve" }} label="승인" variant="default" testId="change-approve-form" />
+                    <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "reject" }} label="거절" note={{ name: "note", placeholder: "거절 사유 (선택)" }} testId="change-reject-form" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="provider-reservations-empty">
             <p className="font-semibold">아직 받은 요청이 없어요</p>
