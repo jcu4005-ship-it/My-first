@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { formatDateTime } from "@/lib/format";
+import { getProviderReservations } from "@/lib/products/reservations";
 import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
 
 export const metadata: Metadata = { title: "전문가 공간" };
@@ -20,6 +21,7 @@ export default async function ProviderHomePage() {
   if (!profile) redirect("/provider/apply");
   const [categories, portfolio, business] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id), getMyBusinessStatus()]);
   const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
+  const waiting = (await getProviderReservations("requested")).length; // 응답을 기다리는 예약 요청
 
   return (
     <>
@@ -87,6 +89,7 @@ export default async function ProviderHomePage() {
         <section className="mt-6 border p-5" data-testid="provider-reservations-summary">
           <p className="font-semibold">받은 예약 요청</p>
           <p className="mt-2 text-sm text-muted-foreground">고객이 보낸 예약 요청을 수락하거나 거절해요. 예약 가능한 날짜는 상품 관리에서 정해요.</p>
+          {waiting > 0 && <p className="mt-2 text-sm font-semibold" data-testid="provider-waiting-count">응답을 기다리는 요청 {waiting}건</p>}
           <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/reservations">예약 요청 보기</Link></Button>
         </section>
         <section className="mt-6 border p-5" data-testid="provider-reviews-summary">
