@@ -142,3 +142,9 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 
 ## 9. 별도 관리하는 시험 불안정 항목 (앱 오류 아님)
 - `provider-onboarding` E2E가 가끔 실패(폼 자동 초기화 타이밍). 앱 쪽 원인(폼 초기화)은 `useDirectFormAction`으로 고쳤고, 남은 것은 시험 타이밍 문제로 기능 개발과 분리해 둔다.
+
+## 10. 보안·권한 점검 기록 (자율 개발 2차)
+- 로컬 DB에서 확인: 비로그인(anon)이 실행할 수 있는 웨딩 커머스 함수는 `public_get_product`, `public_get_product_reviews`, `public_get_provider`, `public_list_products`, `public_list_products_open_on`, `public_product_open_days` 뿐이다(모두 공개 조건을 DB에서 다시 확인).
+- 웨딩 커머스 표(`products`, `product_*`, `reservation_*`, `provider_*`)는 비로그인·로그인 회원 모두 직접 쓰기 권한이 없고 SECURITY DEFINER 함수로만 접근한다(`provider_categories` 참조 표만 읽기 전용).
+- 모든 신규 표는 RLS 사용 + `scripts/check-rls-coverage.mjs` 통과, pgTAP에서 비로그인/타인 접근 거부·삭제 금지·상태 전이 고정을 검증한다.
+- 개인정보: 공개 함수에는 사업자번호·서류 경로·연락처를 넣지 않고, 후기 작성자는 첫 글자만 보인다. 예약 연락 수단 교환은 정책 미확정이라 만들지 않았다(`OPEN_POLICIES.md` §7).
