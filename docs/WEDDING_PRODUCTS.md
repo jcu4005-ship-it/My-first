@@ -59,7 +59,8 @@ draft ─제출→ submitted ─승인→ approved ─(새 승인이 나면)→ 
 ## 7. 시험
 - DB: `supabase/tests/database/42_wedding_products.test.sql` (139개)
 - 단위: `tests/unit/product-validation.test.ts`
-- E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**
+- E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**, `product-schedule`(가용일), `product-reservation`(요청→수락·거절·취소), `product-package`(패키지)
+- DB 추가: `43_product_availability`(19), `44_product_reservations`(57), `45_product_orders`(30), `46_products_open_on_day`(6)
 
 ## 7-1. 가용일 (S6, 마이그레이션 `20261229000100_product_availability.sql`)
 - 테이블 `product_availability(product_id, day, state open|closed)`. 직접 접근 권한 없음.
@@ -82,6 +83,14 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 - 알림: 요청 도착, 확정, 거절, 취소. 감사 로그 기록. 탈퇴 시 고객 대기 요청은 취소, 사업자 대기 요청은 거절(확정된 예약은 유지).
 - 화면: 고객 상세 "예약 가능한 날짜"에서 요청, `/me/reservations`, `/provider/reservations`.
 - **정책 가정(임시)**: 하루 1건 확정, 확정 후 취소 불가, 자동 만료 없음, 연락처 미수집 → `docs/OPEN_POLICIES.md`.
+
+## 7-3. 부모 주문과 복수 사업자 패키지 (S8, 마이그레이션 `20261229000300_product_orders.sql`, `20261229000400_products_open_on_day.sql`)
+- 부모 `product_orders`(고객·행사일·요청 내용) 1건에 하위 예약 요청 1~5개가 `product_order_items`로 연결된다. 하위 요청은 사업자마다 따로 수락·거절한다(S7 함수 그대로).
+- `customer_request_order(항목들, 날짜, 내용)`: 상품별 검증(공개·열린 날짜·옵션·중복)을 S7 함수에 맡기고 **전체를 한 트랜잭션으로 만든다.** 하나라도 실패하면 주문도 하위 요청도 남지 않는다(pgTAP으로 확인).
+- 부모 상태는 하위 요청에서 **계산만** 한다: `pending`(대기 있음) / `confirmed`(모두 확정) / `partial`(응답 완료, 확정+거절·취소 혼재) / `closed`(확정 없음). **일부 사업자가 거절해도 확정된 요청을 자동으로 취소하거나 다른 조치를 하지 않는다**(정책 미정, `docs/OPEN_POLICIES.md` #2). 화면은 `partial`일 때 안내만 보여 준다.
+- `public_list_products_open_on(날짜)`: 그날 열린 공개 상품만(패키지 화면에서 사용).
+- 화면: `/packages`(날짜 → 열린 상품 선택 → 한 번에 요청), `/me/reservations`의 "패키지 요청" 묶음.
+- 주문 표는 수정·삭제 금지(이력 보존).
 
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.

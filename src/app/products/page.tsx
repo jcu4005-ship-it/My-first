@@ -53,6 +53,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-muted-foreground">
             사업자 확인을 마친 전문가의 상품이에요. 가격은 시작가이고, 실제 금액은 상담으로 정해져요.
           </p>
+          <Link href="/packages" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4" data-testid="packages-link">사회·축가·사진을 한 번에 요청하기</Link>
         </section>
 
         <div className="mx-auto mt-6 flex w-full max-w-6xl flex-col gap-3 px-4 sm:px-6" data-testid="product-filters">

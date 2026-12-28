@@ -55,3 +55,35 @@ export async function getProviderReservations(status?: ReservationStatus): Promi
   if (error) throw new Error(`받은 예약 요청 조회 실패: ${error.message}`);
   return (data ?? []) as ProviderReservation[];
 }
+
+export type OrderStatus = "pending" | "confirmed" | "partial" | "closed";
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  pending: "응답 대기",
+  confirmed: "모두 확정",
+  partial: "일부 확정",
+  closed: "모두 거절·취소",
+};
+export type MyOrder = {
+  order_id: string;
+  event_day: string;
+  note: string;
+  created_at: string;
+  status: OrderStatus;
+  items: {
+    reservation_id: string;
+    product_slug: string;
+    product_title: string;
+    provider_name: string;
+    status: ReservationStatus;
+    provider_note: string;
+    starting_price: number | null;
+    options: ReservationOption[];
+  }[];
+};
+
+export async function getMyOrders(): Promise<MyOrder[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("my_orders");
+  if (error) throw new Error(`주문 내역 조회 실패: ${error.message}`);
+  return (data ?? []) as MyOrder[];
+}

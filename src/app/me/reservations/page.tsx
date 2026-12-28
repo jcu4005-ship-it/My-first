@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { RESERVATION_STATUS_LABEL, getMyReservations } from "@/lib/products/reservations";
+import { ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyOrders, getMyReservations } from "@/lib/products/reservations";
 
 import { cancelReservationAction } from "./actions";
 
@@ -20,7 +20,9 @@ const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled
 export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
   await requireActiveMember("/me/reservations");
   const sp = await searchParams;
-  const items = await getMyReservations();
+  const [all, orders] = await Promise.all([getMyReservations(), getMyOrders()]);
+  const inOrder = new Set(orders.flatMap((o) => o.items.map((i) => i.reservation_id)));
+  const items = all.filter((r) => !inOrder.has(r.id)); // 패키지 주문에 속한 요청은 아래 주문 묶음에서 보여 준다
 
   return (
     <>
@@ -33,13 +35,48 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
             예약을 요청했어요. 사업자가 수락하면 알림으로 알려 드려요. 아직 결제는 없어요.
           </p>
         )}
-        {items.length === 0 ? (
+        {sp.ordered === "1" && (
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
+            여러 사업자에게 요청했어요. 사업자마다 따로 응답해요. 아직 결제는 없어요.
+          </p>
+        )}
+        {orders.length > 0 && (
+          <section className="mt-8" data-testid="my-orders">
+            <h2 className="text-lg font-semibold">패키지 요청</h2>
+            <ul className="mt-3 flex flex-col gap-3">
+              {orders.map((o) => (
+                <li key={o.order_id} className="border p-4" data-testid="my-order" data-status={o.status}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">행사일 {formatDate(o.event_day)}</span>
+                    <StatusPill tone={o.status === "confirmed" ? "ok" : o.status === "pending" ? "accent" : o.status === "partial" ? "warn" : "muted"}>{ORDER_STATUS_LABEL[o.status]}</StatusPill>
+                  </div>
+                  {o.status === "partial" && (
+                    <p className="mt-2 bg-notice px-3 py-2 text-sm text-notice-foreground" data-testid="order-partial-notice">
+                      일부 사업자가 거절했어요. 확정된 예약은 그대로 유지돼요. 이후 처리 방식은 정해지면 안내해 드려요. 급하면 사업자나 고객센터에 문의해 주세요.
+                    </p>
+                  )}
+                  <ul className="mt-3 flex flex-col gap-2">
+                    {o.items.map((i) => (
+                      <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm" data-testid="my-order-item" data-status={i.status}>
+                        <span><Link href={`/products/${i.product_slug}`} className="font-medium underline-offset-4 hover:underline">{i.product_title}</Link> <span className="text-muted-foreground">· {i.provider_name}</span></span>
+                        <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
+                        {i.provider_note && <span className="w-full text-muted-foreground">사업자 메모: {i.provider_note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                  {o.note && <p className="mt-3 whitespace-pre-line text-sm">내 요청: {o.note}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {items.length === 0 && orders.length > 0 ? null : items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="my-reservations-empty">
             <p className="font-semibold">아직 예약 요청이 없어요</p>
             <Button asChild variant="outline" className="mt-4"><Link href="/products">행사 상품 보기</Link></Button>
           </div>
         ) : (
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mt-8 flex flex-col gap-3" data-testid="my-reservation-list">
             {items.map((r) => (
               <li key={r.id} className="border p-4" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
                 <div className="flex flex-wrap items-center justify-between gap-2">

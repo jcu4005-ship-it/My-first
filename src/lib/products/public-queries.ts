@@ -79,3 +79,21 @@ export async function getPublicOpenDays(slug: string): Promise<string[]> {
   const { data } = await supabase.rpc("public_product_open_days", { p_slug: slug, p_from: null, p_to: null });
   return ((data ?? []) as { day: string }[]).map((r) => r.day);
 }
+
+export type OpenProduct = {
+  slug: string;
+  title: string;
+  summary: string;
+  category_slug: string;
+  category_name: string;
+  starting_price: number | null;
+  cover_path: string | null;
+  provider_name: string;
+};
+
+/** 특정 날짜에 예약을 받을 수 있는 공개 상품 (패키지 요청 화면용) */
+export async function listProductsOpenOn(day: string): Promise<OpenProduct[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_list_products_open_on", { p_day: day, p_category: null, p_limit: 50 });
+  return (data ?? []) as OpenProduct[];
+}
