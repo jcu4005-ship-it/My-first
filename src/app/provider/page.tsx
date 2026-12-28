@@ -78,9 +78,13 @@ export default async function ProviderHomePage() {
           )}
         </section>
 
-        <p className="mt-6 text-sm text-muted-foreground">
-          사진·영상 업로드, 상품과 가격, 예약 가능 일정 관리는 곧 열려요. 먼저 운영팀이 입점 정보를 확인하고 있어요.
-        </p>
+        <section className="mt-6 border p-5" data-testid="provider-products-summary">
+          <p className="font-semibold">내 상품</p>
+          <p className="mt-2 text-sm text-muted-foreground">상품을 만들어 심사를 요청하면 운영팀이 확인하고, 승인된 상품이 고객에게 보여요.</p>
+          <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/products">상품 관리</Link></Button>
+        </section>
+
+        <p className="mt-6 text-sm text-muted-foreground">예약 가능 일정 관리는 곧 열려요.</p>
         <Button asChild variant="outline" className="mt-6"><Link href="/me">마이페이지로</Link></Button>
       </main>
       <SiteFooter />

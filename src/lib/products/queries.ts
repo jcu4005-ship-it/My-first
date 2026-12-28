@@ -1,0 +1,101 @@
+import "server-only";
+
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type VersionStatus = "draft" | "submitted" | "revision_requested" | "approved" | "rejected" | "superseded";
+export type ProductStatus = "active" | "archived" | "suspended";
+
+export const VERSION_STATUS_LABEL: Record<VersionStatus, string> = {
+  draft: "작성 중",
+  submitted: "심사 대기",
+  revision_requested: "수정 요청",
+  approved: "공개 중",
+  rejected: "반려",
+  superseded: "이전 공개본",
+};
+
+export const PRODUCT_STATUS_LABEL: Record<ProductStatus, string> = {
+  active: "운영 중",
+  archived: "보관",
+  suspended: "판매 중지",
+};
+
+export type MyProduct = {
+  product_id: string;
+  slug: string;
+  status: ProductStatus;
+  category_slug: string;
+  is_public: boolean;
+  published_version_id: string | null;
+  published_title: string | null;
+  published_price: number | null;
+  open_version_id: string | null;
+  open_version_no: number | null;
+  open_status: VersionStatus | null;
+  open_title: string | null;
+  open_review_note: string | null;
+  updated_at: string;
+};
+
+export type MyProductVersionRow = {
+  version_id: string;
+  version_no: number;
+  status: VersionStatus;
+  title: string;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  is_published: boolean;
+};
+
+export type ProductVersionDetail = {
+  version_id: string;
+  product_id: string;
+  slug: string;
+  version_no: number;
+  status: VersionStatus;
+  product_status: ProductStatus;
+  published_version_id: string | null;
+  title: string;
+  summary: string;
+  description: string;
+  category_slug: string;
+  event_type_slug: string | null;
+  regions: string[];
+  starting_price: number | null;
+  price_note: string;
+  inclusions: string[];
+  cancellation_policy: string;
+  options: { name: string; extra_price: number; description: string }[];
+  photos: { path: string; alt: string }[];
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+};
+
+export type EventType = { slug: string; name: string };
+
+export async function listEventTypes(): Promise<EventType[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("list_event_types");
+  return (data ?? []) as EventType[];
+}
+
+export async function getMyProducts(): Promise<MyProduct[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("my_products");
+  if (error) throw new Error(`내 상품 조회 실패: ${error.message}`);
+  return (data ?? []) as MyProduct[];
+}
+
+export async function getMyProductVersions(productId: string): Promise<MyProductVersionRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_product_versions", { p_product_id: productId });
+  return (data ?? []) as MyProductVersionRow[];
+}
+
+export async function getMyProductVersion(versionId: string): Promise<ProductVersionDetail | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_product_version", { p_version_id: versionId });
+  return (data as ProductVersionDetail | null) ?? null;
+}

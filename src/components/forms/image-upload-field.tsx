@@ -12,7 +12,7 @@ const MAX_SIDE = 2000;
  * 사진을 화면에 다시 그려(재인코딩) 이런 정보를 모두 지운 뒤 올립니다. 너무 큰 사진은 줄여요.
  * 다시 그리기에 실패하면 원본을 올리지 않고 멈춥니다 (원본 유출 방지).
  */
-async function stripMetadata(file: File): Promise<Blob> {
+export async function stripMetadata(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

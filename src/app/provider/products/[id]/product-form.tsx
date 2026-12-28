@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+
+import { SelectField, TextareaField } from "@/components/forms/controls";
+import { Field, FormMessage } from "@/components/forms/field";
+import { MultiPhotoField } from "@/components/forms/multi-photo-field";
+import { useDirectFormAction } from "@/components/forms/use-form-action";
+import { Button } from "@/components/ui/button";
+import { PRODUCT_LIMITS } from "@/lib/validation/product";
+
+import { saveProductAction } from "../actions";
+
+export type ProductFormDefaults = {
+  title: string;
+  summary: string;
+  description: string;
+  eventType: string;
+  regions: string;
+  startingPrice: string;
+  priceNote: string;
+  inclusions: string;
+  cancellationPolicy: string;
+  options: { name: string; price: string; description: string }[];
+  photos: { path: string; alt: string }[];
+};
+
+/** 상품 등록·수정 폼: 임시 저장 / 심사 요청 (같은 폼, 버튼으로 구분) */
+export function ProductForm({
+  productId,
+  versionId,
+  userId,
+  defaults,
+  eventTypes,
+}: {
+  productId: string;
+  versionId: string;
+  userId: string;
+  defaults: ProductFormDefaults;
+  eventTypes: { slug: string; name: string }[];
+}) {
+  const [state, formProps, pending] = useDirectFormAction(saveProductAction);
+  const e = state.fieldErrors ?? {};
+  const [options, setOptions] = useState(defaults.options);
+  const setOption = (i: number, key: "name" | "price" | "description", value: string) =>
+    setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, [key]: value } : o)));
+
+  return (
+    <form {...formProps} className="flex flex-col gap-8" noValidate data-testid="product-form">
+      <input type="hidden" name="productId" value={productId} />
+      <input type="hidden" name="versionId" value={versionId} />
+      <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
+
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-2 text-base font-semibold">기본 정보</legend>
+        <Field name="title" label="상품명" defaultValue={defaults.title} error={e.title} maxLength={PRODUCT_LIMITS.title} placeholder="예: 따뜻한 웨딩 사회 (하객 눈높이 진행)" />
+        <Field name="summary" label="한 줄 소개" defaultValue={defaults.summary} error={e.summary} maxLength={PRODUCT_LIMITS.summary} hint="목록에 보여요. 5자 이상" />
+        <SelectField
+          name="eventType"
+          label="행사 유형"
+          defaultValue={defaults.eventType}
+          error={e.eventType}
+          options={[{ value: "", label: "선택해 주세요" }, ...eventTypes.map((t) => ({ value: t.slug, label: t.name }))]}
+        />
+        <Field name="regions" label="활동 지역" defaultValue={defaults.regions} error={e.regions} hint="쉼표(,)로 나눠 입력해요. 예: 서울, 경기 (최대 10곳)" />
+        <TextareaField name="description" label="상세 설명" defaultValue={defaults.description} error={e.description} rows={8} maxLength={PRODUCT_LIMITS.description} hint="진행 방식, 경력, 준비 과정을 구체적으로 적어 주세요. 20자 이상" />
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-2 text-base font-semibold">가격과 포함 내용</legend>
+        <Field name="startingPrice" label="시작가 (원)" defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint="고객에게는 '시작가'로 보여요. 실제 금액은 상담으로 정해져요." />
+        <Field name="priceNote" label="가격 안내 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라져요" />
+        <TextareaField name="inclusions" label="포함 내용 (선택)" defaultValue={defaults.inclusions} error={e.inclusions} rows={4} hint="한 줄에 하나씩 적어요. 최대 20줄" />
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-4" data-testid="product-options">
+        <legend className="mb-2 text-base font-semibold">옵션 (선택, 최대 {PRODUCT_LIMITS.options}개)</legend>
+        {options.map((o, i) => (
+          <div key={i} className="grid gap-3 border p-4 sm:grid-cols-[1fr_9rem]" data-testid="product-option-row">
+            <Field name={`optionName_${i}`} label={`옵션 ${i + 1} 이름`} value={o.name} onChange={(ev) => setOption(i, "name", ev.target.value)} error={e[`optionName_${i}`]} maxLength={PRODUCT_LIMITS.optionName} />
+            <Field name={`optionPrice_${i}`} label="추가 금액 (원)" value={o.price} onChange={(ev) => setOption(i, "price", ev.target.value)} error={e[`optionPrice_${i}`]} inputMode="numeric" />
+            <div className="sm:col-span-2">
+              <Field name={`optionDescription_${i}`} label="설명 (선택)" value={o.description} onChange={(ev) => setOption(i, "description", ev.target.value)} error={e[`optionDescription_${i}`]} maxLength={PRODUCT_LIMITS.optionDescription} />
+            </div>
+            <button type="button" className="self-start text-left text-xs text-muted-foreground underline underline-offset-4 sm:col-span-2" onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}>
+              옵션 빼기
+            </button>
+          </div>
+        ))}
+        {options.length < PRODUCT_LIMITS.options && (
+          <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setOptions((prev) => [...prev, { name: "", price: "", description: "" }])} data-testid="product-option-add">
+            옵션 추가
+          </Button>
+        )}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-2 text-base font-semibold">사진</legend>
+        <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} />
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-5">
+        <legend className="mb-2 text-base font-semibold">정책 안내</legend>
+        <TextareaField name="cancellationPolicy" label="취소·변경 정책" defaultValue={defaults.cancellationPolicy} error={e.cancellationPolicy} rows={4} maxLength={PRODUCT_LIMITS.cancellationPolicy} hint="예: 행사 7일 전까지 무료 취소, 이후 협의. 10자 이상" />
+      </fieldset>
+
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" name="intent" value="save" variant="outline" size="lg" disabled={pending} data-testid="product-save">
+          {pending ? "처리 중…" : "임시 저장"}
+        </Button>
+        <Button type="submit" name="intent" value="submit" size="lg" disabled={pending} data-testid="product-submit">
+          {pending ? "처리 중…" : "심사 요청"}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">심사를 요청하면 운영팀이 확인하는 동안 내용을 바꿀 수 없어요. 요청은 취소할 수 있어요.</p>
+    </form>
+  );
+}
