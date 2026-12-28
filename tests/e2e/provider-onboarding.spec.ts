@@ -171,7 +171,10 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await change.getByTestId("business-document-input").setInputFiles(PDF);
     await expect(change.getByTestId("business-document-status")).toBeVisible({ timeout: 20_000 });
     await change.getByRole("button", { name: "사업자 정보 변경 신청" }).click();
-    await expect(change.getByTestId("form-success")).toContainText("새 판매는 잠시 멈춰요");
+    // 신청되면 화면이 "심사 중" 안내로 바뀌고 입력 폼은 사라진다 (심사 중에는 또 신청할 수 없다)
+    await expect(page.getByTestId("provider-business-change-status")).toHaveAttribute("data-status", "submitted");
+    await expect(page.getByTestId("provider-business-change-status")).toContainText("새 판매는 멈춰 있어요");
+    await expect(page.getByTestId("business-change-form")).toHaveCount(0);
     await page.goto("/provider");
     await expect(page.getByTestId("provider-change-pending")).toBeVisible();
   } finally {
