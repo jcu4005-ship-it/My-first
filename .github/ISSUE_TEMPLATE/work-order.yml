@@ -1,0 +1,53 @@
+name: 작업 지시서
+description: AI(Claude Code)에게 맡길 작업. 대표자가 "승인됨" 라벨을 붙이기 전에는 개발을 시작하지 않습니다.
+title: "[작업] "
+labels: ["상태:승인대기"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이 저장소는 공개입니다. 비밀키, 비밀번호, 개인정보, 사업자 증빙 내용은 절대 쓰지 마세요.
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목표 (왜 필요한가)
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 범위 (무엇을 만들거나 바꾸나)
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: 하지 않을 것
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: 건드리는 영역
+      description: 결제·개인정보·로그인·DB·배포를 건드리면 별도 승인이 필요합니다.
+      multiple: true
+      options:
+        - 화면·문구만
+        - 문서만
+        - DB 변경
+        - 로그인·인증
+        - 결제·정산
+        - 개인정보·사업자 증빙
+        - 배포 설정
+    validations:
+      required: true
+  - type: input
+    id: refs
+    attributes:
+      label: 관련 문서·결정 번호 (예: D-013, PRODUCT_SPEC B-2)
