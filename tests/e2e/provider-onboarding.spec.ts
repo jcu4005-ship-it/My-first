@@ -22,13 +22,43 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
 
 const PDF = { name: "biz.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e test document\n") };
 
-/** 제출 뒤 "제출 완료" 상태가 될 때까지 기다린다. 실패하면 화면에 뜬 오류 문구를 함께 알려 원인을 바로 볼 수 있게 한다 */
-async function expectSubmitted(page: Page) {
+/**
+ * 제출 준비 상태 진단용 (항목 이름과 "입력 여부"만 기록한다. 입력값·번호·파일 경로 같은 실제 값은 절대 기록하지 않는다)
+ */
+async function readiness(page: Page): Promise<string> {
+  const info = await page.evaluate(() => {
+    const form = document.querySelector('[data-testid="provider-application-form"]');
+    if (!form) return { form: "없음" };
+    const items: string[] = [];
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input[name], select[name], textarea[name]").forEach((el) => {
+      if (el.name === "intent") return;
+      const type = (el as HTMLInputElement).type;
+      const ok = type === "checkbox" ? (el as HTMLInputElement).checked : el.value.trim().length > 0;
+      items.push(`${el.name}=${type === "checkbox" ? (ok ? "체크됨" : "체크 안 됨") : ok ? "입력됨" : "비어 있음"}`);
+    });
+    const alerts = Array.from(form.querySelectorAll('[role="alert"]')).map((a) => (a.textContent ?? "").trim());
+    return {
+      form: "있음",
+      items,
+      fileStatus: document.querySelector('[data-testid="business-document-status"]') ? "표시됨" : "표시 안 됨",
+      status: document.querySelector('[data-testid="provider-application-status"]')?.getAttribute("data-status") ?? "없음",
+      alerts,
+      submitDisabled: Array.from(form.querySelectorAll("button")).filter((b) => /제출/.test(b.textContent ?? "")).map((b) => (b as HTMLButtonElement).disabled),
+    };
+  });
+  return JSON.stringify(info);
+}
+
+/** 제출 뒤 "제출 완료" 상태가 될 때까지 기다린다. 실패하면 제출 직전·직후 준비 상태와 화면 오류(항목별)를 함께 알린다 */
+async function expectSubmitted(page: Page, before: string) {
   try {
     await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "submitted", { timeout: 20_000 });
   } catch (e) {
     const shown = await page.getByTestId("form-error").allTextContents();
-    throw new Error(`제출이 완료되지 않았어요. 화면 오류: ${shown.join(" | ") || "(없음)"}\n${String(e)}`);
+    const after = await readiness(page).catch(() => "(읽기 실패)");
+    throw new Error(
+      `제출이 완료되지 않았어요.\n[진단] 화면 오류: ${shown.join(" | ") || "(없음)"}\n[진단] 제출 직전 준비 상태: ${before}\n[진단] 제출 실패 후 상태: ${after}\n${String(e)}`,
+    );
   }
 }
 
@@ -73,7 +103,11 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await form.getByLabel("사업자 유형").selectOption("individual");
     await form.getByLabel("사업자등록번호", { exact: true }).fill("1000000010");
     await form.getByRole("button", { name: "임시 저장" }).click();
-    await expect(form.getByText("사업자등록번호를 확인해 주세요")).toBeVisible();
+    try {
+      await expect(form.getByText("사업자등록번호를 확인해 주세요")).toBeVisible();
+    } catch (e) {
+      throw new Error(`잘못된 사업자등록번호 오류 문구가 보이지 않아요.\n[진단] 현재 상태: ${await readiness(page).catch(() => "(읽기 실패)")}\n${String(e)}`);
+    }
     await form.getByLabel("사업자등록번호", { exact: true }).fill("100-00-00009");
     await form.getByLabel("상호(법인명)").fill(`${name} 스튜디오`);
     await form.getByLabel("대표자명").fill("김대표");
@@ -90,8 +124,9 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue("1000000009");
     await expect(page.getByTestId("business-document-status")).toBeVisible();
     await page.waitForLoadState("networkidle");
+    const before1 = await readiness(page);
     await page.getByTestId("provider-application-form").getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expectSubmitted(page);
+    await expectSubmitted(page, before1);
     await expect(page.getByTestId("provider-application-summary")).toBeVisible(); // 심사 중에는 읽기 전용
 
     // 2. 관리자(2단계 인증): 수정 요청
@@ -120,8 +155,9 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(page.getByTestId("provider-revision-note")).toContainText("활동 지역");
     const form2 = page.getByTestId("provider-application-form");
     await form2.getByLabel("활동 지역 (쉼표로 구분)").fill("서울 강남, 경기 성남");
+    const before2 = await readiness(page);
     await form2.getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expectSubmitted(page);
+    await expectSubmitted(page, before2);
 
     // 4. 관리자: 사업자 확인 4항목 없이는 승인 불가 → 번호 열람(사유 필수) → 4항목 확인 → 승인 → 검증 수준 변경(사유 필수)
     await admin.reload();
