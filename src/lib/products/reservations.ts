@@ -87,3 +87,35 @@ export async function getMyOrders(): Promise<MyOrder[]> {
   if (error) throw new Error(`주문 내역 조회 실패: ${error.message}`);
   return (data ?? []) as MyOrder[];
 }
+
+export type Reviewable = { reservation_id: string; product_slug: string; product_title: string; provider_name: string; event_day: string };
+export async function getMyReviewable(): Promise<Reviewable[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_reviewable_reservations");
+  return (data ?? []) as Reviewable[];
+}
+
+export type ProviderReview = {
+  review_id: string;
+  product_title: string;
+  rating: number;
+  body: string;
+  author: string;
+  created_at: string;
+  provider_reply: string | null;
+  provider_replied_at: string | null;
+  is_hidden: boolean;
+};
+export async function getProviderReviews(): Promise<ProviderReview[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("provider_product_reviews");
+  if (error) throw new Error(`받은 후기 조회 실패: ${error.message}`);
+  return (data ?? []) as ProviderReview[];
+}
+
+export type AdminReviewRow = ProviderReview & { provider_name: string; hidden_reason: string | null };
+export async function listReviewsForAdmin(hidden: boolean | null): Promise<AdminReviewRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("admin_list_reservation_reviews", { p_hidden: hidden });
+  return (data ?? []) as AdminReviewRow[];
+}

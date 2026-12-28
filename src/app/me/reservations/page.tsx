@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyOrders, getMyReservations } from "@/lib/products/reservations";
+import { ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyOrders, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
 
 import { cancelReservationAction } from "./actions";
 
@@ -20,7 +20,8 @@ const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled
 export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
   await requireActiveMember("/me/reservations");
   const sp = await searchParams;
-  const [all, orders] = await Promise.all([getMyReservations(), getMyOrders()]);
+  const [all, orders, reviewable] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable()]);
+  const canReview = new Set(reviewable.map((r) => r.reservation_id));
   const inOrder = new Set(orders.flatMap((o) => o.items.map((i) => i.reservation_id)));
   const items = all.filter((r) => !inOrder.has(r.id)); // 패키지 주문에 속한 요청은 아래 주문 묶음에서 보여 준다
 
@@ -34,6 +35,9 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
             예약을 요청했어요. 사업자가 수락하면 알림으로 알려 드려요. 아직 결제는 없어요.
           </p>
+        )}
+        {sp.reviewed === "1" && (
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="review-posted">후기를 등록했어요. 소중한 후기 감사합니다.</p>
         )}
         {sp.ordered === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
@@ -60,6 +64,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                       <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm" data-testid="my-order-item" data-status={i.status}>
                         <span><Link href={`/products/${i.product_slug}`} className="font-medium underline-offset-4 hover:underline">{i.product_title}</Link> <span className="text-muted-foreground">· {i.provider_name}</span></span>
                         <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
+                        {canReview.has(i.reservation_id) && <Link href={`/me/reservations/${i.reservation_id}/review`} className="text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
                         {i.provider_note && <span className="w-full text-muted-foreground">사업자 메모: {i.provider_note}</span>}
                       </li>
                     ))}
@@ -94,6 +99,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                 {r.status === "requested" && (
                   <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소" confirmText="요청을 취소할까요?" testId="reservation-cancel-form" className="mt-3" />
                 )}
+                {canReview.has(r.id) && <Link href={`/me/reservations/${r.id}/review`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
                 {r.status === "accepted" && <p className="mt-3 text-xs text-muted-foreground">확정된 예약의 취소·변경은 사업자와 직접 이야기해 주세요. (앱에서의 취소는 정책이 정해지면 열려요)</p>}
               </li>
             ))}

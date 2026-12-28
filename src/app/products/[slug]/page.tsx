@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/format";
-import { getPublicOpenDays, getPublicProduct } from "@/lib/products/public-queries";
+import { getPublicOpenDays, getPublicProduct, getPublicReviews } from "@/lib/products/public-queries";
 import { groupByMonth } from "@/lib/products/schedule";
 import { publicImageUrl } from "@/lib/storage/images";
 
@@ -26,7 +26,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const { slug } = await params;
   const p = await getPublicProduct(slug);
   if (!p) notFound();
-  const [openDays, member] = await Promise.all([getPublicOpenDays(slug), getCurrentMember()]);
+  const [openDays, member, reviews] = await Promise.all([getPublicOpenDays(slug), getCurrentMember(), getPublicReviews(slug)]);
   const photos = p.photos.map((f) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt }));
 
   return (
@@ -107,6 +107,23 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
           {p.regions.length > 0 && <p className="mt-4 text-sm text-muted-foreground">활동 지역: {p.regions.join(", ")}</p>}
         </section>
 
+        <section className="mt-8" data-testid="product-reviews">
+          <h2 className="text-lg font-bold">후기{reviews && reviews.product.count > 0 ? ` ${reviews.product.count}개 · 평균 ${reviews.product.avg}점` : ""}</h2>
+          {!reviews || reviews.items.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">아직 후기가 없어요. 행사가 끝난 뒤 예약한 고객만 후기를 남길 수 있어요.</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-3">
+              {reviews.items.map((r, i) => (
+                <li key={i} className="border p-4 text-sm" data-testid="product-review">
+                  <p className="font-semibold">{r.rating}점 <span className="ml-2 font-normal text-muted-foreground">{r.author}</span></p>
+                  <p className="mt-2 whitespace-pre-line leading-relaxed">{r.body}</p>
+                  {r.reply && <p className="mt-3 border-l-2 pl-3 text-muted-foreground" data-testid="product-review-reply">사업자 답글: {r.reply}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         <section className="mt-8" data-testid="product-cancellation">
           <h2 className="text-lg font-bold">취소·변경 정책</h2>
           <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{p.cancellation_policy}</p>
@@ -116,6 +133,11 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         <section className="mt-8 border p-5" data-testid="product-provider-card">
           <p className="font-semibold">{p.provider.name}</p>
           {p.provider.headline && <p className="mt-1 text-sm text-muted-foreground">{p.provider.headline}</p>}
+          {reviews && (reviews.provider.completed > 0 || reviews.provider.review_count > 0) && (
+            <p className="mt-2 text-sm" data-testid="provider-trust">
+              진행한 예약 {reviews.provider.completed}건{reviews.provider.avg != null ? ` · 후기 평균 ${reviews.provider.avg}점 (${reviews.provider.review_count}개)` : ""}
+            </p>
+          )}
           <p className="mt-3 text-xs text-muted-foreground">운영팀이 사업자등록 정보를 확인한 전문가예요.</p>
         </section>
       </main>

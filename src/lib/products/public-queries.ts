@@ -97,3 +97,17 @@ export async function listProductsOpenOn(day: string): Promise<OpenProduct[]> {
   const { data } = await supabase.rpc("public_list_products_open_on", { p_day: day, p_category: null, p_limit: 50 });
   return (data ?? []) as OpenProduct[];
 }
+
+export type PublicReviews = {
+  product: { count: number; avg: number | null };
+  provider: { review_count: number; avg: number | null; completed: number };
+  items: { rating: number; body: string; author: string; created_at: string; reply: string | null }[];
+};
+
+/** 공개 상품의 후기 목록과 사업자 신뢰도 요약 (숨긴 후기 제외) */
+export async function getPublicReviews(slug: string): Promise<PublicReviews | null> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_get_product_reviews", { p_slug: slug, p_limit: 20 });
+  return (data as PublicReviews | null) ?? null;
+}

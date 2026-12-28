@@ -89,6 +89,11 @@ export default async function ProviderHomePage() {
           <p className="mt-2 text-sm text-muted-foreground">고객이 보낸 예약 요청을 수락하거나 거절해요. 예약 가능한 날짜는 상품 관리에서 정해요.</p>
           <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/reservations">예약 요청 보기</Link></Button>
         </section>
+        <section className="mt-6 border p-5" data-testid="provider-reviews-summary">
+          <p className="font-semibold">받은 후기</p>
+          <p className="mt-2 text-sm text-muted-foreground">행사가 끝난 뒤 고객이 남긴 후기를 보고 답글을 달 수 있어요.</p>
+          <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/reviews">후기 보기</Link></Button>
+        </section>
         <Button asChild variant="outline" className="mt-6"><Link href="/me">마이페이지로</Link></Button>
       </main>
       <SiteFooter />

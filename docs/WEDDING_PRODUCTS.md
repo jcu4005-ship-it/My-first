@@ -59,8 +59,8 @@ draft ─제출→ submitted ─승인→ approved ─(새 승인이 나면)→ 
 ## 7. 시험
 - DB: `supabase/tests/database/42_wedding_products.test.sql` (139개)
 - 단위: `tests/unit/product-validation.test.ts`
-- E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**, `product-schedule`(가용일), `product-reservation`(요청→수락·거절·취소), `product-package`(패키지)
-- DB 추가: `43_product_availability`(19), `44_product_reservations`(57), `45_product_orders`(30), `46_products_open_on_day`(6)
+- E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**, `product-schedule`(가용일), `product-reservation`(요청→수락·거절·취소), `product-package`(패키지), `product-review`(후기·답글·숨김)
+- DB 추가: `43_product_availability`(19), `44_product_reservations`(57), `45_product_orders`(30), `46_products_open_on_day`(6), `47_product_reviews`(34)
 
 ## 7-1. 가용일 (S6, 마이그레이션 `20261229000100_product_availability.sql`)
 - 테이블 `product_availability(product_id, day, state open|closed)`. 직접 접근 권한 없음.
@@ -91,6 +91,13 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 - `public_list_products_open_on(날짜)`: 그날 열린 공개 상품만(패키지 화면에서 사용).
 - 화면: `/packages`(날짜 → 열린 상품 선택 → 한 번에 요청), `/me/reservations`의 "패키지 요청" 묶음.
 - 주문 표는 수정·삭제 금지(이력 보존).
+
+## 7-4. 후기와 사업자 신뢰도 (S9, 마이그레이션 `20261229000500_product_reviews.sql`)
+- 테이블 `product_reviews`: **확정된 예약이고 행사일이 지난 뒤**, 예약한 고객 본인이 예약 1건당 1개. 별점 1~5, 본문 10~1000자. 작성 후 수정·삭제 불가(트리거), 사업자 답글(2~500자)과 운영 숨김만 가능.
+- 고객: `my_reviewable_reservations`, `customer_write_product_review`. 사업자: `provider_product_reviews`, `provider_reply_product_review`. 관리자(2단계 인증): `admin_list_reservation_reviews`, `admin_hide_reservation_review`(사유 필수·고객 알림·감사 로그).
+- 공개: `public_get_product_reviews` — 상품 평균·개수, **사업자 신뢰도 요약(진행한 예약 수 = 확정+행사일 지남, 전체 후기 평균·개수)**, 최근 후기(작성자는 첫 글자만). 숨긴 후기는 평균·목록에서 제외. 공개 조건이 아닌 상품은 null.
+- 화면: `/me/reservations/[id]/review`, `/provider/reviews`, `/admin/product-reviews`, 고객 상세의 후기·신뢰도 줄.
+- 한계: 후기 작성자가 허위 예약을 만들 수 있는지(사업자 본인 계정 등)는 본인 상품 예약 불가 규칙으로만 막는다. 신뢰 점수·배지는 숫자 요약뿐이다. 신고 기능은 S10(분쟁)에서 다룬다.
 
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.
