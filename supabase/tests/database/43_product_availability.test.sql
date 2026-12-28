@@ -2,7 +2,7 @@
 -- 대상 테이블: public.product_availability
 begin;
 \ir _helpers.psql
-select plan(21);
+select plan(19);
 
 select pg_temp.create_member('qa@test.local', 'availA') as a \gset
 select pg_temp.create_member('qb@test.local', 'availB') as b \gset
