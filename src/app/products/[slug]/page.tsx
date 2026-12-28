@@ -5,10 +5,13 @@ import { notFound } from "next/navigation";
 import { Photo } from "@/components/media/photo";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getCurrentMember } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/format";
 import { getPublicOpenDays, getPublicProduct } from "@/lib/products/public-queries";
 import { groupByMonth } from "@/lib/products/schedule";
 import { publicImageUrl } from "@/lib/storage/images";
+
+import { LoginToReserve, ReservationForm } from "./reservation-form";
 
 export const instant = false;
 
@@ -23,7 +26,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const { slug } = await params;
   const p = await getPublicProduct(slug);
   if (!p) notFound();
-  const openDays = await getPublicOpenDays(slug);
+  const [openDays, member] = await Promise.all([getPublicOpenDays(slug), getCurrentMember()]);
   const photos = p.photos.map((f) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt }));
 
   return (
@@ -53,22 +56,27 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
           <p className="text-sm text-muted-foreground">시작가</p>
           <p className="mt-1 text-[28px] font-bold">{p.starting_price != null ? formatPrice(p.starting_price) : "-"}<span className="ml-1 text-sm font-normal text-muted-foreground">부터</span></p>
           {p.price_note && <p className="mt-2 text-sm">{p.price_note}</p>}
-          <p className="mt-2 text-xs text-muted-foreground">실제 금액은 행사 조건에 따라 상담으로 정해져요. 예약 요청 기능은 곧 열려요.</p>
+          <p className="mt-2 text-xs text-muted-foreground">실제 금액은 행사 조건에 따라 상담으로 정해져요. 예약 요청은 아래에서 날짜를 골라 보낼 수 있어요.</p>
         </section>
 
         <section className="mt-8" data-testid="product-open-days">
           <h2 className="text-lg font-bold">예약 가능한 날짜</h2>
-          {openDays.length > 0 ? (
-            <div className="mt-3 flex flex-col gap-3 text-sm">
-              {groupByMonth(openDays).map((g) => (
-                <div key={g.month}>
-                  <p className="font-semibold">{Number(g.month.slice(0, 4))}년 {Number(g.month.slice(5))}월</p>
-                  <p className="mt-1 leading-relaxed text-muted-foreground">{g.days.map((d) => `${Number(d.slice(8))}일`).join(" · ")}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
+          {openDays.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">아직 사업자가 정한 날짜가 없어요. 날짜는 상담으로 맞춰요.</p>
+          ) : member && member.status === "active" ? (
+            <ReservationForm slug={slug} days={openDays} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
+          ) : (
+            <>
+              <div className="mt-3 flex flex-col gap-3 text-sm">
+                {groupByMonth(openDays).map((g) => (
+                  <div key={g.month}>
+                    <p className="font-semibold">{Number(g.month.slice(0, 4))}년 {Number(g.month.slice(5))}월</p>
+                    <p className="mt-1 leading-relaxed text-muted-foreground">{g.days.map((d) => `${Number(d.slice(8))}일`).join(" · ")}</p>
+                  </div>
+                ))}
+              </div>
+              <LoginToReserve next={`/products/${slug}`} />
+            </>
           )}
         </section>
 

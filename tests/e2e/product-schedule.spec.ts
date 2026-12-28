@@ -107,5 +107,8 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   // 다른 사업자는 이 상품의 일정 화면에 들어갈 수 없다
   const other = await seedPublicProduct("schedother");
   const otherPage = await loginPage(browser, other.provider.email);
-  expect((await otherPage.goto(`/provider/products/${productId}/schedule`))!.status()).toBe(404);
+  await otherPage.goto(`/provider/products/${productId}/schedule`);
+  await expect(otherPage.getByTestId("provider-schedule-page")).toHaveCount(0); // 내용 없이 "찾을 수 없어요" 화면
+  await expect(otherPage.getByTestId("schedule-form")).toHaveCount(0);
+  await expect(otherPage.getByTestId("not-found")).toBeVisible();
 });

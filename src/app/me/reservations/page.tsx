@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/forms/action-form";
+import { StatusPill } from "@/components/forms/controls";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { requireActiveMember } from "@/lib/auth/guards";
+import { formatDate, formatPrice } from "@/lib/format";
+import { RESERVATION_STATUS_LABEL, getMyReservations } from "@/lib/products/reservations";
+
+import { cancelReservationAction } from "./actions";
+
+export const metadata: Metadata = { title: "내 예약 요청" };
+export const instant = false;
+
+const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
+
+export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
+  await requireActiveMember("/me/reservations");
+  const sp = await searchParams;
+  const items = await getMyReservations();
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-reservations-page">
+        <Link href="/me" className="text-sm text-muted-foreground">← 마이페이지</Link>
+        <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">내 예약 요청</h1>
+        {sp.requested === "1" && (
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
+            예약을 요청했어요. 사업자가 수락하면 알림으로 알려 드려요. 아직 결제는 없어요.
+          </p>
+        )}
+        {items.length === 0 ? (
+          <div className="mt-8 border border-dashed p-8 text-center" data-testid="my-reservations-empty">
+            <p className="font-semibold">아직 예약 요청이 없어요</p>
+            <Button asChild variant="outline" className="mt-4"><Link href="/products">행사 상품 보기</Link></Button>
+          </div>
+        ) : (
+          <ul className="mt-8 flex flex-col gap-3">
+            {items.map((r) => (
+              <li key={r.id} className="border p-4" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link href={`/products/${r.product_slug}`} className="font-semibold underline-offset-4 hover:underline">{r.product_title}</Link>
+                  <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">{r.provider_name}</p>
+                <p className="mt-2 text-sm">행사일 {formatDate(r.event_day)}</p>
+                {r.selected_options.length > 0 && (
+                  <p className="mt-1 text-sm text-muted-foreground">옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>
+                )}
+                {r.starting_price != null && <p className="mt-1 text-xs text-muted-foreground">시작가 {formatPrice(r.starting_price)} (안내용, 실제 금액은 상담으로 정해져요)</p>}
+                {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm">내 요청: {r.customer_note}</p>}
+                {r.provider_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="my-reservation-provider-note">사업자 메모: {r.provider_note}</p>}
+                {r.status === "requested" && (
+                  <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소" confirmText="요청을 취소할까요?" testId="reservation-cancel-form" className="mt-3" />
+                )}
+                {r.status === "accepted" && <p className="mt-3 text-xs text-muted-foreground">확정된 예약의 취소·변경은 사업자와 직접 이야기해 주세요. (앱에서의 취소는 정책이 정해지면 열려요)</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

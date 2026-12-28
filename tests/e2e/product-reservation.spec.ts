@@ -1,0 +1,153 @@
+import type { Browser, Page } from "@playwright/test";
+
+import { expect, newContext, test } from "./fixtures";
+
+import { addDays, kstToday } from "../../src/lib/products/schedule";
+import { requireTestEnv } from "../support/env";
+import { PASSWORD, createMember, dbQuery } from "../support/fixtures";
+
+test.beforeAll(requireTestEnv);
+test.setTimeout(180_000);
+
+async function loginPage(browser: Browser, email: string): Promise<Page> {
+  const page = await (await newContext(browser)).newPage();
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/login");
+  await page.getByLabel("이메일").fill(email);
+  await page.getByLabel("비밀번호").fill(PASSWORD);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  return page;
+}
+
+/** 입점·사업자 확인 완료 + 공개 중 상품(옵션 1개) + 열린 날짜 2개 */
+async function seedBookableProduct() {
+  const provider = await createMember("rsvprov");
+  const number = String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999));
+  await dbQuery("insert into public.provider_profiles (user_id, category_slug, display_name) values ($1, 'emcee', '예약 시험 사회자')", [provider.id]);
+  await dbQuery(
+    `insert into public.provider_business (user_id, business_type, business_number, legal_name, representative_name, business_address, business_region, business_item, document_path, verified_by)
+     values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
+    [provider.id, number, `${provider.id}/biz.pdf`],
+  );
+  const [{ id: productId, slug }] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, 'emcee') returning id, slug", [provider.id]);
+  const [{ id: versionId }] = await dbQuery<{ id: string }>(
+    `insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, cancellation_policy)
+     values ($1, 1, '예약시험 상품', '하객 눈높이에 맞춘 진행', '결혼식 사회 8년 경력의 사회자가 식 전체 흐름을 책임집니다.', 'wedding', '{서울}', 300000, '행사 7일 전까지 무료 취소') returning id`,
+    [productId],
+  );
+  await dbQuery("insert into public.product_version_options (version_id, position, name, extra_price) values ($1, 0, '리허설 추가', 50000)", [versionId]);
+  await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() where id = $1", [versionId]);
+  await dbQuery("update public.product_versions set status = 'approved', reviewed_at = now() where id = $1", [versionId]);
+  await dbQuery("update public.products set published_version_id = $2 where id = $1", [productId, versionId]);
+  const d1 = addDays(kstToday(), 10);
+  const d2 = addDays(kstToday(), 11);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open'), ($1, $3, 'open')", [productId, d1, d2]);
+  return { provider, productId, slug, d1, d2 };
+}
+
+test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른 요청 자동 거절)·거절 → 고객이 결과 확인", async ({ browser }) => {
+  const { provider, productId, slug, d1, d2 } = await seedBookableProduct();
+  const c1 = await createMember("rsvcust1");
+  const c2 = await createMember("rsvcust2");
+  const day = (d: string) => `[data-testid=reservation-day][data-day="${d}"]`;
+
+  // 비로그인: 날짜는 보이지만 요청 폼 대신 로그인 안내
+  const anon = await (await newContext(browser)).newPage();
+  await anon.goto(`/products/${slug}`);
+  await expect(anon.getByTestId("reservation-form")).toHaveCount(0);
+  await expect(anon.getByTestId("reservation-login")).toBeVisible();
+
+  // 고객1: d1 요청(옵션 + 내용)
+  const cust1 = await loginPage(browser, c1.email);
+  await cust1.goto(`/products/${slug}`);
+  await cust1.waitForLoadState("networkidle");
+  await cust1.locator(day(d1)).click();
+  await cust1.getByLabel("리허설 추가").check();
+  await cust1.locator("#reservation-note").fill("봄 야외 결혼식이에요");
+  await cust1.getByTestId("reservation-submit").click();
+  await cust1.waitForURL(/\/me\/reservations\?requested=1/);
+  await expect(cust1.getByTestId("reservation-requested")).toBeVisible();
+  const mine1 = cust1.locator('[data-testid=my-reservation][data-title="예약시험 상품"]');
+  await expect(mine1).toHaveAttribute("data-status", "requested");
+  await expect(mine1).toContainText("리허설 추가");
+  await expect(mine1.getByTestId("reservation-cancel-form")).toBeVisible();
+
+  // 고객2: d1, d2 요청
+  const cust2 = await loginPage(browser, c2.email);
+  for (const d of [d1, d2]) {
+    await cust2.goto(`/products/${slug}`);
+    await cust2.waitForLoadState("networkidle");
+    await cust2.locator(day(d)).click();
+    await cust2.getByTestId("reservation-submit").click();
+    await cust2.waitForURL(/\/me\/reservations\?requested=1/);
+  }
+  await expect(cust2.getByTestId("my-reservation")).toHaveCount(2);
+
+  // 같은 날짜로 또 요청하면 막힌다 (고객2, d1)
+  await cust2.goto(`/products/${slug}`);
+  await cust2.waitForLoadState("networkidle");
+  await cust2.locator(day(d1)).click();
+  await cust2.getByTestId("reservation-submit").click();
+  await expect(cust2.getByTestId("reservation-form")).toContainText("같은 날짜로 이미 요청했어요");
+
+  // 사업자: 받은 요청 3건 → d1은 고객1 것을 수락
+  const prov = await loginPage(browser, provider.email);
+  await prov.goto("/provider/reservations");
+  await expect(prov.getByTestId("provider-reservation")).toHaveCount(3);
+  const first = prov.locator('[data-testid=provider-reservation][data-status=requested]').filter({ hasText: "봄 야외 결혼식이에요" });
+  await expect(first).toHaveCount(1);
+  await first.getByTestId("reservation-accept-form").getByRole("button", { name: "수락" }).click();
+  await expect(prov.locator('[data-testid=provider-reservation][data-status=accepted]')).toHaveCount(1);
+  await expect(prov.locator('[data-testid=provider-reservation][data-status=declined]')).toHaveCount(1); // 고객2의 d1 요청이 자동 거절
+
+  // d2 요청은 사유와 함께 거절
+  const second = prov.locator("[data-testid=provider-reservation][data-status=requested]");
+  await expect(second).toHaveCount(1);
+  await second.getByTestId("reservation-decline-form").locator("input[name=note]").fill("그날은 일정이 있어요");
+  await second.getByTestId("reservation-decline-form").getByRole("button", { name: "거절" }).click();
+  await expect(prov.locator("[data-testid=provider-reservation][data-status=requested]")).toHaveCount(0);
+
+  // DB: 확정은 1건, d1 날짜는 닫힘
+  const acc = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where product_id = $1 and status = 'accepted'", [productId]);
+  expect(acc[0].n).toBe("1");
+  const [{ state }] = await dbQuery<{ state: string }>("select state from public.product_availability where product_id = $1 and day = $2", [productId, d1]);
+  expect(state).toBe("closed");
+
+  // 고객이 결과를 본다
+  await cust1.goto("/me/reservations");
+  await expect(cust1.locator('[data-testid=my-reservation]')).toHaveAttribute("data-status", "accepted");
+  await expect(cust1.getByTestId("reservation-cancel-form")).toHaveCount(0); // 확정된 예약은 앱에서 취소 불가(정책 미정)
+  await cust2.goto("/me/reservations");
+  await expect(cust2.locator("[data-testid=my-reservation][data-status=declined]")).toHaveCount(2);
+  await expect(cust2.getByTestId("my-reservation-provider-note").filter({ hasText: "그날은 일정이 있어요" })).toBeVisible();
+
+  // 확정된 날짜는 고객 화면의 선택지에서 사라진다
+  await cust2.goto(`/products/${slug}`);
+  await expect(cust2.locator(day(d1))).toHaveCount(0);
+
+  // 사업자 본인은 자기 상품에 요청할 수 없다
+  await prov.goto(`/products/${slug}`);
+  await prov.waitForLoadState("networkidle");
+  await prov.locator(day(d2)).click(); // d2는 거절만 되었고 아직 열려 있다
+  await prov.getByTestId("reservation-submit").click();
+  await expect(prov.getByTestId("reservation-form")).toContainText("내 상품에는 예약을 요청할 수 없어요");
+});
+
+test("예약 요청 취소: 응답 전에는 고객이 취소할 수 있고 사업자 목록에 취소로 보인다", async ({ browser }) => {
+  const { provider, slug, d1 } = await seedBookableProduct();
+  const c = await createMember("rsvcancel");
+  const cust = await loginPage(browser, c.email);
+  await cust.goto(`/products/${slug}`);
+  await cust.waitForLoadState("networkidle");
+  await cust.locator(`[data-testid=reservation-day][data-day="${d1}"]`).click();
+  await cust.getByTestId("reservation-submit").click();
+  await cust.waitForURL(/\/me\/reservations\?requested=1/);
+  await cust.getByTestId("reservation-cancel-form").getByRole("button", { name: "요청 취소" }).click();
+  await expect(cust.locator("[data-testid=my-reservation]")).toHaveAttribute("data-status", "cancelled");
+
+  const prov = await loginPage(browser, provider.email);
+  await prov.goto("/provider/reservations");
+  await expect(prov.locator("[data-testid=provider-reservation]")).toHaveAttribute("data-status", "cancelled");
+  await expect(prov.getByTestId("reservation-accept-form")).toHaveCount(0);
+});
