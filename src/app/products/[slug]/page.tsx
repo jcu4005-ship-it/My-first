@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { Photo } from "@/components/media/photo";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { formatPrice } from "@/lib/format";
+import { getPublicProduct } from "@/lib/products/public-queries";
+import { publicImageUrl } from "@/lib/storage/images";
+
+export const instant = false;
+
+export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getPublicProduct(slug);
+  if (!p) return { title: "상품을 찾을 수 없어요", robots: { index: false } };
+  return { title: p.title, description: p.summary, robots: { index: false } };
+}
+
+export default async function ProductDetailPage({ params }: PageProps<"/products/[slug]">) {
+  const { slug } = await params;
+  const p = await getPublicProduct(slug);
+  if (!p) notFound();
+  const photos = p.photos.map((f) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt }));
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12" data-testid="product-detail">
+        <Link href="/products" className="text-sm text-muted-foreground hover:underline">← 행사 상품</Link>
+        <p className="mt-4 text-sm text-muted-foreground">{p.category_name}{p.event_type_name ? ` · ${p.event_type_name}` : ""}</p>
+        <h1 className="mt-1 font-display text-[30px] leading-tight font-bold tracking-[-0.02em] break-keep sm:text-[42px]" data-testid="product-title">{p.title}</h1>
+        <p className="mt-3 text-[15px] text-muted-foreground">{p.summary}</p>
+        <p className="mt-3 text-sm" data-testid="product-provider">
+          <span className="font-semibold">{p.provider.name}</span>
+          <span className="ml-2 border px-2 py-0.5 text-xs" data-testid="product-verified">사업자 확인 완료</span>
+        </p>
+
+        {photos.length > 0 && (
+          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="product-photos">
+            {photos.map((f, i) => (
+              <li key={i} className={`relative overflow-hidden bg-navy ${i === 0 ? "col-span-2 aspect-[16/9] sm:col-span-3" : "aspect-[4/3]"}`}>
+                <Photo src={f.url} alt={f.alt || `${p.title} 사진 ${i + 1}`} priority={i === 0} sizes={i === 0 ? "(min-width: 1024px) 896px, 100vw" : "(min-width: 640px) 290px, 50vw"} fallback={null} />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <section className="mt-8 border p-5" data-testid="product-price">
+          <p className="text-sm text-muted-foreground">시작가</p>
+          <p className="mt-1 text-[28px] font-bold">{p.starting_price != null ? formatPrice(p.starting_price) : "-"}<span className="ml-1 text-sm font-normal text-muted-foreground">부터</span></p>
+          {p.price_note && <p className="mt-2 text-sm">{p.price_note}</p>}
+          <p className="mt-2 text-xs text-muted-foreground">실제 금액은 행사 조건에 따라 상담으로 정해져요. 예약 요청 기능은 곧 열려요.</p>
+        </section>
+
+        {p.options.length > 0 && (
+          <section className="mt-8" data-testid="product-options">
+            <h2 className="text-lg font-bold">옵션</h2>
+            <ul className="mt-3 flex flex-col divide-y border">
+              {p.options.map((o, i) => (
+                <li key={i} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+                  <span><span className="font-semibold">{o.name}</span>{o.description && <span className="mt-0.5 block text-muted-foreground">{o.description}</span>}</span>
+                  <span className="shrink-0">{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {p.inclusions.length > 0 && (
+          <section className="mt-8" data-testid="product-inclusions">
+            <h2 className="text-lg font-bold">포함 내용</h2>
+            <ul className="mt-3 list-disc pl-5 text-sm leading-relaxed">{p.inclusions.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          </section>
+        )}
+
+        <section className="mt-8">
+          <h2 className="text-lg font-bold">상품 소개</h2>
+          <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{p.description}</p>
+          {p.regions.length > 0 && <p className="mt-4 text-sm text-muted-foreground">활동 지역: {p.regions.join(", ")}</p>}
+        </section>
+
+        <section className="mt-8" data-testid="product-cancellation">
+          <h2 className="text-lg font-bold">취소·변경 정책</h2>
+          <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{p.cancellation_policy}</p>
+          <p className="mt-2 text-xs text-muted-foreground">사업자가 직접 적은 안내예요.</p>
+        </section>
+
+        <section className="mt-8 border p-5" data-testid="product-provider-card">
+          <p className="font-semibold">{p.provider.name}</p>
+          {p.provider.headline && <p className="mt-1 text-sm text-muted-foreground">{p.provider.headline}</p>}
+          <p className="mt-3 text-xs text-muted-foreground">운영팀이 사업자등록 정보를 확인한 전문가예요.</p>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

@@ -1,0 +1,73 @@
+import "server-only";
+
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type PublicProductCard = {
+  slug: string;
+  title: string;
+  summary: string;
+  category_slug: string;
+  category_name: string;
+  event_type_slug: string | null;
+  event_type_name: string | null;
+  regions: string[];
+  starting_price: number | null;
+  cover_path: string | null;
+  provider_slug: string;
+  provider_name: string;
+  published_at: string | null;
+};
+
+export type PublicProductDetail = {
+  slug: string;
+  title: string;
+  summary: string;
+  description: string;
+  category_slug: string;
+  category_name: string;
+  event_type_slug: string | null;
+  event_type_name: string | null;
+  regions: string[];
+  starting_price: number | null;
+  price_note: string;
+  inclusions: string[];
+  cancellation_policy: string;
+  options: { name: string; extra_price: number; description: string }[];
+  photos: { path: string; alt: string }[];
+  provider: { slug: string; name: string; headline: string; verification_level: string };
+  published_at: string | null;
+};
+
+export const PRODUCTS_PAGE_SIZE = 24;
+export type ProductSort = "recent" | "price_asc" | "price_desc";
+
+/** 고객에게 공개된 상품 목록 (승인 + 활성 + 사업자 확인된 상품만, DB가 걸러서 준다). 다음 쪽이 있는지 알려고 1개 더 받는다 */
+export async function listPublicProducts(filter: {
+  category?: string;
+  eventType?: string;
+  region?: string;
+  sort?: ProductSort;
+  page?: number;
+}): Promise<{ items: PublicProductCard[]; hasMore: boolean }> {
+  const page = Math.max(1, filter.page ?? 1);
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("public_list_products", {
+    p_category: filter.category || null,
+    p_event_type: filter.eventType || null,
+    p_region: filter.region || null,
+    p_sort: filter.sort ?? "recent",
+    p_limit: PRODUCTS_PAGE_SIZE + 1,
+    p_offset: (page - 1) * PRODUCTS_PAGE_SIZE,
+  });
+  if (error) throw new Error(`상품 목록 조회 실패: ${error.message}`);
+  const rows = (data ?? []) as PublicProductCard[];
+  return { items: rows.slice(0, PRODUCTS_PAGE_SIZE), hasMore: rows.length > PRODUCTS_PAGE_SIZE };
+}
+
+/** 상품 상세: 공개 조건을 못 맞추면 null (심사 대기·보관·판매 중지·없는 주소 모두 같은 결과) */
+export async function getPublicProduct(slug: string): Promise<PublicProductDetail | null> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_get_product", { p_slug: slug });
+  return (data as PublicProductDetail | null) ?? null;
+}
