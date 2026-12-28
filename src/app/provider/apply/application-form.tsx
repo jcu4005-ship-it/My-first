@@ -3,7 +3,7 @@
 import { BusinessFields } from "@/components/forms/business-fields";
 import { SelectField, TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
-import { useFormAction } from "@/components/forms/use-form-action";
+import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 
 import { providerApplicationAction } from "./actions";
@@ -18,11 +18,11 @@ export function ProviderApplicationForm({
   categories: { slug: string; name: string }[];
   userId: string;
 }) {
-  const [state, action, pending, version] = useFormAction(providerApplicationAction);
+  const [state, formProps, pending] = useDirectFormAction(providerApplicationAction);
   const e = state.fieldErrors ?? {};
   const v = state.values ?? defaults;
   return (
-    <form key={version} action={action} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
+    <form {...formProps} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
 
       <fieldset className="flex flex-col gap-5">
