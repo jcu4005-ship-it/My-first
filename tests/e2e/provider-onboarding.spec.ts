@@ -22,6 +22,16 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
 
 const PDF = { name: "biz.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e test document\n") };
 
+/** 제출 뒤 "제출 완료" 상태가 될 때까지 기다린다. 실패하면 화면에 뜬 오류 문구를 함께 알려 원인을 바로 볼 수 있게 한다 */
+async function expectSubmitted(page: Page) {
+  try {
+    await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "submitted", { timeout: 20_000 });
+  } catch (e) {
+    const shown = await page.getByTestId("form-error").allTextContents();
+    throw new Error(`제출이 완료되지 않았어요. 화면 오류: ${shown.join(" | ") || "(없음)"}\n${String(e)}`);
+  }
+}
+
 test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·제출) → 관리자 수정 요청 → 재제출 → 사업자 확인 4항목 → 승인 → 검증 수준 변경 → 사업자 정보 변경 신청", async ({ browser }) => {
   const applicant = await createMember("provap");
   const adminUser = await createMember("provad");
@@ -79,8 +89,9 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(page.getByTestId("provider-application-form").getByLabel("한 줄 소개")).toHaveValue("따뜻하고 단정한 진행");
     await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue("1000000009");
     await expect(page.getByTestId("business-document-status")).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await page.getByTestId("provider-application-form").getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "submitted");
+    await expectSubmitted(page);
     await expect(page.getByTestId("provider-application-summary")).toBeVisible(); // 심사 중에는 읽기 전용
 
     // 2. 관리자(2단계 인증): 수정 요청
@@ -110,7 +121,7 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     const form2 = page.getByTestId("provider-application-form");
     await form2.getByLabel("활동 지역 (쉼표로 구분)").fill("서울 강남, 경기 성남");
     await form2.getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "submitted");
+    await expectSubmitted(page);
 
     // 4. 관리자: 사업자 확인 4항목 없이는 승인 불가 → 번호 열람(사유 필수) → 4항목 확인 → 승인 → 검증 수준 변경(사유 필수)
     await admin.reload();
