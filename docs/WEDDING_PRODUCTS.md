@@ -106,7 +106,7 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 - 당사자: `open_reservation_dispute`, `respond_reservation_dispute`, `my_reservation_disputes`(운영 메모는 처리가 끝난 뒤에만 보임).
 - 화면: `/me/disputes`, `/me/disputes/new?reservation=`, `/admin/disputes`, `/admin/reservations`.
 - **환불·정산·수수료 조정 같은 금전 처리는 없다.** 해결/기각은 기록과 알림뿐이다(정책·법무·세무 검토 전).
-- 한계: 신고 접수 시 운영팀에 **알림이 가지 않는다**(목록 확인 필요). 사업자·고객 제재(계정 정지 등)는 기존 회원 관리 기능을 쓴다.
+- 한계: 사업자·고객 제재(계정 정지 등)는 기존 회원 관리 기능을 쓴다.
 
 ## 7-6. 예약 취소·날짜 변경 요청 (S11, `20261230000100_reservation_change_requests.sql`)
 - `reservation_change_requests`: 고객이 확정 예약에 **취소/날짜 변경**을 요청 → 사업자가 승인/거절. 예약당 처리 중 1건, 고객 철회 가능, 상태 `pending → approved|rejected|withdrawn`(트리거 고정), 삭제 불가.
@@ -115,6 +115,9 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 - 화면: `/me/reservations`(요청·철회·상태), `/me/reservations/[id]/change`, `/provider/reservations` 상단 요청 목록. 알림: 사업자(요청), 고객(승인/거절).
 - 환불은 없다. 정책은 `docs/OPEN_POLICIES.md` §9.
 - 테스트: pgTAP `50_reservation_changes`(28), E2E `reservation-change`.
+
+## 7-7. 운영팀 알림 (`20261230000200_admin_wedding_notifications.sql`)
+- 상품이 심사 요청(`submitted`)되거나 예약 분쟁이 접수되면 활성 관리자 전원에게 알림(`private.notify_admins`, 트리거). 알림은 기존 `/me/notifications`·헤더 종에 표시된다. pgTAP `51_admin_notifications`(5).
 
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.
