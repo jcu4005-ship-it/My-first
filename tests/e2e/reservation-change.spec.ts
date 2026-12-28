@@ -51,6 +51,18 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   const prov = await loginPage(browser, provider.email);
   const dayState = async (d: string) => (await dbQuery<{ state: string }>("select state from public.product_availability where product_id = $1 and day = $2", [productId, d]))[0]?.state;
 
+  // 0) 최종 금액 제안 → 고객 수락 (결제 없이 기록만)
+  await prov.goto("/provider/reservations");
+  await prov.getByTestId("quote-propose-form").locator("input[name=amount]").fill("450000");
+  await prov.getByTestId("quote-propose-form").getByRole("button", { name: "금액 제안" }).click();
+  await expect(prov.getByTestId("quote-block")).toHaveAttribute("data-status", "proposed");
+  await cust.goto("/me/reservations");
+  await expect(cust.getByTestId("quote-block")).toContainText("450,000");
+  await cust.getByTestId("quote-accept-form").getByRole("button", { name: "금액 수락" }).click();
+  await expect(cust.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
+  await prov.goto("/provider/reservations");
+  await expect(prov.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
+
   // 1) 날짜 변경 요청 → 사업자 승인
   await cust.goto("/me/reservations");
   await cust.getByTestId("change-link").first().click();

@@ -7,9 +7,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderReservations } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
 
-import { respondChangeAction, respondReservationAction } from "./actions";
+import { proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
 
 export const metadata: Metadata = { title: "받은 예약 요청" };
 export const instant = false;
@@ -18,7 +18,8 @@ const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled
 
 export default async function ProviderReservationsPage() {
   await requireActiveMember("/provider/reservations");
-  const [items, changes] = await Promise.all([getProviderReservations(), getProviderChanges()]);
+  const [items, changes, quotes] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes()]);
+  const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q]));
 
   return (
     <>
@@ -68,6 +69,18 @@ export default async function ProviderReservationsPage() {
                 )}
                 {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="provider-reservation-note">고객 요청: {r.customer_note}</p>}
                 {r.provider_note && <p className="mt-2 text-sm text-muted-foreground">내 메모: {r.provider_note}</p>}
+                {r.status === "accepted" && (() => {
+                  const q = quoteOf.get(r.id);
+                  return (
+                    <div className="mt-3 border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={q?.status ?? "none"}>
+                      {q ? <p>최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p> : <p className="text-muted-foreground">최종 금액을 제안해 고객과 합의하세요 (결제는 아직 없어요)</p>}
+                      {q?.status === "proposed" && <ActionForm action={withdrawQuoteAction} hidden={{ id: q.quote_id }} label="제안 철회" testId="quote-withdraw-form" className="mt-2" />}
+                      {(!q || q.status === "rejected") && !r.is_past && (
+                        <ActionForm action={proposeQuoteAction} hidden={{ id: r.id }} label="금액 제안" variant="default" note={{ name: "amount", placeholder: "최종 금액(원), 예: 450000" }} testId="quote-propose-form" className="mt-2" />
+                      )}
+                    </div>
+                  );
+                })()}
                 {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                 {r.status === "requested" && (
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">

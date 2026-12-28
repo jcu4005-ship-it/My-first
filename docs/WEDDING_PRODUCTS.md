@@ -119,6 +119,11 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 ## 7-7. 운영팀 알림 (`20261230000200_admin_wedding_notifications.sql`)
 - 상품이 심사 요청(`submitted`)되거나 예약 분쟁이 접수되면 활성 관리자 전원에게 알림(`private.notify_admins`, 트리거). 알림은 기존 `/me/notifications`·헤더 종에 표시된다. pgTAP `51_admin_notifications`(5).
 
+## 7-8. 최종 금액 합의(견적) (S12, `20261230000300_reservation_quotes.sql`)
+- 시작가는 안내용이므로, 확정된 예약에 사업자가 **최종 금액을 제안** → 고객이 **수락/거절**. 사업자는 대기 제안을 철회 가능, 거절된 뒤 새로 제안 가능, 합의 후에는 변경 불가(변경은 향후 정책).
+- 합의 금액은 **기록**일 뿐이다. 결제·환불·정산은 없다. 향후 PG 연동 시 이 합의 금액을 결제 기준으로 쓰도록 준비한 구조(`reservation_quotes.accepted`).
+- 화면: `/provider/reservations`(제안·철회), `/me/reservations`(수락·거절). pgTAP `52_reservation_quotes`(19), E2E는 `reservation-change`에 포함.
+
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.
 2. 사진 버킷은 공개 읽기(심사 전 사진의 주소를 알면 볼 수 있다). 해결안: 심사 전 사진은 비공개 경로 + 서명 주소.

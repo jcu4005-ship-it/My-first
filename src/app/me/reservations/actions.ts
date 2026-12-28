@@ -55,3 +55,17 @@ export async function withdrawChangeAction(_prev: FormState, formData: FormData)
   revalidatePath("/me/reservations");
   return { status: "success", message: "요청을 철회했어요." };
 }
+
+/** 사업자가 제안한 최종 금액 수락/거절 */
+export async function respondQuoteAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
+  const id = formValue(formData, "id");
+  const action = formValue(formData, "action");
+  if (!UUID.test(id) || (action !== "accept" && action !== "reject")) return { status: "error", message: "잘못된 요청입니다." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("customer_respond_quote", { p_quote_id: id, p_action: action });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath("/me/reservations");
+  return { status: "success", message: action === "accept" ? "금액을 수락했어요." : "금액을 거절했어요." };
+}

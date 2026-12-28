@@ -40,3 +40,31 @@ export async function respondChangeAction(_prev: FormState, formData: FormData):
   revalidatePath("/provider/reservations");
   return { status: "success", message: action === "approve" ? "승인했어요." : "거절했어요." };
 }
+
+/** 확정 예약에 최종 금액 제안 / 철회 (실제 결제는 아직 없음) */
+export async function proposeQuoteAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
+  const id = formValue(formData, "id");
+  const amount = Number(formValue(formData, "amount").replaceAll(",", ""));
+  const note = formValue(formData, "note").trim();
+  if (!UUID.test(id)) return { status: "error", message: "예약을 찾을 수 없습니다." };
+  if (!Number.isInteger(amount) || amount < 1000 || amount > 1_000_000_000) return { status: "error", message: "금액은 1,000원 이상으로 숫자만 입력해 주세요." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("provider_propose_quote", { p_reservation_id: id, p_amount: amount, p_note: note });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath("/provider/reservations");
+  return { status: "success", message: "금액을 제안했어요. 고객이 응답하면 알려드려요." };
+}
+
+export async function withdrawQuoteAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
+  const id = formValue(formData, "id");
+  if (!UUID.test(id)) return { status: "error", message: "제안을 찾을 수 없습니다." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("provider_withdraw_quote", { p_quote_id: id });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath("/provider/reservations");
+  return { status: "success", message: "제안을 철회했어요." };
+}

@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
 import { kstToday } from "@/lib/products/schedule";
-import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyOrders, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyOrders, getMyQuotes, QUOTE_STATUS_LABEL, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
 
-import { cancelReservationAction, withdrawChangeAction } from "./actions";
+import { cancelReservationAction, respondQuoteAction, withdrawChangeAction } from "./actions";
 
 export const metadata: Metadata = { title: "내 예약 요청" };
 export const instant = false;
@@ -36,7 +36,8 @@ function ChangeBlock({ reservationId, change, past }: { reservationId: string; c
 export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
   await requireActiveMember("/me/reservations");
   const sp = await searchParams;
-  const [all, orders, reviewable, changes] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges()]);
+  const [all, orders, reviewable, changes, quotes] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges(), getMyQuotes()]);
+  const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q])); // 예약별 최근 제안(합의된 것이 우선 보이도록 최신순 첫 값)
   const latestChange = new Map<string, (typeof changes)[number]>();
   for (const c of [...changes].reverse()) latestChange.set(c.reservation_id, c); // 예약별 가장 최근 요청
   const today = kstToday();
@@ -123,6 +124,19 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                 )}
                 {canReview.has(r.id) && <Link href={`/me/reservations/${r.id}/review`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
                 {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
+                {r.status === "accepted" && quoteOf.get(r.id) && (
+                  <div className="mt-3 border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={quoteOf.get(r.id)!.status}>
+                    <p>최종 금액 {formatPrice(quoteOf.get(r.id)!.amount)} · {QUOTE_STATUS_LABEL[quoteOf.get(r.id)!.status]}</p>
+                    {quoteOf.get(r.id)!.note && <p className="mt-1 text-muted-foreground">{quoteOf.get(r.id)!.note}</p>}
+                    {quoteOf.get(r.id)!.status === "proposed" && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <ActionForm action={respondQuoteAction} hidden={{ id: quoteOf.get(r.id)!.quote_id, action: "accept" }} label="금액 수락" variant="default" testId="quote-accept-form" />
+                        <ActionForm action={respondQuoteAction} hidden={{ id: quoteOf.get(r.id)!.quote_id, action: "reject" }} label="거절" testId="quote-reject-form" />
+                      </div>
+                    )}
+                    <p className="mt-1 text-xs text-muted-foreground">결제는 아직 없어요. 합의한 금액은 기록으로만 남아요.</p>
+                  </div>
+                )}
                 {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={r.event_day < today} />}
               </li>
             ))}

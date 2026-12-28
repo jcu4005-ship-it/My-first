@@ -157,3 +157,16 @@ export async function getProviderChanges(): Promise<ProviderChange[]> {
   const { data } = await supabase.rpc("provider_reservation_changes");
   return (data ?? []) as ProviderChange[];
 }
+
+export type Quote = { quote_id: string; reservation_id: string; amount: number; note: string | null; status: "proposed" | "accepted" | "rejected" | "withdrawn"; created_at: string };
+export const QUOTE_STATUS_LABEL = { proposed: "응답 대기", accepted: "합의됨", rejected: "거절됨", withdrawn: "철회됨" } as const;
+export async function getMyQuotes(): Promise<Quote[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_reservation_quotes");
+  return (data ?? []) as Quote[];
+}
+export async function getProviderQuotes(): Promise<Quote[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("provider_reservation_quotes");
+  return (data ?? []) as Quote[];
+}
