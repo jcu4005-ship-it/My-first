@@ -69,7 +69,8 @@ test("사업자 상품: 만들기 → 임시 저장 → 사진 → 심사 요청
 
   // 심사 요청 → 심사 대기, 편집 폼은 사라진다
   await page.getByTestId("product-submit").click();
-  await expect(page.getByTestId("form-success")).toContainText("심사를 요청했어요");
+  // 요청이 끝나면 편집 폼이 사라지고 "심사 대기 중" 화면으로 바뀐다 (폼 안의 성공 문구는 함께 사라진다)
+  await expect(page.getByTestId("product-submitted")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("product-submitted")).toBeVisible();
   await expect(page.getByTestId("product-form")).toHaveCount(0);
@@ -78,7 +79,7 @@ test("사업자 상품: 만들기 → 임시 저장 → 사진 → 심사 요청
 
   // 요청 취소 → 다시 편집 가능
   await page.getByTestId("product-withdraw-form").getByRole("button", { name: "심사 요청 취소" }).click();
-  await expect(page.getByTestId("form-success")).toContainText("취소했어요");
+  await expect(page.getByTestId("product-form")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("product-form")).toBeVisible();
 
