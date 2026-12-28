@@ -378,7 +378,6 @@ declare
   v_name text;
   v_price integer;
   v_path text;
-  i integer;
 begin
   select pv.* into v from public.product_versions pv join public.products p on p.id = pv.product_id
    where pv.id = p_version_id and p.provider_id = v_user for update of pv;
