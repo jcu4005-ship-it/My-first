@@ -25,6 +25,8 @@ const GROUPS: AdminNavGroup[] = [
       { href: "/admin/products", label: "상품 심사" },
       { href: "/admin/reviews", label: "후기 관리" },
       { href: "/admin/product-reviews", label: "상품 후기" },
+      { href: "/admin/reservations", label: "예약 조회" },
+      { href: "/admin/disputes", label: "예약 분쟁" },
       { href: "/admin/contents", label: "콘텐츠" },
     ],
   },

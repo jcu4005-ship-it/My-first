@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { StatusPill } from "@/components/forms/controls";
+import { requireAdmin } from "@/lib/auth/guards";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { listReservationsForAdmin } from "@/lib/products/disputes";
+import { RESERVATION_STATUS_LABEL } from "@/lib/products/reservations";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "예약 조회" };
+export const instant = false;
+
+const TABS = [
+  { key: "", label: "전체" },
+  { key: "requested", label: "응답 대기" },
+  { key: "accepted", label: "확정" },
+  { key: "declined", label: "거절" },
+  { key: "cancelled", label: "취소" },
+] as const;
+const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
+
+export default async function AdminReservationsPage({ searchParams }: PageProps<"/admin/reservations">) {
+  await requireAdmin("/admin/reservations");
+  const sp = (await searchParams) as { status?: string };
+  const status = TABS.find((t) => t.key === sp.status)?.key ?? "";
+  const rows = await listReservationsForAdmin(status || undefined);
+  return (
+    <div data-testid="admin-reservations">
+      <h1 className="mb-6 font-display text-3xl font-bold">예약 조회</h1>
+      <p className="mb-6 text-sm text-muted-foreground">읽기 전용이에요. 예약의 수락·거절은 사업자가, 분쟁 처리는 예약 분쟁 화면에서 해요.</p>
+      <nav className="mb-6 flex flex-wrap gap-2" aria-label="예약 상태">
+        {TABS.map((t) => (
+          <Link key={t.key} href={t.key ? `/admin/reservations?status=${t.key}` : "/admin/reservations"} aria-current={status === t.key ? "page" : undefined}
+            className={cn("border px-3 py-2 text-sm", status === t.key ? "border-foreground bg-foreground text-background" : "hover:border-foreground")}>{t.label}</Link>
+        ))}
+      </nav>
+      {rows.length === 0 ? (
+        <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-reservations-empty">예약이 없어요.</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {rows.map((r) => (
+            <li key={r.reservation_id} className="border p-3 text-sm" data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">{r.product_title}</span>
+                <span className="flex items-center gap-2">
+                  {r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}
+                  <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(r.event_day)} · 고객 {r.customer_nickname} · 사업자 {r.provider_name} · 요청 {formatDateTime(r.requested_at)}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

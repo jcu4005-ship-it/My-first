@@ -30,6 +30,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-reservations-page">
         <Link href="/me" className="text-sm text-muted-foreground">← 마이페이지</Link>
+        <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4" data-testid="my-disputes-link">신고 내역</Link>
         <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">내 예약 요청</h1>
         {sp.requested === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
@@ -64,6 +65,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                       <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm" data-testid="my-order-item" data-status={i.status}>
                         <span><Link href={`/products/${i.product_slug}`} className="font-medium underline-offset-4 hover:underline">{i.product_title}</Link> <span className="text-muted-foreground">· {i.provider_name}</span></span>
                         <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
+                        {i.status === "accepted" && <Link href={`/me/disputes/new?reservation=${i.reservation_id}`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                         {canReview.has(i.reservation_id) && <Link href={`/me/reservations/${i.reservation_id}/review`} className="text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
                         {i.provider_note && <span className="w-full text-muted-foreground">사업자 메모: {i.provider_note}</span>}
                       </li>
@@ -100,6 +102,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                   <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소" confirmText="요청을 취소할까요?" testId="reservation-cancel-form" className="mt-3" />
                 )}
                 {canReview.has(r.id) && <Link href={`/me/reservations/${r.id}/review`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
+                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="ml-4 mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                 {r.status === "accepted" && <p className="mt-3 text-xs text-muted-foreground">확정된 예약의 취소·변경은 사업자와 직접 이야기해 주세요. (앱에서의 취소는 정책이 정해지면 열려요)</p>}
               </li>
             ))}

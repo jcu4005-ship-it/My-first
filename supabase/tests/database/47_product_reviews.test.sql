@@ -89,7 +89,7 @@ select throws_ok(format($$ select public.provider_reply_product_review(%L, '네'
 select lives_ok(format($$ select public.provider_reply_product_review(%L, '감사합니다, 또 뵙겠습니다') $$, current_setting('t.v1')), '사업자가 답글을 달 수 있다');
 select pg_temp.logout();
 select pg_temp.login_anon();
-select is(public.public_get_product_reviews(:'sa') -> 'items' -> 1 ->> 'reply', '감사합니다, 또 뵙겠습니다', '답글이 공개 후기에 함께 보인다') ;
+select is((select count(*)::int from jsonb_array_elements(public.public_get_product_reviews(:'sa') -> 'items') e where e ->> 'reply' = '감사합니다, 또 뵙겠습니다'), 1, '답글이 공개 후기에 함께 보인다');
 select pg_temp.logout();
 
 -- 5. 운영: 숨김 ----------------------------------------------------------------------------------

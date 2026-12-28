@@ -59,8 +59,8 @@ draft ─제출→ submitted ─승인→ approved ─(새 승인이 나면)→ 
 ## 7. 시험
 - DB: `supabase/tests/database/42_wedding_products.test.sql` (139개)
 - 단위: `tests/unit/product-validation.test.ts`
-- E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**, `product-schedule`(가용일), `product-reservation`(요청→수락·거절·취소), `product-package`(패키지), `product-review`(후기·답글·숨김)
-- DB 추가: `43_product_availability`(19), `44_product_reservations`(57), `45_product_orders`(30), `46_products_open_on_day`(6), `47_product_reviews`(34)
+- E2E: `provider-products`, `admin-products`, `public-products`, **`product-flow`(등록→심사 요청→승인 전 비공개→승인→비로그인 조회)**, `product-schedule`(가용일), `product-reservation`(요청→수락·거절·취소), `product-package`(패키지), `product-review`(후기·답글·숨김), `reservation-dispute`(신고·의견·운영 처리)
+- DB 추가: `43_product_availability`(19), `44_product_reservations`(57), `45_product_orders`(30), `46_products_open_on_day`(6), `47_product_reviews`(34), `48_reservation_disputes`(37)
 
 ## 7-1. 가용일 (S6, 마이그레이션 `20261229000100_product_availability.sql`)
 - 테이블 `product_availability(product_id, day, state open|closed)`. 직접 접근 권한 없음.
@@ -98,6 +98,15 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 - 공개: `public_get_product_reviews` — 상품 평균·개수, **사업자 신뢰도 요약(진행한 예약 수 = 확정+행사일 지남, 전체 후기 평균·개수)**, 최근 후기(작성자는 첫 글자만). 숨긴 후기는 평균·목록에서 제외. 공개 조건이 아닌 상품은 null.
 - 화면: `/me/reservations/[id]/review`, `/provider/reviews`, `/admin/product-reviews`, 고객 상세의 후기·신뢰도 줄.
 - 한계: 후기 작성자가 허위 예약을 만들 수 있는지(사업자 본인 계정 등)는 본인 상품 예약 불가 규칙으로만 막는다. 신뢰 점수·배지는 숫자 요약뿐이다. 신고 기능은 S10(분쟁)에서 다룬다.
+
+## 7-5. 예약 분쟁과 운영 조회 (S10, 마이그레이션 `20261229000600_reservation_disputes.sql`)
+- `product_disputes`: 예약 **당사자(고객·사업자)** 가 **확정된 예약**에 대해 신고(종류 5가지 + 10~1000자). 같은 사람이 같은 예약으로 처리 중인 신고를 중복 접수 불가. 상대방은 의견을 **1회** 남길 수 있다.
+- 상태: `open → in_review → resolved | dismissed` (끝난 신고는 다시 열 수 없음, 트리거로 고정). 접수 내용 수정·삭제 불가.
+- 운영(2단계 인증): `admin_list_reservation_disputes`(양쪽 내용 함께), `admin_handle_reservation_dispute`(메모 필수, 양쪽 알림, 감사 로그), `admin_list_product_reservations`(읽기 전용 예약 조회 + 진행 중 신고 수).
+- 당사자: `open_reservation_dispute`, `respond_reservation_dispute`, `my_reservation_disputes`(운영 메모는 처리가 끝난 뒤에만 보임).
+- 화면: `/me/disputes`, `/me/disputes/new?reservation=`, `/admin/disputes`, `/admin/reservations`.
+- **환불·정산·수수료 조정 같은 금전 처리는 없다.** 해결/기각은 기록과 알림뿐이다(정책·법무·세무 검토 전).
+- 한계: 신고 접수 시 운영팀에 **알림이 가지 않는다**(목록 확인 필요). 사업자·고객 제재(계정 정지 등)는 기존 회원 관리 기능을 쓴다.
 
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.

@@ -25,6 +25,7 @@ export default async function ProviderReservationsPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-reservations-page">
         <Link href="/provider" className="text-sm text-muted-foreground">← 전문가 홈</Link>
+        <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4">신고 내역</Link>
         <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">받은 예약 요청</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           수락하면 그 날짜는 닫히고, 같은 날의 다른 요청은 자동으로 거절돼요. 확정된 예약의 취소는 정책이 정해지면 열려요. 결제는 아직 없어요.
@@ -48,6 +49,7 @@ export default async function ProviderReservationsPage() {
                 )}
                 {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="provider-reservation-note">고객 요청: {r.customer_note}</p>}
                 {r.provider_note && <p className="mt-2 text-sm text-muted-foreground">내 메모: {r.provider_note}</p>}
+                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                 {r.status === "requested" && (
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
                     {!r.is_past && (
