@@ -87,6 +87,14 @@ export async function proxy(request: NextRequest) {
     return h ? response : missing();
   }
 
+  // /products/[주소]: 승인·활성·사업자 확인된 상품만 열린다 (심사 대기·보관·판매 중지·없는 주소는 404)
+  if (seg[0] === "products" && seg.length === 2) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(seg[1])) return missing();
+    const { data: product, error } = await supabase.rpc("public_get_product", { p_slug: seg[1] });
+    if (error) return response; // 조회 실패는 "없음"이 아님 → 화면의 오류 안내에 맡김
+    return product ? response : missing();
+  }
+
   if (seg[0] === "journal" && seg.length === 2) {
     if (!/^[a-z0-9][a-z0-9-]{1,40}[a-z0-9]$/.test(seg[1])) return missing();
     const { data: c, error } = await supabase.from("contents").select("id").eq("slug", seg[1]).eq("status", "published").maybeSingle();
