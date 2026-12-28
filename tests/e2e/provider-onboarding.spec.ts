@@ -71,6 +71,19 @@ async function missingRequired(page: Page): Promise<string[]> {
   }, [...REQUIRED_FIELDS]);
 }
 
+/** 지정한 항목이 지금 채워져 있어야 한다. 비어 있으면 항목 이름과 시점만 알리고 실패시킨다 (값은 기록하지 않는다) */
+async function expectFilled(page: Page, names: string[], stage: string) {
+  const missing = await page.evaluate((list) => {
+    const form = document.querySelector('[data-testid="provider-application-form"]');
+    if (!form) return ["(폼 없음)"];
+    return list.filter((n) => {
+      const el = form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`[name="${n}"]`);
+      return !el || el.value.trim().length === 0;
+    });
+  }, names);
+  expect(missing, `[진단] ${stage}: 비어 있는 항목 = ${missing.join(", ") || "(없음)"}`).toEqual([]);
+}
+
 /** 필수 항목이 모두 남아 있어야 한다. 비어 있으면 어느 항목이 어느 시점에 비었는지 알리고 실패시킨다 */
 async function expectRequiredPresent(page: Page, stage: string) {
   const missing = await missingRequired(page);
@@ -133,12 +146,22 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     // 사업자 정보: 잘못된 번호는 거부 → 올바른 번호와 사업자등록증 업로드 후 임시 저장
     await form.getByLabel("사업자 유형").selectOption("individual");
     await form.getByLabel("사업자등록번호", { exact: true }).fill("1000000010");
+    // 체크포인트 1 — 입력 직후: 방금 넣은 값이 저장 요청을 누르기 전에 화면에 남아 있어야 한다
+    //   (여기서 비면: 오류 직후 폼 초기화가 입력을 지운 것 = 입력과 초기화의 경합)
+    await expectFilled(page, ["portfolioUrl", "businessType", "businessNumber"], "체크포인트1 입력 직후(저장 요청 전)");
     await form.getByRole("button", { name: "임시 저장" }).click();
     try {
       await expect(form.getByText("사업자등록번호를 확인해 주세요")).toBeVisible();
     } catch (e) {
       throw new Error(`잘못된 사업자등록번호 오류 문구가 보이지 않아요.\n[진단] 현재 상태: ${await readiness(page).catch(() => "(읽기 실패)")}\n${String(e)}`);
     }
+    // 체크포인트 2 — 오류 화면이 다시 그려진 직후: 서버가 돌려준 값으로 폼이 복원되어 있어야 한다
+    //   (체크포인트1은 통과했는데 여기서 비면: 오류 후 폼을 다시 그릴 때 값을 놓친 것 = 앱의 폼 상태 처리)
+    await expectFilled(
+      page,
+      ["category", "displayName", "headline", "regions", "bio", "career", "serviceIntro", "portfolioUrl", "businessType", "businessNumber"],
+      "체크포인트2 오류 화면이 다시 그려진 직후",
+    );
     await form.getByLabel("사업자등록번호", { exact: true }).fill("100-00-00009");
     await form.getByLabel("상호(법인명)").fill(`${name} 스튜디오`);
     await form.getByLabel("대표자명").fill("김대표");
