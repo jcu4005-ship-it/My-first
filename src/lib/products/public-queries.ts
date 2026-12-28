@@ -111,3 +111,25 @@ export async function getPublicReviews(slug: string): Promise<PublicReviews | nu
   const { data } = await supabase.rpc("public_get_product_reviews", { p_slug: slug, p_limit: 20 });
   return (data as PublicReviews | null) ?? null;
 }
+
+export type PublicProvider = {
+  slug: string;
+  name: string;
+  headline: string;
+  bio: string;
+  career: string;
+  regions: string[];
+  style_tags: string[];
+  verification_level: string;
+  category_name: string | null;
+  member_since: string;
+  trust: { completed: number; review_count: number; avg: number | null };
+  portfolio: { kind: string; url: string; title: string; caption: string }[];
+  products: { slug: string; title: string; summary: string; starting_price: number | null }[];
+};
+export async function getPublicProvider(slug: string): Promise<PublicProvider | null> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_get_provider", { p_slug: slug });
+  return (data ?? null) as PublicProvider | null;
+}

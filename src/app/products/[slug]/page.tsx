@@ -38,7 +38,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         <h1 className="mt-1 font-display text-[30px] leading-tight font-bold tracking-[-0.02em] break-keep sm:text-[42px]" data-testid="product-title">{p.title}</h1>
         <p className="mt-3 text-[15px] text-muted-foreground">{p.summary}</p>
         <p className="mt-3 text-sm" data-testid="product-provider">
-          <span className="font-semibold">{p.provider.name}</span>
+          <Link href={`/providers/${p.provider.slug}`} className="font-semibold underline-offset-4 hover:underline" data-testid="provider-profile-link">{p.provider.name}</Link>
           <span className="ml-2 border px-2 py-0.5 text-xs" data-testid="product-verified">사업자 확인 완료</span>
         </p>
 
@@ -131,7 +131,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         </section>
 
         <section className="mt-8 border p-5" data-testid="product-provider-card">
-          <p className="font-semibold">{p.provider.name}</p>
+          <p className="font-semibold"><Link href={`/providers/${p.provider.slug}`} className="underline-offset-4 hover:underline">{p.provider.name}</Link> <span className="text-xs font-normal text-muted-foreground">프로필 보기</span></p>
           {p.provider.headline && <p className="mt-1 text-sm text-muted-foreground">{p.provider.headline}</p>}
           {reviews && (reviews.provider.completed > 0 || reviews.provider.review_count > 0) && (
             <p className="mt-2 text-sm" data-testid="provider-trust">

@@ -96,6 +96,16 @@ test("상품 한 흐름: 등록 → 심사 요청 → 승인 전 비공개 → �
   await expect(customer.getByTestId("product-verified")).toBeVisible();
   await expect(customer.getByTestId("product-detail")).not.toContainText("심사");
 
+  // 4-1) 사업자 공개 프로필: 상세에서 이동 → 공개 상품·신뢰 지표가 보이고, 비공개 정보는 없다
+  await customer.getByTestId("provider-profile-link").click();
+  await expect(customer).toHaveURL(/\/providers\/[A-Za-z0-9_-]+$/);
+  await expect(customer.getByTestId("provider-public-page")).toBeVisible();
+  await expect(customer.getByTestId("provider-public-product")).toContainText(title);
+  await expect(customer.getByTestId("provider-public-trust")).toBeVisible();
+  await expect(customer.getByTestId("provider-public-page")).not.toContainText("사업자등록");
+  const missing = await customer.goto("/providers/없는-사업자");
+  expect(missing?.status()).toBe(404);
+
   // 5) 사업자는 공개 중 상태를 본다
   await prov.goto("/provider/products");
   await expect(prov.getByTestId("provider-product-item")).toContainText("공개 중");

@@ -95,6 +95,14 @@ export async function proxy(request: NextRequest) {
     return product ? response : missing();
   }
 
+  // /providers/[주소]: 입점 확인된 사업자만 열린다 (없거나 확인 전이면 404)
+  if (seg[0] === "providers" && seg.length === 2) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(seg[1])) return missing();
+    const { data: prov, error } = await supabase.rpc("public_get_provider", { p_slug: seg[1] });
+    if (error) return response;
+    return prov ? response : missing();
+  }
+
   if (seg[0] === "journal" && seg.length === 2) {
     if (!/^[a-z0-9][a-z0-9-]{1,40}[a-z0-9]$/.test(seg[1])) return missing();
     const { data: c, error } = await supabase.from("contents").select("id").eq("slug", seg[1]).eq("status", "published").maybeSingle();
