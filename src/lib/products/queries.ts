@@ -99,3 +99,39 @@ export async function getMyProductVersion(versionId: string): Promise<ProductVer
   const { data } = await supabase.rpc("my_product_version", { p_version_id: versionId });
   return (data as ProductVersionDetail | null) ?? null;
 }
+
+// ---- 관리자 ----
+
+export type AdminProductReviewRow = {
+  version_id: string;
+  product_id: string;
+  product_slug: string;
+  version_no: number;
+  status: VersionStatus;
+  title: string;
+  category_slug: string;
+  provider_id: string;
+  provider_name: string;
+  is_revision: boolean;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+};
+
+export type AdminProductVersionDetail = ProductVersionDetail & {
+  provider: { id: string; name: string; slug: string; can_sell: boolean } | null;
+  current_published: ProductVersionDetail | null;
+};
+
+/** 심사 목록 전체 (관리자 2단계 인증 필요). 화면에서 상태별로 나눈다 */
+export async function listProductReviewsForAdmin(): Promise<AdminProductReviewRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_list_product_reviews", { p_status: null });
+  if (error) throw new Error(`상품 심사 목록 조회 실패: ${error.message}`);
+  return (data ?? []) as AdminProductReviewRow[];
+}
+
+export async function getProductVersionForAdmin(versionId: string): Promise<AdminProductVersionDetail | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("admin_get_product_version", { p_version_id: versionId });
+  return (data as AdminProductVersionDetail | null) ?? null;
+}

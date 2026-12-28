@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { ActionForm } from "@/components/forms/action-form";
+import { StatusPill } from "@/components/forms/controls";
+import { requireAdmin } from "@/lib/auth/guards";
+import { formatDateTime, formatPrice } from "@/lib/format";
+import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, listEventTypes, type ProductVersionDetail } from "@/lib/products/queries";
+import { getProviderCategories } from "@/lib/providers/queries";
+import { publicImageUrl } from "@/lib/storage/images";
+import { cn } from "@/lib/utils";
+
+import { reviewProductVersionAction, setProductSuspensionAction } from "../actions";
+
+export const metadata: Metadata = { title: "상품 심사 상세" };
+export const instant = false;
+
+type Names = { category: (s: string) => string; event: (s: string | null) => string };
+
+/** 비교용으로 항목을 글로 풀어 낸다 (같은 글이면 "바뀌지 않음") */
+function rowsOf(d: ProductVersionDetail, n: Names): [string, string][] {
+  return [
+    ["상품명", d.title],
+    ["분야", n.category(d.category_slug)],
+    ["한 줄 소개", d.summary],
+    ["행사 유형", n.event(d.event_type_slug)],
+    ["활동 지역", d.regions.join(", ")],
+    ["시작가", d.starting_price != null ? formatPrice(d.starting_price) : ""],
+    ["가격 안내", d.price_note],
+    ["상세 설명", d.description],
+    ["포함 내용", d.inclusions.join("\n")],
+    ["옵션", d.options.map((o) => `${o.name} (+${formatPrice(o.extra_price)})${o.description ? ` · ${o.description}` : ""}`).join("\n")],
+    ["취소·변경 정책", d.cancellation_policy],
+    ["사진", `${d.photos.length}장`],
+  ];
+}
+
+function Photos({ d }: { d: ProductVersionDetail }) {
+  if (d.photos.length === 0) return null;
+  return (
+    <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="product-admin-photos">
+      {d.photos.map((p, i) => (
+        <li key={p.path}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 심사용 사진 확인 */}
+          <img src={publicImageUrl("product-photos", p.path) ?? ""} alt={p.alt || `상품 사진 ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function AdminProductReviewPage({ params }: PageProps<"/admin/products/[id]">) {
+  const { id } = await params;
+  await requireAdmin(`/admin/products/${id}`);
+  const d = await getProductVersionForAdmin(id);
+  if (!d) notFound();
+  const [categories, eventTypes] = await Promise.all([getProviderCategories(), listEventTypes()]);
+  const names: Names = {
+    category: (s) => categories.find((c) => c.slug === s)?.name ?? s,
+    event: (s) => (s ? eventTypes.find((t) => t.slug === s)?.name ?? s : ""),
+  };
+  const pending = d.status === "submitted";
+  const cur = d.current_published;
+  const rows = rowsOf(d, names);
+  const curRows = cur ? new Map(rowsOf(cur, names)) : null;
+
+  return (
+    <div className="max-w-3xl" data-testid="product-review-detail" data-status={d.status} data-product-status={d.product_status}>
+      <Link href="/admin/products" className="text-sm text-muted-foreground">← 상품 심사</Link>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <h1 className="font-display text-3xl font-bold">{d.title || "(상품명 없음)"}</h1>
+        <StatusPill tone={d.status === "approved" ? "ok" : d.status === "rejected" ? "muted" : "warn"}>{VERSION_STATUS_LABEL[d.status]}</StatusPill>
+        <StatusPill>{PRODUCT_STATUS_LABEL[d.product_status]}</StatusPill>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">
+        사업자: {d.provider?.name ?? "-"} · 버전 {d.version_no}{d.submitted_at ? ` · 요청 ${formatDateTime(d.submitted_at)}` : ""}
+      </p>
+      {d.provider && !d.provider.can_sell && (
+        <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-provider-cannot-sell">
+          이 사업자는 지금 판매할 수 없는 상태예요(사업자 확인 전이거나 변경 심사 중). 이 상태에서는 승인할 수 없어요.
+        </p>
+      )}
+      {d.review_note && <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {d.review_note}</p>}
+      {cur && (
+        <p className="mt-3 text-sm text-muted-foreground" data-testid="product-is-revision">
+          수정본이에요. 승인하면 현재 공개 중인 내용이 이 수정본으로 바뀌고, 반려하면 현재 공개 내용이 그대로 유지돼요. 아래에서 바뀐 항목에 표시해 뒀어요.
+        </p>
+      )}
+
+      <dl className="mt-6 flex flex-col text-sm" data-testid="product-review-content">
+        {rows.map(([k, v]) => {
+          const before = curRows?.get(k);
+          const changed = before !== undefined && before !== v;
+          return (
+            <div key={k} className={cn("grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]", changed && "bg-notice/40")} data-changed={changed ? "true" : undefined}>
+              <dt className="text-muted-foreground">{k}{changed && <span className="ml-2 text-xs font-semibold text-foreground">바뀜</span>}</dt>
+              <dd className="break-all whitespace-pre-line">
+                {v || "-"}
+                {changed && <span className="mt-2 block text-xs text-muted-foreground">공개 중: {before || "-"}</span>}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      <Photos d={d} />
+
+      {pending && (
+        <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="product-review-actions">
+          <p className="font-semibold">심사</p>
+          <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "approve" }} label="승인" variant="default" testId="product-approve" />
+          <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "request_revision" }} label="수정 요청"
+            note={{ name: "note", placeholder: "수정 요청 내용 (2자 이상, 사업자에게 보여요)" }} testId="product-request-revision" />
+          <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "reject" }} label="반려"
+            note={{ name: "note", placeholder: "반려 사유 (2자 이상, 사업자에게 보여요)" }} testId="product-reject" />
+        </section>
+      )}
+
+      {(d.product_status === "active" || d.product_status === "suspended") && (
+        <section className="mt-8 flex flex-col gap-3 border p-5" data-testid="product-suspension">
+          <p className="font-semibold">판매 중지</p>
+          <p className="text-xs text-muted-foreground">
+            {d.product_status === "suspended" ? "지금 판매가 중지된 상품이에요. 풀면 다시 공개돼요." : "중지하면 고객에게 바로 보이지 않아요. 사유는 사업자에게 알림으로 가요."}
+          </p>
+          <ActionForm action={setProductSuspensionAction} hidden={{ productId: d.product_id, versionId: d.version_id, suspend: d.product_status === "suspended" ? "0" : "1" }}
+            label={d.product_status === "suspended" ? "판매 중지 풀기" : "판매 중지"} note={{ name: "note", placeholder: "사유 (2자 이상, 기록돼요)" }} testId="product-suspension-form" />
+        </section>
+      )}
+    </div>
+  );
+}
