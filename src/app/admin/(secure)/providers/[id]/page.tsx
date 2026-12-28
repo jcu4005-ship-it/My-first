@@ -5,17 +5,23 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
+import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { formatDateTime } from "@/lib/format";
 import {
   PROVIDER_STATUS_LABEL,
+  VERIFICATION_EVENT_LABEL,
   VERIFICATION_LABEL,
+  getAdminApplicationBusiness,
+  getAdminProviderBusiness,
+  listVerificationEvents,
   getProviderApplicationForAdmin,
   getProviderCategories,
   listProviderApplicationHistory,
   listProvidersForAdmin,
 } from "@/lib/providers/queries";
 
-import { reviewProviderApplicationAction, setProviderActiveAction, setProviderVerificationAction } from "../actions";
+import { revealBusinessNumberAction, reviewProviderApplicationAction, setProviderActiveAction, setProviderVerificationAction } from "../actions";
+import { BusinessCheckForm } from "./business-check-form";
 
 export const metadata: Metadata = { title: "입점 지원서 상세" };
 export const instant = false;
@@ -33,7 +39,10 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
   await requireAdmin(`/admin/providers/${id}`);
   const app = await getProviderApplicationForAdmin(id);
   if (!app) notFound();
-  const [history, categories, providers] = await Promise.all([listProviderApplicationHistory(app.id), getProviderCategories(), listProvidersForAdmin()]);
+  const [history, categories, providers, business, events, verified] = await Promise.all([
+    listProviderApplicationHistory(app.id), getProviderCategories(), listProvidersForAdmin(), getAdminApplicationBusiness(app.id),
+    listVerificationEvents(app.applicant_id), getAdminProviderBusiness(app.applicant_id),
+  ]);
   const open = app.status === "submitted" || app.status === "reviewing";
   const provider = app.status === "approved" ? providers.find((p) => p.user_id === app.applicant_id) : undefined;
 
@@ -72,9 +81,45 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
         ))}
       </dl>
 
+      <section className="mt-8 flex flex-col gap-4 border p-5" data-testid="provider-business">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-semibold">사업자 정보 {app.kind === "business_change" && <span className="text-sm font-normal text-muted-foreground">(변경 신청)</span>}</p>
+          {verified && <StatusPill tone="ok">사업자 확인 완료 · {formatDateTime(verified.verified_at)}</StatusPill>}
+        </div>
+        {business ? (
+          <>
+            <dl className="grid gap-1 text-sm" data-testid="provider-business-info">
+              <div>유형: {business.business_type ? BUSINESS_TYPE_LABEL[business.business_type] : "-"}</div>
+              <div>사업자등록번호: <span data-testid="provider-business-masked">{business.masked_number ?? "-"}</span></div>
+              <div>상호: {business.legal_name || "-"}</div>
+              <div>대표자: {business.representative_name || "-"}</div>
+              <div>주소: {business.business_address || "-"} ({business.business_region ?? "-"})</div>
+              <div>업태·종목: {business.business_item || "-"}</div>
+              <div>
+                사업자등록증:{" "}
+                {business.has_document ? (
+                  <a href={`/admin/providers/${app.id}/document`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4" data-testid="provider-business-document">
+                    파일 보기 (열람 기록이 남아요)
+                  </a>
+                ) : "없음"}
+              </div>
+            </dl>
+            <ActionForm action={revealBusinessNumberAction} hidden={{ applicationId: app.id }} label="번호 원문 보기"
+              note={{ name: "note", placeholder: "열람 사유 (5자 이상, 기록돼요)" }} testId="provider-reveal-business-number" />
+            {open && <BusinessCheckForm applicationId={app.id} saved={business.check_result as Record<string, boolean> | null} />}
+            {!open && business.check_result && (
+              <p className="text-xs text-muted-foreground">확인 항목 기록: {business.checked_at ? formatDateTime(business.checked_at) : ""}</p>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">사업자 정보가 없어요.</p>
+        )}
+      </section>
+
       {open && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-review-actions">
           <p className="font-semibold">심사</p>
+          <p className="text-xs text-muted-foreground">승인하려면 위 사업자 확인 4항목을 모두 확인하고 저장해야 해요.</p>
           <div className="flex flex-wrap items-start gap-4">
             {app.status === "submitted" && (
               <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "start_review", note: "" }} label="심사 시작" testId="provider-start-review" />
@@ -110,6 +155,23 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
           )}
         </section>
       )}
+
+      <section className="mt-8">
+        <p className="mb-3 font-semibold">사업자 심사 이력</p>
+        {events.length === 0 ? (
+          <p className="text-sm text-muted-foreground">기록이 없어요.</p>
+        ) : (
+          <ol className="flex flex-col gap-2 text-sm" data-testid="provider-verification-events">
+            {events.map((ev) => (
+              <li key={ev.id} className="flex flex-wrap gap-x-3 border-b pb-2">
+                <span className="text-muted-foreground">{formatDateTime(ev.created_at)}</span>
+                <span className="font-medium">{VERIFICATION_EVENT_LABEL[ev.event] ?? ev.event}</span>
+                {ev.note && <span className="text-muted-foreground">— {ev.note}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       <section className="mt-8">
         <p className="mb-3 font-semibold">처리 이력</p>

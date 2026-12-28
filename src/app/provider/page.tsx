@@ -6,7 +6,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { VERIFICATION_LABEL, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
+import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
+import { formatDateTime } from "@/lib/format";
+import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
 
 export const metadata: Metadata = { title: "전문가 공간" };
 export const instant = false;
@@ -16,7 +18,7 @@ export default async function ProviderHomePage() {
   const member = await requireActiveMember("/provider");
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
-  const [categories, portfolio] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id)]);
+  const [categories, portfolio, business] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id), getMyBusinessStatus()]);
   const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
 
   return (
@@ -37,6 +39,28 @@ export default async function ProviderHomePage() {
           {profile.headline && <p className="mt-2 text-sm">{profile.headline}</p>}
           {profile.regions.length > 0 && <p className="mt-2 text-xs text-muted-foreground">활동 지역: {profile.regions.join(", ")}</p>}
           {profile.bio && <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{profile.bio}</p>}
+        </section>
+
+        <section className="mt-6 border p-5" data-testid="provider-business-summary">
+          <p className="font-semibold">사업자 확인</p>
+          {business ? (
+            <>
+              <p className="mt-2 text-sm">사업자 확인 완료 (운영팀 수동 확인) · {formatDateTime(business.verified_at)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {BUSINESS_TYPE_LABEL[business.business_type]} · {business.legal_name} · {business.masked_number}
+              </p>
+              {business.change_pending ? (
+                <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-change-pending">
+                  사업자 정보 변경을 심사 중이에요. 결과가 나올 때까지 새 판매가 멈춰 있고, 이미 확정된 예약은 그대로예요.
+                </p>
+              ) : !business.can_sell ? (
+                <p className="mt-3 text-sm text-muted-foreground">지금은 판매할 수 없는 상태예요. 운영팀에 문의해 주세요.</p>
+              ) : null}
+              <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/business">사업자 정보 보기·변경 신청</Link></Button>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">사업자 확인 정보가 없어요. 운영팀에 문의해 주세요.</p>
+          )}
         </section>
 
         <section className="mt-6 border p-5">

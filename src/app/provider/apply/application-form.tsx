@@ -1,5 +1,6 @@
 "use client";
 
+import { BusinessFields } from "@/components/forms/business-fields";
 import { SelectField, TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
 import { useFormAction } from "@/components/forms/use-form-action";
@@ -11,9 +12,11 @@ import { providerApplicationAction } from "./actions";
 export function ProviderApplicationForm({
   defaults,
   categories,
+  userId,
 }: {
   defaults: Record<string, string>;
   categories: { slug: string; name: string }[];
+  userId: string;
 }) {
   const [state, action, pending, version] = useFormAction(providerApplicationAction);
   const e = state.fieldErrors ?? {};
@@ -51,6 +54,8 @@ export function ProviderApplicationForm({
         <TextareaField name="serviceIntro" label="어떤 서비스를 제공하나요?" rows={4} defaultValue={v.serviceIntro} error={e.serviceIntro}
           hint="기본 구성, 추가 옵션, 대략적인 가격대 등. 상품과 가격은 입점 뒤에 따로 등록해요." />
       </fieldset>
+
+      <BusinessFields values={v} errors={e} userId={userId} legend="05 · 사업자 정보 (필수)" />
 
       <label className="flex items-start gap-3 text-sm" data-testid="consent">
         <input type="checkbox" name="consent" defaultChecked={v.consent === "on"} className="mt-0.5 size-4" />

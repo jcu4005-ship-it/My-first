@@ -36,6 +36,17 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
     p_consent: v.consent === "on",
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
+  const { error: bizError } = await supabase.rpc("save_provider_business", {
+    p_type: v.businessType,
+    p_number: v.businessNumber,
+    p_legal_name: v.legalName,
+    p_representative: v.representativeName,
+    p_address: v.businessAddress,
+    p_region: v.businessRegion,
+    p_item: v.businessItem,
+    p_document_path: v.documentPath,
+  });
+  if (bizError) return { status: "error", message: rpcErrorMessage(bizError), values };
   if (intent === "submit") {
     const { error: submitError } = await supabase.rpc("submit_provider_application");
     if (submitError) return { status: "error", message: rpcErrorMessage(submitError), values };

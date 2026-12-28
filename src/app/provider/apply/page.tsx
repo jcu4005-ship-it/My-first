@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import {
   PROVIDER_STATUS_LABEL,
+  getMyApplicationBusiness,
   getMyProviderApplication,
   getMyProviderProfile,
   getProviderCategories,
+  type ApplicationBusiness,
   type ProviderApplicationRow,
 } from "@/lib/providers/queries";
 
@@ -19,9 +21,12 @@ import { ProviderApplicationForm } from "./application-form";
 export const metadata: Metadata = { title: "전문가 입점 지원" };
 export const instant = false;
 
-function toDefaults(a: ProviderApplicationRow | null): Record<string, string> {
+function toDefaults(a: ProviderApplicationRow | null, b: ApplicationBusiness | null): Record<string, string> {
   if (!a) return {};
   return {
+    businessType: b?.business_type ?? "", businessNumber: b?.business_number ?? "", legalName: b?.legal_name ?? "",
+    representativeName: b?.representative_name ?? "", businessAddress: b?.business_address ?? "", businessRegion: b?.business_region ?? "",
+    businessItem: b?.business_item ?? "", documentPath: b?.document_path ?? "",
     category: a.category_slug ?? "", displayName: a.display_name, headline: a.headline, bio: a.bio, career: a.career,
     regions: a.regions.join(", "), styleTags: a.style_tags.join(", "), portfolioUrl: a.portfolio_url ?? "", videoUrl: a.video_url ?? "",
     instagram: a.instagram_handle ?? "", serviceIntro: a.service_intro, consent: a.consented_at ? "on" : "",
@@ -32,7 +37,7 @@ export default async function ProviderApplyPage() {
   const member = await requireActiveMember("/provider/apply");
   const profile = await getMyProviderProfile(member.id);
   if (profile?.status === "approved") redirect("/provider");
-  const [app, categories] = await Promise.all([getMyProviderApplication(member.id), getProviderCategories()]);
+  const [app, categories, business] = await Promise.all([getMyProviderApplication(member.id), getProviderCategories(), getMyApplicationBusiness()]);
   const editable = !app || app.status === "draft" || app.status === "revision_requested";
   const canReapply = app?.status === "rejected";
 
@@ -42,7 +47,7 @@ export default async function ProviderApplyPage() {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-apply-page">
         <h1 className="font-display text-3xl font-medium sm:text-4xl">전문가 입점 지원</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          입점 비용은 없어요. 사회자, 축가·공연, 사진·영상, 웨딩플래너 분야의 전문가를 모시고 있어요. 운영팀이 작품과 경력을 확인한 뒤 결과를 알려 드려요.
+          입점 비용은 없어요. 사회자, 축가·공연, 사진·영상, 웨딩플래너 분야의 사업자 전문가를 모시고 있어요. 운영팀이 사업자등록증과 작품·경력을 확인한 뒤 결과를 알려 드려요.
         </p>
 
         {profile?.status === "suspended" ? (
@@ -72,7 +77,7 @@ export default async function ProviderApplyPage() {
             )}
 
             {editable || canReapply ? (
-              <ProviderApplicationForm categories={categories} defaults={canReapply ? { ...toDefaults(app), consent: "" } : toDefaults(app)} />
+              <ProviderApplicationForm userId={member.id} categories={categories} defaults={canReapply ? { ...toDefaults(app, business), consent: "", documentPath: "" } : toDefaults(app, business)} />
             ) : (
               app && (
                 <section className="flex flex-col gap-4 text-sm" data-testid="provider-application-summary">
@@ -84,6 +89,7 @@ export default async function ProviderApplyPage() {
                       ["자기소개", app.bio],
                       ["경력", app.career],
                       ["제공 서비스", app.service_intro],
+                      ["사업자 확인", business ? "제출 완료 (운영팀 확인 대기)" : ""],
                     ] as const).filter(([, val]) => val).map(([k, val]) => (
                       <div key={k} className="border-b py-3">
                         <dt className="text-xs text-muted-foreground">{k}</dt>

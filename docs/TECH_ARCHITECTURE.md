@@ -63,6 +63,13 @@
 - 제안(미구현): `provider_business`(검증된 사업자 정보), `provider_verification_events`(상태 변경 이력, 추가 전용), `products`, `product_options`, `provider_availability`, `quote_requests`, `orders`, `order_items`, `packages`, `provider_backups`(대체 공급자 구조).
 - 기존 `profiles`, `user_roles`, `audit_logs`, `notifications`, `reviews`, `support_*`는 그대로 연결해서 쓴다.
 
+## 5-1. 사업자 검증 구현 (PR #25, 미병합)
+- 마이그레이션 `20261228000100_provider_business_verification.sql` (추가만): `provider_application_business`(지원서별 사업자 정보·증빙 위치·확인 결과), `provider_business`(확인 완료 정보, 사업자번호 유일), `provider_verification_events`(추가만 가능한 이력). 세 표 모두 RLS 켬 + **직접 읽기 권한 없음**, DB 함수로만 접근.
+- `private.can_sell(user)` = 승인 + 사업자 확인 + 활동 중 + 사업자 정보 변경 심사 중 아님. 공개 프로필 정책은 `private.has_verified_business`를 요구.
+- 비공개 저장소 `business-docs`(pdf/jpg/png, 10MB): 본인 폴더만 올리기·보기·지우기, 관리자(2단계 인증)만 전체 보기. 관리자 화면은 `/admin/providers/[id]/document`가 서버에서 열람 기록을 남기고 파일을 대신 전달(캐시 안 함).
+- 승인하려면 관리자가 4개 항목(번호 대조, 상호·대표자 대조, 파일 진위, 사업 상태)을 모두 확인·저장해야 함. 입력이 바뀌면 이전 확인 결과는 무효.
+- 아직 없음: 저장소 파일의 탈퇴 시 삭제(서버 정리 작업 필요), 개인정보처리방침 개정, 국세청 자동 조회, 파일 바이러스 검사. 모두 **미확인/미구현**.
+
 ## 6. 권한·보안 설계 (제안)
 - **판매 권한 게이트:** `can_sell(회원)` = 전문가 승인 + 사업자 검증 완료 + 활동 정지 아님. 앞으로의 스토어·상품·판매 테이블 정책(RLS)과 서버 액션이 모두 이 함수를 쓴다. 화면 버튼 숨김만으로 막지 않는다.
 - 모든 상태 변경은 DB 함수로만. 변경마다 이력(감사 기록 또는 이벤트 테이블) 기록.

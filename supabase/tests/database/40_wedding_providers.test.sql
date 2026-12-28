@@ -19,6 +19,7 @@ select pg_temp.login_as(:'a');
 select lives_ok($$ select public.save_provider_application('emcee', '김사회', '따뜻하고 단정한 진행', '결혼식 사회 8년 경력의 사회자입니다. 하객 눈높이에 맞춘 진행을 합니다.', '웨딩홀 사회 300회, 야외 웨딩 50회 진행 경력', array['서울', '경기'], array['따뜻한'], '', '', '', '기본 진행, 2부 진행, 레크리에이션 진행 서비스를 제공합니다.', true) $$, '임시 저장');
 select throws_ok($$ select public.submit_provider_application() $$, '22023', null, '작품 링크가 없으면 제출할 수 없다');
 select lives_ok($$ select public.save_provider_application('emcee', '김사회', '따뜻하고 단정한 진행', '결혼식 사회 8년 경력의 사회자입니다. 하객 눈높이에 맞춘 진행을 합니다.', '웨딩홀 사회 300회, 야외 웨딩 50회 진행 경력', array['서울', '경기'], array['따뜻한'], 'https://example.com/portfolio', 'https://example.com/video', null, '기본 진행, 2부 진행, 레크리에이션 진행 서비스를 제공합니다.', true) $$, '링크를 채워 다시 저장');
+select public.save_provider_business('individual', '100-00-00009', '김사회 스튜디오', '김사회', '서울특별시 강남구 테헤란로 1', '서울', '서비스업/행사 진행', :'a' || '/biz.pdf');
 select throws_ok($$ select public.save_provider_application('no_such', 'x', '', '', '', null, null, '', '', '', '', false) $$, '22023', null, '없는 분야는 선택할 수 없다');
 select lives_ok($$ select public.submit_provider_application() $$, '제출');
 select throws_ok($$ select public.submit_provider_application() $$, 'P0002', null, '이미 제출했으면 다시 제출할 수 없다');
@@ -49,6 +50,7 @@ select lives_ok($$ select public.save_provider_application('emcee', '김사회',
 select public.submit_provider_application();
 select pg_temp.logout();
 select pg_temp.login_as(:'d', 'aal2');
+select public.admin_record_business_check(current_setting('t.app')::uuid, true, true, true, true, '사업자등록증과 번호를 대조했습니다');
 select lives_ok($$ select public.admin_review_provider_application(current_setting('t.app')::uuid, 'approve', null) $$, '승인');
 select pg_temp.logout();
 select ok((select status = 'approved' and verification_level = 'listed' and category_slug = 'emcee' from public.provider_profiles where user_id = :'a'),

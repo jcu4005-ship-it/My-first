@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { checkAdminForAction } from "@/lib/auth/guards";
 import { formValue, type FormState } from "@/lib/forms";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { providerReviewSchema, providerStatusSchema, providerVerificationSchema } from "@/lib/validation/provider-application";
+import { businessCheckSchema, businessRevealSchema, providerReviewSchema, providerStatusSchema, providerVerificationSchema } from "@/lib/validation/provider-application";
 
 const FORBIDDEN: FormState = { status: "error", message: "관리자 2단계 인증이 필요합니다. 다시 로그인해 주세요." };
 
@@ -83,4 +83,43 @@ export async function setProviderVerificationAction(_prev: FormState, formData: 
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/providers");
   return { status: "success", message: "검증 수준을 바꿨어요." };
+}
+
+/** 사업자 확인 4항목 기록 — 4개를 모두 확인해야 승인할 수 있다 (DB가 다시 확인). 확인 항목과 메모는 이력에 남는다 */
+export async function recordBusinessCheckAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await checkAdminForAction())) return FORBIDDEN;
+  const parsed = businessCheckSchema.safeParse({
+    applicationId: formValue(formData, "applicationId"),
+    numberMatches: formData.get("numberMatches") === "on" ? "on" : "",
+    nameMatches: formData.get("nameMatches") === "on" ? "on" : "",
+    documentOk: formData.get("documentOk") === "on" ? "on" : "",
+    statusOk: formData.get("statusOk") === "on" ? "on" : "",
+    note: formValue(formData, "note"),
+  });
+  if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
+  const v = parsed.data;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_record_business_check", {
+    p_id: v.applicationId,
+    p_number_matches: v.numberMatches === "on",
+    p_name_matches: v.nameMatches === "on",
+    p_document_ok: v.documentOk === "on",
+    p_status_ok: v.statusOk === "on",
+    p_note: v.note,
+  });
+  if (error) return { status: "error", message: dbMessage(error) };
+  revalidatePath(`/admin/providers/${v.applicationId}`);
+  const all = v.numberMatches === "on" && v.nameMatches === "on" && v.documentOk === "on" && v.statusOk === "on";
+  return { status: "success", message: all ? "4개 항목을 모두 확인했어요. 이제 승인할 수 있어요." : "확인 결과를 저장했어요. 모두 확인되기 전에는 승인할 수 없어요." };
+}
+
+/** 사업자등록번호 원문 보기 (사유 필수, 열람 기록이 남는다). 화면에만 잠깐 보여 주고 저장하지 않는다 */
+export async function revealBusinessNumberAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await checkAdminForAction())) return FORBIDDEN;
+  const parsed = businessRevealSchema.safeParse({ applicationId: formValue(formData, "applicationId"), reason: formValue(formData, "note") });
+  if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("admin_reveal_business_number", { p_id: parsed.data.applicationId, p_reason: parsed.data.reason });
+  if (error) return { status: "error", message: dbMessage(error) };
+  return { status: "success", message: `사업자등록번호: ${String(data)} (열람 기록이 남았어요. 이 화면을 닫으면 다시 가려져요.)` };
 }
