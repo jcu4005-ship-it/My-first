@@ -7,10 +7,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/format";
-import { getPublicOpenDays, getPublicProduct, getPublicReviews } from "@/lib/products/public-queries";
+import { getPublicOpenDays, getPublicProduct, getPublicReviews, isFavorite } from "@/lib/products/public-queries";
 import { groupByMonth } from "@/lib/products/schedule";
 import { publicImageUrl } from "@/lib/storage/images";
 
+import { FavoriteButton } from "./favorite-button";
 import { LoginToReserve, ReservationForm } from "./reservation-form";
 
 export const instant = false;
@@ -27,6 +28,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const p = await getPublicProduct(slug);
   if (!p) notFound();
   const [openDays, member, reviews] = await Promise.all([getPublicOpenDays(slug), getCurrentMember(), getPublicReviews(slug)]);
+  const saved = member && member.status === "active" ? await isFavorite(slug) : false;
   const photos = p.photos.map((f) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt }));
 
   return (
@@ -41,6 +43,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
           <Link href={`/providers/${p.provider.slug}`} className="font-semibold underline-offset-4 hover:underline" data-testid="provider-profile-link">{p.provider.name}</Link>
           <span className="ml-2 border px-2 py-0.5 text-xs" data-testid="product-verified">사업자 확인 완료</span>
         </p>
+        {member && member.status === "active" && <FavoriteButton slug={slug} saved={saved} />}
 
         {photos.length > 0 && (
           <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="product-photos">

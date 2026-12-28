@@ -127,6 +127,9 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 ## 7-9. 사업자 공개 프로필 (`20261230000500_public_provider_profile.sql`)
 - `/providers/[slug]`: 소개·경력·활동 지역·포트폴리오 링크·공개 상품·신뢰 지표(진행 예약 수, 후기 평균). 입점 확인(`provider_is_listable`)된 사업자만 열리고, 아니면 HTTP 404(`src/proxy.ts`). 사업자번호·서류 경로 등은 포함하지 않는다. 상품 상세의 사업자 이름에서 연결. pgTAP `54_public_provider_profile`(9), E2E `product-flow`에 포함.
 
+## 7-10. 관심 상품 (`20261230000700_product_favorites.sql`)
+- 로그인 회원이 공개 상품을 저장/해제(`toggle_product_favorite`, 최대 200개), `/me/favorites`에서 모아 봄. 비공개·판매 중지 상품은 저장 불가·목록에서 제외. pgTAP `56_product_favorites`(11), E2E는 `product-reservation`에 포함.
+
 ## 8. 알려진 한계 (의도적으로 미수정)
 1. **지역 필터는 글자 일치**: 필터는 시·도 목록에서 고르지만, 사업자가 활동 지역을 자유 입력("강남")하면 "서울"로 걸러도 안 나온다. 해결안: 사업자 입력을 시·도(+선택 시군구) 선택으로 바꾼다.
 2. 사진 버킷은 공개 읽기(심사 전 사진의 주소를 알면 볼 수 있다). 해결안: 심사 전 사진은 비공개 경로 + 서명 주소.

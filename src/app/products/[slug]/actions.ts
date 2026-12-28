@@ -27,3 +27,17 @@ export async function requestReservationAction(_prev: FormState, formData: FormD
   revalidatePath("/me/reservations");
   redirect("/me/reservations?requested=1");
 }
+
+/** 관심 상품 저장/해제 */
+export async function toggleFavoriteAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
+  const slug = formValue(formData, "slug");
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return { status: "error", message: "상품을 찾을 수 없습니다." };
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("toggle_product_favorite", { p_slug: slug });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath(`/products/${slug}`);
+  revalidatePath("/me/favorites");
+  return { status: "success", message: data ? "관심 상품에 저장했어요." : "관심 상품에서 뺐어요." };
+}

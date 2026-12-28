@@ -62,6 +62,15 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   const cust1 = await loginPage(browser, c1.email);
   await cust1.goto(`/products/${slug}`);
   await cust1.waitForLoadState("networkidle");
+  // 관심 상품 저장 → 내 목록에 보이고, 다시 누르면 해제
+  await cust1.getByTestId("favorite-button").click();
+  await expect(cust1.getByTestId("favorite-button")).toHaveAttribute("data-saved", "1");
+  await cust1.goto("/me/favorites");
+  await expect(cust1.getByTestId("favorite-item")).toHaveCount(1);
+  await cust1.goto(`/products/${slug}`);
+  await cust1.waitForLoadState("networkidle");
+  await cust1.getByTestId("favorite-button").click();
+  await expect(cust1.getByTestId("favorite-button")).toHaveAttribute("data-saved", "0");
   await cust1.locator(day(d1)).click();
   await cust1.getByLabel("리허설 추가").check();
   await cust1.locator("#reservation-note").fill("봄 야외 결혼식이에요");

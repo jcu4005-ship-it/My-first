@@ -133,3 +133,16 @@ export async function getPublicProvider(slug: string): Promise<PublicProvider | 
   const { data } = await supabase.rpc("public_get_provider", { p_slug: slug });
   return (data ?? null) as PublicProvider | null;
 }
+
+export async function isFavorite(slug: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("is_product_favorite", { p_slug: slug });
+  return data === true;
+}
+
+export type FavoriteProduct = { slug: string; title: string; summary: string; starting_price: number | null; provider_name: string; provider_slug: string; saved_at: string };
+export async function getMyFavorites(): Promise<FavoriteProduct[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_favorite_products");
+  return (data ?? []) as FavoriteProduct[];
+}
