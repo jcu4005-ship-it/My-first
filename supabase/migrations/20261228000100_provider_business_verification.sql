@@ -19,7 +19,6 @@ as $$
 declare
   w int[] := array[1, 3, 7, 1, 3, 7, 1, 3, 5];
   s int := 0;
-  i int;
 begin
   if p is null or p !~ '^[0-9]{10}$' then
     return false;
