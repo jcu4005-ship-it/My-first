@@ -49,15 +49,46 @@ async function readiness(page: Page): Promise<string> {
   return JSON.stringify(info);
 }
 
+/** 입점 지원서 필수 항목 (항목 이름만 다룬다. 값은 읽어도 "입력 여부"만 계산하고 어디에도 기록하지 않는다) */
+const REQUIRED_FIELDS = [
+  "category", "displayName", "headline", "regions", "bio", "career", "serviceIntro", "portfolioUrl",
+  "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",
+] as const;
+
+/** 필수 항목 중 지금 비어 있는 항목 이름 목록 (동의는 체크 여부). 값 자체는 반환하지 않는다 */
+async function missingRequired(page: Page): Promise<string[]> {
+  return page.evaluate((names) => {
+    const form = document.querySelector('[data-testid="provider-application-form"]');
+    if (!form) return ["(폼 없음)"];
+    const missing: string[] = [];
+    for (const n of names) {
+      const el = form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`[name="${n}"]`);
+      if (!el || el.value.trim().length === 0) missing.push(n);
+    }
+    const consent = form.querySelector<HTMLInputElement>('[data-testid="consent"] input[type="checkbox"]');
+    if (!consent || !consent.checked) missing.push("consent");
+    return missing;
+  }, [...REQUIRED_FIELDS]);
+}
+
+/** 필수 항목이 모두 남아 있어야 한다. 비어 있으면 어느 항목이 어느 시점에 비었는지 알리고 실패시킨다 */
+async function expectRequiredPresent(page: Page, stage: string) {
+  const missing = await missingRequired(page);
+  expect(missing, `[진단] ${stage}: 비어 있는 필수 항목 = ${missing.join(", ") || "(없음)"}`).toEqual([]);
+}
+
 /** 제출 뒤 "제출 완료" 상태가 될 때까지 기다린다. 실패하면 제출 직전·직후 준비 상태와 화면 오류(항목별)를 함께 알린다 */
-async function expectSubmitted(page: Page, before: string) {
+async function expectSubmitted(page: Page, before: string, missingBefore: string[]) {
   try {
     await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "submitted", { timeout: 20_000 });
   } catch (e) {
     const shown = await page.getByTestId("form-error").allTextContents();
     const after = await readiness(page).catch(() => "(읽기 실패)");
+    const kind = missingBefore.length > 0
+      ? `입력 누락(제출 직전에 이미 비어 있던 필수 항목: ${missingBefore.join(", ")})`
+      : "필수 입력은 모두 있었는데 제출이 거절됨 (제출 요청 이후 서버 검사·처리 단계 문제)";
     throw new Error(
-      `제출이 완료되지 않았어요.\n[진단] 화면 오류: ${shown.join(" | ") || "(없음)"}\n[진단] 제출 직전 준비 상태: ${before}\n[진단] 제출 실패 후 상태: ${after}\n${String(e)}`,
+      `제출이 완료되지 않았어요.\n[진단] 분류: ${kind}\n[진단] 화면 오류: ${shown.join(" | ") || "(없음)"}\n[진단] 제출 직전 준비 상태: ${before}\n[진단] 제출 실패 후 상태: ${after}\n${String(e)}`,
     );
   }
 }
@@ -119,6 +150,8 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     // 저장 직전에 선택칸 값이 남아 있어야 한다 (오류 후 폼이 다시 그려질 때 선택값이 사라지면 여기서 드러난다)
     await expect(form.getByLabel("사업자 유형"), "저장 직전에 사업자 유형 선택이 사라졌어요").toHaveValue("individual");
     await expect(form.getByLabel("사업장 지역(시·도)"), "저장 직전에 사업장 지역 선택이 사라졌어요").toHaveValue("서울");
+    // 저장 직전: 필수 입력이 실제로 모두 남아 있어야 한다 (사라졌다면 입력 직후 폼 초기화 단계의 문제)
+    await expectRequiredPresent(page, "저장 직전");
     await form.getByRole("button", { name: "임시 저장" }).click();
     await expect(form.getByTestId("form-success")).toContainText("임시 저장");
     await page.reload();
@@ -128,13 +161,16 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(reloaded.getByLabel("사업자 유형"), "새로고침 뒤 사업자 유형이 복원되지 않았어요").toHaveValue("individual");
     await expect(reloaded.getByLabel("사업장 지역(시·도)"), "새로고침 뒤 사업장 지역이 복원되지 않았어요").toHaveValue("서울");
     await expect(reloaded.getByLabel("지원 분야"), "새로고침 뒤 지원 분야가 복원되지 않았어요").toHaveValue("emcee");
+    // 새로고침 뒤: 저장 직전에는 있었던 필수 입력이 저장된 값으로 복원되어야 한다 (여기서 비면 저장·복원 단계의 문제)
+    await expectRequiredPresent(page, "새로고침 뒤(저장된 값 복원)");
     await expect(page.getByTestId("provider-application-form").getByLabel("한 줄 소개")).toHaveValue("따뜻하고 단정한 진행");
     await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue("1000000009");
     await expect(page.getByTestId("business-document-status")).toBeVisible();
     await page.waitForLoadState("networkidle");
     const before1 = await readiness(page);
+    const missing1 = await missingRequired(page);
     await page.getByTestId("provider-application-form").getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expectSubmitted(page, before1);
+    await expectSubmitted(page, before1, missing1);
     await expect(page.getByTestId("provider-application-summary")).toBeVisible(); // 심사 중에는 읽기 전용
 
     // 2. 관리자(2단계 인증): 수정 요청
@@ -164,8 +200,9 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     const form2 = page.getByTestId("provider-application-form");
     await form2.getByLabel("활동 지역 (쉼표로 구분)").fill("서울 강남, 경기 성남");
     const before2 = await readiness(page);
+    const missing2 = await missingRequired(page);
     await form2.getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expectSubmitted(page, before2);
+    await expectSubmitted(page, before2, missing2);
 
     // 4. 관리자: 사업자 확인 4항목 없이는 승인 불가 → 번호 열람(사유 필수) → 4항목 확인 → 승인 → 검증 수준 변경(사유 필수)
     await admin.reload();
