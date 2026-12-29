@@ -16,9 +16,10 @@ export const metadata: Metadata = { title: "여러 사업자에게 한 번에 �
 export default async function PackagesPage({ searchParams }: PageProps<"/packages">) {
   const sp = await searchParams;
   const raw = typeof sp.day === "string" ? sp.day : "";
+  const member = await getCurrentMember(); // 요청 데이터(쿠키)에 접근한 뒤에 현재 시각을 읽는다
   const today = kstToday();
   const day = isValidIsoDay(raw) && raw >= today ? raw : "";
-  const [member, items] = await Promise.all([getCurrentMember(), day ? listProductsOpenOn(day) : Promise.resolve([])]);
+  const items = day ? await listProductsOpenOn(day) : [];
 
   return (
     <>

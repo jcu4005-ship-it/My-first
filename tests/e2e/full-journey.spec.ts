@@ -122,7 +122,13 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await expect(cust.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
   await shot(cust, "12-my-reservations-accepted");
   // 금액이 합의되면 사업자 화면에 예상 정산(수수료 10%)이 보인다. 결제·정산은 아직 없다
+  // 확정 후 연락처 교환: 고객이 남기면 사업자만 본다
+  await cust.goto("/me/reservations");
+  await cust.getByTestId("contact-form").locator("input[name=note], input[name=contact]").first().fill("010-5555-0101");
+  await cust.getByTestId("contact-form").getByRole("button", { name: "연락처 남기기" }).click();
+  await expect(cust.getByTestId("contact-block")).toContainText("010-5555-0101");
   await prov.goto("/provider/reservations");
+  await expect(prov.getByTestId("contact-theirs")).toHaveText("010-5555-0101");
   await expect(prov.getByTestId("payment-plan")).toContainText("35,000원");
   await expect(prov.getByTestId("payment-plan")).toContainText("315,000원");
   await shot(prov, "12b-provider-payment-plan");

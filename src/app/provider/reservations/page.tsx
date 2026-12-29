@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
+import { ContactBlock } from "@/components/contact-block";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getMyContacts, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
 
 import { cancelByProviderAction, proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
 
@@ -18,7 +19,7 @@ const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled
 
 export default async function ProviderReservationsPage() {
   await requireActiveMember("/provider/reservations");
-  const [items, changes, quotes, packageSizes, plans] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes(), getProviderPaymentPlans()]);
+  const [items, changes, quotes, packageSizes, plans, contacts] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes(), getProviderPaymentPlans(), getMyContacts()]);
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q]));
 
   return (
@@ -87,6 +88,7 @@ export default async function ProviderReservationsPage() {
                     </div>
                   );
                 })()}
+                {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="고객" />}
                 {r.status === "accepted" && !r.is_past && (
                   <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소" confirmText="확정된 예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3" />
                 )}

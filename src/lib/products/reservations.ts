@@ -184,3 +184,10 @@ export async function getProviderPaymentPlans(): Promise<Map<string, PaymentPlan
   const { data } = await supabase.rpc("provider_my_payment_plans");
   return new Map(((data ?? []) as PaymentPlan[]).filter((p) => p.status === "draft").map((p) => [p.reservation_id, p]));
 }
+
+export type ReservationContact = { reservation_id: string; mine: string | null; theirs: string | null };
+export async function getMyContacts(): Promise<Map<string, ReservationContact>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_reservation_contacts");
+  return new Map(((data ?? []) as ReservationContact[]).map((c) => [c.reservation_id, c]));
+}

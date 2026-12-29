@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
+import { ContactBlock } from "@/components/contact-block";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
 import { kstToday } from "@/lib/products/schedule";
-import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyOrders, getMyQuotes, QUOTE_STATUS_LABEL, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyContacts, getMyOrders, getMyQuotes, QUOTE_STATUS_LABEL, getMyReservations, getMyReviewable } from "@/lib/products/reservations";
 
 import { cancelReservationAction, respondQuoteAction, withdrawChangeAction } from "./actions";
 
@@ -36,7 +37,7 @@ function ChangeBlock({ reservationId, change, past }: { reservationId: string; c
 export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
   await requireActiveMember("/me/reservations");
   const sp = await searchParams;
-  const [all, orders, reviewable, changes, quotes] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges(), getMyQuotes()]);
+  const [all, orders, reviewable, changes, quotes, contacts] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges(), getMyQuotes(), getMyContacts()]);
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q])); // 예약별 최근 제안(합의된 것이 우선 보이도록 최신순 첫 값)
   const latestChange = new Map<string, (typeof changes)[number]>();
   for (const c of [...changes].reverse()) latestChange.set(c.reservation_id, c); // 예약별 가장 최근 요청
@@ -137,6 +138,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                     <p className="mt-1 text-xs text-muted-foreground">결제는 아직 없어요. 합의한 금액은 기록으로만 남아요.</p>
                   </div>
                 )}
+                {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="사업자" />}
                 {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={r.event_day < today} />}
               </li>
             ))}
