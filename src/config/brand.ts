@@ -17,7 +17,7 @@ export const brand = {
   /** 한 줄 소개 (한글) */
   /** 핵심 철학 */
   tagline: "개인적인 것이 가장 창의적이다.",
-  description: "한 사람의 이야기에서 시작되는 오프라인 모임",
+  description: "웨딩·행사 전문가를 한곳에서 만나는 예약 플랫폼",
   locale: "ko-KR",
   /** 사업자 정보 — 출시 전 확정 (설계안 9-2) */
   company: {

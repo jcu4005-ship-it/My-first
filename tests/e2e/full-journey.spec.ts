@@ -34,6 +34,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
 }
 
 test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 합의 → 행사 후 후기 → 관리자 확인", async ({ browser }) => {
+  await dbQuery("update public.platform_fee_settings set fee_bps = 1000 where id"); // 반복 실행해도 같은 결과가 나오도록 기본 수수료로 되돌림
   const tag = String(Date.now() % 100000);
   const title = `통합시험 웨딩 사회 ${tag}`;
   const provider = await createMember("jrnprov");

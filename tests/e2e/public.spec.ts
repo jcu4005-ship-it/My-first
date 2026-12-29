@@ -9,7 +9,7 @@ const samples = !isStaging || process.env.TEST_EXPECT_SAMPLES === "yes";
 
 test("홈(매거진): 대표 문구 · 메이트 · 프로그램 3분류 · 창립 메이트 띠 · 공간(준비 중), 수수료 말은 없고, 라운디 이야기는 /about", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("새로운 경험이 되는 곳");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("믿을 수 있는 전문가를 한곳에서");
   await expect(page.getByTestId("home-creators")).toBeVisible();
   // 프로그램 3분류: 누르면 그 분류의 프로그램 목록으로
   const chips = page.getByTestId("home-pillar-chip");
@@ -65,15 +65,15 @@ test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 �
     }
     return out.join(" | ");
   });
-  await expect(page.getByTestId("home-tagline")).toContainText("당신만의 취향이");
-  await expect(page.getByTestId("home-tagline")).toContainText("새로운 경험이 되는 곳");
+  await expect(page.getByTestId("home-tagline")).toContainText("결혼식과 행사");
+  await expect(page.getByTestId("home-tagline")).toContainText("믿을 수 있는 전문가를 한곳에서");
   for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
-  const first = page.getByTestId("home-slider").or(page.getByTestId("home-two-paths")).first(); // 사진이 있는 프로그램이 있으면 슬라이드, 없으면 입구 버튼이 첫 화면 안에 보임
+  const first = page.getByTestId("home-hero-cta"); // 행사 상품 입구 버튼이 첫 화면 안에 보임
   await expect(first).toBeVisible();
   const box = await first.boundingBox();
-  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 프로그램이 보임
+  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 입구 버튼이 보임
 });
 
 test("라운디 이야기(예전 메인) 제호와 표지: O 자리에 의자 로고, 메이트 사진이 2초마다 바뀌고 점으로 넘길 수 있다", async ({ page }) => {
@@ -476,15 +476,16 @@ test("가상 소개(시연용): 가상임이 드러나고 '운영팀 확인' 표
   }
 });
 
-test("홈 맨 위: 머리글 바로 아래 프로그램 슬라이드, 메이트 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
+test("홈 라운디 모임 구역: 프로그램 슬라이드, 메이트 사진이 2초마다 돌아가며 바뀐다", async ({ page }) => {
   await page.goto("/");
   const slider = page.getByTestId("home-slider");
   await expect(slider).toBeVisible();
-  // 머리글 바로 아래: 머리글보다 아래, 첫 화면 안에서 사진이 보임
+  // 웨딩·행사 소개 아래(라운디 모임 구역)에 있다 (맨 위는 행사 상품 입구)
   const header = await page.getByTestId("site-logo").boundingBox();
+  const hero = await page.getByTestId("home-hero-cta").boundingBox();
   const box = await slider.boundingBox();
   expect(box!.y).toBeGreaterThan(header!.y);
-  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7);
+  expect(box!.y).toBeGreaterThan(hero!.y);
   const dots = page.getByTestId("home-slider-dots").getByRole("button");
   test.skip((await dots.count()) < 2, "슬라이드가 1개뿐");
   const first = await page.getByTestId("slider-title").textContent();
