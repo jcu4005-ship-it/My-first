@@ -411,3 +411,6 @@ footer.site-footer .text-forest, footer.site-footer .text-brand { color: #fff; }
 /* 어두운 구역 안 제목 */
 .theme-blue main section.bg-\[\#1d1814\] :is(h1,h2,h3) { color: #fff; }
 .theme-blue main section .champagne h2 { color: #1d1814; }
+/* 어두운 장면 위 머리(data-dark): 제목 흰색, 포인트 선 샴페인 */
+.theme-blue main [data-dark] :is(h1,h2,h3) { color: #fff; }
+.theme-blue main [data-dark] h1::after { background: linear-gradient(90deg, #f1d9b8, rgba(241,217,184,0)); }
