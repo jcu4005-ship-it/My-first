@@ -148,3 +148,6 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 - 웨딩 커머스 표(`products`, `product_*`, `reservation_*`, `provider_*`)는 비로그인·로그인 회원 모두 직접 쓰기 권한이 없고 SECURITY DEFINER 함수로만 접근한다(`provider_categories` 참조 표만 읽기 전용).
 - 모든 신규 표는 RLS 사용 + `scripts/check-rls-coverage.mjs` 통과, pgTAP에서 비로그인/타인 접근 거부·삭제 금지·상태 전이 고정을 검증한다.
 - 개인정보: 공개 함수에는 사업자번호·서류 경로·연락처를 넣지 않고, 후기 작성자는 첫 글자만 보인다. 예약 연락 수단 교환은 정책 미확정이라 만들지 않았다(`OPEN_POLICIES.md` §7).
+
+## 7-11. 행사 전날 알림 (`20261230000800_event_reminders.sql`)
+- 매일 18:05(KST) `private.send_event_reminders()`가 내일 행사인 확정 예약의 고객·사업자에게 알림을 한 번씩 보낸다(`reservation_reminders`로 중복 방지, 날짜가 바뀌면 새 날짜 전날 다시 발송). pg_cron이 없는 환경에서는 예약 작업만 건너뛴다. pgTAP `57_event_reminders`(7).
