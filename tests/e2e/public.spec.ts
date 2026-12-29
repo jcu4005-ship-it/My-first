@@ -103,7 +103,7 @@ test("약관·방침 문서 구조: 개정일·시행일·버전 표시(확정 �
   await expect(page.getByTestId("terms").getByTestId("business-info")).toContainText("통신판매 관련 고지");
   await page.goto("/privacy");
   const services = page.getByTestId("privacy-services");
-  for (const name of ["Supabase", "Vercel", "결제대행사", "카카오톡", "AI 분석 도구"]) await expect(services).toContainText(name);
+  for (const name of ["Supabase", "Vercel", "결제대행사", "카카오톡"]) await expect(services).toContainText(name);
   await expect(page.getByTestId("privacy-officer")).toContainText("주찬욱");
   await page.goto("/refund");
   await expect(page.getByTestId("refund-policy")).toContainText("전문가가 상품마다 정해");

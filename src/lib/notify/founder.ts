@@ -8,8 +8,7 @@ import { requestOrigin } from "@/lib/site-url";
 import { sendKakaoMemo } from "./kakao";
 
 const MESSAGES = {
-  host: { text: "새 메이트 지원서가 도착했어요. 관리자 화면에서 확인해 주세요.", path: "/admin/hosts" },
-  creator: { text: "새 메이트 지원이 접수되었어요. 관리자 화면에서 확인해 주세요.", path: "/admin/creators" },
+  provider: { text: "새 전문가 입점 신청이 도착했어요. 관리자 화면에서 확인해 주세요.", path: "/admin/providers" },
 } as const;
 
 /**
@@ -31,6 +30,3 @@ export async function notifyFounderNewApplication(kind: keyof typeof MESSAGES): 
     if (!result.sent && result.reason !== "not_configured") console.error("운영자 카카오톡 알림 실패:", result.reason);
   });
 }
-
-/** (호환) 정식 메이트 지원서 제출 알림 */
-export const notifyFounderNewHostApplication = () => notifyFounderNewApplication("host");

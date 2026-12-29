@@ -43,7 +43,7 @@ export function ComingSoonFooter() {
         </nav>
         <BusinessInfoBlock compact testId="footer-business-info" hideEmpty={["intermediaryNotice"]} />
         <p className="border-t border-border pt-5 text-[13px] leading-relaxed text-muted-foreground">
-          서비스 준비 중입니다. 프로그램 신청과 결제는 정식 오픈 후에 시작돼요.
+          서비스 준비 중입니다. 예약 신청과 결제는 정식 오픈 후에 시작돼요.
         </p>
       </div>
     </footer>
