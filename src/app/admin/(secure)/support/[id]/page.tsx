@@ -23,7 +23,7 @@ export default async function AdminSupportTicketPage({ params }: PageProps<"/adm
   await requireAdmin(`/admin/support/${id}`);
   const data = await getTicket(id);
   if (!data) notFound();
-  const { ticket, messages, booking } = data;
+  const { ticket, messages } = data;
   const supabase = await createSupabaseServerClient();
   const { data: profile } = await supabase.from("profiles").select("nickname").eq("id", ticket.user_id).maybeSingle();
   return (
@@ -35,7 +35,6 @@ export default async function AdminSupportTicketPage({ params }: PageProps<"/adm
           <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]} · {profile?.nickname ?? "(알 수 없음)"} · {formatShortDateTime(ticket.created_at)}</span>
         </div>
         <h1 className="mt-2 font-display text-2xl font-bold">{ticket.subject}</h1>
-        {booking && <p className="mt-2 text-sm text-muted-foreground">관련 신청 · {formatShortDateTime(booking.starts_at)} {booking.title} ({booking.status})</p>}
       </div>
       <SupportThread messages={messages} viewer="staff" />
       <div className="rounded-2xl border bg-card p-5">

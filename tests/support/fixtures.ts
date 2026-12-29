@@ -66,14 +66,6 @@ export async function revokeRoleDirect(userId: string, role: "host" | "admin") {
 }
 
 /** 테스트 준비: 승인된 메이트로 만들기 (서버 비밀키, 테스트 계정 전용) */
-export async function makeApprovedHost(userId: string, displayName = "테스트 메이트") {
-  const { error } = await adminApi()
-    .from("host_profiles")
-    .upsert({ user_id: userId, display_name: displayName, headline: "테스트용 메이트입니다", status: "approved" }, { onConflict: "user_id" });
-  if (error) throw new Error(`메이트 준비 실패: ${error.message}`);
-  await grantRoleDirect(userId, "host");
-}
-
 /** 로컬 전용: DB 직접 조회 (스테이징에서는 사용 불가) */
 
 export async function dbQuery<T extends pg.QueryResultRow = pg.QueryResultRow>(sql: string, params: unknown[] = []) {

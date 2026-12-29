@@ -21,7 +21,7 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
   const { sent } = (await searchParams) as { sent?: string };
   const data = await getTicket(id);
   if (!data || data.ticket.user_id !== member.id) notFound();
-  const { ticket, messages, booking } = data;
+  const { ticket, messages } = data;
   return (
     <>
       <SiteHeader />
@@ -37,9 +37,6 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
           <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]} · {formatShortDateTime(ticket.created_at)}</span>
         </div>
         <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl" data-testid="ticket-subject">{ticket.subject}</h1>
-        {booking && (
-          <p className="mt-2 rounded-xl bg-card px-3 py-2 text-xs text-muted-foreground">관련 신청 · {formatShortDateTime(booking.starts_at)} {booking.title}</p>
-        )}
         <div className="mt-6">
           <SupportThread messages={messages} viewer="member" />
         </div>

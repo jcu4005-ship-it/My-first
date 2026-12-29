@@ -1,11 +1,10 @@
 -- 비공개 베타: 초대제 가입·유료 신청 막기·관리자만 설정 변경(감사 기록)
 begin;
 \ir _helpers.psql
-select plan(19);
+select plan(16);
 
 select pg_temp.create_member('bta@test.local', 'betaAdmin') as a \gset
 select pg_temp.create_member('btu@test.local', 'betaUser') as u \gset
-select pg_temp.create_member('bth@test.local', 'betaHost') as h \gset
 select pg_temp.grant_role_direct(:'a', 'admin');
 
 -- 공개 읽기: 누구나 현재 설정(초대제·유료 허용)을 볼 수 있다
@@ -52,22 +51,6 @@ select throws_ok($$
   values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'invited2@test.local',
           '{"nickname":"invited2","invite_code":"FRIENDS-01","consents":{"terms_version":"v","privacy_version":"v","age_14_plus":true}}', now(), now()) $$,
   '23514', 'invite_required', '사용 횟수를 다 쓴 코드로는 가입 불가');
-
--- 유료 신청 막기 (무료는 그대로)
-select pg_temp.published_session(:'h', 30000, 6) as paid \gset
-select pg_temp.published_session(:'h', 0, 6) as free \gset
-select pg_temp.login_as(:'u');
-select throws_ok(format($$ select public.book_session(%L::uuid, 1) $$, :'paid'), '22023', '지금은 비공개 베타 기간이라 무료 프로그램만 신청할 수 있어요', '베타: 유료 프로그램 신청 거부');
-select lives_ok(format($$ select public.book_session(%L::uuid, 1) $$, :'free'), '베타: 무료 프로그램은 신청 가능');
-select pg_temp.logout();
-
--- 유료 허용으로 바꾸면 신청 가능 (테스트 결제 대기)
-select pg_temp.login_as(:'a', 'aal2');
-select public.admin_set_app_settings(false, true, '정식 오픈 결제 연결 완료');
-select pg_temp.logout();
-select pg_temp.login_as(:'u');
-select lives_ok(format($$ select public.book_session(%L::uuid, 1) $$, :'paid'), '유료 허용 후에는 유료 신청 가능');
-select pg_temp.logout();
 
 select * from finish();
 rollback;

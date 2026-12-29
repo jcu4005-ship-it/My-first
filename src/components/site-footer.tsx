@@ -6,12 +6,9 @@ import { brand, displayName } from "@/config/brand";
 import { isComingSoon } from "@/lib/site-mode";
 
 const LINKS = [
-  { href: "/meetups", label: "프로그램" },
-  { href: "/drops", label: "곧 열리는 원" },
-  { href: "/hosts", label: "메이트" },
-  { href: "/journal", label: "저널" },
-  { href: "/about", label: "라운디 이야기" },
-  { href: "/become-a-host", label: "메이트 안내" },
+  { href: "/products", label: "전문가 찾기" },
+  { href: "/packages", label: "한 번에 요청" },
+  { href: "/provider/apply", label: "전문가 입점" },
   { href: "/signup", label: "회원가입" },
   { href: "/help", label: "고객센터" },
 ];
@@ -48,7 +45,7 @@ export function SiteFooter() {
         </nav>
         <BusinessInfoBlock compact testId="footer-business-info" hideEmpty={["intermediaryNotice"]} />
         <p className="border-t border-border pt-5 text-[13px] leading-relaxed text-muted-foreground">
-          서비스 준비 중입니다. 현재 보이는 프로그램은 &lsquo;샘플&rsquo;로 표시된 예시이며 실제로 신청할 수 없습니다.
+          {brand.name}은 웨딩·행사 전문가와 고객을 이어 주는 중개 플랫폼이며, 계약의 당사자는 고객과 전문가입니다.
         </p>
       </div>
     </footer>

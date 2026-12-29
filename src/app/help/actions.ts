@@ -15,14 +15,13 @@ const ticketSchema = z.object({
   category: z.enum(SUPPORT_CATEGORIES.map((c) => c.value) as [string, ...string[]], { message: "문의 분야를 골라 주세요." }),
   subject: z.string().trim().min(2, "제목을 2자 이상 적어 주세요.").max(80, "제목은 80자까지예요."),
   body: z.string().trim().min(5, "내용을 5자 이상 적어 주세요.").max(2000, "내용은 2000자까지예요."),
-  bookingId: z.union([z.literal(""), z.uuid()]).optional().default(""),
 });
 
-/** 1:1 문의 남기기 — 본인 신청 연결 여부·도배 방지는 DB 함수가 다시 확인 */
+/** 1:1 문의 남기기 — 도배 방지는 DB 함수가 다시 확인 */
 export async function createTicketAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
-  const raw = { category: formValue(formData, "category"), subject: formValue(formData, "subject"), body: formValue(formData, "body"), bookingId: formValue(formData, "bookingId") };
+  const raw = { category: formValue(formData, "category"), subject: formValue(formData, "subject"), body: formValue(formData, "body") };
   const parsed = ticketSchema.safeParse(raw);
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values: raw };
   const supabase = await createSupabaseServerClient();
@@ -30,7 +29,7 @@ export async function createTicketAction(_prev: FormState, formData: FormData): 
     p_category: parsed.data.category as "booking",
     p_subject: parsed.data.subject,
     p_body: parsed.data.body,
-    p_booking_id: (parsed.data.bookingId || null) as string,
+    p_booking_id: null as unknown as string, // 예전 신청 연결은 없어짐(DB 함수 인자만 남음)
   });
   if (error || typeof data !== "string") return { status: "error", message: rpcErrorMessage(error), values: raw };
   revalidatePath("/me/support");

@@ -31,6 +31,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // 사업 전환으로 없어진 예전 라운디(모임·메이트·저널·공간) 주소는 홈으로 안내한다
+  async redirects() {
+    const legacy = ["meetups", "hosts", "journal", "spaces", "drops", "about", "apply", "become-a-host", "for-hosts", "host", "experts", "checkout"];
+    return [
+      ...legacy.flatMap((name) => [
+        { source: `/${name}`, destination: "/", permanent: false },
+        { source: `/${name}/:path*`, destination: "/", permanent: false },
+      ]),
+      { source: "/saved", destination: "/me/favorites", permanent: false },
+      { source: "/me/bookings", destination: "/me/reservations", permanent: false },
+      { source: "/me/bookings/:path*", destination: "/me/reservations", permanent: false },
+      { source: "/me/reviews", destination: "/me/reservations", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -11,7 +11,6 @@ import { isComingSoon } from "@/lib/site-mode";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { MobileTabBar } from "./mobile-tab-bar";
-import { SavesSync } from "./saved";
 
 const iconButton =
   "relative inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-linen";
@@ -25,7 +24,7 @@ async function AccountNav() {
           로그인
         </Link>
         <Button asChild size="sm" variant="secondary" className="sm:hidden" data-testid="header-mate-apply">
-          <Link href="/apply">메이트 지원</Link>
+          <Link href="/provider/apply">전문가 입점</Link>
         </Button>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
@@ -41,16 +40,13 @@ async function AccountNav() {
           관리자 화면
         </Link>
       )}
-      {member.roles.includes("host") && (
-        <Link href="/host" className={link} data-testid="nav-host">
-          메이트 공간
-        </Link>
-      )}
-      <Link href="/me/bookings" className={link}>
-        내 자리
+      <Link href="/provider" className={link} data-testid="nav-provider">
+        전문가 공간
+      </Link>
+      <Link href="/me/reservations" className={link}>
+        내 예약
       </Link>
       <UnreadBadge userId={member.id} />
-      <SavesSync />
       <Link href="/me" className="hidden max-w-28 truncate px-2 py-2 font-medium md:inline" data-testid="nav-nickname">
         {member.nickname}
       </Link>
@@ -78,12 +74,10 @@ async function UnreadBadge({ userId }: { userId: string }) {
 }
 
 const NAV: NavItem[] = [
-  { href: "/meetups", label: "둘러보기" },
-  { href: "/drops", label: "열리는 원" },
-  { href: "/hosts", label: "메이트" },
-  { href: "/journal", label: "저널" },
-  { href: "/become-a-host", label: "메이트 혜택" },
-  { href: "/apply", label: "메이트 지원하기", highlight: true },
+  { href: "/products", label: "전문가 찾기" },
+  { href: "/packages", label: "한 번에 요청" },
+  { href: "/help", label: "고객센터" },
+  { href: "/provider/apply", label: "전문가 입점", highlight: true },
 ];
 
 type NavItem = { href: string; label: string; highlight?: boolean };
@@ -108,11 +102,8 @@ function MainNavLinks({ items }: { items: NavItem[] }) {
   );
 }
 
-/** 이미 메이트이거나 관리자인 사람에게는 "메이트 혜택·지원하기" 안내를 보여 주지 않습니다(그 사람의 공간은 계정 메뉴에 있어요). */
-async function MainNav() {
-  const member = await getCurrentMember().catch(() => null);
-  const isCreator = Boolean(member && (member.roles.includes("host") || member.roles.includes("admin")));
-  return <MainNavLinks items={isCreator ? NAV.filter((n) => n.href !== "/become-a-host" && n.href !== "/apply") : NAV} />;
+function MainNav() {
+  return <MainNavLinks items={NAV} />;
 }
 
 /**

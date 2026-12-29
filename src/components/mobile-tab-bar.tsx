@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, House, MapPin, UserRound, Users } from "lucide-react";
+import { Heart, House, Layers, Search, UserRound } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "홈", icon: House, match: (p: string) => p === "/" },
-  { href: "/meetups", label: "프로그램", icon: Compass, match: (p: string) => p.startsWith("/meetups") || p.startsWith("/drops") },
-  { href: "/hosts", label: "메이트", icon: Users, match: (p: string) => p.startsWith("/hosts") || p.startsWith("/journal") },
-  { href: "/spaces", label: "공간", icon: MapPin, match: (p: string) => p.startsWith("/spaces") },
-  // 내 신청·알림·저장·후기는 마이 안에서 (알림 아이콘은 머리글에도 있어요)
-  { href: "/me", label: "마이", icon: UserRound, match: (p: string) => p === "/me" || p.startsWith("/me/") || p.startsWith("/saved") || p.startsWith("/checkout") },
+  { href: "/products", label: "전문가", icon: Search, match: (p: string) => p.startsWith("/products") || p.startsWith("/providers") },
+  { href: "/packages", label: "한 번에", icon: Layers, match: (p: string) => p.startsWith("/packages") },
+  { href: "/me/favorites", label: "저장", icon: Heart, match: (p: string) => p.startsWith("/me/favorites") },
+  // 내 예약·알림·설정은 마이 안에서 (알림 아이콘은 머리글에도 있어요)
+  { href: "/me", label: "마이", icon: UserRound, match: (p: string) => p === "/me" || (p.startsWith("/me/") && !p.startsWith("/me/favorites")) || p.startsWith("/provider") },
 ];
 
 /** 휴대폰 전용 아래 탭 막대. 실제로 있는 화면으로만 연결합니다. */

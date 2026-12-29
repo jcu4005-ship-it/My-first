@@ -14,29 +14,28 @@ select is_empty(
 select results_eq(
   $$ select table_name::text collate "C" as t, privilege_type::text collate "C" as p from information_schema.role_table_grants
      where grantee = 'anon' and table_schema = 'public' order by 1,2 $$,
-  $$ values ('categories' collate "C", 'SELECT' collate "C"), ('provider_categories', 'SELECT') $$,
-  'anon 테이블 단위 권한은 카테고리 조회뿐이다 (나머지는 열 단위)'
+  $$ values ('provider_categories' collate "C", 'SELECT' collate "C") $$,
+  'anon 테이블 단위 권한은 전문가 분야 조회뿐이다 (나머지는 열 단위)'
 );
 select results_eq(
   $$ select table_name::text collate "C" as t, privilege_type::text collate "C" as p from information_schema.column_privileges
      where grantee = 'anon' and table_schema = 'public' group by 1,2 order by 1,2 $$,
-  $$ values ('app_settings' collate "C",'SELECT' collate "C"), ('categories','SELECT'), ('contents','SELECT'), ('host_profiles','SELECT'), ('meetup_sessions','SELECT'),
-            ('meetups','SELECT'), ('profiles','SELECT'),
+  $$ values ('app_settings' collate "C",'SELECT' collate "C"), ('profiles','SELECT'),
             ('provider_categories','SELECT'), ('provider_portfolio_items','SELECT'), ('provider_profiles','SELECT') $$,
-  'anon 열 권한은 공개 정보(서비스 설정·카테고리·콘텐츠·호스트·모임·회차·프로필·웨딩 전문가) 조회뿐이다'
+  'anon 열 권한은 공개 정보(서비스 설정·프로필·웨딩 전문가) 조회뿐이다'
 );
 
 -- 로그인 회원(authenticated) 테이블 단위 권한: 조회만, 추가·수정·삭제 없음
 select results_eq(
   $$ select table_name::text collate "C" as t, privilege_type::text collate "C" as p from information_schema.role_table_grants
      where grantee = 'authenticated' and table_schema = 'public' order by 1,2 $$,
-  $$ values ('audit_logs' collate "C",'SELECT' collate "C"), ('categories','SELECT'), ('contents','SELECT'), ('coupons','SELECT'), ('creator_application_notes','SELECT'), ('creator_application_outputs','SELECT'), ('host_follows','SELECT'), ('invite_codes','SELECT'), ('legal_consents','SELECT'), ('payment_events','SELECT'), ('provider_applications','SELECT'), ('provider_categories','SELECT'), ('support_messages','SELECT'), ('support_tickets','SELECT'), ('user_roles','SELECT') $$,
+  $$ values ('audit_logs' collate "C",'SELECT' collate "C"), ('invite_codes','SELECT'), ('legal_consents','SELECT'), ('provider_applications','SELECT'), ('provider_categories','SELECT'), ('support_messages','SELECT'), ('support_tickets','SELECT'), ('user_roles','SELECT') $$,
   'authenticated 테이블 단위 권한은 조회뿐이다 (RLS로 범위 제한)'
 );
 select results_eq(
   $$ select (table_name::text || '.' || column_name::text) collate "C" as c from information_schema.column_privileges
      where grantee = 'authenticated' and table_schema = 'public' and privilege_type = 'UPDATE'
-       and table_name in ('profiles', 'profile_private', 'user_roles', 'legal_consents', 'audit_logs', 'bookings') order by 1 $$,
+       and table_name in ('profiles', 'profile_private', 'user_roles', 'legal_consents', 'audit_logs') order by 1 $$,
   $$ values ('profile_private.birth_year' collate "C"), ('profile_private.interests'), ('profile_private.phone'),
             ('profiles.avatar_url'), ('profiles.bio'), ('profiles.nickname') $$,
   '회원 정보 표에서 authenticated가 수정 가능한 열은 6개뿐이다 (status·adult_verified_at·역할·신청 제외)'
@@ -50,8 +49,8 @@ select is_empty(
 select results_eq(
   $$ select distinct table_name::text collate "C" as t from information_schema.column_privileges
      where grantee in ('anon','authenticated') and table_schema = 'public' and privilege_type = 'INSERT' order by 1 $$,
-  $$ values ('meetup_sessions' collate "C"), ('meetups') $$,
-  '직접 추가 가능한 표는 모임·일정뿐이다 (호스트, RLS로 제한). 신청·역할·기록은 함수로만'
+  $$ select null::text where false $$,
+  '직접 추가 가능한 표는 없다. 예약·역할·기록은 모두 함수로만'
 );
 select is_empty(
   $$ select 1 from information_schema.role_table_grants

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { LogoInline } from "@/components/brand/logo";
 import { AdminNav, type AdminNavGroup } from "@/components/shell/admin-nav";
-import { COUPONS_ENABLED } from "@/config/platform-policy";
 
 import { signOutAction } from "@/app/(auth)/actions";
 
@@ -18,26 +17,16 @@ const GROUPS: AdminNavGroup[] = [
   {
     title: "심사 · 검수",
     items: [
-      { href: "/admin/meetups", label: "프로그램 심사" },
-      { href: "/admin/creators", label: "메이트 지원" },
-      { href: "/admin/hosts", label: "메이트 심사" },
       { href: "/admin/providers", label: "전문가 입점 심사" },
       { href: "/admin/products", label: "상품 심사" },
-      { href: "/admin/reviews", label: "후기 관리" },
       { href: "/admin/product-reviews", label: "상품 후기" },
       { href: "/admin/reservations", label: "예약 조회" },
       { href: "/admin/disputes", label: "예약 분쟁" },
-      { href: "/admin/contents", label: "콘텐츠" },
     ],
   },
   {
     title: "거래 · 정산",
-    items: [
-      { href: "/admin/bookings", label: "신청·결제 현황" },
-      { href: "/admin/settlements", label: "정산" },
-      { href: "/admin/payments", label: "결제 준비" },
-      ...(COUPONS_ENABLED ? [{ href: "/admin/coupons", label: "쿠폰" }] : []),
-    ],
+    items: [{ href: "/admin/payments", label: "결제 준비" }],
   },
   {
     title: "사용자 · 지원",
@@ -63,7 +52,6 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
             <span className="cap rounded-full border border-background/60 px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
           </Link>
           <nav aria-label="계정" className="flex items-center gap-4 text-sm whitespace-nowrap">
-            <Link href="/host" className="hidden text-background/75 hover:text-background sm:inline">메이트 공간</Link>
             <Link href="/" className="text-background/75 hover:text-background" data-testid="admin-to-consumer">사이트 보기</Link>
             <form action={signOutAction}>
               <button type="submit" className="text-background/75 hover:text-background" data-testid="admin-signout">로그아웃</button>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getCurrentMember } from "@/lib/auth/session";
 import { formValue, type FormState } from "@/lib/forms";
+import { notifyFounderNewApplication } from "@/lib/notify/founder";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
@@ -50,6 +51,7 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
   if (intent === "submit") {
     const { error: submitError } = await supabase.rpc("submit_provider_application");
     if (submitError) return { status: "error", message: rpcErrorMessage(submitError), values };
+    await notifyFounderNewApplication("provider");
   }
   revalidatePath("/provider/apply");
   revalidatePath("/provider");

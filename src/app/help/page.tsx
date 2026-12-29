@@ -1,4 +1,3 @@
-import { COUPONS_ENABLED } from "@/config/platform-policy";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, MessageCircle, Ticket } from "lucide-react";
@@ -15,18 +14,18 @@ export const metadata: Metadata = { title: "고객센터", description: "자주 
  */
 const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
-    group: "신청·결제",
+    group: "예약",
     items: [
-      { q: "신청하면 바로 확정되나요?", a: "무료 프로그램은 신청하는 순간 확정돼요. 유료 프로그램은 결제가 끝나면 확정돼요. 지금은 실제 청구가 없는 테스트 결제만 운영하고 있어요." },
-      { q: "상세 주소는 언제 알 수 있나요?", a: <>참가가 확정되면 <Link href="/me/bookings" className="underline underline-offset-4">내 예약</Link>에서 바로 볼 수 있어요. 확정 전에는 동네까지만 보여요.</> },
-      ...(COUPONS_ENABLED ? [{ q: "할인 쿠폰은 어디에 쓰나요?", a: "메이트가 쿠폰 사용에 동의한 유료 프로그램의 신청 화면에서 쓸 수 있어요. 할인은 최대 10%예요." }] : []),
+      { q: "예약 요청을 보내면 바로 확정되나요?", a: <>아니에요. 전문가가 날짜와 조건을 확인하고 수락하면 확정돼요. 수락 전에는 <Link href="/me/reservations" className="underline underline-offset-4">내 예약</Link>에서 직접 취소할 수 있어요.</> },
+      { q: "결제는 어떻게 하나요?", a: "지금은 플랫폼 안에서 결제하지 않아요. 최종 금액은 전문가와 합의하고, 수락된 뒤 서로 연락처를 주고받아요." },
+      { q: "로그인 없이 볼 수 있나요?", a: "전문가와 상품은 로그인 없이 둘러볼 수 있어요. 예약 요청과 후기는 가입한 뒤에 할 수 있어요." },
     ],
   },
   {
-    group: "취소·환불",
+    group: "취소·변경",
     items: [
-      { q: "신청을 취소하고 싶어요.", a: <>일정이 시작되기 전이라면 <Link href="/me/bookings" className="underline underline-offset-4">내 예약</Link>에서 직접 취소할 수 있어요. 프로그램마다 적힌 &lsquo;취소 및 환불&rsquo; 안내도 함께 확인해 주세요.</> },
-      { q: "메이트가 일정을 취소하면요?", a: "메이트 사정으로 취소되면 결제 금액은 전액 환불되고, 알림으로 알려 드려요." },
+      { q: "예약을 취소하거나 날짜를 바꾸고 싶어요.", a: <>수락된 예약은 <Link href="/me/reservations" className="underline underline-offset-4">내 예약</Link>에서 취소·날짜 변경을 요청하면 전문가가 확인해요. 상품마다 적힌 &lsquo;취소·변경 정책&rsquo;도 함께 확인해 주세요.</> },
+      { q: "전문가가 예약을 취소하면요?", a: "사유와 함께 알림으로 알려 드려요. 따로 신청하지 않아도 돼요." },
     ],
   },
   {
@@ -37,15 +36,15 @@ const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
     ],
   },
   {
-    group: "메이트",
+    group: "전문가",
     items: [
-      { q: "메이트가 되고 싶어요.", a: <><Link href="/become-a-host" className="underline underline-offset-4">메이트 안내</Link>를 읽고 지원서를 보내 주세요. 운영팀이 경력과 기획안을 직접 확인한 뒤 결과를 알려 드려요.</> },
+      { q: "전문가로 입점하고 싶어요.", a: <><Link href="/provider/apply" className="underline underline-offset-4">입점 신청</Link>에서 사업자 정보와 포트폴리오를 보내 주세요. 운영팀이 사업자등록 정보를 확인한 뒤 결과를 알려 드려요.</> },
     ],
   },
   {
     group: "신고·안전",
     items: [
-      { q: "불편하거나 위험한 일이 있었어요.", a: "1:1 문의에서 '신고·안전'을 골라 알려 주세요. 신고 내용은 운영팀만 볼 수 있고, 신고한 사람은 메이트에게 알려지지 않아요." },
+      { q: "불편하거나 위험한 일이 있었어요.", a: "1:1 문의에서 '신고·안전'을 골라 알려 주세요. 신고 내용은 운영팀만 볼 수 있고, 신고한 사람은 상대에게 알려지지 않아요." },
     ],
   },
 ];

@@ -18,19 +18,19 @@ test("임시 공개 페이지: 메인에 소개·사업자 정보·약관 링크
   // 첫 화면에는 브랜드 설명 문구를 두지 않는다 (대표 지시 2026-12)
   await expect(page.getByText("한 사람의")).toHaveCount(0);
   await expect(page.getByText("a seat at the table")).toHaveCount(0);
-  await expect(page.getByTestId("coming-soon-notice")).toContainText("신청과 결제는 아직 열리지 않았어요");
+  await expect(page.getByTestId("coming-soon-notice")).toContainText("예약 신청과 결제는 아직 열리지 않았어요");
   const footer = page.getByTestId("coming-soon-footer");
   for (const name of ["이용약관", "개인정보 처리방침", "취소·환불 정책"]) await expect(footer.getByRole("link", { name })).toBeVisible();
   await expect(footer.getByTestId("footer-business-info")).toContainText("사업자등록번호");
   // 열려 있지 않은 메뉴·로그인 링크는 없다
   await expect(page.getByRole("link", { name: "회원가입" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "프로그램", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "전문가 찾기", exact: true })).toHaveCount(0);
   // 정식 오픈 전에는 검색에 올리지 않음
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
 test("열려 있지 않은 화면은 소개 페이지로 돌아가고, 약관·방침·환불은 열린다", async ({ page }) => {
-  for (const path of ["/meetups", "/signup", "/checkout/00000000-0000-0000-0000-000000000000", "/hosts/someone", "/host", "/me", "/become-a-host"]) {
+  for (const path of ["/products", "/signup", "/providers/someone", "/me", "/packages"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/$/);
     await expect(page.getByTestId("coming-soon")).toBeVisible();
@@ -45,19 +45,19 @@ test("열려 있지 않은 화면은 소개 페이지로 돌아가고, 약관·�
   }
 });
 
-test("운영 DB 연결 여부에 따라 메이트 지원이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
+test("운영 DB 연결 여부에 따라 전문가 입점 신청이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
   await page.goto("/");
   if (hasDb) {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 지원하기" })).toHaveAttribute("href", "/apply");
-    await page.goto("/apply");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("당신의 가능성을 발견합니다.");
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "전문가 입점 신청" })).toHaveAttribute("href", "/provider/apply");
+    await page.goto("/provider/apply");
+    await expect(page).toHaveURL(/\/login\?next=/); // 로그인 후 신청
     await page.goto("/login");
     await expect(page).toHaveURL(/\/login$/);
     await page.goto("/signup"); // 회원가입은 계속 막힘
     await expect(page).toHaveURL(/\/$/);
   } else {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 문의하기" })).toHaveAttribute("href", /^mailto:/);
-    await page.goto("/apply");
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "전문가 문의하기" })).toHaveAttribute("href", /^mailto:/);
+    await page.goto("/provider/apply");
     await expect(page).toHaveURL(/\/$/); // 저장할 DB가 없으므로 지원 접수는 닫혀 있음
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/$/);
