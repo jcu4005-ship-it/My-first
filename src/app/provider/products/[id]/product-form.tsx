@@ -62,7 +62,7 @@ export function ProductForm({
           error={e.eventType}
           options={[{ value: "", label: "선택해 주세요" }, ...eventTypes.map((t) => ({ value: t.slug, label: t.name }))]}
         />
-        <Field name="regions" label="활동 지역" defaultValue={defaults.regions} error={e.regions} hint="쉼표(,)로 나눠 입력해요. 예: 서울, 경기 (최대 10곳)" />
+        <Field name="regions" label="활동 지역" defaultValue={defaults.regions} error={e.regions} hint="쉼표(,)로 나눠 입력해요. 시·도 이름으로 적으면 고객 검색에 잘 보여요. 예: 서울, 경기 (최대 10곳)" />
         <TextareaField name="description" label="상세 설명" defaultValue={defaults.description} error={e.description} rows={8} maxLength={PRODUCT_LIMITS.description} hint="진행 방식, 경력, 준비 과정을 구체적으로 적어 주세요. 20자 이상" />
       </fieldset>
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizePrice, productDraftSchema, productSubmitSchema, readOptions, readPhotos, splitList } from "@/lib/validation/product";
+import { normalizePrice, normalizeRegion, productDraftSchema, productSubmitSchema, readOptions, readPhotos, splitList } from "@/lib/validation/product";
 
 const full = {
   title: "따뜻한 웨딩 사회",
@@ -69,5 +69,19 @@ describe("상품 입력 검증", () => {
   it("사진 행을 읽고 빈 경로는 버린다", () => {
     const data: Record<string, string> = { photoPath_0: "u/a.jpg", photoAlt_0: "진행 모습", photoPath_1: "", photoPath_2: "u/b.jpg" };
     expect(readPhotos((k) => data[k] ?? "")).toEqual([{ path: "u/a.jpg", alt: "진행 모습" }, { path: "u/b.jpg", alt: "" }]);
+  });
+});
+
+describe("활동 지역 표준화", () => {
+  it.each([
+    ["서울특별시", "서울"],
+    ["경기도", "경기"],
+    ["충청북도", "충북"],
+    ["제주특별자치도", "제주"],
+    ["서울", "서울"],
+    ["수원", "수원"],
+    ["전국", "전국"],
+  ])("%s → %s", (input, expected) => {
+    expect(normalizeRegion(input)).toBe(expected);
   });
 });

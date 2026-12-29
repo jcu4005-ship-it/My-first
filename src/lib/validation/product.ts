@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+
 /** 상품 한도 (DB 제약과 같은 값) */
 export const PRODUCT_LIMITS = {
   title: 60,
@@ -48,9 +50,19 @@ export function splitList(raw: string, separator: RegExp): string[] {
   return out;
 }
 
+const REGION_ALIAS: Record<string, string> = { 충청북도: "충북", 충청남도: "충남", 전라북도: "전북", 전북특별자치도: "전북", 전라남도: "전남", 경상북도: "경북", 경상남도: "경남", 강원특별자치도: "강원", 제주특별자치도: "제주" };
+
+/** "서울특별시"·"경기도"처럼 길게 적어도 검색 필터의 표준 시·도 이름("서울"·"경기")으로 맞춘다. 그 밖의 이름(시·군·구 등)은 그대로 둔다 */
+export function normalizeRegion(raw: string): string {
+  const r = raw.trim();
+  if (REGION_ALIAS[r]) return REGION_ALIAS[r];
+  const hit = BUSINESS_REGIONS.find((b) => r === b || new RegExp(`^${b}(특별시|광역시|특별자치시|특별자치도|도|시)$`).test(r));
+  return hit ?? r;
+}
+
 const regionsField = z
   .string()
-  .transform((v) => splitList(v, /[,\n]/))
+  .transform((v) => [...new Set(splitList(v, /[,\n]/).map(normalizeRegion))])
   .superRefine((arr, ctx) => {
     if (arr.length > PRODUCT_LIMITS.regions) ctx.addIssue({ code: "custom", message: `활동 지역은 최대 ${PRODUCT_LIMITS.regions}곳까지예요.` });
     if (arr.some((r) => r.length > PRODUCT_LIMITS.regionLength)) ctx.addIssue({ code: "custom", message: `지역 이름은 ${PRODUCT_LIMITS.regionLength}자 이내로 입력해 주세요.` });
