@@ -22,7 +22,7 @@ export function PageHero({
     <section className={cn("relative overflow-hidden", className)}>
       <div aria-hidden className="pointer-events-none absolute -top-32 -right-24 size-[26rem] rounded-full bg-mint/30 blur-3xl" />
       <div className="relative mx-auto w-full max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-10">
-        <h1 className="max-w-3xl font-display text-3xl leading-tight font-bold break-keep text-forest sm:text-5xl">{title}</h1>
+        <h1 className="max-w-3xl font-display text-3xl leading-tight font-light break-keep text-foreground sm:text-5xl">{title}</h1>
         {description && <div className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{description}</div>}
         {children}
       </div>

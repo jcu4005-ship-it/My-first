@@ -26,7 +26,7 @@ const POLICY_LINKS = [
 export function SiteFooter() {
   if (isComingSoon()) return <ComingSoonFooter />;
   return (
-    <footer className="mt-20 border-t border-border bg-linen/60">
+    <footer className="site-footer mt-20">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-2">
           <p className="font-display text-xl font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
