@@ -36,6 +36,9 @@ export default async function Page() {
     supabase.from("creator_applications").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.rpc("admin_settlements", { p_status: "pending" }),
   ]);
+  // 웨딩·행사 커머스: 심사 대기 상품 / 입점 심사 대기 / 진행 중 분쟁
+  const { data: wp } = await supabase.rpc("admin_wedding_pending_counts");
+  const weddingPending = (wp as { products_pending: number; provider_applications_pending: number; disputes_pending: number }[] | null)?.[0];
   const { data: ov } = await supabase.rpc("admin_overview");
   const o = (ov as Overview[] | null)?.[0];
   const numbers = [
@@ -52,10 +55,12 @@ export default async function Page() {
     { href: "/admin/meetups?status=published", label: "공개 중인 실제 프로그램", value: published.count ?? 0 },
     { href: "/admin/settlements?status=pending", label: "정산 대기", value: Array.isArray(pendingSettlements.data) ? pendingSettlements.data.length : 0 },
     { href: "/admin/support", label: "답변 대기 문의", value: support.count ?? 0 },
+    { href: "/admin/products", label: "심사 대기 상품", value: Number(weddingPending?.products_pending ?? 0) },
+    { href: "/admin/providers", label: "입점 심사 대기 전문가", value: Number(weddingPending?.provider_applications_pending ?? 0) },
+    { href: "/admin/disputes", label: "처리할 예약 분쟁", value: Number(weddingPending?.disputes_pending ?? 0) },
   ];
   return (
     <div data-testid="admin-dashboard">
-      <p className="cap text-brand">Operations</p>
       <h1 className="mt-1 font-display text-3xl font-bold">운영 대시보드</h1>
       <p className="mt-2 text-sm text-muted-foreground">{admin.nickname}님 · 2단계 인증 완료</p>
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="admin-overview">

@@ -1,0 +1,150 @@
+import "server-only";
+
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type PublicProductCard = {
+  slug: string;
+  title: string;
+  summary: string;
+  category_slug: string;
+  category_name: string;
+  event_type_slug: string | null;
+  event_type_name: string | null;
+  regions: string[];
+  starting_price: number | null;
+  cover_path: string | null;
+  provider_slug: string;
+  provider_name: string;
+  published_at: string | null;
+};
+
+export type PublicProductDetail = {
+  slug: string;
+  title: string;
+  summary: string;
+  description: string;
+  category_slug: string;
+  category_name: string;
+  event_type_slug: string | null;
+  event_type_name: string | null;
+  regions: string[];
+  starting_price: number | null;
+  price_note: string;
+  inclusions: string[];
+  cancellation_policy: string;
+  options: { name: string; extra_price: number; description: string }[];
+  photos: { path: string; alt: string }[];
+  provider: { slug: string; name: string; headline: string; verification_level: string };
+  published_at: string | null;
+};
+
+export const PRODUCTS_PAGE_SIZE = 24;
+export type ProductSort = "recent" | "price_asc" | "price_desc";
+
+/** 고객에게 공개된 상품 목록 (승인 + 활성 + 사업자 확인된 상품만, DB가 걸러서 준다). 다음 쪽이 있는지 알려고 1개 더 받는다 */
+export async function listPublicProducts(filter: {
+  category?: string;
+  eventType?: string;
+  region?: string;
+  query?: string;
+  sort?: ProductSort;
+  page?: number;
+}): Promise<{ items: PublicProductCard[]; hasMore: boolean }> {
+  const page = Math.max(1, filter.page ?? 1);
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("public_search_products", {
+    p_query: filter.query || null,
+    p_category: filter.category || null,
+    p_event_type: filter.eventType || null,
+    p_region: filter.region || null,
+    p_sort: filter.sort ?? "recent",
+    p_limit: PRODUCTS_PAGE_SIZE + 1,
+    p_offset: (page - 1) * PRODUCTS_PAGE_SIZE,
+  });
+  if (error) throw new Error(`상품 목록 조회 실패: ${error.message}`);
+  const rows = (data ?? []) as PublicProductCard[];
+  return { items: rows.slice(0, PRODUCTS_PAGE_SIZE), hasMore: rows.length > PRODUCTS_PAGE_SIZE };
+}
+
+/** 상품 상세: 공개 조건을 못 맞추면 null (심사 대기·보관·판매 중지·없는 주소 모두 같은 결과) */
+export async function getPublicProduct(slug: string): Promise<PublicProductDetail | null> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_get_product", { p_slug: slug });
+  return (data as PublicProductDetail | null) ?? null;
+}
+
+/** 고객에게 보이는 열린 날짜 (공개 상품만, 오늘 이후) */
+export async function getPublicOpenDays(slug: string): Promise<string[]> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_product_open_days", { p_slug: slug, p_from: null, p_to: null });
+  return ((data ?? []) as { day: string }[]).map((r) => r.day);
+}
+
+export type OpenProduct = {
+  slug: string;
+  title: string;
+  summary: string;
+  category_slug: string;
+  category_name: string;
+  starting_price: number | null;
+  cover_path: string | null;
+  provider_name: string;
+};
+
+/** 특정 날짜에 예약을 받을 수 있는 공개 상품 (패키지 요청 화면용) */
+export async function listProductsOpenOn(day: string): Promise<OpenProduct[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_list_products_open_on", { p_day: day, p_category: null, p_limit: 50 });
+  return (data ?? []) as OpenProduct[];
+}
+
+export type PublicReviews = {
+  product: { count: number; avg: number | null };
+  provider: { review_count: number; avg: number | null; completed: number };
+  items: { rating: number; body: string; author: string; created_at: string; reply: string | null }[];
+};
+
+/** 공개 상품의 후기 목록과 사업자 신뢰도 요약 (숨긴 후기 제외) */
+export async function getPublicReviews(slug: string): Promise<PublicReviews | null> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_get_product_reviews", { p_slug: slug, p_limit: 20 });
+  return (data as PublicReviews | null) ?? null;
+}
+
+export type PublicProvider = {
+  slug: string;
+  name: string;
+  headline: string;
+  bio: string;
+  career: string;
+  regions: string[];
+  style_tags: string[];
+  verification_level: string;
+  category_name: string | null;
+  member_since: string;
+  trust: { completed: number; review_count: number; avg: number | null };
+  portfolio: { kind: string; url: string; title: string; caption: string }[];
+  products: { slug: string; title: string; summary: string; starting_price: number | null }[];
+};
+export async function getPublicProvider(slug: string): Promise<PublicProvider | null> {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_get_provider", { p_slug: slug });
+  return (data ?? null) as PublicProvider | null;
+}
+
+export async function isFavorite(slug: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("is_product_favorite", { p_slug: slug });
+  return data === true;
+}
+
+export type FavoriteProduct = { slug: string; title: string; summary: string; starting_price: number | null; provider_name: string; provider_slug: string; saved_at: string };
+export async function getMyFavorites(): Promise<FavoriteProduct[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_favorite_products");
+  return (data ?? []) as FavoriteProduct[];
+}

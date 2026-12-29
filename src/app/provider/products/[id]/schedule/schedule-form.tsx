@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+import { FormMessage } from "@/components/forms/field";
+import { useDirectFormAction } from "@/components/forms/use-form-action";
+import { Button } from "@/components/ui/button";
+import { DAY_STATE_LABEL, monthGrid } from "@/lib/products/schedule";
+
+import { setProductDaysAction } from "./actions";
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** 한 달 달력: 날짜를 체크하고 열기·닫기·표시 지우기 중 하나를 누른다. 지난 날짜는 고를 수 없다 */
+export function ScheduleForm({ productId, month, today, last, states }: { productId: string; month: string; today: string; last: string; states: Record<string, "open" | "closed"> }) {
+  const [state, { action, onSubmit }, pending] = useDirectFormAction(setProductDaysAction);
+  const weeks = monthGrid(month);
+  const formRef = useRef<HTMLFormElement>(null);
+  // 저장에 성공하면 고른 날짜 표시를 비운다 (다음 변경을 새로 고를 수 있게). 실패하면 그대로 둔다
+  useEffect(() => {
+    if (state.status !== "success") return;
+    formRef.current?.querySelectorAll<HTMLInputElement>("input[name=days]").forEach((c) => { c.checked = false; });
+  }, [state]);
+  return (
+    <form ref={formRef} action={action} onSubmit={onSubmit} data-testid="schedule-form">
+      <input type="hidden" name="productId" value={productId} />
+      <table className="w-full table-fixed border-collapse text-center text-sm" aria-label={`${month} 달력`}>
+        <thead>
+          <tr>{WEEKDAYS.map((w) => <th key={w} scope="col" className="pb-2 text-xs font-normal text-muted-foreground">{w}</th>)}</tr>
+        </thead>
+        <tbody>
+          {weeks.map((week, i) => (
+            <tr key={i}>
+              {week.map((d, j) => {
+                if (!d) return <td key={j} />;
+                const disabled = d < today || d > last;
+                const s = states[d];
+                return (
+                  <td key={d} className="p-0.5">
+                    <label
+                      className={`flex h-14 flex-col items-center justify-center border text-[13px] has-[:checked]:border-foreground has-[:checked]:bg-notice ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${s === "open" ? "border-foreground" : "border-border"}`}
+                      data-testid="schedule-day"
+                      data-day={d}
+                      data-state={s ?? "none"}
+                    >
+                      <input type="checkbox" name="days" value={d} disabled={disabled} className="sr-only" aria-label={`${Number(d.slice(8))}일${s ? ` ${DAY_STATE_LABEL[s]}` : ""}`} />
+                      <span>{Number(d.slice(8))}</span>
+                      <span className="text-[11px] text-muted-foreground">{s ? DAY_STATE_LABEL[s] : "\u00a0"}</span>
+                    </label>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button type="submit" name="state" value="open" disabled={pending} data-testid="schedule-open">선택한 날 열기</Button>
+        <Button type="submit" name="state" value="closed" variant="outline" disabled={pending} data-testid="schedule-close">선택한 날 닫기</Button>
+        <Button type="submit" name="state" value="clear" variant="ghost" disabled={pending} data-testid="schedule-clear">표시 지우기</Button>
+      </div>
+      <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
+    </form>
+  );
+}

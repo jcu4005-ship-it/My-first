@@ -12,7 +12,7 @@ import { comingSoonRoute, isComingSoon } from "@/lib/site-mode";
  *    - 없거나 비공개인 프로그램·메이트, 내 것이 아닌 관리 화면 → 404
  *    화면(guards.ts)과 DB(RLS·함수)의 권한 검사는 그대로 유지됩니다(다중 방어).
  */
-const PROTECTED_PREFIXES = ["/me", "/host", "/admin", "/reset-password", "/checkout", "/become-a-host/apply", "/help/contact"]; // /hosts(공개 프로필)는 제외
+const PROTECTED_PREFIXES = ["/me", "/host", "/admin", "/reset-password", "/checkout", "/become-a-host/apply", "/provider", "/help/contact"]; // /hosts(공개 프로필)는 제외
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function under(pathname: string, prefix: string) {
@@ -85,6 +85,22 @@ export async function proxy(request: NextRequest) {
       .maybeSingle();
     if (hostError) return response;
     return h ? response : missing();
+  }
+
+  // /products/[주소]: 승인·활성·사업자 확인된 상품만 열린다 (심사 대기·보관·판매 중지·없는 주소는 404)
+  if (seg[0] === "products" && seg.length === 2) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(seg[1])) return missing();
+    const { data: product, error } = await supabase.rpc("public_get_product", { p_slug: seg[1] });
+    if (error) return response; // 조회 실패는 "없음"이 아님 → 화면의 오류 안내에 맡김
+    return product ? response : missing();
+  }
+
+  // /providers/[주소]: 입점 확인된 사업자만 열린다 (없거나 확인 전이면 404)
+  if (seg[0] === "providers" && seg.length === 2) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(seg[1])) return missing();
+    const { data: prov, error } = await supabase.rpc("public_get_provider", { p_slug: seg[1] });
+    if (error) return response;
+    return prov ? response : missing();
   }
 
   if (seg[0] === "journal" && seg.length === 2) {
