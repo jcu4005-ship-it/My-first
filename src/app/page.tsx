@@ -18,6 +18,10 @@ import { listMyFollowedHosts } from "@/lib/hosting/follows";
 import { isNotYetOpen } from "@/lib/meetups/drops";
 import { listMyOpenAlerts } from "@/lib/meetups/open-alerts";
 import { getProviderCategories } from "@/lib/providers/queries";
+import { listPublicProducts } from "@/lib/products/public-queries";
+import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+import { Scene } from "@/components/media/scene";
+import { ProductCard } from "@/components/products/product-card";
 import { listFeaturedHosts, listUpcomingMeetups, type MeetupCardData } from "@/lib/meetups/queries";
 
 /*
@@ -35,7 +39,7 @@ const open = (m: MeetupCardData) => m.nextSession.status === "open" && seatsLeft
 function Head({ title, href, more }: { title: React.ReactNode; href?: string; more?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-3">
-      <h2 className="font-display text-[24px] leading-[1.4] font-normal break-keep text-brand sm:text-[36px]">{title}</h2>
+      <h2 className="font-display text-[26px] leading-[1.4] font-normal break-keep text-foreground sm:text-[38px]">{title}</h2>
       {href && (
         <Link href={href} className="flex min-h-11 shrink-0 items-center gap-1.5 text-[15px] font-bold text-brand hover:underline hover:underline-offset-4">
           {more ?? "전체 보기"}
@@ -51,14 +55,16 @@ const BENEFITS = ["첫 프로그램은 참가비 없이 운영해요", "프로�
 
 export default async function Home() {
   const member = await getCurrentMember().catch(() => null);
-  const [all, featured, followed, myAlerts, journal, categories] = await Promise.all([
+  const [all, featured, followed, myAlerts, journal, categories, featuredProductsRaw] = await Promise.all([
     listUpcomingMeetups(),
     listFeaturedHosts(6),
     member ? listMyFollowedHosts(member.id).catch(() => []) : Promise.resolve([]),
     member && member.status === "active" ? listMyOpenAlerts() : Promise.resolve([]),
     listPublishedContents({ limit: 1 }).catch(() => []),
     getProviderCategories().catch(() => []),
+    listPublicProducts({ sort: "recent", page: 1 }).catch(() => ({ items: [], hasMore: false })),
   ]);
+  const featuredProducts = featuredProductsRaw.items.slice(0, 3);
   // 표지 인물: 사진이 있는 메이트를 앞으로
   const people = [...featured].sort((a, b) => Number(Boolean(creatorPhoto(b))) - Number(Boolean(creatorPhoto(a))));
   const loggedIn = Boolean(member && member.status === "active");
@@ -79,35 +85,77 @@ export default async function Home() {
     <Blue>
       <SiteHeader />
       <main className="flex-1">
-        {/* 1. 대표 문구: 웨딩·행사 전문가 중개 (2026-12 사업 방향 전환) */}
-        <section className="mx-auto w-full max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14" data-testid="home-tagline" aria-label="라운디 소개">
-          <h1 className="font-display text-[34px] leading-[1.38] font-light tracking-[-0.02em] break-keep text-brand sm:text-[56px]">
-            결혼식과 행사,<br />믿을 수 있는 전문가를 한곳에서.
-          </h1>
-          <p className="mt-4 max-w-xl text-[16px] leading-relaxed break-keep text-muted-foreground">
-            사회자·축가·사진·영상·플래너까지. 사업자 확인을 마친 전문가에게 날짜를 골라 예약을 요청해요.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:max-w-xl sm:flex-row" data-testid="home-hero-cta">
-            <Link href="/products" className="flex h-13 shrink-0 items-center sm:flex-1 justify-center bg-brand text-[16px] font-bold text-white hover:bg-brand/90" data-testid="home-products-link">행사 상품 보기</Link>
-            <Link href="/packages" className="flex h-13 shrink-0 items-center sm:flex-1 justify-center border border-brand text-[16px] font-bold text-brand hover:bg-soft" data-testid="home-packages-link">한 번에 요청하기</Link>
+        {/* 1. 대표 문구: 웨딩·행사 전문가 중개 (시안 1: 사진 같은 장면 위에 유리 검색 카드) */}
+        <section className="relative isolate flex min-h-[540px] flex-col justify-end overflow-hidden bg-[#3a2a22] px-4 pt-16 pb-6 text-white sm:min-h-[600px] sm:flex-row sm:items-end sm:justify-between sm:gap-10 sm:px-10 sm:pb-16 lg:px-16" data-testid="home-tagline" aria-label="라운디 소개">
+          <Scene seed="home-hero" className="-z-10 sc-hall" />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+          <div className="max-w-2xl">
+            <h1 className="font-display text-[36px] leading-[1.3] font-light tracking-[-0.03em] break-keep [text-shadow:0_2px_30px_rgba(0,0,0,.35)] sm:text-[64px]">
+              <span className="block">결혼식과 행사,</span>
+              <span className="block">믿을 수 있는 전문가를 한곳에서.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed break-keep text-white/90 sm:text-[17px]">
+              사회자·축가·사진·영상·플래너까지. 사업자 확인을 마친 전문가에게 날짜를 골라 예약을 요청해요.
+            </p>
           </div>
+          <div className="mt-6 w-full sm:mt-0 sm:w-[420px] sm:shrink-0" data-testid="home-hero-cta">
+            <form action="/products" method="get" className="glass rounded-[22px] p-4 text-white sm:p-5" data-testid="home-search">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <label className="rounded-[14px] border border-white/20 bg-white/15 px-3 py-2">분야
+                  <select name="category" className="mt-0.5 block w-full bg-transparent text-[15px] font-semibold text-white outline-none" defaultValue="">
+                    <option value="" className="text-black">전체</option>
+                    {categories.map((c) => <option key={c.slug} value={c.slug} className="text-black">{c.name}</option>)}
+                  </select>
+                </label>
+                <label className="rounded-[14px] border border-white/20 bg-white/15 px-3 py-2">지역
+                  <select name="region" className="mt-0.5 block w-full bg-transparent text-[15px] font-semibold text-white outline-none" defaultValue="">
+                    <option value="" className="text-black">전체</option>
+                    {BUSINESS_REGIONS.map((r) => <option key={r} value={r} className="text-black">{r}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="mt-2 flex gap-2">
+                <button type="submit" className="flex h-12 flex-1 items-center justify-center rounded-[14px] bg-white text-[15px] font-bold text-[#1d1814]" data-testid="home-products-link-btn">전문가 찾기</button>
+                <Link href="/packages" className="flex h-12 flex-1 items-center justify-center rounded-[14px] border border-white/50 text-[15px] font-bold text-white" data-testid="home-packages-link">날짜로 한 번에 요청</Link>
+              </div>
+              <Link href="/products" className="sr-only" data-testid="home-products-link">행사 상품 보기</Link>
+            </form>
+          </div>
+        </section>
+
+        <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:mt-20 sm:px-6" aria-label="분야별로 찾기">
+          <Head title={<>어떤 순간을<br />함께할 분이 필요하세요?</>} href="/products" more="전체 보기" />
           {categories.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-2" data-testid="home-categories" aria-label="분야별로 찾기">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="home-categories" aria-label="분야별로 찾기">
               {categories.map((c) => (
-                <li key={c.slug}><Link href={`/products?category=${c.slug}`} className="inline-flex min-h-11 items-center border px-4 text-[15px] hover:border-foreground">{c.name}</Link></li>
+                <li key={c.slug}>
+                  <Link href={`/products?category=${c.slug}`} className="lift-sm relative flex h-[200px] items-end overflow-hidden rounded-md bg-[#3a2a22] p-4 text-white sm:h-[320px]">
+                    <Scene seed={c.slug} />
+                    <span aria-hidden className="absolute inset-0 z-[5] bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                    <span className="relative z-10 font-display text-[19px] font-medium [text-shadow:0_2px_14px_rgba(0,0,0,.5)]">{c.name}</span>
+                  </Link>
+                </li>
               ))}
             </ul>
           )}
         </section>
 
-        <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:px-6" data-testid="home-how" aria-label="이용 방법">
-          <Head title="이렇게 진행돼요" />
-          <ol className="grid gap-3 sm:grid-cols-3">
-            {[["날짜를 골라 요청", "마음에 드는 전문가의 예약 가능한 날짜를 골라 요청을 보내요."], ["수락과 금액 합의", "전문가가 수락하면 행사에 맞는 최종 금액을 정하고, 연락처를 주고받아요."], ["행사 후 후기", "행사가 끝나면 후기를 남겨 다음 사람에게 도움을 줘요."]].map(([t, d], i) => (
-              <li key={t} className="border p-4">
-                <p className="text-sm text-muted-foreground">{i + 1}단계</p>
-                <p className="mt-1 font-semibold">{t}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+        {featuredProducts.length > 0 && (
+          <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:mt-20 sm:px-6" data-testid="home-featured" aria-label="지금 예약할 수 있는 전문가">
+            <Head title={<>사업자 확인을 마친<br />전문가들이에요</>} href="/products" more="전체 보기" />
+            <ul className="grid gap-8 sm:grid-cols-3">
+              {featuredProducts.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
+            </ul>
+          </section>
+        )}
+
+        <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:mt-20 sm:px-6" data-testid="home-how" aria-label="이용 방법">
+          <Head title="세 단계로 끝나요" />
+          <ol className="grid sm:grid-cols-3 sm:gap-8">
+            {[["날짜를 골라 요청", "예약 가능한 날짜의 전문가만 보여요."], ["수락 후 금액 합의", "행사에 맞는 최종 금액을 정하고, 연락처를 주고받아요."], ["행사 후 후기", "다음 사람을 위한 후기를 남겨요."]].map(([t, d], i) => (
+              <li key={t} className="flex gap-4 border-t py-5">
+                <span className="w-10 font-display text-[30px] font-light text-clay">{i + 1}</span>
+                <span><span className="block text-[17px] font-semibold">{t}</span><span className="mt-1 block text-sm text-muted-foreground">{d}</span></span>
               </li>
             ))}
           </ol>
