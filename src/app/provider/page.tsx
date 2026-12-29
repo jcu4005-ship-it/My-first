@@ -21,7 +21,9 @@ export default async function ProviderHomePage() {
   if (!profile) redirect("/provider/apply");
   const [categories, portfolio, business] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id), getMyBusinessStatus()]);
   const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
-  const waiting = (await getProviderReservations("requested")).length; // 응답을 기다리는 예약 요청
+  const allRes = await getProviderReservations();
+  const waiting = allRes.filter((r) => r.status === "requested").length; // 응답을 기다리는 예약 요청
+  const upcoming = allRes.filter((r) => r.status === "accepted" && !r.is_past).length; // 다가오는 확정 예약
 
   return (
     <>
@@ -90,6 +92,7 @@ export default async function ProviderHomePage() {
           <p className="font-semibold">받은 예약 요청</p>
           <p className="mt-2 text-sm text-muted-foreground">고객이 보낸 예약 요청을 수락하거나 거절해요. 예약 가능한 날짜는 상품 관리에서 정해요.</p>
           {waiting > 0 && <p className="mt-2 text-sm font-semibold" data-testid="provider-waiting-count">응답을 기다리는 요청 {waiting}건</p>}
+          <p className="mt-1 text-sm text-muted-foreground" data-testid="provider-upcoming-count">다가오는 확정 예약 {upcoming}건</p>
           <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/reservations">예약 요청 보기</Link></Button>
         </section>
         <section className="mt-6 border p-5" data-testid="provider-reviews-summary">

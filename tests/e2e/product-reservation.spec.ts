@@ -104,6 +104,7 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   const prov = await loginPage(browser, provider.email);
   await prov.goto("/provider");
   await expect(prov.getByTestId("provider-waiting-count")).toContainText("3건"); // 홈에서 대기 건수가 보인다
+  await expect(prov.getByTestId("provider-upcoming-count")).toContainText("0건");
   await prov.goto("/provider/reservations");
   await expect(prov.getByTestId("provider-reservation")).toHaveCount(3);
   const first = prov.locator('[data-testid=provider-reservation][data-status=requested]').filter({ hasText: "봄 야외 결혼식이에요" });
