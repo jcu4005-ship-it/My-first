@@ -390,3 +390,24 @@ footer.site-footer .text-forest, footer.site-footer .text-brand { color: #fff; }
 .theme-blue main [data-testid="home-tagline"] h1::after { background: linear-gradient(90deg, #f1d9b8, rgba(241,217,184,0)); }
 .theme-blue .glass select { background: transparent; box-shadow: none; border: 0; border-radius: 0; color: #fff; }
 .theme-blue .glass select:focus-visible { box-shadow: none; }
+
+/* ── 3차: 리듬 있는 구성 — 흐르는 띠 · 샴페인 면 · 어두운 유리 · 스크롤 등장 · 천천히 움직이는 빛 ── */
+.gold-text { background: linear-gradient(100deg, #f2d9a8 0%, #e2b27f 45%, #f6e3c0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.theme-blue main section:not([class*="bg-"]) .gold-text { background: linear-gradient(100deg, #b5793f, #8c4a36 60%, #b5793f); -webkit-background-clip: text; background-clip: text; }
+.marquee { overflow: hidden; background: #1d1814; color: #ead9bd; padding: 1.1rem 0; border-block: 1px solid rgba(216,185,138,.25); }
+.marquee-track { display: flex; width: max-content; animation: marq 46s linear infinite; }
+@keyframes marq { to { transform: translateX(-50%); } }
+.glass-dark { background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.12); }
+.champagne { background: radial-gradient(40rem 22rem at 100% 0%, rgba(233,201,189,.75), transparent 60%), radial-gradient(34rem 20rem at 0% 100%, rgba(216,185,138,.55), transparent 60%), #fbf6ee; border: 1px solid rgba(216,185,138,.45); box-shadow: 0 30px 70px -30px rgba(120,80,40,.35); }
+.scene .bk { animation: drift 26s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.08); } }
+.tile { box-shadow: 0 1px 1px rgba(30,20,10,.08), 0 14px 30px -10px rgba(30,20,10,.35); transition: box-shadow .4s, transform .4s; }
+.tile:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -18px rgba(30,20,10,.5); }
+@supports (animation-timeline: view()) {
+  .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .marquee-track, .scene .bk, .reveal { animation: none !important; } }
+/* 어두운 구역 안 제목 */
+.theme-blue main section.bg-\[\#1d1814\] :is(h1,h2,h3) { color: #fff; }
+.theme-blue main section .champagne h2 { color: #1d1814; }

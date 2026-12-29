@@ -17,6 +17,7 @@ async function shot(page: Page, name: string, desktopArg = false) {
   const desktop = desktopArg || process.env.SHOTS_DESKTOP === "1";
   const original = page.viewportSize();
   await page.setViewportSize(desktop ? { width: 1280, height: 900 } : { width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" }); // 스크롤 등장 효과 때문에 아래 구역이 비어 보이는 것을 막음
   await page.waitForLoadState("networkidle");
   await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
   if (original) await page.setViewportSize(original);
