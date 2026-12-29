@@ -14,7 +14,7 @@ export const PROVIDER_STATUS_LABEL: Record<ApplicationStatus, string> = {
 };
 
 export const VERIFICATION_LABEL: Record<string, string> = {
-  listed: "단순 입점",
+  listed: "사업자 확인",
   documents: "서류 확인",
   portfolio: "경력·포트폴리오 검증",
 };

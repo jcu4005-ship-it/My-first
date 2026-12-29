@@ -76,7 +76,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             {p.options.length > 0 && (
               <section className="mt-10" data-testid="product-options">
                 <h2>옵션</h2>
-                <ul className="mt-3 flex flex-col divide-y border">
+                <ul className="mt-3 flex flex-col divide-y rounded-xl border bg-white">
                   {p.options.map((o, i) => (
                     <li key={i} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
                       <span><span className="font-semibold">{o.name}</span>{o.description && <span className="mt-0.5 block text-muted-foreground">{o.description}</span>}</span>
@@ -120,7 +120,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             <section className="mt-10" id="cancellation" data-testid="product-cancellation">
               <h2>취소·변경 정책</h2>
               <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{p.cancellation_policy}</p>
-              <p className="mt-2 text-xs text-muted-foreground">사업자가 직접 적은 안내예요.</p>
+              <p className="mt-2 text-xs text-muted-foreground">전문가가 직접 적은 안내예요.</p>
             </section>
 
             <section className="mt-8 border p-5" data-testid="product-provider-card">

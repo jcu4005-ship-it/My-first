@@ -265,7 +265,7 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(admin.getByTestId("provider-verification-events")).toContainText("승인 (사업자 확인 완료)");
     await expect(admin.getByTestId("provider-application-history")).toContainText("수정 요청");
     const manage = admin.getByTestId("provider-manage");
-    await expect(manage.getByTestId("provider-verification-current")).toContainText("단순 입점");
+    await expect(manage.getByTestId("provider-verification-current")).toContainText("사업자 확인");
     await manage.getByTestId("provider-verify-documents").getByRole("button").click();
     await expect(manage.getByRole("alert")).toContainText("5자 이상");
     await manage.getByTestId("provider-verify-documents").getByRole("textbox").fill("사업자등록증과 경력 증빙을 확인했습니다");
