@@ -89,6 +89,14 @@ test("상품 한 흐름: 등록 → 심사 요청 → 승인 전 비공개 → �
   // 4) 승인 후: 비로그인 고객이 목록과 상세에서 본다
   await customer.goto("/products");
   await expect(customer.locator(card)).toBeVisible();
+  // 검색: 상품명 일부로 찾고, 없는 말은 결과가 없다
+  await customer.getByTestId("product-search-input").fill(title.slice(0, 6));
+  await customer.getByTestId("product-search-form").getByRole("button", { name: "검색" }).click();
+  await expect(customer).toHaveURL(/q=/);
+  await expect(customer.locator(card)).toBeVisible();
+  await customer.goto("/products?q=zzzz없는검색어");
+  await expect(customer.locator(card)).toHaveCount(0);
+  await customer.goto("/products");
   await customer.locator(card).click();
   await expect(customer).toHaveURL(new RegExp(`/products/${slug}$`));
   await expect(customer.getByTestId("product-title")).toHaveText(title);

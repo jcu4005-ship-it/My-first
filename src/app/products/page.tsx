@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type Search = { category?: string; event?: string; region?: string; sort?: string; page?: string };
+type Search = { category?: string; event?: string; region?: string; q?: string; sort?: string; page?: string };
 const SORTS: { key: ProductSort; label: string }[] = [
   { key: "recent", label: "최신순" },
   { key: "price_asc", label: "낮은 가격순" },
@@ -38,11 +38,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const category = categories.some((c) => c.slug === sp.category) ? sp.category : undefined;
   const eventType = eventTypes.some((t) => t.slug === sp.event) ? sp.event : undefined;
   const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
+  const q = (typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "") || undefined;
   const sort = (SORTS.find((s) => s.key === sp.sort)?.key ?? "recent") as ProductSort;
   const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
-  const base: Search = { category, event: eventType, region, sort: sort === "recent" ? undefined : sort };
-  const { items, hasMore } = await listPublicProducts({ category, eventType, region, sort, page });
-  const filtered = Boolean(category || eventType || region);
+  const base: Search = { category, event: eventType, region, q, sort: sort === "recent" ? undefined : sort };
+  const { items, hasMore } = await listPublicProducts({ category, eventType, region, query: q, sort, page });
+  const filtered = Boolean(category || eventType || region || q);
 
   return (
     <>
@@ -57,6 +58,13 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         </section>
 
         <div className="mx-auto mt-6 flex w-full max-w-6xl flex-col gap-3 px-4 sm:px-6" data-testid="product-filters">
+          <form action="/products" method="get" className="flex items-center gap-2" data-testid="product-search-form" role="search">
+            {category && <input type="hidden" name="category" value={category} />}
+            {eventType && <input type="hidden" name="event" value={eventType} />}
+            {region && <input type="hidden" name="region" value={region} />}
+            <input type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder="상품명·사업자 이름 검색" aria-label="상품 검색" className="h-9 w-full max-w-sm border border-border bg-card px-3 text-sm" data-testid="product-search-input" />
+            <button type="submit" className="h-9 border border-foreground px-4 text-sm font-semibold hover:bg-foreground hover:text-background">검색</button>
+          </form>
           <nav aria-label="분야" className="flex flex-wrap gap-2">
             <Link href={href(base, { category: undefined })} className={chipClass(!category)} aria-current={!category ? "page" : undefined}>전체 분야</Link>
             {categories.map((c) => (
@@ -72,6 +80,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           <div className="flex flex-wrap items-center justify-between gap-3">
             <form action="/products" method="get" className="flex items-center gap-2" data-testid="product-region-form">
               {category && <input type="hidden" name="category" value={category} />}
+              {q && <input type="hidden" name="q" value={q} />}
               {eventType && <input type="hidden" name="event" value={eventType} />}
               {sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
               <label htmlFor="region" className="text-sm text-muted-foreground">지역</label>

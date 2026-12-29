@@ -46,12 +46,14 @@ export async function listPublicProducts(filter: {
   category?: string;
   eventType?: string;
   region?: string;
+  query?: string;
   sort?: ProductSort;
   page?: number;
 }): Promise<{ items: PublicProductCard[]; hasMore: boolean }> {
   const page = Math.max(1, filter.page ?? 1);
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("public_list_products", {
+  const { data, error } = await supabase.rpc("public_search_products", {
+    p_query: filter.query || null,
     p_category: filter.category || null,
     p_event_type: filter.eventType || null,
     p_region: filter.region || null,
