@@ -104,6 +104,20 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* 웨딩·행사 상품: 사업자 확인을 마친 전문가에게 예약 요청 */}
+        <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6" data-testid="home-products" aria-label="웨딩·행사 전문가">
+          <div className="border border-foreground/20 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <h2 className="font-display text-xl font-medium sm:text-2xl">웨딩·행사 전문가를 찾고 있나요?</h2>
+              <p className="mt-2 text-sm text-muted-foreground">사회자·축가·사진·영상·플래너까지, 사업자 확인을 마친 전문가에게 날짜를 골라 예약을 요청해요.</p>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-3 sm:mt-0 sm:shrink-0">
+              <Link href="/products" className="flex h-11 items-center justify-center bg-brand px-5 text-[15px] font-bold text-white hover:bg-brand/90" data-testid="home-products-link">행사 상품 보기</Link>
+              <Link href="/packages" className="flex h-11 items-center justify-center border border-brand px-5 text-[15px] font-bold text-brand hover:bg-soft">한 번에 요청하기</Link>
+            </div>
+          </div>
+        </section>
+
         {/* 2. 메이트: 프로그램보다 먼저 그 사람의 이야기를 */}
         <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6" data-testid="home-creators">
           <Head title="이런 사람들이 있어요" href="/hosts" more="메이트 전체 보기" />
