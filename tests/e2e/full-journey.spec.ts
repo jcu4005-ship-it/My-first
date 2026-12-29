@@ -106,6 +106,12 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await expect(prov.getByTestId("quote-block")).toHaveAttribute("data-status", "proposed");
   await prov.goto("/provider/products");
   await shot(prov, "11-provider-products");
+  await prov.goto(`/provider/products/${productId}`);
+  await shot(prov, "11b-provider-product-edit");
+  await prov.goto(`/provider/products/${productId}/schedule`);
+  await shot(prov, "11c-provider-schedule");
+  await prov.goto("/provider/apply");
+  await shot(prov, "11d-provider-apply");
   await prov.goto(`/products/${slug}`); // 수락한 날짜는 더 이상 열려 있지 않다
   await expect(prov.locator(`[data-testid=reservation-day][data-day="${day}"]`)).toHaveCount(0);
 
@@ -128,6 +134,13 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await cust.goto("/me/favorites");
   await shot(cust, "15-favorites");
 
+  const [{ id: resId }] = await dbQuery<{ id: string }>("select id from public.product_reservations where product_id = $1 and status = 'accepted'", [productId]);
+  await cust.goto(`/me/reservations/${resId}/change`);
+  await shot(cust, "15b-change-request");
+  await cust.goto(`/me/disputes/new?reservation=${resId}`);
+  await shot(cust, "15c-dispute-new");
+  await cust.goto("/packages");
+  await shot(cust, "15d-packages");
   // 5) 행사가 지나간 상태를 만든다 (승인된 날짜 변경 경로와 같은 표시를 켜고 한 트랜잭션으로 이동)
   const past = addDays(kstToday(), -2);
   await dbQuery(
