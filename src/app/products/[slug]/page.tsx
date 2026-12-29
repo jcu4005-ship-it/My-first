@@ -37,11 +37,11 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12" data-testid="product-detail">
         <Link href="/products" className="text-sm text-muted-foreground hover:underline">← 행사 상품</Link>
         <p className="mt-4 text-sm text-muted-foreground">{p.category_name}{p.event_type_name ? ` · ${p.event_type_name}` : ""}</p>
-        <h1 className="mt-1 font-display text-[30px] leading-tight font-bold tracking-[-0.02em] break-keep sm:text-[42px]" data-testid="product-title">{p.title}</h1>
+        <h1 className="mt-1 font-display text-[32px] leading-tight font-light tracking-[-0.02em] break-keep sm:text-[42px]" data-testid="product-title">{p.title}</h1>
         <p className="mt-3 text-[15px] text-muted-foreground">{p.summary}</p>
         <p className="mt-3 text-sm" data-testid="product-provider">
           <Link href={`/providers/${p.provider.slug}`} className="font-semibold underline-offset-4 hover:underline" data-testid="provider-profile-link">{p.provider.name}</Link>
-          <span className="ml-2 border px-2 py-0.5 text-xs" data-testid="product-verified">사업자 확인 완료</span>
+          <span className="ml-2 border px-3 py-0.5 text-xs" data-testid="product-verified">사업자 확인 완료</span>
         </p>
         {member && member.status === "active" && <FavoriteButton slug={slug} saved={saved} />}
 
