@@ -115,6 +115,11 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await cust.getByTestId("quote-accept-form").getByRole("button", { name: "금액 수락" }).click();
   await expect(cust.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
   await shot(cust, "12-my-reservations-accepted");
+  // 금액이 합의되면 사업자 화면에 예상 정산(수수료 10%)이 보인다. 결제·정산은 아직 없다
+  await prov.goto("/provider/reservations");
+  await expect(prov.getByTestId("payment-plan")).toContainText("35,000원");
+  await expect(prov.getByTestId("payment-plan")).toContainText("315,000원");
+  await shot(prov, "12b-provider-payment-plan");
   await cust.goto("/me");
   await shot(cust, "13-me");
   await cust.goto("/me/notifications");
@@ -160,6 +165,13 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await shot(admin, "20-admin-reservations-m");
   await admin.goto("/admin/products");
   await shot(admin, "21-admin-products-m");
+  await admin.goto("/admin/payments");
+  await expect(admin.getByTestId("payments-overview")).toContainText("350,000원");
+  await admin.getByTestId("fee-form").locator("input[name=percent]").fill("8");
+  await admin.getByTestId("fee-form").locator("input[name=reason]").fill("출시 기념 인하");
+  await admin.getByTestId("fee-submit").click();
+  await expect(admin.getByTestId("fee-form")).toContainText("수수료율을 바꿨어요");
+  await shot(admin, "21b-admin-payments-m");
   await admin.goto("/admin/disputes");
   await shot(admin, "22-admin-disputes-m");
 });

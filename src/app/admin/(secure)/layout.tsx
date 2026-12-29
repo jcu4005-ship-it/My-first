@@ -35,6 +35,7 @@ const GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin/bookings", label: "신청·결제 현황" },
       { href: "/admin/settlements", label: "정산" },
+      { href: "/admin/payments", label: "결제 준비" },
       ...(COUPONS_ENABLED ? [{ href: "/admin/coupons", label: "쿠폰" }] : []),
     ],
   },
