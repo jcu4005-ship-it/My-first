@@ -34,11 +34,15 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader tabBar={false} />
       <main className="flex-1" data-testid="product-detail">
         <section data-dark className="relative isolate overflow-hidden bg-[#3a2a22] px-4 pt-10 pb-12 text-white sm:px-6 sm:pt-16 sm:pb-20">
-          <Scene seed={slug} className="-z-10 sc-hall" figure={false} />
-          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/20" />
+          {photos.length > 0 ? (
+            <Photo src={photos[0].url} alt="" priority sizes="100vw" fallback={null} className="absolute inset-0 -z-10 size-full object-cover" />
+          ) : (
+            <Scene seed={slug} className="-z-10 sc-hall" figure={false} />
+          )}
+          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/35 to-black/25" />
           <div className="mx-auto w-full max-w-6xl">
             <Link href="/products" className="block text-sm text-white/85 hover:underline">← 행사 상품</Link>
             <p className="mt-6 inline-flex rounded-full bg-white/15 px-3 py-1 text-sm text-white backdrop-blur">{p.category_name}{p.event_type_name ? ` · ${p.event_type_name}` : ""}</p>
@@ -135,7 +139,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                     </section>
 
 
-              <section className="rounded-[18px] border p-5" data-testid="product-open-days">
+              <section id="reservation" className="scroll-mt-24 rounded-[18px] border p-5" data-testid="product-open-days">
                       <h2 className="font-display text-[22px] font-light">예약 가능한 날짜</h2>
                 {openDays.length === 0 ? (
                         <p className="mt-3 text-sm text-muted-foreground">아직 사업자가 정한 날짜가 없어요. 날짜는 상담으로 맞춰요.</p>
@@ -161,6 +165,17 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
           </aside>
         </div>
       </main>
+      {/* 휴대폰: 가격과 예약 요청 버튼을 화면 아래에 고정 */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(30,20,10,.25)] backdrop-blur lg:hidden" data-testid="product-sticky-cta">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+          <p className="min-w-0 text-sm">
+            <span className="block text-xs text-muted-foreground">시작가</span>
+            <span className="block truncate text-lg font-bold">{p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정"}</span>
+          </p>
+          <a href="#reservation" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#2b1f1a] px-6 text-[15px] font-semibold text-white">날짜 고르고 요청하기</a>
+        </div>
+      </div>
+      <div aria-hidden className="h-20 lg:hidden" />
       <SiteFooter />
     </>
   );
