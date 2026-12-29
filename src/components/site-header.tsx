@@ -74,7 +74,7 @@ async function UnreadBadge({ userId }: { userId: string }) {
 }
 
 const NAV: NavItem[] = [
-  { href: "/products", label: "전문가 찾기" },
+  { href: "/providers", label: "전문가 찾기" },
   { href: "/packages", label: "한 번에 요청" },
   { href: "/help", label: "고객센터" },
   { href: "/provider/apply", label: "전문가 입점", highlight: true },

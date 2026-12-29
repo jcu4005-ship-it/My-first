@@ -6,7 +6,7 @@ import { brand, displayName } from "@/config/brand";
 import { isComingSoon } from "@/lib/site-mode";
 
 const LINKS = [
-  { href: "/products", label: "전문가 찾기" },
+  { href: "/providers", label: "전문가 찾기" },
   { href: "/packages", label: "한 번에 요청" },
   { href: "/provider/apply", label: "전문가 입점" },
   { href: "/signup", label: "회원가입" },

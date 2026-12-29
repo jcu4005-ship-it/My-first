@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "홈", icon: House, match: (p: string) => p === "/" },
-  { href: "/products", label: "전문가", icon: Search, match: (p: string) => p.startsWith("/products") || p.startsWith("/providers") },
+  { href: "/providers", label: "전문가", icon: Search, match: (p: string) => p.startsWith("/products") || p.startsWith("/providers") },
   { href: "/packages", label: "한 번에", icon: Layers, match: (p: string) => p.startsWith("/packages") },
   { href: "/me/favorites", label: "저장", icon: Heart, match: (p: string) => p.startsWith("/me/favorites") },
   // 내 예약·알림·설정은 마이 안에서 (알림 아이콘은 머리글에도 있어요)

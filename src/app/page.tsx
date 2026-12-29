@@ -48,7 +48,7 @@ export default async function Home() {
             <ul className="flex w-max min-w-full items-center gap-1 px-4 sm:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem-0.75rem))]">
               {[{ slug: "", name: "전체" }, ...categories].map((c) => (
                 <li key={c.slug || "all"}>
-                  <Link href={c.slug ? `/products?category=${c.slug}` : "/products"} className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#3b3128] hover:text-[#8c4a36]">{c.name}</Link>
+                  <Link href={c.slug ? `/providers?category=${c.slug}` : "/providers"} className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#3b3128] hover:text-[#8c4a36]">{c.name}</Link>
                 </li>
               ))}
               <li><Link href="/packages" className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#8c4a36]">한 번에 요청</Link></li>
@@ -113,7 +113,7 @@ export default async function Home() {
             <ul className="grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[230px] sm:grid-cols-4 sm:gap-4" data-testid="home-categories" aria-label="분야별로 찾기">
               {categories.map((c, i) => (
                 <li key={c.slug} className={`${i % 3 === 0 ? "col-span-2" : ""} ${i === 0 ? "sm:col-span-2 sm:row-span-2" : i === 3 ? "sm:col-span-2" : "sm:col-span-1"}`}>
-                  <Link href={`/products?category=${c.slug}`} className="tile group relative flex h-full items-end justify-between overflow-hidden rounded-[18px] bg-[#3a2a22] p-5 text-white">
+                  <Link href={`/providers?category=${c.slug}`} className="tile group relative flex h-full items-end justify-between overflow-hidden rounded-[18px] bg-[#3a2a22] p-5 text-white">
                     <Scene seed={c.slug} className="transition-transform duration-700 group-hover:scale-110" />
                     <span aria-hidden className="absolute inset-0 z-[5] bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
                     <span className={`relative z-10 font-display font-light tracking-[-0.02em] [text-shadow:0_2px_16px_rgba(0,0,0,.5)] ${i === 0 ? "text-[28px] sm:text-[42px]" : "text-[21px] sm:text-[24px]"}`}>{c.name}</span>
