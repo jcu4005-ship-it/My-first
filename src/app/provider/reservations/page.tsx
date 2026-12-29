@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderPackageSizes, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
 
 import { proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
 
@@ -18,7 +18,7 @@ const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled
 
 export default async function ProviderReservationsPage() {
   await requireActiveMember("/provider/reservations");
-  const [items, changes, quotes] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes()]);
+  const [items, changes, quotes, packageSizes] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes()]);
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q]));
 
   return (
@@ -63,6 +63,7 @@ export default async function ProviderReservationsPage() {
                   <span className="font-semibold">{r.product_title}</span>
                   <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
                 </div>
+                {packageSizes.has(r.id) && <p className="mt-2 text-xs text-muted-foreground" data-testid="package-badge">패키지 요청의 일부예요 (고객이 {packageSizes.get(r.id)}개 상품을 함께 요청했어요)</p>}
                 <p className="mt-2 text-sm">행사일 {formatDate(r.event_day)}{r.is_past ? " (지난 날짜)" : ""} · 요청 고객 {r.customer_nickname}</p>
                 {r.selected_options.length > 0 && (
                   <p className="mt-1 text-sm text-muted-foreground">옵션: {r.selected_options.map((o) => `${o.name}${o.extra_price > 0 ? ` (+${formatPrice(o.extra_price)})` : ""}`).join(", ")}</p>

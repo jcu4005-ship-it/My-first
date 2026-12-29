@@ -85,6 +85,7 @@ test("패키지 요청: 두 사업자에게 한 번에 요청 → 사업자별 �
   const a = await loginPage(browser, pa.email);
   await a.goto("/provider/reservations");
   await expect(a.getByTestId("provider-reservation")).toHaveCount(1);
+  await expect(a.getByTestId("package-badge")).toContainText("2개");
   await a.getByTestId("reservation-accept-form").getByRole("button", { name: "수락" }).click();
   await expect(a.locator("[data-testid=provider-reservation][data-status=accepted]")).toHaveCount(1);
 

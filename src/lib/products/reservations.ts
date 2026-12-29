@@ -170,3 +170,10 @@ export async function getProviderQuotes(): Promise<Quote[]> {
   const { data } = await supabase.rpc("provider_reservation_quotes");
   return (data ?? []) as Quote[];
 }
+
+/** 사업자용: 예약별 패키지 구성 개수 (패키지에 속한 예약만 포함) */
+export async function getProviderPackageSizes(): Promise<Map<string, number>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("provider_reservation_package_sizes");
+  return new Map(((data ?? []) as { reservation_id: string; package_size: number }[]).map((r) => [r.reservation_id, r.package_size]));
+}
