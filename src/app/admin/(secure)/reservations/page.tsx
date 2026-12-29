@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
-import { listQuotesForAdmin, listReservationsForAdmin } from "@/lib/products/disputes";
+import { CONSISTENCY_LABEL, listConsistencyIssues, listQuotesForAdmin, listReservationsForAdmin } from "@/lib/products/disputes";
 import { kstToday } from "@/lib/products/schedule";
 import { RESERVATION_STATUS_LABEL } from "@/lib/products/reservations";
 import { cn } from "@/lib/utils";
@@ -29,11 +29,19 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
   const sp = (await searchParams) as { status?: string };
   const today = kstToday();
   const status = TABS.find((t) => t.key === sp.status)?.key ?? "";
-  const [rows, quotes] = await Promise.all([listReservationsForAdmin(status || undefined), listQuotesForAdmin()]);
+  const [rows, quotes, issues] = await Promise.all([listReservationsForAdmin(status || undefined), listQuotesForAdmin(), listConsistencyIssues()]);
   return (
     <div data-testid="admin-reservations">
       <h1 className="mb-6 font-display text-3xl font-bold">예약 조회</h1>
       <p className="mb-6 text-sm text-muted-foreground">예약의 수락·거절은 사업자가, 분쟁 처리는 예약 분쟁 화면에서 해요. 확정된 예약은 사유를 적어 운영팀이 취소할 수 있어요(환불·정산은 없어요).</p>
+      {issues.length > 0 && (
+        <section className="mb-6 border border-destructive p-3 text-sm" data-testid="consistency-issues">
+          <h2 className="font-semibold">상태 점검: 확인이 필요한 예약 {issues.length}건</h2>
+          <ul className="mt-2 flex flex-col gap-1">
+            {issues.map((i) => <li key={`${i.kind}-${i.reservation_id}`}>{CONSISTENCY_LABEL[i.kind]} · {i.product_title} · {formatDate(i.event_day)}</li>)}
+          </ul>
+        </section>
+      )}
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="예약 상태">
         {TABS.map((t) => (
           <Link key={t.key} href={t.key ? `/admin/reservations?status=${t.key}` : "/admin/reservations"} aria-current={status === t.key ? "page" : undefined}

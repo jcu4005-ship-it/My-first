@@ -61,3 +61,7 @@ SHOTS_DIR=/tmp/shots npx playwright test tests/e2e/full-journey.spec.ts --trace 
 
 ## 8. 운영팀 예약 취소 (사업자 중지·분쟁 후속)
 `admin_cancel_reservation`(마이그레이션 `20261230001800`): 관리자(2단계 인증)만, 확정·미래 예약만, 사유 5자 이상, 날짜 다시 열림, 양쪽 알림, 감사 기록. 화면: `/admin/reservations`의 "운영 취소". 환불·정산 없음. 관리자 대시보드의 영문 "Operations" 장식 라벨 제거(디자인 원칙). 검증: pgTAP 8개(화면은 타입·빌드 검증, 관리자 E2E는 MFA 절차 비용 때문에 추가하지 않음).
+
+## 9. 예약 상태 일관성 점검
+`admin_reservation_consistency`(마이그레이션 `20261230001900`, 읽기 전용): 확정인데 날짜가 열림 / 일정 행 없음 / 같은 날 확정 2건 / 행사일 지난 대기 요청을 찾아 `/admin/reservations` 상단에 표시(없으면 안 보임). 자동 수정은 하지 않음. pgTAP 5개, 통합 흐름 E2E가 화면 로딩을 확인.
+출시 전 결정 항목 추가: 상품·사업자 페이지 검색 노출(현재 noindex) 전환과 사이트맵.
