@@ -107,23 +107,6 @@ export default async function Home() {
           </div>
         </div>
 
-        {/* 바로가기: 자주 쓰는 곳을 아이콘으로 */}
-        <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-16 sm:px-6" aria-label="바로가기" data-testid="home-shortcuts">
-          <ul className="grid grid-cols-4 gap-y-6 sm:grid-cols-7">
-            {[[Search, "상품 찾기", "/products"], [Layers, "한 번에 요청", "/packages"], [CalendarCheck, "내 예약", "/me/reservations"], [Heart, "저장한 상품", "/me/favorites"], [BookOpen, "저널", "/journal"], [Store, "입점 신청", "/provider/apply"], [ShieldCheck, "이용 안내", "/help"]].map(([Icon, label, href]) => {
-              const I = Icon as typeof Search;
-              return (
-                <li key={href as string}>
-                  <Link href={href as string} className="group flex flex-col items-center gap-2 text-center">
-                    <span className="lift-sm flex size-[60px] items-center justify-center rounded-[20px] bg-white text-[#8c4a36] sm:size-[68px]"><I className="size-6" strokeWidth={1.6} /></span>
-                    <span className="text-[13px] font-medium text-[#3b3128] sm:text-[14px]">{label as string}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
         <section className="reveal mx-auto mt-16 w-full max-w-6xl px-4 sm:mt-28 sm:px-6" aria-label="분야별로 찾기">
           <Head title={<>어떤 순간을<br />함께할 분이 필요하세요?</>} href="/products" more="전체 보기" />
           {categories.length > 0 && (
