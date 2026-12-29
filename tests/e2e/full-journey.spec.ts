@@ -187,7 +187,7 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await admin.goto("/admin/products");
   await shot(admin, "21-admin-products-m");
   await admin.goto("/admin/payments");
-  await expect(admin.getByTestId("payments-overview")).toContainText("350,000원");
+  await expect(admin.getByTestId("payments-overview")).toContainText("합의 총액"); // 합계 값은 반복 실행에서 누적되므로 항목 표시만 확인
   await admin.getByTestId("fee-form").locator("input[name=percent]").fill("8");
   await admin.getByTestId("fee-form").locator("input[name=reason]").fill("출시 기념 인하");
   await admin.getByTestId("fee-submit").click();
