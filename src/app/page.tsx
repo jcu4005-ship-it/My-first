@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, Check, Heart, Layers, Search, ShieldCheck, Store, Users } from "lucide-react";
 
 import { HostCard } from "@/components/hosts/host-card";
 import { ContentCard } from "@/components/contents/content-card";
@@ -85,8 +85,22 @@ export default async function Home() {
     <Blue>
       <SiteHeader />
       <main className="flex-1">
+        {/* 분야 탭: 어디서든 한 번에 이동 (로그인 없이 둘러보기) */}
+        {categories.length > 0 && (
+          <nav aria-label="분야 바로가기" className="no-scrollbar sticky top-16 z-20 overflow-x-auto border-b border-[#e6dccb] bg-[#fbf8f2]/95 backdrop-blur" data-testid="home-category-tabs">
+            <ul className="flex w-max min-w-full items-center gap-1 px-4 sm:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem-0.75rem))]">
+              {[{ slug: "", name: "전체" }, ...categories].map((c) => (
+                <li key={c.slug || "all"}>
+                  <Link href={c.slug ? `/products?category=${c.slug}` : "/products"} className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#3b3128] hover:text-[#8c4a36]">{c.name}</Link>
+                </li>
+              ))}
+              <li><Link href="/packages" className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#8c4a36]">한 번에 요청</Link></li>
+            </ul>
+          </nav>
+        )}
+
         {/* 1. 대표 문구: 웨딩·행사 전문가 중개 (시안 1: 사진 같은 장면 위에 유리 검색 카드) */}
-        <section className="relative isolate flex min-h-[540px] flex-col justify-end overflow-hidden bg-[#3a2a22] px-4 pt-16 pb-6 text-white sm:min-h-[600px] sm:flex-row sm:items-end sm:justify-between sm:gap-10 sm:px-10 sm:pb-16 lg:px-16" data-testid="home-tagline" aria-label="라운디 소개">
+        <section className="relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden bg-[#3a2a22] px-4 pt-6 pb-6 text-white sm:min-h-[540px] sm:flex-row sm:items-end sm:justify-between sm:gap-10 sm:px-10 sm:pb-16 lg:px-16" data-testid="home-tagline" aria-label="라운디 소개">
           <Scene seed="home-hero" className="-z-10 sc-hall" />
           <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
           <div className="max-w-2xl">
@@ -94,7 +108,7 @@ export default async function Home() {
               <span className="block">결혼식과 행사,</span>
               <span className="block">믿을 수 있는 <span className="gold-text">전문가</span>를 한곳에서.</span>
             </h1>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed break-keep text-white/90 sm:text-[17px]">
+            <p className="mt-4 hidden max-w-md text-[15px] leading-relaxed break-keep text-white/90 sm:block sm:text-[17px]">
               사회자·축가·사진·영상·플래너까지. 사업자 확인을 마친 전문가에게 날짜를 골라 예약을 요청해요.
             </p>
           </div>
@@ -135,6 +149,23 @@ export default async function Home() {
             ))}
           </div>
         </div>
+
+        {/* 바로가기: 자주 쓰는 곳을 아이콘으로 */}
+        <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-16 sm:px-6" aria-label="바로가기" data-testid="home-shortcuts">
+          <ul className="grid grid-cols-4 gap-y-6 sm:grid-cols-8">
+            {[[Search, "상품 찾기", "/products"], [Layers, "한 번에 요청", "/packages"], [CalendarCheck, "내 예약", "/me/reservations"], [Heart, "저장한 상품", "/saved"], [BookOpen, "저널", "/journal"], [Store, "입점 신청", "/provider/apply"], [ShieldCheck, "이용 안내", "/help"], [Users, "라운디 모임", "/meetups"]].map(([Icon, label, href]) => {
+              const I = Icon as typeof Search;
+              return (
+                <li key={href as string}>
+                  <Link href={href as string} className="group flex flex-col items-center gap-2 text-center">
+                    <span className="lift-sm flex size-[60px] items-center justify-center rounded-[20px] bg-white text-[#8c4a36] sm:size-[68px]"><I className="size-6" strokeWidth={1.6} /></span>
+                    <span className="text-[13px] font-medium text-[#3b3128] sm:text-[14px]">{label as string}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
         <section className="reveal mx-auto mt-16 w-full max-w-6xl px-4 sm:mt-28 sm:px-6" aria-label="분야별로 찾기">
           <Head title={<>어떤 순간을<br />함께할 분이 필요하세요?</>} href="/products" more="전체 보기" />
