@@ -39,7 +39,7 @@ export default function ComingSoonPage() {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="coming-soon-cta">
             {applyOpen ? (
               <Button asChild size="lg">
-                <Link href="/apply">메이트 지원하기</Link>
+                <Link href="/provider/apply">전문가 입점 신청</Link>
               </Button>
             ) : email ? (
               <Button asChild size="lg">

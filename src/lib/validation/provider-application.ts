@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { BUSINESS_REGIONS, isValidBusinessNumber, normalizeBusinessNumber } from "@/lib/business/business-number";
 
-import { normalizeSnsLink } from "./creator-application";
+import { normalizeSnsLink } from "./sns-link";
 
 const t = (max: number, label: string) => z.string().trim().max(max, `${label}은(는) ${max}자 이내로 입력해 주세요.`);
 const url = z

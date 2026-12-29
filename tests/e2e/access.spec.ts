@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 import { requireTestEnv, testEnv } from "../support/env";
-import { PASSWORD, createMember, grantRoleDirect, makeApprovedHost, revokeRoleDirect } from "../support/fixtures";
+import { PASSWORD, createMember, grantRoleDirect, revokeRoleDirect } from "../support/fixtures";
 import { totp } from "../support/totp";
 
 test.beforeAll(requireTestEnv);
@@ -17,20 +17,18 @@ async function login(page: Page, email: string, next = "") {
 }
 
 test("비로그인: 보호 화면은 로그인으로 이동", async ({ page }) => {
-  for (const path of ["/me", "/host", "/admin", "/admin/members", "/admin/mfa"]) {
+  for (const path of ["/me", "/admin", "/admin/members", "/admin/mfa"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(path).replace(/%/g, "%")}`));
   }
 });
 
-test("참가자: 관리자 화면 403, 메이트 화면은 메이트 신청으로 안내", async ({ page }) => {
+test("고객: 관리자 화면 403", async ({ page }) => {
   const p = await createMember("e2ep");
   await login(page, p.email);
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole("link", { name: "관리자" })).toHaveCount(0);
-  await page.goto("/host");
-  await expect(page).toHaveURL(/\/become-a-host\/apply$/);
-  for (const path of ["/host/meetups/new", "/admin", "/admin/members", "/admin/audit", "/admin/mfa", "/admin/meetups", "/admin/hosts", "/admin/hosts/00000000-0000-4000-8000-000000000000", "/host/contents", "/host/contents/new", "/admin/contents"]) {
+  for (const path of ["/admin", "/admin/members", "/admin/audit", "/admin/mfa", "/admin/providers", "/admin/products", "/admin/reservations"]) {
     const res = await page.goto(path);
     expect(res?.status(), `${path} HTTP 상태`).toBe(403);
     await expect(page.getByTestId("forbidden").filter({ visible: true }), path).toBeVisible();
@@ -45,17 +43,6 @@ test("열린 리디렉트 차단: 외부 주소 next는 /me로 대체", async ({
   await login(page, p.email, "//evil.example.com/steal");
   // 같은 사이트(앱 주소)의 /me로 가야 함 — 외부 주소로 나가면 실패
   await expect(page).toHaveURL(`${new URL(testEnv.appUrl).origin}/me`);
-});
-
-test("메이트: 메이트 화면 가능, 관리자 화면 403", async ({ page }) => {
-  const h = await createMember("e2eh");
-  await makeApprovedHost(h.id);
-  await login(page, h.email);
-  await page.goto("/host");
-  await expect(page.getByTestId("host-home")).toBeVisible();
-  const res = await page.goto("/admin");
-  expect(res?.status()).toBe(403);
-  await expect(page.getByTestId("forbidden").filter({ visible: true })).toBeVisible();
 });
 
 test("관리자: 2단계 인증 전에는 관리자 화면 불가 → OTP 등록 → 역할 부여 → 감사 기록 확인", async ({ page }) => {

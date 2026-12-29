@@ -9,14 +9,13 @@ export type SupportTicket = {
   user_id: string;
   category: SupportCategory;
   subject: string;
-  booking_id: string | null;
   status: SupportStatus;
   created_at: string;
   last_message_at: string;
 };
 export type SupportMessage = { id: string; from_staff: boolean; body: string; created_at: string };
 
-const TICKET = "id, user_id, category, subject, booking_id, status, created_at, last_message_at";
+const TICKET = "id, user_id, category, subject, status, created_at, last_message_at";
 
 /** 내 문의 목록 (RLS: 본인 것만) */
 export async function listMyTickets(userId: string): Promise<SupportTicket[]> {
@@ -27,23 +26,13 @@ export async function listMyTickets(userId: string): Promise<SupportTicket[]> {
 }
 
 /** 문의 한 건 + 대화 (RLS: 본인 또는 관리자만. 없으면 null) */
-export async function getTicket(id: string): Promise<{ ticket: SupportTicket; messages: SupportMessage[]; booking: { title: string; starts_at: string; status: string } | null } | null> {
+export async function getTicket(id: string): Promise<{ ticket: SupportTicket; messages: SupportMessage[]} | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createSupabaseServerClient();
   const { data: ticket } = await supabase.from("support_tickets").select(TICKET).eq("id", id).maybeSingle();
   if (!ticket) return null;
   const { data: messages } = await supabase.from("support_messages").select("id, from_staff, body, created_at").eq("ticket_id", id).order("created_at");
-  let booking = null;
-  if (ticket.booking_id) {
-    const { data: b } = await supabase
-      .from("bookings")
-      .select("status, session:meetup_sessions(starts_at, meetup:meetups(title))")
-      .eq("id", ticket.booking_id)
-      .maybeSingle();
-    const s = (b?.session ?? null) as unknown as { starts_at: string; meetup: { title: string } | null } | null;
-    if (b && s) booking = { title: s.meetup?.title ?? "프로그램", starts_at: s.starts_at, status: b.status as string };
-  }
-  return { ticket: ticket as SupportTicket, messages: (messages ?? []) as SupportMessage[], booking };
+  return { ticket: ticket as SupportTicket, messages: (messages ?? []) as SupportMessage[] };
 }
 
 /** 관리자: 상태별 문의 목록 + 회원 닉네임 (RLS: 관리자 2단계 인증) */

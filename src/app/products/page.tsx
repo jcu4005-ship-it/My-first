@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { chipClass } from "@/components/meetups/category-chips";
+import { cn } from "@/lib/utils";
 import { Scene } from "@/components/media/scene";
 import { ProductCard } from "@/components/products/product-card";
 import { SiteFooter } from "@/components/site-footer";
@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   description: "사업자 확인을 마친 전문가의 행사 상품을 한곳에서 비교해 보세요.",
   robots: { index: false },
 };
+
+function chipClass(isActive: boolean) {
+  return cn(
+    "inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
+    isActive ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
+  );
+}
 
 type Search = { category?: string; event?: string; region?: string; q?: string; sort?: string; page?: string };
 const SORTS: { key: ProductSort; label: string }[] = [
