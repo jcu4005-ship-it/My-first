@@ -9,7 +9,7 @@ import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
 import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getProviderChanges, getProviderPackageSizes, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
 
-import { proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
+import { cancelByProviderAction, proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
 
 export const metadata: Metadata = { title: "받은 예약 요청" };
 export const instant = false;
@@ -82,6 +82,9 @@ export default async function ProviderReservationsPage() {
                     </div>
                   );
                 })()}
+                {r.status === "accepted" && !r.is_past && (
+                  <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소" confirmText="확정된 예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3" />
+                )}
                 {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                 {r.status === "requested" && (
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">

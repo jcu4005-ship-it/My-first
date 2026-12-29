@@ -68,3 +68,18 @@ export async function withdrawQuoteAction(_prev: FormState, formData: FormData):
   revalidatePath("/provider/reservations");
   return { status: "success", message: "제안을 철회했어요." };
 }
+
+/** 확정 예약을 사업자가 직접 취소 (사유 필수, 고객·운영팀 알림은 DB가 처리). 환불은 처리하지 않는다 */
+export async function cancelByProviderAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
+  const id = formValue(formData, "id");
+  const reason = formValue(formData, "reason").trim();
+  if (!UUID.test(id)) return { status: "error", message: "예약을 찾을 수 없습니다." };
+  if (reason.length < 5) return { status: "error", message: "취소 사유를 5자 이상 적어 주세요." };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("provider_cancel_reservation", { p_reservation_id: id, p_reason: reason });
+  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  revalidatePath("/provider/reservations");
+  return { status: "success", message: "예약을 취소했어요. 고객에게 알림이 가요." };
+}

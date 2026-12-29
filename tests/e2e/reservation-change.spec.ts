@@ -116,6 +116,22 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await expect(cust.getByTestId("my-reservation")).toHaveAttribute("data-status", "cancelled");
   expect(await dayState(newDay)).toBe("open");
 
+  // 4) 사업자 직접 취소: 새 확정 예약을 만들어 사유와 함께 취소 → 고객에게 사유가 보이고 날짜가 열린다
+  const day2 = addDays(kstToday(), 30);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'closed')", [productId, day2]);
+  const [{ id: res2 }] = await dbQuery<{ id: string }>(
+    `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
+     values ($1, $2, $3, $4, $5, $6, 'accepted', now()) returning id`, [productId, versionId, provider.id, customer.id, day2, title]);
+  await prov.goto("/provider/reservations");
+  await prov.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("촬영 일정이 겹쳐 진행이 어렵습니다");
+  await prov.getByTestId("provider-cancel-form").getByRole("button", { name: "예약 취소" }).click();
+  await expect(prov.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(2);
+  expect(await dayState(day2)).toBe("open");
+  const [{ status: st2 }] = await dbQuery<{ status: string }>("select status from public.product_reservations where id = $1", [res2]);
+  expect(st2).toBe("cancelled");
+  await cust.goto("/me/reservations");
+  await expect(cust.getByTestId("my-reservation-provider-note").first()).toContainText("촬영 일정이 겹쳐");
+
   // 취소된 예약은 더 이상 요청할 수 없다
   await cust.goto(`/me/reservations/${resId}/change`);
   await expect(cust.getByTestId("not-found")).toBeVisible();
