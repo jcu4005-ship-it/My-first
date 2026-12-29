@@ -2,7 +2,7 @@
 -- 대상 테이블: public.reservation_quotes
 begin;
 \ir _helpers.psql
-select plan(19);
+select plan(23);
 
 select pg_temp.create_member('qa@test.local', 'qtProv') as a \gset
 select pg_temp.create_member('qc@test.local', 'qtCust') as c \gset
@@ -62,6 +62,18 @@ select throws_ok(format($$ select public.provider_propose_quote(%L, 470000) $$, 
 select pg_temp.logout();
 select throws_ok(format($$ update public.reservation_quotes set amount = 1000 where id = %L $$, current_setting('t.q2')), '23514', null, '제안 금액은 바꿀 수 없다');
 select throws_ok(format($$ delete from public.reservation_quotes where id = %L $$, current_setting('t.q2')), '42501', null, '제안은 삭제할 수 없다');
+
+-- 운영 조회 (읽기 전용)
+select pg_temp.login_as(:'c');
+select throws_ok($$ select * from public.admin_list_reservation_quotes() $$, '42501', null, '일반 회원은 운영 금액 조회를 할 수 없다');
+select pg_temp.logout();
+select pg_temp.login_as(:'e', 'aal1');
+select throws_ok($$ select * from public.admin_list_reservation_quotes() $$, '42501', null, '2단계 인증 전에는 조회할 수 없다');
+select pg_temp.logout();
+select pg_temp.login_as(:'e', 'aal2');
+select is((select amount from public.admin_list_reservation_quotes() where reservation_id = :'r1'::uuid), 460000, '운영팀은 합의된 금액을 본다');
+select is((select status from public.admin_list_reservation_quotes() where reservation_id = :'r1'::uuid), 'accepted', '합의 상태가 보인다');
+select pg_temp.logout();
 
 select * from finish();
 rollback;

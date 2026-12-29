@@ -3,8 +3,8 @@ import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { listReservationsForAdmin } from "@/lib/products/disputes";
+import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
+import { listQuotesForAdmin, listReservationsForAdmin } from "@/lib/products/disputes";
 import { RESERVATION_STATUS_LABEL } from "@/lib/products/reservations";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
   await requireAdmin("/admin/reservations");
   const sp = (await searchParams) as { status?: string };
   const status = TABS.find((t) => t.key === sp.status)?.key ?? "";
-  const rows = await listReservationsForAdmin(status || undefined);
+  const [rows, quotes] = await Promise.all([listReservationsForAdmin(status || undefined), listQuotesForAdmin()]);
   return (
     <div data-testid="admin-reservations">
       <h1 className="mb-6 font-display text-3xl font-bold">예약 조회</h1>
@@ -49,6 +49,7 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(r.event_day)} · 고객 {r.customer_nickname} · 사업자 {r.provider_name} · 요청 {formatDateTime(r.requested_at)}</p>
+              {quotes.get(r.reservation_id) && <p className="mt-1 text-xs" data-testid="admin-reservation-quote">최종 금액 {formatPrice(quotes.get(r.reservation_id)!.amount)} · {quotes.get(r.reservation_id)!.status === "accepted" ? "합의됨" : quotes.get(r.reservation_id)!.status === "proposed" ? "응답 대기" : "거절됨"}</p>}
             </li>
           ))}
         </ul>

@@ -69,3 +69,9 @@ export async function listReservationsForAdmin(status?: string): Promise<AdminRe
   const { data } = await supabase.rpc("admin_list_product_reservations", { p_status: status ?? null });
   return (data ?? []) as AdminReservation[];
 }
+
+export async function listQuotesForAdmin(): Promise<Map<string, { amount: number; status: string }>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("admin_list_reservation_quotes");
+  return new Map(((data ?? []) as { reservation_id: string; amount: number; status: string }[]).map((q) => [q.reservation_id, { amount: q.amount, status: q.status }]));
+}

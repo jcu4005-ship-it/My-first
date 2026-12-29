@@ -122,7 +122,7 @@ requested ─수락→ accepted ─(취소는 정책 확정 후)→ cancelled
 ## 7-8. 최종 금액 합의(견적) (S12, `20261230000300_reservation_quotes.sql`)
 - 시작가는 안내용이므로, 확정된 예약에 사업자가 **최종 금액을 제안** → 고객이 **수락/거절**. 사업자는 대기 제안을 철회 가능, 거절된 뒤 새로 제안 가능, 합의 후에는 변경 불가(변경은 향후 정책).
 - 합의 금액은 **기록**일 뿐이다. 결제·환불·정산은 없다. 향후 PG 연동 시 이 합의 금액을 결제 기준으로 쓰도록 준비한 구조(`reservation_quotes.accepted`).
-- 화면: `/provider/reservations`(제안·철회), `/me/reservations`(수락·거절). pgTAP `52_reservation_quotes`(19), E2E는 `reservation-change`에 포함.
+- 화면: `/provider/reservations`(제안·철회), `/me/reservations`(수락·거절). pgTAP `52_reservation_quotes`(23, 운영 조회 포함; `/admin/reservations`에 최종 금액 표시), E2E는 `reservation-change`에 포함.
 
 ## 7-9. 사업자 공개 프로필 (`20261230000500_public_provider_profile.sql`)
 - `/providers/[slug]`: 소개·경력·활동 지역·포트폴리오 링크·공개 상품·신뢰 지표(진행 예약 수, 후기 평균). 입점 확인(`provider_is_listable`)된 사업자만 열리고, 아니면 HTTP 404(`src/proxy.ts`). 사업자번호·서류 경로 등은 포함하지 않는다. 상품 상세의 사업자 이름에서 연결. pgTAP `54_public_provider_profile`(9), E2E `product-flow`에 포함.
