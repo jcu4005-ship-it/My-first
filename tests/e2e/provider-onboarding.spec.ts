@@ -3,6 +3,7 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, newContext, test } from "./fixtures";
 
 import { requireTestEnv } from "../support/env";
+import { isValidBusinessNumber } from "../../src/lib/business/business-number";
 import { PASSWORD, createMember, grantRoleDirect, revokeRoleDirect, uniqueNickname } from "../support/fixtures";
 import { totp } from "../support/totp";
 
@@ -19,6 +20,15 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
 }
+
+/** 검증식에 맞는 시험용 사업자번호 (같은 DB에서 다시 돌려도 중복 사업자로 막히지 않게 매번 새로 만든다. 앞자리 100은 가림 표시 확인용) */
+function testBusinessNumber(): string {
+  const base = `100${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
+  return [..."0123456789"].map((d) => base + d).find(isValidBusinessNumber)!;
+}
+const withDashes = (n: string) => `${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5)}`;
+const BUSINESS_NUMBER = testBusinessNumber();
+const CHANGED_BUSINESS_NUMBER = testBusinessNumber();
 
 const PDF = { name: "biz.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e test document\n") };
 
@@ -162,7 +172,7 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
       ["category", "displayName", "headline", "regions", "bio", "career", "serviceIntro", "portfolioUrl", "businessType", "businessNumber"],
       "체크포인트2 오류 화면이 다시 그려진 직후",
     );
-    await form.getByLabel("사업자등록번호", { exact: true }).fill("100-00-00009");
+    await form.getByLabel("사업자등록번호", { exact: true }).fill(withDashes(BUSINESS_NUMBER));
     await form.getByLabel("상호(법인명)").fill(`${name} 스튜디오`);
     await form.getByLabel("대표자명").fill("김대표");
     await form.getByLabel("사업장 주소").fill("서울특별시 강남구 테헤란로 1");
@@ -187,7 +197,7 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     // 새로고침 뒤: 저장 직전에는 있었던 필수 입력이 저장된 값으로 복원되어야 한다 (여기서 비면 저장·복원 단계의 문제)
     await expectRequiredPresent(page, "새로고침 뒤(저장된 값 복원)");
     await expect(page.getByTestId("provider-application-form").getByLabel("한 줄 소개")).toHaveValue("따뜻하고 단정한 진행");
-    await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue("1000000009");
+    await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue(BUSINESS_NUMBER);
     await expect(page.getByTestId("business-document-status")).toBeVisible();
     await page.waitForLoadState("networkidle");
     const before1 = await readiness(page);
@@ -237,7 +247,7 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(reveal.getByRole("alert")).toContainText("5자 이상");
     await reveal.getByRole("textbox").fill("사업자등록증과 대조하기 위해 열람");
     await reveal.getByRole("button", { name: "번호 원문 보기" }).click();
-    await expect(reveal.getByTestId("form-success")).toContainText("1000000009");
+    await expect(reveal.getByTestId("form-success")).toContainText(BUSINESS_NUMBER);
     const check = detail2.getByTestId("business-check-form");
     await check.getByTestId("business-check-numberMatches").check();
     await check.getByTestId("business-check-nameMatches").check();
@@ -279,7 +289,7 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(page.getByTestId("provider-business-current")).toContainText("100-**-*****");
     const change = page.getByTestId("business-change-form");
     await change.getByLabel("사업자 유형").selectOption("corporate");
-    await change.getByLabel("사업자등록번호", { exact: true }).fill("100-00-00014");
+    await change.getByLabel("사업자등록번호", { exact: true }).fill(withDashes(CHANGED_BUSINESS_NUMBER));
     await change.getByLabel("상호(법인명)").fill(`${name} 주식회사`);
     await change.getByLabel("대표자명").fill("김대표");
     await change.getByLabel("사업장 주소").fill("서울특별시 서초구 서초대로 1");

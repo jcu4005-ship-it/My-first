@@ -6,9 +6,9 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { Blue } from "@/components/layout/blue";
 import { SiteHeader } from "@/components/site-header";
 import { requireMember } from "@/lib/auth/guards";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import { kstToday } from "@/lib/products/schedule";
-import { getMyReservations, RESERVATION_STATUS_LABEL } from "@/lib/products/reservations";
+import { getMyPayments, getMyReservations, RESERVATION_STATUS_LABEL, type ReservationPayment } from "@/lib/products/reservations";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { PrivateForm, ProfileForm } from "./forms";
@@ -36,10 +36,11 @@ function Heading({ children, href, linkLabel }: { children: React.ReactNode; hre
 
 async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMember>> }) {
   const supabase = await createSupabaseServerClient();
-  const [{ data: profile }, { data: priv }, reservations, { count: unread }, { data: seller }] = await Promise.all([
+  const [{ data: profile }, { data: priv }, reservations, payments, { count: unread }, { data: seller }] = await Promise.all([
     supabase.from("profiles").select("nickname, bio, status, created_at").eq("id", member.id).single(),
     supabase.from("profile_private").select("phone, birth_year").eq("user_id", member.id).single(),
     getMyReservations().catch(() => []),
+    getMyPayments().catch(() => new Map<string, ReservationPayment>()),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", member.id).is("read_at", null),
     supabase.from("provider_profiles").select("status").eq("user_id", member.id).maybeSingle(),
   ]);
@@ -110,10 +111,10 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           <ul className="flex flex-col gap-2.5">
             {upcoming.slice(0, 3).map((r) => (
               <li key={r.id}>
-                <Link href="/me/reservations" className="block rounded-xl bg-[#193b63] p-5 text-white" data-testid="me-next">
-                  <span className="text-[13px] opacity-90">{RESERVATION_STATUS_LABEL[r.status]} · {r.event_day}</span>
-                  <span className="font-display mt-2 block text-[22px] leading-snug font-light break-keep">{r.product_title}</span>
-                  <span className="mt-1 block text-[14px] opacity-90">{r.provider_name}{r.starting_price != null ? ` · ${formatPrice(r.starting_price)}부터` : ""}</span>
+                <Link href="/me/reservations" className="block rounded-xl bg-[#193b63] p-4 text-white" data-testid="me-next">
+                  <span className="text-[13px] opacity-90">{RESERVATION_STATUS_LABEL[r.status]} · {formatDate(r.event_day)}</span>
+                  <span className="mt-1.5 block text-[18px] leading-snug font-semibold break-keep">{r.product_title}</span>
+                  <span className="mt-1 block text-[14px] opacity-90">{r.provider_name}{payments.get(r.id)?.amount != null ? ` · ${formatPrice(payments.get(r.id)!.amount!)}` : ""}</span>
                 </Link>
               </li>
             ))}

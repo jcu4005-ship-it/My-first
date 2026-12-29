@@ -33,10 +33,10 @@ export default async function Page() {
       <h1 className="mt-1 font-display text-3xl font-bold">운영 대시보드</h1>
       <p className="mt-2 text-sm text-muted-foreground">{admin.nickname}님 · 2단계 인증 완료</p>
       <h2 className="mt-8 text-sm font-semibold text-muted-foreground">오늘 처리할 일</h2>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cards.map((c) => (
           <li key={c.href}>
-            <Link href={c.href} className="block rounded-xl border p-5 hover:border-foreground">
+            <Link href={c.href} className="block rounded-xl border bg-white p-4 hover:border-[#193b63] sm:p-5">
               <p className="text-sm text-muted-foreground">{c.label}</p>
               <p className="mt-1 text-3xl font-bold tabular-nums">{c.value}</p>
             </Link>

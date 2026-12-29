@@ -22,6 +22,7 @@ export type PublicProductCard = {
   price_type: PriceType;
   review_count: number;
   rating_avg: number | null;
+  booking_count: number;
 };
 
 export type PublicProductDetail = {
@@ -157,6 +158,7 @@ export type PublicProviderCard = {
   category_name: string | null;
   regions: string[];
   cover: string | null;
+  cover_path: string | null;
   starting_price: number | null;
   review_count: number;
   avg: number | null;

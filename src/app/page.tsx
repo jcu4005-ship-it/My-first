@@ -45,7 +45,7 @@ export default async function Home() {
   ]);
   const products = productsRaw.items.slice(0, 6);
   const providers = providersRaw.items.slice(0, 8);
-  const popular = popularRaw.items.slice(0, 6);
+  const popular = popularRaw.items.filter((p) => p.booking_count > 0).slice(0, 6); // 실제 확정 예약이 있는 상품만
   const tiles = categories.map((c) => ({ key: c.slug, name: c.name, href: `/providers?category=${c.slug}`, Icon: ICONS[c.slug] ?? LayoutGrid }));
 
   return (
@@ -53,8 +53,8 @@ export default async function Home() {
       <SiteHeader />
       <main className="flex-1 pb-6">
         {/* 첫 화면: 검색 + 핵심 기능(행사 맞춤 구성) */}
-        <section data-dark className="bg-[#193b63] px-4 pt-9 pb-9 text-white sm:px-6 sm:pt-16 sm:pb-16">
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
+        <section data-dark className="bg-[#193b63] pt-9 pb-9 text-white sm:pt-16 sm:pb-16">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
             <div>
               <h1 className="break-keep sm:text-[44px]!" data-testid="home-tagline">
                 <span className="block">내 행사에 맞는 전문가,</span>
@@ -93,7 +93,7 @@ export default async function Home() {
 
         {popular.length > 0 && (
           <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:mt-14 sm:px-6" data-testid="home-popular" aria-label="예약이 많은 상품">
-            <Head title="많이 찾는 상품" href="/products?sort=popular" more="더 보기" />
+            <Head title="예약이 많은 상품" href="/products?sort=popular" more="더 보기" />
             <ul className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:gap-x-10 sm:divide-y-0 lg:grid-cols-3">
               {popular.map((p) => <li key={p.slug} className="sm:border-b sm:border-border"><ProductCard product={p} /></li>)}
             </ul>
@@ -104,7 +104,7 @@ export default async function Home() {
         <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:mt-14 sm:px-6" aria-label="추천 전문가" data-testid="home-providers">
           <Head title="추천 전문가" href="/providers" more="전체 보기" />
           {providers.length > 0 ? (
-            <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-5 sm:px-0">
+            <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 sm:scroll-px-0 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-5 sm:px-0">
               {providers.map((p) => <li key={p.slug} className="w-[44vw] max-w-[220px] shrink-0 snap-start sm:w-[220px]"><ProviderCard provider={p} /></li>)}
             </ul>
           ) : (

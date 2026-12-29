@@ -85,7 +85,7 @@ type NavItem = { href: string; label: string; highlight?: boolean };
 
 function MainNavLinks({ items }: { items: NavItem[] }) {
   return (
-    <nav aria-label="주요 메뉴" className="hidden items-center gap-7 md:flex">
+    <nav aria-label="주요 메뉴" className="hidden items-center gap-5 lg:flex xl:gap-7">
       {items.map((n) => (
         <Link
           key={n.href}
@@ -118,7 +118,7 @@ export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boole
     <>
       <header className={`sticky top-0 z-30 bg-background ${masthead ? "" : "border-b border-border/70"}`}>
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-10 whitespace-nowrap">
+          <div className="flex items-center gap-6 whitespace-nowrap">
             <Link href="/" className="flex items-center text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">
               {/* 메인은 아래에 큰 제호가 있으므로 심볼만 */}
               {masthead ? <LogoSymbol className="w-6" /> : <LogoInline />}

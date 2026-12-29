@@ -4,13 +4,14 @@ import { Photo } from "@/components/media/photo";
 import { Scene, sceneKind } from "@/components/media/scene";
 import { formatPrice } from "@/lib/format";
 import type { PublicProviderCard } from "@/lib/products/public-queries";
+import { publicImageUrl } from "@/lib/storage/images";
 
 /** 전문가 카드: 대표 사진 · 이름 · 한 줄 소개 · 분야·지역 · 후기 · 시작가. 사진이 없으면 이름을 적은 단색 자리 */
 export function ProviderCard({ provider }: { provider: PublicProviderCard }) {
   return (
     <Link href={`/providers/${provider.slug}`} className="group flex h-full flex-col" data-testid="provider-card" data-name={provider.name}>
       <span className="relative block aspect-[1/1] overflow-hidden rounded-xl bg-muted">
-        <Photo src={provider.cover} alt={`${provider.name} 대표 사진`} sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw" fallback={<><Scene seed={provider.slug} /><span aria-hidden className={`${sceneKind(provider.slug)} absolute inset-x-0 bottom-0 z-10 text-(--sc-ink) p-4 font-display text-xl leading-tight font-medium break-keep`}>{provider.name}</span></>} />
+        <Photo src={publicImageUrl("product-photos", provider.cover_path) ?? provider.cover} alt={`${provider.name} 대표 사진`} sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw" fallback={<><Scene seed={provider.slug} /><span aria-hidden className={`${sceneKind(provider.slug)} absolute inset-x-0 bottom-0 z-10 text-(--sc-ink) p-4 font-display text-xl leading-tight font-medium break-keep`}>{provider.name}</span></>} />
       </span>
       <span className="mt-3 flex min-w-0 flex-col gap-1">
         <span className="text-[16px] font-semibold group-hover:underline group-hover:underline-offset-4">{provider.name}</span>

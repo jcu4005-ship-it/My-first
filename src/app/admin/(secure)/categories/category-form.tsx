@@ -12,7 +12,7 @@ export function CategoryForm({ row }: { row?: CategoryRow }) {
   const p = row?.slug ?? "new";
   return (
     <form {...formProps} className="mt-4 flex max-w-lg flex-col gap-4" data-testid="category-form">
-      {row ? <input type="hidden" name="slug" value={row.slug} /> : <Field idPrefix={p} name="slug" label="주소용 영문 이름" placeholder="예: catering" hint="영문 소문자, 숫자, 밑줄(_)만. 나중에 바꿀 수 없어요." />}
+      {row ? <input type="hidden" name="slug" value={row.slug} /> : <Field idPrefix={p} name="slug" label="주소용 영문 이름" placeholder="예: catering" hint="영문 소문자와 밑줄(_)만. 나중에 바꿀 수 없어요." />}
       <Field idPrefix={p} name="name" label="분야 이름" defaultValue={row?.name} />
       <Field idPrefix={p} name="description" label="설명" defaultValue={row?.description} />
       <Field idPrefix={p} name="sortOrder" label="보이는 순서" type="number" defaultValue={row?.sort_order ?? 100} />

@@ -47,11 +47,11 @@ const GROUPS: AdminNavGroup[] = [
 export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-1 flex-col" data-testid="admin-shell">
-      <header className="border-b border-foreground bg-foreground text-background">
+      <header className="bg-[#193b63] text-background">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
           <Link href="/admin" className="flex items-center gap-3" aria-label="관리자 홈">
             <LogoInline className="text-background" />
-            <span className="cap rounded-full border border-background/60 px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
+            <span className="cap rounded-full border border-background/60 max-[380px]:hidden px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
           </Link>
           <nav aria-label="계정" className="flex items-center gap-4 text-sm whitespace-nowrap">
             <Link href="/" className="text-background/75 hover:text-background" data-testid="admin-to-consumer">사이트 보기</Link>

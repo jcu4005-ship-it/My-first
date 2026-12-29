@@ -217,13 +217,13 @@ grant execute on function public.provider_save_product_version(uuid, text, text,
 
 drop function public.public_search_products(text, text, text, text, text, integer, integer);
 CREATE OR REPLACE FUNCTION public.public_search_products(p_query text DEFAULT NULL::text, p_category text DEFAULT NULL::text, p_event_type text DEFAULT NULL::text, p_region text DEFAULT NULL::text, p_sort text DEFAULT 'recent'::text, p_limit integer DEFAULT 24, p_offset integer DEFAULT 0, p_min_price integer DEFAULT NULL::integer, p_max_price integer DEFAULT NULL::integer, p_day date DEFAULT NULL::date, p_min_rating numeric DEFAULT NULL::numeric)
- RETURNS TABLE(slug text, title text, summary text, category_slug text, category_name text, event_type_slug text, event_type_name text, regions text[], starting_price integer, cover_path text, provider_slug text, provider_name text, published_at timestamp with time zone, price_type text, review_count integer, rating_avg numeric)
+ RETURNS TABLE(slug text, title text, summary text, category_slug text, category_name text, event_type_slug text, event_type_name text, regions text[], starting_price integer, cover_path text, provider_slug text, provider_name text, published_at timestamp with time zone, price_type text, review_count integer, rating_avg numeric, booking_count integer)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
   select p.slug, v.title, v.summary, p.category_slug, c.name, v.event_type_slug, et.name, v.regions,
-         v.starting_price, ph.storage_path, pp.slug, pp.display_name, v.reviewed_at, v.price_type, rv.cnt::integer, rv.avg
+         v.starting_price, ph.storage_path, pp.slug, pp.display_name, v.reviewed_at, v.price_type, rv.cnt::integer, rv.avg, bk.cnt::integer
     from public.products p
     join public.product_versions v on v.id = p.published_version_id and v.status = 'approved'
     join public.provider_profiles pp on pp.user_id = p.provider_id
@@ -234,7 +234,7 @@ AS $function$
     left join lateral (select count(*) as cnt, round(avg(r.rating), 1) as avg from public.product_reviews r
                         where r.product_id = p.id and not r.is_hidden) rv on true
     left join lateral (select count(*) as cnt from public.product_reservations b
-                        where b.product_id = p.id and b.status = 'accepted') bk on p_sort = 'popular'
+                        where b.product_id = p.id and b.status = 'accepted') bk on true
    where p.status = 'active'
      and private.provider_is_listable(p.provider_id)
      and (p_category is null or p.category_slug = p_category)
@@ -332,5 +332,51 @@ begin
                                          (select f.storage_path from public.product_version_photos f where f.version_id = v.id order by f.position limit 1) as cover_path
                                     from public.products p join public.product_versions v on v.id = p.published_version_id and v.status = 'approved'
                                    where p.provider_id = pp.user_id and p.status = 'active' limit 50) x), '[]'::jsonb));
+end;
+$$;
+
+-- 전문가 목록: 심사를 통과한 상품 사진을 대표 사진으로 함께 준다
+create or replace function public.public_list_providers(p_category text default null, p_region text default null, p_limit int default 24, p_offset int default 0)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_limit int := least(greatest(coalesce(p_limit, 24), 1), 48);
+  v_offset int := least(greatest(coalesce(p_offset, 0), 0), 2000);
+begin
+  if p_category is not null and p_category !~ '^[a-z0-9_-]{1,40}$' then return '[]'::jsonb; end if;
+  if p_region is not null and char_length(p_region) > 20 then return '[]'::jsonb; end if;
+  return coalesce((
+    select jsonb_agg(x.j order by x.ord1 desc, x.ord2 desc)
+      from (
+        select jsonb_build_object(
+                 'slug', pp.slug, 'name', pp.display_name, 'headline', pp.headline,
+                 'category_slug', pp.category_slug,
+                 'category_name', (select c.name from public.provider_categories c where c.slug = pp.category_slug),
+                 'regions', to_jsonb(pp.regions),
+                 'cover', (select i.url from public.provider_portfolio_items i where i.provider_id = pp.user_id and i.kind = 'photo' order by i.sort_order, i.created_at limit 1),
+                 'cover_path', (select f.storage_path from public.products p
+                                   join public.product_versions v on v.id = p.published_version_id and v.status = 'approved'
+                                   join public.product_version_photos f on f.version_id = v.id
+                                  where p.provider_id = pp.user_id and p.status = 'active' order by v.reviewed_at desc, f.position limit 1),
+                 'starting_price', (select min(v.starting_price) from public.products p
+                                      join public.product_versions v on v.id = p.published_version_id and v.status = 'approved'
+                                     where p.provider_id = pp.user_id and p.status = 'active'),
+                 'review_count', (select count(*) from public.product_reviews r where r.provider_id = pp.user_id and not r.is_hidden),
+                 'avg', (select round(avg(r.rating)::numeric, 1) from public.product_reviews r where r.provider_id = pp.user_id and not r.is_hidden)
+               ) as j,
+               (select count(*) from public.product_reviews r where r.provider_id = pp.user_id and not r.is_hidden) as ord1,
+               extract(epoch from pp.created_at) as ord2
+          from public.provider_profiles pp
+         where private.provider_is_listable(pp.user_id)
+           and (p_category is null or pp.category_slug = p_category)
+           and (p_region is null or p_region = any (pp.regions))
+         order by 2 desc, 3 desc
+         limit v_limit offset v_offset
+      ) x
+  ), '[]'::jsonb);
 end;
 $$;

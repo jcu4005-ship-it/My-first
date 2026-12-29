@@ -34,7 +34,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
         <section className="mt-6 rounded-xl border bg-white p-5">
           <p className="font-semibold">{r.product_title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{r.provider_name} · {formatDate(r.event_day)}</p>
-          <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-[15px]">
+          <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
             {pay.amount === listed ? (
               <>
                 <dt>기본 가격</dt><dd>{formatPrice(r.starting_price ?? 0)}</dd>
