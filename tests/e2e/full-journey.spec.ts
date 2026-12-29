@@ -12,8 +12,9 @@ test.setTimeout(360_000);
 
 /** 화면 확인용 캡처: SHOTS_DIR가 있을 때만 모바일(390px) 전체 화면을 저장한다 (CI에서는 건너뜀) */
 const SHOTS = process.env.SHOTS_DIR;
-async function shot(page: Page, name: string, desktop = false) {
+async function shot(page: Page, name: string, desktopArg = false) {
   if (!SHOTS) return;
+  const desktop = desktopArg || process.env.SHOTS_DESKTOP === "1";
   const original = page.viewportSize();
   await page.setViewportSize(desktop ? { width: 1280, height: 900 } : { width: 390, height: 844 });
   await page.waitForLoadState("networkidle");
