@@ -61,7 +61,6 @@ export default async function Page() {
   ];
   return (
     <div data-testid="admin-dashboard">
-      <p className="cap text-brand">Operations</p>
       <h1 className="mt-1 font-display text-3xl font-bold">운영 대시보드</h1>
       <p className="mt-2 text-sm text-muted-foreground">{admin.nickname}님 · 2단계 인증 완료</p>
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="admin-overview">

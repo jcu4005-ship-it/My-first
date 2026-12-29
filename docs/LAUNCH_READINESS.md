@@ -58,3 +58,6 @@ SHOTS_DIR=/tmp/shots npx playwright test tests/e2e/full-journey.spec.ts --trace 
 
 ## 7. 개발 방식 변경 (속도 최적화)
 관련 기능을 묶어서 개발하고, 로컬에서 묶음 검증 후 1회 커밋·푸시, 문서는 묶음 종료 시 갱신. 이번 묶음: 연락처 교환 + `/packages` 프리렌더 경고 수정.
+
+## 8. 운영팀 예약 취소 (사업자 중지·분쟁 후속)
+`admin_cancel_reservation`(마이그레이션 `20261230001800`): 관리자(2단계 인증)만, 확정·미래 예약만, 사유 5자 이상, 날짜 다시 열림, 양쪽 알림, 감사 기록. 화면: `/admin/reservations`의 "운영 취소". 환불·정산 없음. 관리자 대시보드의 영문 "Operations" 장식 라벨 제거(디자인 원칙). 검증: pgTAP 8개(화면은 타입·빌드 검증, 관리자 E2E는 MFA 절차 비용 때문에 추가하지 않음).
