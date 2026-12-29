@@ -1,0 +1,199 @@
+import type { Browser, Page } from "@playwright/test";
+
+import { expect, newContext, test } from "./fixtures";
+
+import { addDays, kstToday } from "../../src/lib/products/schedule";
+import { requireTestEnv } from "../support/env";
+import { PASSWORD, createMember, dbQuery } from "../support/fixtures";
+
+test.beforeAll(requireTestEnv);
+test.setTimeout(180_000);
+
+async function loginPage(browser: Browser, email: string): Promise<Page> {
+  const page = await (await newContext(browser)).newPage();
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/login");
+  await page.getByLabel("이메일").fill(email);
+  await page.getByLabel("비밀번호").fill(PASSWORD);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  return page;
+}
+
+type Cat = "emcee" | "singer" | "photo_video";
+async function seedProvider(prefix: string, category: Cat, title: string, day: string, price: number) {
+  const provider = await createMember(prefix);
+  const number = String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999));
+  const [{ slug: profileSlug }] = await dbQuery<{ slug: string }>("insert into public.provider_profiles (user_id, category_slug, display_name, regions) values ($1, $2, $3, '{제주}') returning slug", [provider.id, category, `${title} 전문가`]);
+  await dbQuery(
+    `insert into public.provider_business (user_id, business_type, business_number, legal_name, representative_name, business_address, business_region, business_item, document_path, verified_by)
+     values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
+    [provider.id, number, `${provider.id}/biz.pdf`],
+  );
+  const [{ id: productId, slug }] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, $2) returning id, slug", [provider.id, category]);
+  const [{ id: versionId }] = await dbQuery<{ id: string }>(
+    `insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, cancellation_policy)
+     values ($1, 1, $2, '하객 눈높이에 맞춘 진행', '결혼식 경력 8년의 전문가가 전체 흐름을 책임집니다.', 'wedding', '{제주}', $3, '행사 7일 전까지 무료 취소') returning id`,
+    [productId, title, price],
+  );
+  await dbQuery("insert into public.product_version_options (version_id, position, name, extra_price) values ($1, 0, '사전 미팅 추가', 50000)", [versionId]);
+  await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() where id = $1", [versionId]);
+  await dbQuery("update public.product_versions set status = 'approved', reviewed_at = now() where id = $1", [versionId]);
+  await dbQuery("update public.products set published_version_id = $2 where id = $1", [productId, versionId]);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, day]);
+  return { ...provider, productId, slug, profileSlug };
+}
+
+test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 → 저장 → 전문가 답변 → 예약 → 테스트 결제 → 취소·환불 → 대화", async ({ browser }) => {
+  // 다른 시험과 겹치지 않도록 날짜를 흩뿌리고 다른 시험이 쓰지 않는 지역(제주)을 쓴다
+  const day = addDays(kstToday(), 80 + (Date.now() % 200));
+  const tag = String(Date.now() % 100000);
+  const mc = await seedProvider("planmc", "emcee", `구성사회 ${tag}`, day, 500_000);
+  await seedProvider("planph", "photo_video", `구성사진 ${tag}`, day, 1_000_000);
+  const si = await seedProvider("plansi", "singer", `구성축가 ${tag}`, day, 300_000);
+  const mc2 = await seedProvider("planmc2", "emcee", `구성사회B ${tag}`, day, 600_000);
+  const cust = await createMember("plancust");
+  const path = `/plan?event=wedding&day=${day}&region=${encodeURIComponent("제주")}&c=emcee&c=photo_video&c=singer&budget=200`;
+
+  // 비로그인: 구성은 볼 수 있고, 저장은 로그인이 필요하다
+  const anon = await (await newContext(browser)).newPage();
+  await anon.goto("/packages"); // 예전 주소는 새 화면으로
+  await expect(anon).toHaveURL(/\/plan$/);
+  await anon.goto(path);
+  const saver = anon.locator('[data-testid=plan-combo][data-total="1800000"]');
+  await expect(saver).toHaveCount(1);
+  await expect(saver).toContainText("예산에서 200,000원 남아요");
+  await expect(anon.getByTestId("plan-login")).toBeVisible();
+  await expect(anon.getByTestId("plan-save-form")).toHaveCount(0);
+  // 아무도 열지 않은 날짜: 지어내지 않고 없다고 알린다
+  await anon.goto(path.replace(day, addDays(kstToday(), 364)));
+  await expect(anon.getByTestId("plan-missing")).toBeVisible();
+  await expect(anon.getByTestId("plan-result")).toHaveCount(0);
+
+  // 고객: 사회자를 바꾸고 옵션을 더하면 합계와 남는 예산이 바로 바뀐다
+  const c = await loginPage(browser, cust.email);
+  await c.goto(path);
+  await c.waitForLoadState("networkidle");
+  await c.locator('[data-testid=plan-combo][data-total="1800000"]').click();
+  const item = c.locator(`[data-testid=plan-item][data-title="구성사회 ${tag}"]`);
+  await item.getByTestId("plan-swap").locator("summary").click();
+  await item.getByTestId("plan-swap-button").click();
+  const swapped = c.locator(`[data-testid=plan-item][data-title="구성사회B ${tag}"]`);
+  await expect(swapped).toHaveCount(1);
+  await expect(c.getByTestId("plan-total")).toHaveText("1,900,000원");
+  await swapped.getByLabel("사전 미팅 추가").check();
+  await expect(c.getByTestId("plan-total")).toHaveText("1,950,000원");
+  await c.locator("#plan-venue").fill("비밀장소 웨딩홀 3층");
+  await c.locator("#plan-note").fill("야외 결혼식이에요");
+  await c.getByLabel(/참여 가능한지 물어보기/).check();
+  await c.getByTestId("plan-save").click();
+  await c.waitForURL(/\/me\/plans\/[0-9a-f-]+\?saved=1/);
+  await expect(c.getByTestId("plan-saved")).toContainText("아직 예약된 것은 아니에요");
+  await expect(c.getByTestId("plan-detail-total")).toHaveText("1,950,000원");
+  const planUrl = c.url().replace("?saved=1", "");
+
+  // 전문가: 조건만 보고 답한다. 고객 이름·예산·상세 장소는 보이지 않고, 답해도 예약이 생기지 않는다
+  const a = await loginPage(browser, mc2.email);
+  await a.goto("/provider/events");
+  const ev = a.getByTestId("provider-event");
+  await expect(ev).toHaveCount(1);
+  await expect(ev).toContainText("야외 결혼식이에요");
+  await expect(ev).not.toContainText("비밀장소");
+  await expect(ev).not.toContainText("2,000,000");
+  await a.waitForLoadState("networkidle");
+  await ev.getByRole("button", { name: "참여 가능" }).click();
+  await expect(ev).toHaveAttribute("data-response", "available");
+  expect((await dbQuery<{ n: string }>("select count(*)::text n from public.product_reservations where customer_id = $1", [cust.id]))[0].n).toBe("0");
+
+  // 다른 사람은 이 구성을 볼 수 없다
+  await a.goto(planUrl);
+  await expect(a.getByText("찾을 수 없").first()).toBeVisible();
+  await expect(a.getByTestId("plan-detail")).toHaveCount(0);
+
+  // 고객: 답변을 보고 예약 → 전문가별 예약 3건
+  await c.goto(planUrl);
+  await expect(c.getByTestId("plan-detail")).toContainText("참여 가능");
+  await c.waitForLoadState("networkidle");
+  await c.getByTestId("plan-book-form").getByRole("button").click();
+  await c.waitForURL(/\/me\/reservations\?ordered=1/);
+  await expect(c.getByTestId("my-order-item")).toHaveCount(3);
+
+  // 테스트 결제: 테스트임을 분명히 알리고, 결제하면 그 예약만 확정된다. 금액은 서버가 계산한 값
+  const mcItem = c.getByTestId("my-order-item").filter({ hasText: `구성사회B ${tag}` });
+  await mcItem.getByTestId("pay-link").click();
+  await expect(c.getByTestId("pay-test-notice")).toContainText("실제 돈이 빠져나가지 않아요");
+  await expect(c.getByTestId("pay-amount")).toHaveText("650,000원");
+  await c.waitForLoadState("networkidle");
+  await c.getByLabel(/정책을 확인했고 동의/).check();
+  await c.getByTestId("pay-submit").click();
+  await c.waitForURL(/paid=1/);
+  await expect(mcItem).toHaveAttribute("data-status", "accepted");
+  await expect(mcItem.getByTestId("payment-line")).toHaveAttribute("data-status", "approved");
+  await expect(c.locator("[data-testid=my-order-item][data-status=requested]")).toHaveCount(2);
+
+  // 예약 대화: 양쪽이 주고받고, 상관없는 사람은 열 수 없다
+  await mcItem.getByTestId("chat-link").click();
+  await expect(c.getByTestId("chat-page")).toContainText("밖에서 따로 입금");
+  await c.waitForLoadState("networkidle");
+  await c.getByLabel("메시지", { exact: true }).fill("안녕하세요, 식순을 상의하고 싶어요");
+  await c.getByRole("button", { name: "보내기" }).click();
+  await expect(c.getByTestId("chat-messages")).toContainText("식순을 상의");
+  const chatUrl = c.url();
+  await a.goto(chatUrl);
+  await expect(a.getByTestId("chat-messages")).toContainText("식순을 상의");
+  const other = await loginPage(browser, mc.email);
+  await other.goto(chatUrl);
+  await expect(other.getByText("찾을 수 없").first()).toBeVisible();
+  await expect(other.getByText("식순을 상의")).toHaveCount(0);
+
+  // 전문가가 취소하면 자동 환불된 척하지 않고 "환불 검토 중"이 된다
+  await a.goto("/provider/reservations");
+  await a.waitForLoadState("networkidle");
+  await a.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("갑작스러운 일정이 생겼어요");
+  await a.getByTestId("provider-cancel-form").getByRole("button", { name: "예약 취소" }).click();
+  await expect(a.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(1);
+  await c.goto("/me/reservations");
+  await expect(mcItem.getByTestId("payment-line")).toHaveAttribute("data-status", "refund_required");
+
+  // 팀 상품: 초대 → 수락 전에는 고객에게 보이지 않고, 수락하면 보인다
+  const lead = other;
+  await lead.goto(`/provider/products/${mc.productId}`);
+  await lead.waitForLoadState("networkidle");
+  await lead.getByLabel("전문가 프로필 주소").fill(`https://roundi.kr/providers/${si.profileSlug}`);
+  await lead.getByLabel("맡는 일 (선택)").fill("축가 1곡");
+  await lead.getByRole("button", { name: "초대하기" }).click();
+  await expect(lead.getByTestId("product-team-member")).toHaveAttribute("data-status", "invited");
+  await anon.goto(`/products/${mc.slug}`);
+  await expect(anon.getByTestId("product-team")).toHaveCount(0);
+  const s = await loginPage(browser, si.email);
+  await s.goto("/provider/team");
+  await s.waitForLoadState("networkidle");
+  await s.getByTestId("team-accept-form").getByRole("button", { name: "수락" }).click();
+  await expect(s.getByTestId("team-invite")).toHaveAttribute("data-status", "accepted");
+  await anon.goto(`/products/${mc.slug}`);
+  await expect(anon.getByTestId("product-team")).toContainText(`구성축가 ${tag} 전문가`);
+  // 팀 상품은 두 분야를 함께 채운다
+  await anon.goto(path);
+  await expect(anon.locator('[data-testid=plan-combo][data-total="1500000"]')).toHaveCount(1);
+});
+
+test("상품 목록 필터: 가격·날짜로 실제로 걸러진다", async ({ browser }) => {
+  const day = addDays(kstToday(), 290 + (Date.now() % 40));
+  const tag = String(Date.now() % 100000);
+  await seedProvider("fltlow", "emcee", `필터저가 ${tag}`, day, 200_000);
+  await seedProvider("flthigh", "emcee", `필터고가 ${tag}`, day, 900_000);
+  const page = await (await newContext(browser)).newPage();
+  const cards = page.getByTestId("product-card").filter({ hasText: tag });
+  await page.goto(`/products?q=${tag}`);
+  await expect(cards).toHaveCount(2);
+  await page.goto(`/products?q=${tag}&max=50`);
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("필터저가");
+  await page.goto(`/products?q=${tag}&min=50&day=${day}`);
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("필터고가");
+  await page.goto(`/products?q=${tag}&day=${addDays(kstToday(), 1)}`);
+  await expect(cards).toHaveCount(0);
+  await page.goto(`/products?q=${tag}&rating=4`);
+  await expect(cards).toHaveCount(0); // 후기가 없는 상품은 평점 조건에 걸리지 않는다
+});

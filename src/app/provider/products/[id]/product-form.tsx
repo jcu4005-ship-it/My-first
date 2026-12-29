@@ -19,6 +19,8 @@ export type ProductFormDefaults = {
   regions: string;
   startingPrice: string;
   priceNote: string;
+  serviceDuration: string;
+  priceType: string;
   inclusions: string;
   cancellationPolicy: string;
   options: { name: string; price: string; description: string }[];
@@ -68,8 +70,10 @@ export function ProductForm({
 
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-2 text-base font-semibold">가격과 포함 내용</legend>
-        <Field name="startingPrice" label="시작가 (원)" defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint="고객에게는 '시작가'로 보여요. 실제 금액은 상담으로 정해져요." />
-        <Field name="priceNote" label="가격 안내 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라져요" />
+        <SelectField name="priceType" label="상품 유형" defaultValue={defaults.priceType} error={e.priceType} options={[{ value: "fixed", label: "정해진 가격 상품" }, { value: "consult", label: "유료 상담 상품 (행사 가격을 정하기 어려울 때)" }]} />
+        <Field name="serviceDuration" label="진행 시간 (선택)" defaultValue={defaults.serviceDuration} error={e.serviceDuration} maxLength={PRODUCT_LIMITS.serviceDuration} placeholder="예: 예식 1회, 약 2시간" />
+        <Field name="startingPrice" label="기본 가격 (원)" defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint="고객이 이 가격에 옵션을 더해 예약해요. 상담 상품이면 상담 비용을 적어 주세요." />
+        <Field name="priceNote" label="추가 비용이 생기는 경우 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라져요" />
         <TextareaField name="inclusions" label="포함 내용 (선택)" defaultValue={defaults.inclusions} error={e.inclusions} rows={4} hint="한 줄에 하나씩 적어요. 최대 20줄" />
       </fieldset>
 

@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
         { source: `/${name}`, destination: "/", permanent: false },
         { source: `/${name}/:path*`, destination: "/", permanent: false },
       ]),
+      { source: "/packages", destination: "/plan", permanent: false },
       { source: "/saved", destination: "/me/favorites", permanent: false },
       { source: "/me/bookings", destination: "/me/reservations", permanent: false },
       { source: "/me/bookings/:path*", destination: "/me/reservations", permanent: false },

@@ -25,7 +25,7 @@ export default async function MySupportPage() {
           <Button asChild size="sm"><Link href="/help/contact">새 문의</Link></Button>
         </div>
         {tickets.length === 0 ? (
-          <div className="mt-6 rounded-[18px] border-[1.5px] border-dashed border-border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground" data-testid="empty-state">
+          <div className="mt-6 rounded-xl border-[1.5px] border-dashed border-border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground" data-testid="empty-state">
             아직 남긴 문의가 없어요.
             <Link href="/help" className="mt-2 block font-semibold text-forest underline-offset-4 hover:underline">자주 묻는 질문 보기</Link>
           </div>
@@ -33,7 +33,7 @@ export default async function MySupportPage() {
           <ul className="mt-6 flex flex-col gap-2.5">
             {tickets.map((t) => (
               <li key={t.id}>
-                <Link href={`/me/support/${t.id}`} className="block rounded-2xl bg-card p-4 shadow-[0_2px_0_rgb(35_51_42/0.08),0_14px_24px_-14px_rgb(35_51_42/0.4)] hover:-translate-y-0.5 transition-transform" data-testid="ticket-row" data-status={t.status}>
+                <Link href={`/me/support/${t.id}`} className="block rounded-xl bg-card p-4 hover:-translate-y-0.5 transition-transform" data-testid="ticket-row" data-status={t.status}>
                   <span className="flex items-center gap-2">
                     <StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>
                     <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[t.category]}</span>

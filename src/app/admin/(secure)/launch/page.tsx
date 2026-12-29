@@ -31,14 +31,14 @@ export default async function AdminLaunchPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border bg-card p-5" aria-labelledby="settings-title">
+      <section className="rounded-xl border bg-card p-5" aria-labelledby="settings-title">
         <h2 id="settings-title" className="mb-4 text-lg font-bold">서비스 설정</h2>
         <SettingsForm inviteOnly={settings.invite_only} paidBookings={settings.paid_bookings_enabled} />
       </section>
 
       <section className="flex flex-col gap-4" aria-labelledby="invite-title">
         <h2 id="invite-title" className="text-lg font-bold">초대 코드</h2>
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-xl border bg-card p-5">
           <InviteForm />
         </div>
         {invites.length === 0 ? (
@@ -49,7 +49,7 @@ export default async function AdminLaunchPage() {
               const expired = c.expires_at ? new Date(c.expires_at).getTime() <= Date.parse(new Date().toISOString()) : false;
               const usable = c.is_active && !expired && c.used_count < c.max_uses;
               return (
-                <li key={c.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="invite-row" data-code={c.code}>
+                <li key={c.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="invite-row" data-code={c.code}>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono font-semibold">{c.code}</span>

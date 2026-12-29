@@ -45,7 +45,7 @@ export default async function ProviderApplyPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-apply-page">
-        <h1 className="font-display text-3xl font-medium sm:text-4xl">전문가 입점 지원</h1>
+        <h1 className="font-display">전문가 입점 지원</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           입점 비용은 없어요. 사회자, 축가·공연, 사진·영상, 웨딩플래너 분야의 사업자 전문가를 모시고 있어요. 운영팀이 사업자등록증과 작품·경력을 확인한 뒤 결과를 알려 드려요.
         </p>

@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, listEventTypes, type ProductVersionDetail } from "@/lib/products/queries";
+import { TEAM_STATUS_LABEL, getProductTeam } from "@/lib/products/teams";
 import { getProviderCategories } from "@/lib/providers/queries";
 import { publicImageUrl } from "@/lib/storage/images";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,9 @@ function rowsOf(d: ProductVersionDetail, n: Names): [string, string][] {
     ["한 줄 소개", d.summary],
     ["행사 유형", n.event(d.event_type_slug)],
     ["활동 지역", d.regions.join(", ")],
-    ["시작가", d.starting_price != null ? formatPrice(d.starting_price) : ""],
+    ["상품 유형", d.price_type === "consult" ? "유료 상담 상품" : "정해진 가격 상품"],
+    ["진행 시간", d.service_duration],
+    ["기본 가격", d.starting_price != null ? formatPrice(d.starting_price) : ""],
     ["가격 안내", d.price_note],
     ["상세 설명", d.description],
     ["포함 내용", d.inclusions.join("\n")],
@@ -55,7 +58,7 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
   await requireAdmin(`/admin/products/${id}`);
   const d = await getProductVersionForAdmin(id);
   if (!d) notFound();
-  const [categories, eventTypes] = await Promise.all([getProviderCategories(), listEventTypes()]);
+  const [categories, eventTypes, team] = await Promise.all([getProviderCategories(), listEventTypes(), getProductTeam(d.product_id)]);
   const names: Names = {
     category: (s) => categories.find((c) => c.slug === s)?.name ?? s,
     event: (s) => (s ? eventTypes.find((t) => t.slug === s)?.name ?? s : ""),
@@ -104,6 +107,7 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         })}
       </dl>
       <Photos d={d} />
+      {team.length > 0 && <p className="mt-4 text-sm" data-testid="product-admin-team">팀 구성: {team.map((t) => `${t.name} (${t.category_name}, ${TEAM_STATUS_LABEL[t.status]})`).join(" · ")}</p>}
 
       {pending && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="product-review-actions">

@@ -8,9 +8,9 @@ select pg_temp.create_member('pb@test.local', 'provB') as b \gset
 select pg_temp.create_member('pd@test.local', 'provAdmin') as d \gset
 select pg_temp.grant_role_direct(:'d', 'admin');
 
--- 카테고리: 비로그인도 볼 수 있고 4종이다
+-- 카테고리: 비로그인도 볼 수 있고 12종이다
 select pg_temp.login_anon();
-select is((select count(*)::int from public.provider_categories), 4, '비로그인도 웨딩 카테고리 4종을 볼 수 있다');
+select is((select count(*)::int from public.provider_categories), 12, '비로그인도 행사 카테고리 12종을 볼 수 있다');
 select throws_ok($$ select * from public.provider_applications $$, '42501', null, '비로그인은 입점 지원서를 볼 수 없다');
 select pg_temp.logout();
 

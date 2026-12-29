@@ -29,7 +29,7 @@ export default async function ProviderProductsPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-products-page">
-        <h1 className="font-display text-3xl font-medium sm:text-4xl">내 상품</h1>
+        <h1 className="font-display">내 상품</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           상품을 만들어 심사를 요청하면 운영팀이 확인해요. 승인된 상품만 고객에게 보여요.
         </p>
@@ -59,7 +59,7 @@ export default async function ProviderProductsPage() {
                   <StatusPill tone={p.is_public ? "ok" : "muted"}>{p.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[p.status]}</StatusPill>
                   {p.open_status && <StatusPill tone={p.open_status === "revision_requested" ? "warn" : "accent"}>{p.published_version_id ? "수정본 " : ""}{VERSION_STATUS_LABEL[p.open_status]}</StatusPill>}
                 </div>
-                {p.published_price != null && <p className="mt-2 text-sm text-muted-foreground">공개 중인 시작가 {formatPrice(p.published_price)}</p>}
+                {p.published_price != null && <p className="mt-2 text-sm text-muted-foreground">공개 중인 기본 가격 {formatPrice(p.published_price)}</p>}
                 {p.open_status === "revision_requested" && p.open_review_note && (
                   <p className="mt-2 bg-notice px-3 py-2 text-sm text-notice-foreground">운영팀 요청: {p.open_review_note}</p>
                 )}

@@ -12,7 +12,7 @@ import { comingSoonRoute, isComingSoon } from "@/lib/site-mode";
  *    - 없거나 비공개인 상품·전문가, 내 것이 아닌 화면 → 404
  *    화면(guards.ts)과 DB(RLS·함수)의 권한 검사는 그대로 유지됩니다(다중 방어).
  */
-const PROTECTED_PREFIXES = ["/me", "/admin", "/reset-password", "/provider", "/help/contact"]
+const PROTECTED_PREFIXES = ["/me", "/admin", "/reset-password", "/provider", "/chat", "/help/contact"]
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function under(pathname: string, prefix: string) {

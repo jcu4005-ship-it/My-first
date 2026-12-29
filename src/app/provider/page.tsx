@@ -8,20 +8,26 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { formatDateTime } from "@/lib/format";
-import { getProviderReservations } from "@/lib/products/reservations";
+import { getProviderEventInvites } from "@/lib/plans/queries";
+import { getMyPayments, getProviderReservations } from "@/lib/products/reservations";
+import { getMyTeamInvites } from "@/lib/products/teams";
 import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
 
 export const metadata: Metadata = { title: "전문가 공간" };
 export const instant = false;
 
-/** 전문가 공간(1차): 입점 상태와 공개 프로필 미리보기. 포트폴리오·상품·일정 관리는 다음 단계에서 추가 */
+/** 전문가 공간: 판매 현황, 할 일, 입점 상태와 공개 프로필 */
 export default async function ProviderHomePage() {
   const member = await requireActiveMember("/provider");
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
   const [categories, portfolio, business] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id), getMyBusinessStatus()]);
   const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
-  const allRes = await getProviderReservations();
+  const [allRes, payments, invites, teamInvites] = await Promise.all([getProviderReservations(), getMyPayments().catch(() => new Map()), getProviderEventInvites().catch(() => []), getMyTeamInvites()]);
+  const confirmed = allRes.filter((r) => r.status === "accepted");
+  const amount = confirmed.reduce((n, r) => n + (payments.get(r.id)?.amount ?? 0), 0); // 확정 예약의 등록·합의 금액 합계 (입금액이 아님)
+  const eventWaiting = invites.filter((i) => i.response === "pending" && i.plan_status === "open").length;
+  const teamWaiting = teamInvites.filter((t) => t.status === "invited").length;
   const waiting = allRes.filter((r) => r.status === "requested").length; // 응답을 기다리는 예약 요청
   const upcoming = allRes.filter((r) => r.status === "accepted" && !r.is_past).length; // 다가오는 확정 예약
 
@@ -29,12 +35,23 @@ export default async function ProviderHomePage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-home">
-        <h1 className="font-display text-3xl font-medium sm:text-4xl">전문가 공간</h1>
+        <h1 className="font-display">전문가 공간</h1>
         {profile.status === "suspended" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-suspended">
             활동이 일시 중지된 상태예요. 자세한 내용은 알림이나 1:1 문의로 확인해 주세요.
           </p>
         )}
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4" data-testid="provider-stats">
+          {[["확정 예약", `${confirmed.length}건`], ["취소된 예약", `${allRes.filter((r) => r.status === "cancelled").length}건`], ["확정 거래 금액", amount.toLocaleString("ko-KR") + "원"], ["정산 예정", "추후 안내"]].map(([k, v]) => (
+            <div key={k} className="bg-white p-4"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="mt-1 text-lg font-bold">{v}</dd></div>
+          ))}
+        </dl>
+        <p className="mt-2 text-sm text-muted-foreground">거래 금액은 등록·합의한 금액의 합계예요. 수수료와 정산 방식은 아직 정해지지 않았어요.</p>
+        <nav aria-label="전문가 메뉴" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[["/provider/reservations", "예약 관리", waiting], ["/provider/events", "참여할 수 있는 행사", eventWaiting], ["/provider/products", "내 상품", 0], ["/provider/team", "팀 상품", teamWaiting]].map(([href, label, n]) => (
+            <Link key={href} href={href as string} className="flex min-h-14 items-center justify-between rounded-xl border border-border bg-white px-4 py-3 text-[15px] font-semibold hover:border-[#193b63]">{label}{Number(n) > 0 && <span className="ml-2 rounded-full bg-[#193b63] px-2 text-sm text-white">{n}<span className="sr-only">건 답변 필요</span></span>}</Link>
+          ))}
+        </nav>
         <section className="mt-8 border p-5" data-testid="provider-profile-summary">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-semibold">{profile.display_name}</p>
@@ -89,7 +106,7 @@ export default async function ProviderHomePage() {
         </section>
 
         <section className="mt-6 border p-5" data-testid="provider-reservations-summary">
-          <p className="font-semibold">받은 예약 요청</p>
+          <p className="font-semibold">받은 예약</p>
           <p className="mt-2 text-sm text-muted-foreground">고객이 보낸 예약 요청을 수락하거나 거절해요. 예약 가능한 날짜는 상품 관리에서 정해요.</p>
           {waiting > 0 && <p className="mt-2 text-sm font-semibold" data-testid="provider-waiting-count">응답을 기다리는 요청 {waiting}건</p>}
           <p className="mt-1 text-sm text-muted-foreground" data-testid="provider-upcoming-count">다가오는 확정 예약 {upcoming}건</p>

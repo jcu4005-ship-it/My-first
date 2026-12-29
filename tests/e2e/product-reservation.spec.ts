@@ -75,6 +75,8 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   await cust1.getByLabel("리허설 추가").check();
   await cust1.locator("#reservation-note").fill("봄 야외 결혼식이에요");
   await cust1.getByTestId("reservation-submit").click();
+  await cust1.waitForURL(/\/pay$/); // 테스트 결제가 켜진 환경: 결제 확인 화면이 먼저 나온다
+  await cust1.getByTestId("pay-later").click();
   await cust1.waitForURL(/\/me\/reservations\?requested=1/);
   await expect(cust1.getByTestId("reservation-requested")).toBeVisible();
   const mine1 = cust1.locator('[data-testid=my-reservation][data-title="예약시험 상품"]');
@@ -89,7 +91,9 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
     await cust2.waitForLoadState("networkidle");
     await cust2.locator(day(d)).click();
     await cust2.getByTestId("reservation-submit").click();
-    await cust2.waitForURL(/\/me\/reservations\?requested=1/);
+    await cust2.waitForURL(/\/pay$/); // 테스트 결제가 켜진 환경: 결제 확인 화면이 먼저 나온다
+  await cust2.getByTestId("pay-later").click();
+  await cust2.waitForURL(/\/me\/reservations\?requested=1/);
   }
   await expect(cust2.getByTestId("my-reservation")).toHaveCount(2);
 
@@ -154,6 +158,8 @@ test("예약 요청 취소: 응답 전에는 고객이 취소할 수 있고 사�
   await cust.waitForLoadState("networkidle");
   await cust.locator(`[data-testid=reservation-day][data-day="${d1}"]`).click();
   await cust.getByTestId("reservation-submit").click();
+  await cust.waitForURL(/\/pay$/); // 테스트 결제가 켜진 환경: 결제 확인 화면이 먼저 나온다
+  await cust.getByTestId("pay-later").click();
   await cust.waitForURL(/\/me\/reservations\?requested=1/);
   await cust.getByTestId("reservation-cancel-form").getByRole("button", { name: "요청 취소" }).click();
   await expect(cust.locator("[data-testid=my-reservation]")).toHaveAttribute("data-status", "cancelled");

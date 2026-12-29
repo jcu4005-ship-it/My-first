@@ -8,6 +8,7 @@ export const PRODUCT_LIMITS = {
   summary: 80,
   description: 3000,
   priceNote: 200,
+  serviceDuration: 40,
   cancellationPolicy: 1000,
   regions: 10,
   regionLength: 20,
@@ -84,7 +85,9 @@ export const productDraftSchema = z.object({
   eventType: z.string().trim().max(30),
   regions: regionsField,
   startingPrice: price,
-  priceNote: trimmed(PRODUCT_LIMITS.priceNote, "가격 안내"),
+  priceNote: trimmed(PRODUCT_LIMITS.priceNote, "추가 비용 안내"),
+  serviceDuration: trimmed(PRODUCT_LIMITS.serviceDuration, "진행 시간").default(""),
+  priceType: z.enum(["fixed", "consult"]).catch("fixed"),
   inclusions: inclusionsField,
   cancellationPolicy: trimmed(PRODUCT_LIMITS.cancellationPolicy, "취소·변경 정책"),
 });
@@ -99,12 +102,12 @@ export const productSubmitSchema = productDraftSchema.superRefine((v, ctx) => {
   need(v.description.length >= 20, "description", "상세 설명을 20자 이상 입력해 주세요.");
   need(v.eventType !== "", "eventType", "행사 유형을 선택해 주세요.");
   need(v.regions.length >= 1, "regions", "활동 지역을 1곳 이상 입력해 주세요.");
-  need(v.startingPrice !== "", "startingPrice", "시작가를 입력해 주세요.");
+  need(v.startingPrice !== "", "startingPrice", "기본 가격을 입력해 주세요.");
   need(v.cancellationPolicy.length >= 10, "cancellationPolicy", "취소·변경 정책을 10자 이상 입력해 주세요.");
 });
 
 export const PRODUCT_KEYS = [
-  "title", "summary", "description", "eventType", "regions", "startingPrice", "priceNote", "inclusions", "cancellationPolicy",
+  "title", "summary", "description", "eventType", "regions", "startingPrice", "priceNote", "serviceDuration", "priceType", "inclusions", "cancellationPolicy",
 ] as const;
 
 /** 폼에서 옵션 행(optionName_0, optionPrice_0, optionDescription_0 …)을 읽는다. 이름이 빈 행은 버린다 */

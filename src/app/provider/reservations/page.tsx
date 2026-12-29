@@ -3,23 +3,24 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
+import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
-import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getMyContacts, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
 
 import { cancelByProviderAction, proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
 
-export const metadata: Metadata = { title: "받은 예약 요청" };
+export const metadata: Metadata = { title: "받은 예약" };
 export const instant = false;
 
 const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
 
 export default async function ProviderReservationsPage() {
   await requireActiveMember("/provider/reservations");
-  const [items, changes, quotes, packageSizes, plans, contacts] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes(), getProviderPaymentPlans(), getMyContacts()]);
+  const [items, changes, quotes, packageSizes, plans, contacts, payments] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes(), getProviderPaymentPlans(), getMyContacts(), getMyPayments()]);
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q]));
 
   return (
@@ -28,9 +29,9 @@ export default async function ProviderReservationsPage() {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-reservations-page">
         <Link href="/provider" className="text-sm text-muted-foreground">← 전문가 홈</Link>
         <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4">신고 내역</Link>
-        <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">받은 예약 요청</h1>
+        <h1 className="mt-4 font-display">받은 예약</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          수락하면 그 날짜는 닫히고, 같은 날의 다른 요청은 자동으로 거절돼요. 확정된 예약의 취소·날짜 변경은 고객이 요청하면 여기서 승인하거나 거절해요. 결제는 아직 없어요.
+          수락하면 그 날짜는 닫히고, 같은 날의 다른 요청은 자동으로 거절돼요. 확정된 예약의 취소·날짜 변경은 고객이 요청하면 여기서 승인하거나 거절해요.
         </p>
         {changes.length > 0 && (
           <section className="mt-8" data-testid="provider-changes">
@@ -64,25 +65,28 @@ export default async function ProviderReservationsPage() {
                   <span className="font-semibold">{r.product_title}</span>
                   <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
                 </div>
-                {packageSizes.has(r.id) && <p className="mt-2 text-xs text-muted-foreground" data-testid="package-badge">패키지 요청의 일부예요 (고객이 {packageSizes.get(r.id)}개 상품을 함께 요청했어요)</p>}
+                {packageSizes.has(r.id) && <p className="mt-2 text-xs text-muted-foreground" data-testid="package-badge">행사 구성 예약의 일부예요 (고객이 {packageSizes.get(r.id)}개 상품을 함께 예약했어요)</p>}
                 <p className="mt-2 text-sm">행사일 {formatDate(r.event_day)}{r.is_past ? " (지난 날짜)" : ""} · 요청 고객 {r.customer_nickname}</p>
                 {r.selected_options.length > 0 && (
                   <p className="mt-1 text-sm text-muted-foreground">옵션: {r.selected_options.map((o) => `${o.name}${o.extra_price > 0 ? ` (+${formatPrice(o.extra_price)})` : ""}`).join(", ")}</p>
                 )}
+                {payments.get(r.id)?.amount != null && <p className="mt-1 text-[15px] font-semibold">{formatPrice(payments.get(r.id)!.amount!)}</p>}
+                <PaymentLine payment={payments.get(r.id)} />
+                {(r.status === "requested" || r.status === "accepted") && <Link href={`/chat/${r.id}`} className="mt-1 inline-flex min-h-9 items-center text-sm underline underline-offset-4" data-testid="chat-link">대화하기</Link>}
                 {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="provider-reservation-note">고객 요청: {r.customer_note}</p>}
                 {r.provider_note && <p className="mt-2 text-sm text-muted-foreground">내 메모: {r.provider_note}</p>}
                 {r.status === "accepted" && (() => {
                   const q = quoteOf.get(r.id);
                   return (
                     <div className="mt-3 border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={q?.status ?? "none"}>
-                      {q ? <p>최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p> : <p className="text-muted-foreground">최종 금액을 제안해 고객과 합의하세요 (결제는 아직 없어요)</p>}
+                      {q ? <p>최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p> : <p className="text-muted-foreground">등록한 가격과 달라지면 최종 금액을 제안해 주세요</p>}
                       {plans.get(r.id) && (
                         <p className="mt-1 text-xs text-muted-foreground" data-testid="payment-plan">
-                          예상 정산: 중개 수수료 {plans.get(r.id)!.fee_bps / 100}% ({formatPrice(plans.get(r.id)!.fee_amount)}) 제외 {formatPrice(plans.get(r.id)!.provider_payout)} · 아직 결제·정산은 없어요
+                          정산 금액: 수수료 정책이 정해지면 안내해 드려요
                         </p>
                       )}
                       {q?.status === "proposed" && <ActionForm action={withdrawQuoteAction} hidden={{ id: q.quote_id }} label="제안 철회" testId="quote-withdraw-form" className="mt-2" />}
-                      {(!q || q.status === "rejected") && !r.is_past && (
+                      {(!q || q.status === "rejected") && !r.is_past && (payments.get(r.id)?.payment_status ?? "unpaid") === "unpaid" && (
                         <ActionForm action={proposeQuoteAction} hidden={{ id: r.id }} label="금액 제안" variant="default" note={{ name: "amount", placeholder: "최종 금액(원), 예: 450000" }} testId="quote-propose-form" className="mt-2" />
                       )}
                     </div>

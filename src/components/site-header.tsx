@@ -75,7 +75,8 @@ async function UnreadBadge({ userId }: { userId: string }) {
 
 const NAV: NavItem[] = [
   { href: "/providers", label: "전문가 찾기" },
-  { href: "/packages", label: "한 번에 요청" },
+  { href: "/plan", label: "행사 맞춤 구성" },
+  { href: "/products", label: "행사 상품" },
   { href: "/help", label: "고객센터" },
   { href: "/provider/apply", label: "전문가 입점", highlight: true },
 ];
@@ -115,7 +116,7 @@ export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boole
   if (isComingSoon()) return <ComingSoonHeader />; // 임시 공개 모드: 열려 있지 않은 화면으로 가는 메뉴·로그인 없이
   return (
     <>
-      <header className={`sticky top-0 z-30 bg-background/92 backdrop-blur ${masthead ? "" : "border-b border-border/70"}`}>
+      <header className={`sticky top-0 z-30 bg-background ${masthead ? "" : "border-b border-border/70"}`}>
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-10 whitespace-nowrap">
             <Link href="/" className="flex items-center text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">

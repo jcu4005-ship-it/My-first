@@ -19,7 +19,7 @@ export default async function FavoritesPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="favorites-page">
         <Link href="/me" className="text-sm text-muted-foreground">← 마이페이지</Link>
-        <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">관심 상품</h1>
+        <h1 className="mt-4 font-display">관심 상품</h1>
         {items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="favorites-empty">
             <p className="font-semibold">저장한 상품이 없어요</p>

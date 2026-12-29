@@ -71,5 +71,5 @@ export function SectionTitle({
 
 /** 둥근 카드 상자 */
 export function Card({ className, ...rest }: React.ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-border/70 bg-card p-5 sm:p-6", className)} {...rest} />;
+  return <div className={cn("rounded-xl border border-border/70 bg-card p-5 sm:p-6", className)} {...rest} />;
 }

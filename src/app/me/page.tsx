@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Heart, LayoutDashboard, Mail, ShieldCheck, Store, Ticket } from "lucide-react";
+import { ChevronRight, Heart, Layers, LayoutDashboard, Mail, ShieldCheck, Store, Ticket } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { Blue } from "@/components/layout/blue";
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "마이페이지" };
 export const instant = false;
 
 const ROLE_LABEL = { participant: "고객", host: "전문가", admin: "관리자" } as const;
-const sheet = "rounded-[20px] border border-border bg-card";
+const sheet = "rounded-xl border border-border bg-card";
 
 function Heading({ children, href, linkLabel }: { children: React.ReactNode; href?: string; linkLabel?: string }) {
   return (
@@ -56,6 +56,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
 
   const tiles = [
     { href: "/me/reservations", label: "내 예약", sub: `${upcoming.length}건`, icon: Ticket },
+    { href: "/me/plans", label: "내 행사 구성", sub: "저장한 구성", icon: Layers },
     { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", icon: Mail, dot: Boolean(unread) },
     { href: "/me/favorites", label: "저장한 상품", sub: "관심 상품", icon: Heart },
     seller
@@ -67,7 +68,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   return (
     <div className="flex flex-col gap-7">
       {/* 1. 내 카드 */}
-      <section className="flex items-center gap-3.5 rounded-[20px] border border-border bg-card p-4 sm:p-5">
+      <section className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 sm:p-5">
         <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy font-display text-2xl text-white">
           {profile?.nickname?.slice(0, 1)}
         </span>
@@ -99,8 +100,8 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       <section data-testid="me-upcoming">
         <Heading href="/me/reservations" linkLabel="전체 보기">다음 일정</Heading>
         {upcoming.length === 0 ? (
-          <div className="rounded-[18px] border-[1.5px] border-dashed border-border bg-card/60 px-5 py-6 text-center text-sm text-muted-foreground">
-            아직 예약 요청이 없어요.
+          <div className="rounded-xl border-[1.5px] border-dashed border-border bg-card/60 px-5 py-6 text-center text-sm text-muted-foreground">
+            아직 예약이 없어요.
             <Link href="/products" className="mt-2 block font-semibold text-forest underline-offset-4 hover:underline">
               전문가 둘러보기
             </Link>
@@ -109,7 +110,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           <ul className="flex flex-col gap-2.5">
             {upcoming.slice(0, 3).map((r) => (
               <li key={r.id}>
-                <Link href="/me/reservations" className="block rounded-[18px] bg-[#2b1f1a] p-5 text-white" data-testid="me-next">
+                <Link href="/me/reservations" className="block rounded-xl bg-[#193b63] p-5 text-white" data-testid="me-next">
                   <span className="text-[13px] opacity-90">{RESERVATION_STATUS_LABEL[r.status]} · {r.event_day}</span>
                   <span className="font-display mt-2 block text-[22px] leading-snug font-light break-keep">{r.product_title}</span>
                   <span className="mt-1 block text-[14px] opacity-90">{r.provider_name}{r.starting_price != null ? ` · ${formatPrice(r.starting_price)}부터` : ""}</span>
@@ -121,9 +122,9 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       </section>
 
       {/* 3. 바로가기 */}
-      <nav aria-label="바로가기" className={`grid gap-2 ${tiles.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+      <nav aria-label="바로가기" className={`grid gap-2 ${tiles.length > 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-3"}`}>
         {tiles.map(({ href, label, sub, icon: Icon, ...rest }) => (
-          <Link key={href} href={href} className={`flex flex-col px-3 py-3.5 transition-transform hover:-translate-y-0.5 ${sheet}`}>
+          <Link key={href} href={href} className={`flex flex-col px-3 py-3.5 ${sheet}`}>
             <Icon aria-hidden className="size-[22px] text-forest" strokeWidth={1.7} />
             <span className="mt-2 text-[13.5px] font-bold">
               {label}
@@ -165,7 +166,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           <button type="submit" className="hover:text-foreground hover:underline">로그아웃</button>
         </form>
         <span className="flex gap-4">
-          <Link href="/me/reservations" className="hover:text-foreground hover:underline" data-testid="my-reservations-link">내 예약 요청</Link>
+          <Link href="/me/reservations" className="hover:text-foreground hover:underline" data-testid="my-reservations-link">내 예약</Link>
           <Link href="/me/favorites" className="hover:text-foreground hover:underline" data-testid="my-favorites-link">관심 상품</Link>
           <Link href="/help" className="hover:text-foreground hover:underline">고객센터</Link>
           <Link href="/me/withdraw" className="hover:text-foreground hover:underline">회원 탈퇴하기</Link>

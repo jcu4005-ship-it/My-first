@@ -12,6 +12,7 @@ const GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin", label: "대시보드" },
       { href: "/admin/launch", label: "운영 설정" },
+      { href: "/admin/categories", label: "분야 관리" },
     ],
   },
   {
@@ -20,13 +21,14 @@ const GROUPS: AdminNavGroup[] = [
       { href: "/admin/providers", label: "전문가 입점 심사" },
       { href: "/admin/products", label: "상품 심사" },
       { href: "/admin/product-reviews", label: "상품 후기" },
+      { href: "/admin/plans", label: "행사 구성 현황" },
       { href: "/admin/reservations", label: "예약 조회" },
       { href: "/admin/disputes", label: "예약 분쟁" },
     ],
   },
   {
     title: "거래 · 정산",
-    items: [{ href: "/admin/payments", label: "결제 준비" }],
+    items: [{ href: "/admin/payments", label: "결제·거래" }],
   },
   {
     title: "사용자 · 지원",

@@ -9,10 +9,10 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/", label: "홈", icon: House, match: (p: string) => p === "/" },
   { href: "/providers", label: "전문가", icon: Search, match: (p: string) => p.startsWith("/products") || p.startsWith("/providers") },
-  { href: "/packages", label: "한 번에", icon: Layers, match: (p: string) => p.startsWith("/packages") },
+  { href: "/plan", label: "행사 구성", icon: Layers, match: (p: string) => p.startsWith("/plan") || p.startsWith("/me/plans") },
   { href: "/me/favorites", label: "저장", icon: Heart, match: (p: string) => p.startsWith("/me/favorites") },
   // 내 예약·알림·설정은 마이 안에서 (알림 아이콘은 머리글에도 있어요)
-  { href: "/me", label: "마이", icon: UserRound, match: (p: string) => p === "/me" || (p.startsWith("/me/") && !p.startsWith("/me/favorites")) || p.startsWith("/provider") },
+  { href: "/me", label: "마이", icon: UserRound, match: (p: string) => p === "/me" || (p.startsWith("/me/") && !p.startsWith("/me/favorites") && !p.startsWith("/me/plans")) || p.startsWith("/chat") || p.startsWith("/provider") },
 ];
 
 /** 휴대폰 전용 아래 탭 막대. 실제로 있는 화면으로만 연결합니다. */
@@ -22,7 +22,7 @@ export function MobileTabBar() {
     <nav
       aria-label="주요 메뉴 (모바일)"
       data-tabbar
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {TABS.map(({ href, label, icon: Icon, match }) => {

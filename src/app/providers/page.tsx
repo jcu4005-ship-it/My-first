@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Scene } from "@/components/media/scene";
 import { ProviderCard } from "@/components/providers/provider-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -19,8 +18,8 @@ export const metadata: Metadata = {
 
 function chipClass(isActive: boolean) {
   return cn(
-    "inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
-    isActive ? "border-foreground bg-foreground font-semibold text-background" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
+    "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
+    isActive ? "border-[#193b63] bg-[#193b63] font-semibold text-white" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
   );
 }
 
@@ -47,34 +46,33 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
     <>
       <SiteHeader />
       <main className="flex-1" data-testid="providers-page">
-        <section data-dark className="relative isolate overflow-hidden bg-[#3a2a22] px-4 pt-12 pb-14 text-white sm:px-6 sm:pt-20 sm:pb-20">
-          <Scene seed={category ?? "providers"} className="-z-10 sc-hall" figure={false} />
-          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/20" />
-          <div className="mx-auto w-full max-w-6xl">
-            <h1 className="font-display text-[34px] leading-[1.25] font-light break-keep sm:text-[52px]" data-testid="providers-title">{current ? current.name : "전문가 찾기"}</h1>
-            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-white/90">{current?.description || "사업자 확인을 마친 전문가의 프로필을 한눈에 보고, 마음에 드는 분께 예약을 요청하세요."}</p>
-          </div>
-        </section>
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+          <h1 className="font-display" data-testid="providers-title">{current ? current.name : "전문가 찾기"}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{current?.description || "사업자 확인을 마친 전문가의 프로필을 한눈에 보고, 마음에 드는 분의 상품을 예약하세요."}</p>
+        </div>
 
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-          <nav aria-label="분야" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="providers-categories">
+        <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+          <nav aria-label="분야" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" data-testid="providers-categories">
             <Link href={href(base, { category: undefined, page: undefined })} className={chipClass(!category)}>전체</Link>
             {categories.map((c) => (
               <Link key={c.slug} href={href(base, { category: c.slug, page: undefined })} className={chipClass(category === c.slug)} data-testid={`providers-category-${c.slug}`}>{c.name}</Link>
             ))}
           </nav>
-          <nav aria-label="지역" className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
-            <Link href={href(base, { region: undefined, page: undefined })} className={chipClass(!region)}>전국</Link>
-            {BUSINESS_REGIONS.map((r) => (
-              <Link key={r} href={href(base, { region: r, page: undefined })} className={chipClass(region === r)}>{r}</Link>
-            ))}
-          </nav>
+          <form action="/providers" method="get" className="mt-3 flex items-center gap-2" data-testid="providers-region-form">
+            {category && <input type="hidden" name="category" value={category} />}
+            <label htmlFor="provider-region" className="text-sm">지역</label>
+            <select id="provider-region" name="region" defaultValue={region ?? ""} className="h-11 border px-3 text-sm">
+              <option value="">전국</option>
+              {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+            <button type="submit" className="h-11 rounded-full border border-[#193b63] px-5 text-sm font-semibold text-[#193b63]">적용</button>
+          </form>
 
           {items.length === 0 ? (
-            <div className="mt-10 rounded-[18px] border p-8 text-center" data-testid="providers-empty">
+            <div className="mt-10 rounded-xl border p-8 text-center" data-testid="providers-empty">
               <p className="font-semibold">조건에 맞는 전문가가 아직 없어요</p>
-              <p className="mt-2 text-sm text-muted-foreground">분야나 지역을 바꿔 보시거나, 한 번에 요청하면 운영팀이 맞는 전문가를 찾아 드려요.</p>
-              <Link href="/packages" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">한 번에 요청하기</Link>
+              <p className="mt-2 text-sm text-muted-foreground">분야나 지역을 바꿔 보시거나, 행사 조건으로 등록된 상품을 찾아보세요.</p>
+              <Link href="/plan" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">행사 맞춤 구성 해보기</Link>
             </div>
           ) : (
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4" data-testid="providers-list">

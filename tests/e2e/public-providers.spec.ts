@@ -30,7 +30,7 @@ test("전문가 찾기: 분야를 누르면 그 분야 전문가 프로필만 �
   await seedProvider(`시험사회자 ${tag}`, "emcee", true);
   await seedProvider(`시험작가 ${tag}`, "photo_video", true);
   await seedProvider(`미확인사회자 ${tag}`, "emcee", false);
-  const card = (page: import("@playwright/test").Page, name: string) => page.locator(`[data-testid=provider-card][data-name="${name}"]`);
+  const card = (page: import("@playwright/test").Page, name: string) => page.getByTestId("providers-list").locator(`[data-testid=provider-card][data-name="${name}"]`);
 
   const page = await (await newContext(browser)).newPage(); // 로그인 없이
   await page.goto("/providers");
@@ -49,7 +49,7 @@ test("전문가 찾기: 분야를 누르면 그 분야 전문가 프로필만 �
 
   // 홈의 분야 탭도 같은 목록으로 이어진다
   await page.goto("/");
-  await page.getByTestId("home-category-tabs").getByRole("link", { name: "사진·영상" }).click();
+  await page.getByTestId("home-categories").getByRole("link", { name: "사진·영상" }).click();
   await expect(page).toHaveURL(/\/providers\?category=photo_video/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
 });
