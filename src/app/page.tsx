@@ -13,7 +13,7 @@ export default async function Home() {
   const tree = await getCategoryTree().catch(() => EMPTY_TREE);
   const events = groupCategories(tree.events, ["open", "coming_soon"]);
   return (
-    <Blue className="look relative [&_footer]:mt-0">
+    <Blue className="relative [&_footer]:mt-0">
       <SiteHeader overlay />
       <main className="flex-1 overflow-x-clip">
         <EventScenes

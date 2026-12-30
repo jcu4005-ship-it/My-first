@@ -32,7 +32,7 @@ export default async function MyPlansPage() {
           <ul className="mt-7 flex flex-col gap-3">
             {plans.map((p) => (
               <li key={p.id}>
-                <Link href={`/me/plans/${p.id}`} className="flex items-center gap-4 rounded-2xl bg-white p-4" data-testid="my-plan" data-status={p.status}>
+                <Link href={`/me/plans/${p.id}`} className="flex items-center gap-4 border-t pt-5" data-testid="my-plan" data-status={p.status}>
                   <DayMark day={p.event_day} /><span className="min-w-0 flex-1"><span className="flex items-start justify-between gap-3"><span className="text-[17px] leading-tight font-semibold tracking-[-0.03em]">{p.event_type_name}</span><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></span>
                   <span className="mt-1 block text-sm text-muted-foreground">{p.region} · {p.categories.join(", ")}</span>
                   <span className="mt-2 block font-bold">{formatPrice(p.items.reduce((n, i) => n + i.price, 0))}</span></span>

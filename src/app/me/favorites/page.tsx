@@ -29,7 +29,7 @@ export default async function FavoritesPage() {
           <ul className="mt-7 flex flex-col gap-3">
             {items.map((f) => (
               <li key={f.slug}>
-                <Link href={`/products/${f.slug}`} className="group block rounded-2xl bg-white p-5" data-testid="favorite-item">
+                <Link href={`/products/${f.slug}`} className="group block border-t pt-5" data-testid="favorite-item">
                   <span className="text-[17px] leading-[1.4] font-semibold tracking-[-0.035em] break-keep group-hover:underline group-hover:group-hover:underline-offset-4">{f.title}</span>
                   <span className="mt-1 block text-sm text-muted-foreground">{f.provider_name} · {f.summary}</span>
                   {f.starting_price != null && <span className="mt-1.5 block text-[16px] font-semibold">{formatPrice(f.starting_price)}부터</span>}

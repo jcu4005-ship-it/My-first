@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 import { SceneStage, useScenes } from "@/components/layout/scene-stage";
 import type { Scene } from "@/config/mood";
@@ -29,7 +29,7 @@ export function EventScenes({ first, events, title }: { first: Scene; events: Ev
                 <li key={e.slug} data-testid="home-event" data-slug={e.slug} data-status={e.open ? "open" : "coming_soon"} className="flex items-stretch border-t border-white/25 lg:border-border">
                   <button type="button" onClick={() => scenes.choose(e.slug, e.scene)} aria-pressed={on}
                     className={cn("flex min-h-[46px] min-w-0 flex-1 items-center justify-between gap-4 text-left text-[17px] transition-colors duration-500 lg:min-h-[60px] lg:text-[20px]", (on || (e.open && !scenes.current)) && "w5", on || (e.open && !scenes.current) ? "text-white lg:text-foreground" : "text-[#d6cfc5] lg:text-muted-foreground")}>
-                    {e.name}{!e.open && <span className="text-[13px] font-normal">준비 중</span>}
+                    <span className="flex items-center gap-2">{on && <Check aria-hidden className="soft-in size-[18px] shrink-0" strokeWidth={2.2} />}{e.name}</span>{!e.open && <span className="text-[13px] font-normal">준비 중</span>}
                   </button>
                   {e.open && (
                     <Link href={`/events/${e.slug}`} aria-label={`${e.name} 들어가기`} className="group flex min-w-14 shrink-0 items-center justify-end gap-2 text-[14px]">

@@ -99,10 +99,10 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
 
         <fieldset className="mt-4">
           <legend className="text-[14px] text-muted-foreground">직군 (5개까지)</legend>
-          <div className="mt-1 grid grid-cols-3" data-testid="plan-categories">
+          <div className="mt-1 grid grid-cols-2 gap-x-3 min-[380px]:grid-cols-3" data-testid="plan-categories">
             {services.map((s) => {
               const on = cats.includes(s.slug);
-              return <button key={s.slug} type="button" onClick={() => toggle(s.slug)} aria-pressed={on} data-slug={s.slug} className={cn("inline-flex min-h-11 items-center gap-0.5 text-[15px] tracking-[-0.03em] whitespace-nowrap transition-colors duration-500", on ? "text-foreground" : "text-muted-foreground")}>{s.name}<Check aria-hidden className={cn("size-3.5 shrink-0 transition-opacity duration-500", !on && "opacity-0")} strokeWidth={1.4} /></button>;
+              return <button key={s.slug} type="button" onClick={() => toggle(s.slug)} aria-pressed={on} data-slug={s.slug} className={cn("pick gap-1! text-[15px] tracking-[-0.03em] whitespace-nowrap", !on && "text-muted-foreground")}>{on && <Check aria-hidden className="soft-in size-4 shrink-0" strokeWidth={2.2} />}{s.name}</button>;
             })}
           </div>
           <p role="status" className="text-[13px] text-muted-foreground">{full ? "직군은 5개까지 선택할 수 있습니다. 하나를 빼고 선택해 주세요." : ""}</p>

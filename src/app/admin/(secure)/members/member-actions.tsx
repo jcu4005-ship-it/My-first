@@ -9,7 +9,7 @@ import { initialFormState } from "@/lib/forms";
 
 import { setRoleAction, setStatusAction } from "../actions";
 
-const selectClass = "h-9 rounded-lg border border-border bg-background px-2 text-sm";
+const selectClass = "h-11 border border-border bg-background px-2 text-sm";
 
 export function MemberActions({ userId, roles, status }: { userId: string; roles: string[]; status: string }) {
   const [roleState, roleAction, rolePending] = useActionState(setRoleAction, initialFormState);

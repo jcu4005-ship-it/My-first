@@ -49,7 +49,7 @@ export default async function EventHome({ params }: PageProps<"/events/[slug]">)
 
   const line = "flex min-h-[60px] items-center justify-between gap-4 text-[17px]";
   return (
-    <Blue className="look relative [&_footer]:mt-0">
+    <Blue className="relative [&_footer]:mt-0">
       <SiteHeader overlay />
       <main className="flex-1 overflow-x-clip">
         <ServiceScenes
@@ -65,7 +65,7 @@ export default async function EventHome({ params }: PageProps<"/events/[slug]">)
         />
 
         <div className="mx-auto max-w-6xl px-6">
-          <Link href={`/plan?${q}`} className={`${line} w5 border-y border-border`} data-testid="home-plan-link">예산으로 구성하기<ArrowRight aria-hidden className="size-5" strokeWidth={1.4} /></Link>
+          <Link href={`/plan?${q}`} className={`${line} mt-4 border-y border-border`} data-testid="home-plan-link">예산으로 구성하기<ArrowRight aria-hidden className="size-5" strokeWidth={1.4} /></Link>
         </div>
 
         <section className="mx-auto max-w-6xl pt-16 lg:pt-28" aria-label="메이트" data-testid="home-providers">

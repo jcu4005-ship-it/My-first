@@ -46,7 +46,7 @@ export default async function ProviderHomePage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-5 pb-10 sm:px-8 sm:pt-10" data-testid="provider-home">
-        <p className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#dfe9fa] px-3 text-[13px] font-medium text-[#1f56ab]"><BadgeCheck aria-hidden className="size-4" />메이트 모드</p>
+        <p className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground"><BadgeCheck aria-hidden className="size-4" />메이트 모드</p>
         <h1 className="mt-4 text-[27px]!">안녕하세요,<br />{profile.display_name}님!</h1>
         <p className="mt-1 text-[14px] text-muted-foreground">{category}{todo > 0 ? ` · 답변을 기다리는 일 ${todo}건` : ""}</p>
         {profile.status === "suspended" && (
@@ -54,9 +54,9 @@ export default async function ProviderHomePage() {
             활동이 일시 중지된 상태예요. 자세한 내용은 알림이나 1:1 문의로 확인해 주세요.
           </p>
         )}
-        <section data-dark className="mt-6 rounded-2xl bg-[#151010] p-6 text-white" data-testid="provider-stats">
+        <section className="mt-6 border-y py-6" data-testid="provider-stats">
           <p className="text-[15px]">확정 거래 금액</p>
-          <p className="mt-1 text-[30px] leading-tight font-semibold tracking-[-0.03em] tabular-nums">{amount.toLocaleString("ko-KR")}<span className="ml-0.5 text-[17px]">원</span></p>
+          <p className="serif mt-1 text-[36px] leading-tight tabular-nums">{amount.toLocaleString("ko-KR")}<span className="ml-0.5 text-[17px]">원</span></p>
           <dl className="mt-5 flex gap-7 text-[14px]">
             {[["확정 예약", `${confirmed.length}건`], ["취소", `${allRes.filter((r) => r.status === "cancelled").length}건`], ["정산", "추후 안내"]].map(([k, v]) => <div key={k}><dt className="text-[13px] text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>)}
           </dl>
@@ -64,14 +64,14 @@ export default async function ProviderHomePage() {
         <p className="mt-2 text-[13px] text-muted-foreground">등록·합의한 금액의 합계예요. 수수료와 정산 방식은 아직 정해지지 않았어요.</p>
         <nav aria-label="메이트 메뉴" className="mt-7 grid grid-cols-4 gap-2">
           {([["/provider/products", "상품 관리", 0, CirclePlus], ["/provider/reservations", "예약 관리", waiting, CalendarCheck], ["/provider/events", "행사 요청", eventWaiting, Sparkles], ["/provider/team", "팀 상품", teamWaiting, Users]] as const).map(([href, label, n, Icon]) => (
-            <Link key={href} href={href} className="group text-center text-[13px] font-medium"><span className="relative mx-auto mb-2 flex size-16 items-center justify-center rounded-[24px] bg-[#f1e4de] group-hover:bg-[#ecd3c9]"><Icon aria-hidden className="size-6" strokeWidth={1.6} />{n > 0 && <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-[#a8452f] px-1 text-[12px] leading-5 text-white">{n}<span className="sr-only">건 답변 필요</span></span>}</span>{label}</Link>
+            <Link key={href} href={href} className="group text-center text-[13px] font-medium"><span className="relative mx-auto mb-1 flex size-12 items-center justify-center"><Icon aria-hidden className="size-6" strokeWidth={1.4} />{n > 0 && <span className="absolute -top-1 -right-1 min-w-5 bg-foreground px-1 text-[12px] leading-5 text-background">{n}<span className="sr-only">건 답변 필요</span></span>}</span>{label}</Link>
           ))}
         </nav>
         <section className="mt-10">
           <SectionHead title="다가오는 일정" href="/provider/reservations" srMore="예약 더보기" />
-          {schedule.length === 0 ? <p className="mt-2 rounded-2xl bg-[#f1e4de] p-5 text-[15px]">확정된 일정이 아직 없어요.</p> : (
-            <ul className="mt-2 flex flex-col gap-3">
-              {schedule.slice(0, 3).map((r) => <li key={r.id} className="flex items-center gap-4 rounded-2xl bg-[#f1e4de] p-4"><DayMark day={r.event_day} /><span className="min-w-0"><span className="block text-[16px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span><span className="block text-[14px] text-[#5a4d47]">{r.customer_nickname} 고객님</span></span></li>)}
+          {schedule.length === 0 ? <p className="mt-2 text-[15px] text-muted-foreground">확정된 일정이 아직 없어요.</p> : (
+            <ul className="mt-2 flex flex-col">
+              {schedule.slice(0, 3).map((r) => <li key={r.id} className="flex items-center gap-4 border-t py-4"><DayMark day={r.event_day} /><span className="min-w-0"><span className="block text-[16px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span><span className="block text-[14px] text-muted-foreground">{r.customer_nickname} 고객님</span></span></li>)}
             </ul>
           )}
         </section>

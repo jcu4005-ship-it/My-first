@@ -289,12 +289,11 @@
 
 /* ── 화면 규칙 (대표 시안 2장, D-041) ──
  * 따뜻한 아이보리와 짙은 에스프레소가 화면마다 번갈아 나온다. 영문 큰 문장만 가는 세리프(.en), 한글은 Pretendard.
- * 둥근 사진과 흰 카드, 알약 버튼. 어두운 화면은 감싸는 요소에 .dark-page 를 붙이면 머리글·탭·버튼까지 함께 바뀐다. */
+ * 둥근 사진과 흰 카드, 알약 버튼. */
 :root { --cream: #fcf7f4; --border: #eaded8; --foreground: #1c1512; --ink: #1c1512; }
 html, body { background: #fcf7f4; }
 body { background-image: none; }
 .theme-blue { --background: #fcf7f4; --cream: #fcf7f4; --foreground: #1c1512; --muted: #f5ebe6; --muted-foreground: #6a5e58; --secondary: #f5ebe6; --linen: #f5ebe6; --notice: #f6e6df; --border: #eaded8; --card: #fff; --field: #fff; --brand-green: #1c1512; background-color: #fcf7f4; font-size: 16px; line-height: 1.6; }
-.dark-page { --background: #1c1512; --cream: #1c1512; --foreground: #fff; --muted: #2c231f; --muted-foreground: #cdbfb8; --secondary: #2c231f; --secondary-foreground: #fff; --linen: #2c231f; --notice: #3a2d27; --notice-foreground: #fff; --border: #41352f; --card: #2c231f; --field: #2c231f; --destructive: #ffb4a6; --ring: #ecd3c9; --brand-green: #fff; background-color: #1c1512; color: #fff; }
 .theme-blue .text-xs { font-size: 13px; }
 .theme-blue .text-sm { font-size: 14.5px; }
 .theme-blue .en { font-family: var(--font-instrument), var(--font-display-serif), serif; font-weight: 400; letter-spacing: -0.02em; line-height: 1.04; }
@@ -309,7 +308,6 @@ body { background-image: none; }
 .theme-blue main :is(div, section, li, article, form, details, fieldset)[class~="border"]:not(.pill-search) { background: var(--card); border-color: var(--border); border-radius: 20px; }
 .theme-blue main:not([data-admin]) :is(div, section, li, article, form, details, fieldset)[class~="border"]:not(.pill-search) { border-color: transparent; }
 .theme-blue main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { border: 1px solid #cbbab2; border-radius: 14px; background-color: var(--field); color: var(--foreground); padding-inline: 14px; }
-.dark-page main :is(input, select, textarea) { border-color: #6f5f57; color-scheme: dark; }
 .theme-blue main :is(input, textarea, select):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .theme-blue input:is([type=checkbox], [type=radio]) { accent-color: #1c1512; }
 .theme-blue main .pill-search input[type=search] { border: 0 !important; background: transparent !important; outline: 0 !important; padding-inline: 0; border-radius: 0; }
@@ -328,7 +326,7 @@ footer.site-footer a:hover { color: #fff; }
 footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 
 /* ── 화보 스타일 (.look) — 2026-12 대표 지시 "움직이는 웨딩 화보" ──
- * 홈(/, /events/..)과 예산 화면(/plan)에만 먼저 입힌다. 승인되면 이 값을 전체 기본값으로 옮긴다.
+ * 2026-12-30 대표 승인으로 모든 화면에 적용 (body 와 Blue 감싸개에 .look). 위쪽의 예전 값보다 이 값이 우선한다.
  * 색 네 가지, 직각 모서리, 얇은 명조 제목 + Pretendard 400. 굵기 500(.w5)은 한 화면에 한 곳.
  * 검은 면은 마지막 예약 버튼(.final)에만. 그림자·유리 효과 없음. 사진 위 글자 자리의 어두운 막만 예외. */
 .theme-blue.look {
@@ -346,7 +344,13 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .cover-box { background-color: #e6e0d5; }
 .look [class*="#2f6fd0"] { fill: var(--ink-1); }
 .look [class*="#f0a92e"] { fill: var(--ink-1); color: var(--ink-1); }
-@media (width < 64rem) { .theme-blue.look { margin-bottom: calc(-4rem - env(safe-area-inset-bottom)); padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } } /* 아래 메뉴 뒤까지 같은 바탕 */
+@media (width < 64rem) { div.theme-blue.look { margin-bottom: calc(-4rem - env(safe-area-inset-bottom)); padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } } /* 아래 메뉴 뒤까지 같은 바탕 */
+/* 상자는 배경 없이 얇은 선만 */
+.theme-blue.look main:is(main, [data-admin]) :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: transparent; border-color: var(--rule); border-radius: 0; }
+.theme-blue.look main:is(main, [data-admin]) .border-foreground { border-color: var(--ink-1) !important; }
+/* 고르는 글자: 고른 것은 진한 글자 + 체크 + 굵은 밑줄, 나머지는 옅은 글자 + 얇은 선 */
+.look .pick { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; border-bottom: 1px solid var(--rule); text-align: left; word-break: keep-all; transition: color .5s ease, border-color .5s ease, box-shadow .5s ease; }
+.look .pick:is([aria-pressed="true"], :has(:checked)) { color: var(--ink-1); font-weight: 500; border-color: var(--ink-1); box-shadow: inset 0 -2px 0 var(--ink-1); }
 /* 버튼: 테두리 선 하나. 마지막 예약 버튼만 검은 면 */
 .look [data-slot="button"] { background: transparent; color: var(--foreground); border: 1px solid currentColor; border-radius: 0; font-weight: 400; transition: background-color .4s ease, color .4s ease; }
 .look [data-slot="button"].final { background: var(--ink-1); color: var(--paper); border-color: var(--ink-1); }

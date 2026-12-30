@@ -16,7 +16,7 @@ export function ServiceScenes({ first, services, title, eventName }: { first: Sc
 
   return (
     <section className="lg:grid lg:min-h-svh lg:grid-cols-2 lg:pt-16" data-testid="home-categories" aria-label={`${eventName}에 필요한 직군`}>
-      <div className="relative h-[52svh] min-h-[330px] overflow-hidden bg-[#3a322b] text-white lg:h-auto" data-testid="scene">
+      <div className="relative h-[46svh] min-h-[300px] overflow-hidden bg-[#3a322b] text-white lg:h-auto" data-testid="scene">
         <SceneStage scenes={scenes} all={services.map((s) => s.scene)} />
         <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#1f1813]/75 to-transparent to-60%" />
         <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent lg:hidden" />
@@ -36,8 +36,8 @@ export function ServiceScenes({ first, services, title, eventName }: { first: Sc
             return (
               <li key={s.slug}>
                 <button type="button" onClick={() => scenes.choose(s.slug, s.scene)} aria-pressed={on} data-testid="event-service" data-slug={s.slug}
-                  className={cn("flex min-h-11 w-full items-center justify-between gap-2 text-left text-[16px] break-keep transition-colors duration-500 lg:min-h-14 lg:text-[18px]", on ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                  {s.name}{on && <Check aria-hidden className="soft-in size-4 shrink-0" strokeWidth={1.4} />}
+                  className={cn("pick w-full text-[16px] lg:min-h-14 lg:text-[18px]", !on && "text-muted-foreground")}>
+                  {on && <Check aria-hidden className="soft-in size-[18px] shrink-0" strokeWidth={2.2} />}{s.name}
                 </button>
               </li>
             );

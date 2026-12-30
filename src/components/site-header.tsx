@@ -63,7 +63,7 @@ async function UnreadBadge({ userId }: { userId: string }) {
     <Link href="/me/notifications" className={iconButton} aria-label={`알림 ${count ?? 0}개`} data-testid="nav-notifications">
       <Bell aria-hidden className="size-[22px]" strokeWidth={1.7} />
       {!!count && (
-        <span className="absolute -top-1 -right-1 min-w-4 rounded-full bg-[#a8452f] px-1 text-center text-[10px] leading-4 text-white" data-testid="unread-count">
+        <span className="absolute top-1 right-1 min-w-4 bg-foreground px-1 text-center text-[11px] leading-4 text-background" data-testid="unread-count">
           {count > 9 ? "9+" : count}
         </span>
       )}
@@ -90,7 +90,7 @@ function MainNavLinks({ items }: { items: NavItem[] }) {
           href={n.href}
           className={
             n.highlight
-              ? "text-[15px] font-semibold text-foreground underline underline-offset-[6px]"
+              ? "text-[15px] font-semibold text-foreground hover:underline hover:underline-offset-[6px]"
               : "text-[15px] font-medium text-foreground hover:underline hover:decoration-2 hover:underline-offset-[6px]"
           }
         >

@@ -45,7 +45,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   if (ready) {
     const candidates = await listPlanCandidates({ ...input, categories: slugs });
     return (
-      <Blue className="look [&_footer]:mt-0">
+      <Blue className="[&_footer]:mt-0">
         <SiteHeader />
         <main className="flex-1" data-testid="plan-page">
           <h1 className="sr-only">예산으로 구성하기</h1>
@@ -57,7 +57,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   }
 
   return (
-    <Blue className="look [&_footer]:mt-0">
+    <Blue className="[&_footer]:mt-0">
       <SiteHeader />
       <main className="flex-1" data-testid="plan-page">
         <div className="mx-auto w-full max-w-xl px-6 pt-10 pb-20 lg:pt-24">

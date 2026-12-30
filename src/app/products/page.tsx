@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Search as SearchIcon } from "lucide-react";
+import { ArrowRight, Check, Search as SearchIcon } from "lucide-react";
 
 import { EventSwitch } from "@/components/layout/event-switch";
 import { TextTabs } from "@/components/layout/text-tabs";
@@ -74,14 +74,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         </div>
 
         <div className="mx-auto w-full max-w-6xl px-5 lg:px-6"><div className="flex flex-col gap-2" data-testid="product-filters">
-            <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center rounded-full border border-[#cbbab2] bg-white pr-2 pl-5" data-testid="product-search-form">
+            <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center border-b border-[#8f887e]" data-testid="product-search-form">
               {category && <input type="hidden" name="category" value={category} />}
               {eventType && <input type="hidden" name="event" value={eventType} />}
               {(["region", "min", "max", "day", "rating", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
-              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·메이트 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" data-testid="product-search-input" />
+              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·메이트 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-muted-foreground" data-testid="product-search-input" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
-          <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="mt-3 mb-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#1c1512] py-5 pr-5 pl-6 text-[15px] leading-[1.6] font-medium text-white" data-testid="plan-link"><span>예산에 맞춰<br />여러 상품 구성하기</span><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/70"><ArrowRight aria-hidden className="size-5" strokeWidth={1.5} /></span></Link>
+          <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="mt-6 mb-4 flex min-h-[60px] items-center justify-between gap-4 border-y text-[17px]" data-testid="plan-link">예산으로 구성하기<ArrowRight aria-hidden className="size-5" strokeWidth={1.4} /></Link>
           {eventTypes.length > 1 && <TextTabs label="행사 유형" testId="product-events" items={[{ key: "all", href: href(base, { event: undefined, category: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug, category: undefined }), name: t.name, active: eventType === t.slug }))]} />}
           <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...services.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
           <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
@@ -107,14 +107,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <label htmlFor="filter-rating" className="text-sm">평점</label>
                 <select id="filter-rating" name="rating" defaultValue={rating ?? ""} className="mt-1 h-11 w-full border px-3 text-sm"><option value="">전체</option><option value="3">3점 이상</option><option value="4">4점 이상</option><option value="4.5">4.5점 이상</option></select>
               </div>
-              <button type="submit" className="h-11 self-end rounded-full bg-[#1c1512] px-6 text-sm font-semibold text-white">적용</button>
+              <button type="submit" className="h-11 self-end border border-foreground px-6 text-sm">적용</button>
             </form>
           </details>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav aria-label="정렬" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {SORTS.map((s) => (
                 <Link key={s.key} href={href(base, { sort: s.key === "recent" ? undefined : s.key })} aria-current={sort === s.key ? "page" : undefined}
-                  className={sort === s.key ? "font-semibold underline underline-offset-4" : "text-muted-foreground hover:underline"}>{s.label}</Link>
+                  className={`inline-flex min-h-11 items-center gap-1 ${sort === s.key ? "w5" : "text-muted-foreground"}`}>{sort === s.key && <Check aria-hidden className="size-4" strokeWidth={2.2} />}{s.label}</Link>
               ))}
             </nav>
           </div>

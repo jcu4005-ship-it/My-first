@@ -77,7 +77,7 @@ export function MultiPhotoField({
           const url = publicImageUrl(bucket, p.path);
           return (
             <li key={p.path} className="flex flex-col gap-1" data-testid="product-photo-item">
-              <div className="relative aspect-[4/3] overflow-hidden bg-forest">
+              <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                 {url && (
                   // eslint-disable-next-line @next/next/no-img-element -- 방금 올린 사진 미리보기
                   <img src={url} alt={p.alt || `상품 사진 ${i + 1}`} className="absolute inset-0 size-full object-cover" />
@@ -92,7 +92,7 @@ export function MultiPhotoField({
                 placeholder="사진 설명 (선택)"
                 aria-label={`사진 ${i + 1} 설명`}
                 onChange={(e) => setPhotos((prev) => prev.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))}
-                className="h-9 w-full min-w-0 rounded-xl border border-border bg-white px-2 text-xs"
+                className="h-11 w-full min-w-0 rounded-xl border border-border bg-white px-2 text-xs"
               />
               <div className="flex gap-3 text-xs text-muted-foreground">
                 {i > 0 && (

@@ -22,7 +22,7 @@ function Row({ c, kind, child }: { c: AdminCategory; kind: Kind; child?: boolean
       <span className={child ? "" : "font-semibold"}>{c.name}</span>
       <StatusPill tone={c.status === "open" ? "ok" : c.status === "coming_soon" ? "warn" : "muted"}>{CATEGORY_STATUS_LABEL[c.status]}</StatusPill>
       <span className="text-muted-foreground">메이트 {c.mate_count}명 · 공개 상품 {c.product_count}개</span>
-      <Link href={`/admin/categories?kind=${kind}&edit=${c.slug}`} className="ml-auto inline-flex min-h-9 items-center px-2 underline underline-offset-4" aria-label={`${c.name} 고치기`}>고치기</Link>
+      <Link href={`/admin/categories?kind=${kind}&edit=${c.slug}`} className="ml-auto inline-flex min-h-11 items-center px-2 underline underline-offset-4" aria-label={`${c.name} 고치기`}>고치기</Link>
     </div>
   );
 }
@@ -46,9 +46,9 @@ export default async function AdminCategoriesPage({ searchParams }: PageProps<"/
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="카테고리 종류">
         {KINDS.map((k) => (
           <Link key={k.key} href={`/admin/categories?kind=${k.key}`} aria-current={kind === k.key ? "page" : undefined}
-            className={cn("border px-3 py-2 text-sm", kind === k.key ? "border-foreground bg-foreground text-background" : "hover:border-foreground")}>{k.label}</Link>
+            className={cn("inline-flex min-h-11 items-center border px-3 text-sm", kind === k.key ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>{k.label}</Link>
         ))}
-        <Link href={`${back}&add=1`} className="ml-auto border px-3 py-2 text-sm hover:border-foreground" data-testid="category-add">새 {kind === "event" ? "행사" : "직군"} 추가</Link>
+        <Link href={`${back}&add=1`} className="ml-auto inline-flex min-h-11 items-center border px-3 text-sm hover:border-foreground" data-testid="category-add">새 {kind === "event" ? "행사" : "직군"} 추가</Link>
       </nav>
 
       {editing || sp.add ? (
@@ -68,7 +68,7 @@ export default async function AdminCategoriesPage({ searchParams }: PageProps<"/
             <li key={t.slug} className="py-2">
               <Row c={t} kind={kind} />
               {rows.filter((c) => c.parent_slug === t.slug).map((c) => <Row key={c.slug} c={c} kind={kind} child />)}
-              <Link href={`${back}&add=1&parent=${t.slug}`} className="ml-5 inline-flex min-h-9 items-center text-sm text-muted-foreground underline underline-offset-4">{t.name}에 세부 {kind === "event" ? "행사" : "직군"} 추가</Link>
+              <Link href={`${back}&add=1&parent=${t.slug}`} className="ml-5 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">{t.name}에 세부 {kind === "event" ? "행사" : "직군"} 추가</Link>
             </li>
           ))}
         </ul>

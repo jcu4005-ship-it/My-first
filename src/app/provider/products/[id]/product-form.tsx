@@ -67,9 +67,9 @@ export function ProductForm({
         <fieldset data-testid="product-service-checks">
           <legend className="text-sm font-medium">상품의 직군</legend>
           <p className="mt-1.5 text-xs text-muted-foreground">대표 직군은 상품을 만들 때 정해져요. 한 상품에 여러 일이 들어 있으면 함께 골라 주세요 (최대 5개).</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
             {services.map((s, i) => (
-              <label key={s.slug} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 text-[15px]">
+              <label key={s.slug} className="inline-flex min-h-11 items-center gap-2 text-[15px]">
                 <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} className="size-4" />{s.name}{i === 0 && <span className="text-[13px] text-muted-foreground">대표</span>}
               </label>
             ))}

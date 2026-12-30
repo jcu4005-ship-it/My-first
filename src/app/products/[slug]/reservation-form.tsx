@@ -39,11 +39,11 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
                 {Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => {
                   const d = `${g.month}-${String(i + 1).padStart(2, "0")}`;
                   return open.has(d) ? (
-                    <label key={d} className="flex aspect-square cursor-pointer items-center justify-center rounded-full text-[16px] font-semibold tabular-nums hover:bg-[#f6e6df] has-[:checked]:bg-[#1c1512] has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1c1512] has-[:focus-visible]:ring-offset-2" data-testid="reservation-day" data-day={d}>
+                    <label key={d} className="flex aspect-square cursor-pointer items-center justify-center border-2 border-transparent text-[16px] tabular-nums transition-colors duration-500 hover:border-border has-[:checked]:border-foreground has-[:checked]:[font-weight:500] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground" data-testid="reservation-day" data-day={d}>
                       <input type="radio" name="day" value={d} required aria-label={label(d)} className="sr-only" onChange={() => setDay(d)} />
                       <span aria-hidden>{i + 1}</span>
                     </label>
-                  ) : <span key={d} aria-hidden className="flex aspect-square items-center justify-center text-[15px] text-[#b9ada7] tabular-nums">{i + 1}</span>;
+                  ) : <span key={d} aria-hidden className="flex aspect-square items-center justify-center text-[15px] text-[#a9a198] tabular-nums">{i + 1}</span>;
                 })}
               </div>
             </div>
@@ -69,12 +69,12 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
         <textarea id="reservation-note" name="note" rows={4} maxLength={1000} placeholder="행사 장소, 인원, 원하는 분위기 등을 적어 주세요" className="mt-2 w-full py-3 text-sm" />
       </div>
       {day && <p className="text-[15px]"><span className="block text-[13px] text-muted-foreground">선택한 날짜</span><strong className="font-semibold">{label(day)}</strong></p>}
-      <div className="flex items-end justify-between pt-2"><span className="text-sm">{picked.length > 0 ? `옵션 ${picked.length}개 포함` : "합계"}</span><strong className="text-[24px] leading-none font-semibold tracking-[-0.04em] tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong></div>
+      <div className="flex items-end justify-between pt-2"><span className="text-sm">{picked.length > 0 ? `옵션 ${picked.length}개 포함` : "합계"}</span><strong className="serif text-[28px] leading-none tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong></div>
       <p className="text-sm leading-relaxed text-muted-foreground">
         {payNow ? "다음 화면에서 금액을 확인하고 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인해요."} <a href="#cancellation" className="underline underline-offset-4">취소·변경 정책</a>을 확인해 주세요. 연락처는 보내지 않아요.
       </p>
       <div className="flex flex-col gap-3">
-        <Button type="submit" size="lg" disabled={pending} className="w-full" data-testid="reservation-submit">{pending ? "처리 중…" : payNow ? "예약하고 결제하기" : "예약 신청하기"}</Button>
+        <Button type="submit" size="lg" disabled={pending} className="final w5 w-full" data-testid="reservation-submit">{pending ? "처리 중…" : payNow ? "예약하고 결제하기" : "예약 신청하기"}</Button>
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       </div>
     </form>

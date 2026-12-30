@@ -52,9 +52,9 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
         ) : (
           <section className="mt-8">
             <nav className="mb-4 flex items-center justify-between" aria-label="달 이동">
-              {month > today.slice(0, 7) ? <Link href={`?month=${prev}`} className="text-sm underline underline-offset-4">← 이전 달</Link> : <span />}
+              {month > today.slice(0, 7) ? <Link href={`?month=${prev}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">← 이전 달</Link> : <span />}
               <h2 className="text-lg font-semibold" data-testid="schedule-month">{year}년 {Number(m)}월</h2>
-              {month < addMonths(today.slice(0, 7), 12) ? <Link href={`?month=${next}`} className="text-sm underline underline-offset-4">다음 달 →</Link> : <span />}
+              {month < addMonths(today.slice(0, 7), 12) ? <Link href={`?month=${next}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">다음 달 →</Link> : <span />}
             </nav>
             <ScheduleForm productId={id} month={month} today={today} last={last} states={states} booked={booked} capacity={capacity} />
           </section>

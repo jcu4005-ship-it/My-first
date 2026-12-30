@@ -50,7 +50,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
 
         <ul className="mt-8 flex flex-col gap-3">
           {p.items.map((i) => (
-            <li key={i.slug} className="flex items-center gap-4 rounded-2xl bg-white p-4" data-testid="plan-detail-item">
+            <li key={i.slug} className="flex items-center gap-4 border-t pt-5" data-testid="plan-detail-item">
               <Link href={`/products/${i.slug}`} aria-label={`${i.title} 상세 보기`} className="relative block h-[112px] w-[92px] shrink-0 overflow-hidden rounded-xl bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" word={i.provider_name} seed={i.slug} sizes="112px" /></Link>
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-muted-foreground">{i.category_name}</p>

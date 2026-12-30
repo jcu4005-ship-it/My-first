@@ -6,7 +6,7 @@ export function TextTabs({ label, items, size = "lg", testId }: { label: string;
     <nav aria-label={label} data-testid={testId} className={`no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 ${size === "lg" ? "gap-x-5" : "gap-x-4"}`}>
       {items.map((i) => (
         <Link key={i.key} href={i.href} data-testid={i.testId} aria-current={i.active ? "page" : undefined}
-          className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 ${size === "lg" ? "text-[16px]" : "text-[14.5px]"} ${i.active ? "border-foreground font-semibold text-foreground" : "border-transparent font-medium text-muted-foreground hover:text-foreground"}`}>{i.name}</Link>
+          className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 ${size === "lg" ? "text-[16px]" : "text-[14.5px]"} ${i.active ? "w5 border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{i.name}</Link>
       ))}
     </nav>
   );

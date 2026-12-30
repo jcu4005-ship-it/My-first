@@ -27,7 +27,7 @@ export default async function MySupportPage() {
         {tickets.length === 0 ? (
           <div className="mt-6 rounded-xl border-[1.5px] border-dashed border-border bg-card/60 px-5 py-8 text-center text-sm text-muted-foreground" data-testid="empty-state">
             아직 남긴 문의가 없어요.
-            <Link href="/help" className="mt-2 block font-semibold text-forest underline-offset-4 hover:underline">자주 묻는 질문 보기</Link>
+            <Link href="/help" className="mt-2 inline-flex min-h-11 items-center text-forest underline-offset-4 hover:underline">자주 묻는 질문 보기</Link>
           </div>
         ) : (
           <ul className="mt-6 flex flex-col gap-2.5">
