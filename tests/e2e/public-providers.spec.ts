@@ -53,4 +53,7 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await page.getByTestId("scene-link").click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=photographer/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 }); // 휴대폰: 고른 직군이 줄 밖에 숨지 않는다
+  await page.reload();
+  await expect(page.getByTestId("providers-category-photographer")).toBeInViewport({ ratio: 1 });
 });
