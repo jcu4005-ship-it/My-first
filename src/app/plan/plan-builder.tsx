@@ -1,171 +1,212 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Check } from "lucide-react";
 
 import { FormMessage } from "@/components/forms/field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Cover } from "@/components/media/cover";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
-import { budgetNote, replaceInSelection, selectionTotal, type PlanCandidate, type PlanCombo } from "@/lib/plans/compose";
-import type { PlanInput } from "@/lib/plans/input";
+import { buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
+import { PLAN_MAX_CATEGORIES, type PlanInput } from "@/lib/plans/input";
 import { publicImageUrl } from "@/lib/storage/images";
 import { cn } from "@/lib/utils";
 
 import { savePlanAction } from "./actions";
+import { MateSheet } from "./mate-sheet";
 
-function Budget({ total, budget }: { total: number; budget: number | null }) {
-  const note = budgetNote(total, budget);
-  return note && <span className={note.over ? "text-sm font-semibold text-destructive" : "text-sm text-muted-foreground"}>{note.text}</span>;
-}
+const MIN = 100, MAX = 2000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범위(만원). 더 큰 금액은 숫자를 눌러 적는다
+const text = "inline-flex min-h-11 items-center text-[14px] text-muted-foreground underline decoration-[#b9b2a7] underline-offset-[6px] hover:text-foreground";
 
-function Row({ c }: { c: PlanCandidate }) {
+/** 메이트 한 줄. 누르면 소개와 포트폴리오가 열린다 */
+function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => void }) {
   return (
-    <span className="flex min-w-0 flex-1 gap-3.5">
-      <span className="relative block h-[104px] w-[84px] shrink-0 overflow-hidden rounded-xl bg-muted">
-        <Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="84px" />
-      </span>
+    <button type="button" onClick={() => onOpen(c)} className="group flex min-w-0 flex-1 gap-4 text-left" aria-haspopup="dialog" data-testid="plan-mate">
+      <span className="relative block h-[100px] w-[76px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="76px" /></span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
-        <span className="line-clamp-2 text-[18px] leading-snug font-bold tracking-[-0.03em] break-keep">{c.title}</span>
-        <span className="mt-0.5 truncate text-sm text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
-        <span className="mt-0.5 text-sm"><strong>{formatPrice(c.starting_price)}</strong>{c.price_type === "consult" && " · 유료 상담"}{c.rating_avg != null && <span className="text-muted-foreground"> · ★ {c.rating_avg} ({c.review_count})</span>}</span>
+        <span className="line-clamp-2 text-[16px] leading-[1.5] break-keep">{c.title}</span>
+        <span className="truncate text-[14px] text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
+        <span className="text-[15px] tabular-nums">{formatPrice(c.starting_price)}{c.price_type === "consult" && " · 유료 상담"}{c.rating_avg != null && <span className="text-muted-foreground"> · 후기 {c.rating_avg} ({c.review_count})</span>}</span>
+        <span className="mt-0.5 text-[13px] text-muted-foreground underline decoration-[#b9b2a7] underline-offset-[5px] group-hover:text-foreground">소개·포트폴리오 보기</span>
       </span>
-    </span>
+    </button>
   );
 }
 
-/** 추천 구성 고르기 + 분야별 상품 바꾸기 + 옵션 + 합계 + 저장. 금액은 안내용이고 저장·예약 때 서버가 다시 계산한다 */
-export function PlanBuilder({ input, query, combos, candidates, categoryNames, missing, loggedIn }: {
-  input: PlanInput; query: string; combos: PlanCombo[]; candidates: PlanCandidate[]; categoryNames: Record<string, string>; missing: string[]; loggedIn: boolean;
-}) {
-  const [slugs, setSlugs] = useState(combos[0].slugs);
+/** 예산 선 + 직군 + 구성안을 한 화면에. 금액은 메이트가 등록한 가격만 쓰고, 저장·예약 때 서버가 다시 계산한다 */
+export function PlanBuilder({ input, services, candidates, loggedIn }: { input: PlanInput; services: { slug: string; name: string }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
+  const [man, setMan] = useState(input.budget === null ? DEFAULT_MAN : input.budget / 10_000);
+  const [decided, setDecided] = useState(input.budget !== null);
+  const [cats, setCats] = useState(input.categories);
+  const [pins, setPins] = useState<string[]>([]);
   const [options, setOptions] = useState<Record<string, string[]>>({});
+  const [full, setFull] = useState(false);
+  const [swap, setSwap] = useState<string | null>(null); // 다른 메이트를 펼쳐 둔 직군
+  const [opened, setOpened] = useState<PlanCandidate | null>(null); // 소개를 열어 본 메이트
+  const closeSheet = useCallback(() => setOpened(null), []);
   const [state, formProps, pending] = useDirectFormAction(savePlanAction);
-  const bySlug = new Map(candidates.map((c) => [c.slug, c]));
-  const selection = slugs.map((slug) => ({ slug, options: options[slug] ?? [] }));
+
+  const budget = decided && man >= 1 ? man * 10_000 : null;
+  const calm = useDeferredValue(budget); // 숫자는 바로, 구성은 바로 뒤따라 바뀐다
+  const base = useMemo(() => splitByPins(candidates, cats, pins), [candidates, cats, pins]);
+  const table = useMemo(() => buildPlanTable(base.pool, base.need), [base]);
+  const pinnedSelection = base.pinned.map((c) => ({ slug: c.slug, options: options[c.slug] ?? [] }));
+  const held = selectionTotal(pinnedSelection, candidates);
+  const auto = pickPlan(table, calm === null ? null : calm - held);
+  const chosen = [...base.pinned, ...(auto?.slugs ?? []).map((s) => base.pool.find((c) => c.slug === s)!)];
+  const selection = chosen.map((c) => ({ slug: c.slug, options: options[c.slug] ?? [] }));
   const total = selectionTotal(selection, candidates);
-  const isCombo = (c: PlanCombo) => c.slugs.length === slugs.length && c.slugs.every((s) => slugs.includes(s));
-  const covered = new Set(slugs.flatMap((s) => bySlug.get(s)?.covers ?? []));
-  const label = (c: PlanCandidate) => c.covers.map((x) => categoryNames[x] ?? x).join(" + ");
-  const toggleOption = (slug: string, name: string) => setOptions((prev) => {
-    const cur = prev[slug] ?? [];
-    return { ...prev, [slug]: cur.includes(name) ? cur.filter((o) => o !== name) : [...cur, name] };
-  });
+  const left = budget === null ? null : budget - total;
+  const nameOf = (slug: string) => services.find((s) => s.slug === slug)?.name ?? slug;
+  const leftText = left === null ? "" : left === 0 ? "잔여 없음" : left > 0 ? `잔여 ${shortWon(left)}` : `초과 ${shortWon(-left)}`;
+
+  const query = new URLSearchParams([["event", input.eventType], ["day", input.day], ["region", input.region], ...cats.map((c) => ["c", c]), ...input.styles.map((s) => ["style", s]), ["budget", budget === null ? "none" : String(man)]]).toString();
+  useEffect(() => { // 새로고침하거나 로그인하고 돌아와도 고른 값이 남는다
+    const t = setTimeout(() => window.history.replaceState(window.history.state, "", `/plan?${query}`), 400);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const toggle = (slug: string) => {
+    if (cats.includes(slug)) { setFull(false); if (cats.length > 1) setCats(cats.filter((c) => c !== slug)); return; }
+    if (cats.length >= PLAN_MAX_CATEGORIES) { setFull(true); return; }
+    setCats([...cats, slug]);
+  };
+  const pin = (c: PlanCandidate) => setPins((prev) => [...prev.filter((s) => !base.pinned.find((p) => p.slug === s)?.covers.some((x) => c.covers.includes(x))), c.slug]);
+  const toggleOption = (c: PlanCandidate, name: string) => {
+    const cur = options[c.slug] ?? [];
+    if (!pins.includes(c.slug)) pin(c); // 옵션까지 고른 메이트는 예산을 바꿔도 그대로 둔다
+    setOptions({ ...options, [c.slug]: cur.includes(name) ? cur.filter((o) => o !== name) : [...cur, name] });
+  };
+  const day = new Date(`${input.day}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
 
   return (
-    <div className="mt-20" data-testid="plan-result">
-      <h2 className="text-[26px]!">이렇게 모여요</h2>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-        {combos.map((c) => (
-          <li key={c.key}>
-            <button type="button" onClick={() => { setSlugs(c.slugs); setOptions({}); }} aria-pressed={isCombo(c)} data-testid="plan-combo" data-key={c.key} data-total={c.total}
-              className={cn("flex h-full w-full flex-col items-start rounded-2xl p-5 text-left", isCombo(c) ? "bg-[#1c1512] text-white [--muted-foreground:#d9cbc4] [--destructive:#ffc9bd]" : "bg-[#f3e6e0] hover:bg-[#ecd3c9]")}>
-              <span className="text-[15px] font-semibold">{c.title}</span>
-              <span className="mt-1 text-[26px] leading-tight font-semibold tracking-[-0.035em] tabular-nums">{formatPrice(c.total)}</span>
-              <Budget total={c.total} budget={input.budget} />
-              <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.reason}</span>
-              <span className="mt-2 text-sm">{c.slugs.map((s) => bySlug.get(s)?.provider_name).join(" · ")}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="mx-auto w-full max-w-6xl px-6 pb-16 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pt-10">
+      <div className="lg:sticky lg:top-24 lg:self-start">
+        <p className="flex items-center justify-between gap-4 text-[14px] text-muted-foreground"><span data-testid="plan-when">{day} · {input.region}</span><Link href={`/plan?${query}&edit=1`} className={text}>변경</Link></p>
 
-      <h2 className="mt-12">담은 상품</h2>
-      <p className="mt-1 text-sm text-muted-foreground">분야마다 다른 상품으로 바꾸거나 옵션을 더할 수 있어요.</p>
-      <ul className="mt-5 flex flex-col gap-3" data-testid="plan-selected">
-        {slugs.map((slug) => {
-          const c = bySlug.get(slug)!;
-          const others = candidates.filter((o) => o.slug !== slug && o.covers.some((x) => c.covers.includes(x)));
-          return (
-            <li key={slug} className="rounded-2xl bg-white p-4" data-testid="plan-item" data-title={c.title}>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-[#1c1512]">{label(c)}</span>
-                <span className="flex gap-4 text-sm">
-                  <Link href={`/products/${slug}`} target="_blank" className="inline-flex min-h-6 items-center underline underline-offset-4">상세·포트폴리오<span className="sr-only"> 새 창</span></Link>
-                  {slugs.length > 1 && <button type="button" className="min-h-6 text-muted-foreground underline underline-offset-4" onClick={() => setSlugs((s) => s.filter((x) => x !== slug))}>빼기<span className="sr-only"> {c.title}</span></button>}
-                </span>
-              </div>
-              <div className="mt-3 flex"><Row c={c} /></div>
-              {(c.service_duration || c.price_note) && <p className="mt-2 text-sm text-muted-foreground">{[c.service_duration && `진행 ${c.service_duration}`, c.price_note].filter(Boolean).join(" · ")}</p>}
-              {c.options.length > 0 && (
-                <fieldset className="mt-3 flex flex-col gap-1">
-                  <legend className="sr-only">{c.title} 옵션</legend>
-                  {c.options.map((o) => (
-                    <label key={o.name} className="flex min-h-9 items-center gap-2 text-sm">
-                      <input type="checkbox" className="size-4" checked={(options[slug] ?? []).includes(o.name)} onChange={() => toggleOption(slug, o.name)} />
-                      <span>{o.name}</span><span className="text-muted-foreground">{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-              {others.length > 0 && (
-                <details className="mt-3" data-testid="plan-swap">
-                  <summary className="min-h-9 cursor-pointer text-sm font-semibold underline underline-offset-4">다른 상품 {others.length}개 보기</summary>
-                  <ul className="mt-2 ">
+        <section aria-label="예산" className="mt-3" data-unset={!decided}>
+          <div className="flex items-end justify-between gap-3">
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              {decided ? (
+                <input aria-label="예산 (만원, 숫자를 눌러 직접 입력)" inputMode="numeric" maxLength={6} value={man === 0 ? "" : man.toLocaleString("ko-KR")} onChange={(e) => setMan(Math.min(100_000, Number(e.target.value.replace(/\D/g, ""))))} onFocus={(e) => e.target.select()} onBlur={() => man === 0 && setMan(MIN)} id="plan-budget" data-testid="plan-budget"
+                  className="serif h-[68px] text-[54px] leading-none" style={{ width: `${Math.max(2, man.toLocaleString("ko-KR").length) * 0.62}em` }} />
+              ) : <button type="button" onClick={() => setDecided(true)} className="serif h-[68px] text-[40px] leading-none">미정</button>}
+              {decided && <span className="shrink-0 text-[17px]">만원</span>}
+            </div>
+            <button type="button" onClick={() => setDecided(!decided)} aria-pressed={!decided} className={`${text} shrink-0`} data-testid="plan-unsure">{decided ? "아직 몰라요" : "예산 정하기"}</button>
+          </div>
+          <input type="range" min={MIN} max={MAX} step={STEP} value={Math.min(MAX, Math.max(MIN, man))} onChange={(e) => { setMan(Number(e.target.value)); setDecided(true); }} aria-label="예산 조절" aria-valuetext={`${man.toLocaleString("ko-KR")}만원`} data-testid="plan-range"
+            className="line-range mt-1" style={{ "--at": (Math.min(MAX, Math.max(MIN, man)) - MIN) / (MAX - MIN) } as React.CSSProperties} />
+          <p className="flex justify-between text-[13px] text-muted-foreground"><span>100만원</span><span>2,000만원</span></p>
+        </section>
+
+        <fieldset className="mt-4">
+          <legend className="text-[14px] text-muted-foreground">직군 (5개까지)</legend>
+          <div className="mt-1 grid grid-cols-2 gap-x-3 min-[380px]:grid-cols-3" data-testid="plan-categories">
+            {services.map((s) => {
+              const on = cats.includes(s.slug);
+              return <button key={s.slug} type="button" onClick={() => toggle(s.slug)} aria-pressed={on} data-slug={s.slug} className={cn("pick gap-1! text-[15px] tracking-[-0.03em] whitespace-nowrap", !on && "text-muted-foreground")}>{on && <Check aria-hidden className="soft-in size-4 shrink-0" strokeWidth={2.2} />}{s.name}</button>;
+            })}
+          </div>
+          <p role="status" className="text-[13px] text-muted-foreground">{full ? "직군은 5개까지 선택할 수 있습니다. 하나를 빼고 선택해 주세요." : ""}</p>
+        </fieldset>
+      </div>
+
+      <div className="mt-6 lg:mt-0" data-testid="plan-result">
+        <h2 className="text-[28px]! lg:text-[34px]!" data-testid="plan-title">{budget === null ? "구성안" : `${shortWon(budget)} 구성안`}</h2>
+        {chosen.length > 0 && <p className="mt-1 text-[14px] leading-[1.7] text-muted-foreground" data-testid="plan-reason">{left !== null && left < 0 ? "예산 안에 드는 구성이 없어 가장 가까운 금액으로 보여 드립니다." : "후기와 예산을 기준으로 골랐습니다."}</p>}
+
+        <ul className="mt-4" data-testid="plan-selected">
+          {cats.map((cat) => {
+            const c = chosen.find((x) => x.covers.includes(cat));
+            const others = candidates.filter((o) => o.slug !== c?.slug && o.covers.includes(cat));
+            if (!c) return (
+              <li key={cat} className="flex min-h-[60px] items-center justify-between gap-4 border-t border-border text-[15px]" data-testid="plan-empty-slot"><span>{nameOf(cat)}</span><span className="text-muted-foreground">등록된 메이트 없음</span></li>
+            );
+            if (cats.find((x) => c.covers.includes(x)) !== cat) return null; // 팀 상품은 한 번만
+            return (
+              <li key={cat} className="border-t border-border pt-3 pb-2" data-testid="plan-item" data-title={c.title}>
+                <p className="text-[14px] text-muted-foreground">{c.covers.map(nameOf).join(" + ")}</p>
+                <div key={c.slug} className="soft-in mt-2 flex"><Mate c={c} onOpen={setOpened} /></div>
+                {c.options.length > 0 && (
+                  <fieldset className="mt-1">
+                    <legend className="sr-only">{c.title} 추가 선택</legend>
+                    {c.options.map((o) => (
+                      <label key={o.name} className="flex min-h-11 items-center gap-2.5 text-[14px]">
+                        <input type="checkbox" className="size-4" checked={(options[c.slug] ?? []).includes(o.name)} onChange={() => toggleOption(c, o.name)} />
+                        <span>{o.name}</span><span className="text-muted-foreground">{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+                <div>
+                  <p className="flex gap-6">
+                    {others.length > 0 && <button type="button" className={text} aria-expanded={swap === cat} onClick={() => setSwap(swap === cat ? null : cat)} data-testid="plan-swap">{swap === cat ? "닫기" : "바꾸기"}<span className="sr-only"> {nameOf(cat)}</span></button>}
+                  </p>
+                  {swap === cat && <ul className="soft-in">
                     {others.map((o) => (
-                      <li key={o.slug} className="flex items-center gap-3 py-3">
-                        <Row c={o} />
-                        <Button type="button" size="sm" variant="outline" onClick={() => setSlugs((s) => replaceInSelection(s, o, candidates))} data-testid="plan-swap-button">바꾸기<span className="sr-only"> {o.title}</span></Button>
+                      <li key={o.slug} className="flex items-center gap-3 border-t border-border py-3">
+                        <Mate c={o} onOpen={setOpened} />
+                        <button type="button" className={`${text} shrink-0 text-foreground!`} onClick={() => { setSwap(null); pin(o); }} data-testid="plan-swap-button">선택<span className="sr-only"> {o.title}</span></button>
                       </li>
                     ))}
-                  </ul>
-                </details>
-              )}
-            </li>
-          );
-        })}
-        {input.categories.filter((c) => !covered.has(c) && !missing.includes(c)).map((cat) => (
-          <li key={cat} className="rounded-xl border border-dashed p-4" data-testid="plan-empty-slot">
-            <p className="text-sm font-semibold">{categoryNames[cat]} <span className="font-normal text-muted-foreground">비어 있어요</span></p>
-            <ul className="mt-1 ">
-              {candidates.filter((o) => o.covers.includes(cat)).slice(0, 4).map((o) => (
-                <li key={o.slug} className="flex items-center gap-3 py-3"><Row c={o} /><Button type="button" size="sm" variant="outline" onClick={() => setSlugs((s) => replaceInSelection(s, o, candidates))}>담기</Button></li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+                  </ul>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
 
-      <section className="mt-6 border p-5" data-testid="plan-summary">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <p><span className="block text-sm text-muted-foreground">예상 금액 ({slugs.length}개 상품)</span><strong className="text-[32px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="plan-total">{formatPrice(total)}</strong></p>
-          <Budget total={total} budget={input.budget} />
-        </div>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">메이트가 등록한 가격과 고른 옵션을 더한 금액이에요. 거리나 진행 시간에 따라 상담으로 달라질 수 있어요.</p>
-        {loggedIn ? (
-          <form {...formProps} className="mt-5 flex flex-col gap-4" data-testid="plan-save-form">
-            <input type="hidden" name="items" value={JSON.stringify(selection)} />
-            <input type="hidden" name="eventType" value={input.eventType} />
-            <input type="hidden" name="day" value={input.day} />
-            <input type="hidden" name="region" value={input.region} />
-            <input type="hidden" name="budget" value={input.budget ?? ""} />
-            {input.categories.map((c) => <input key={c} type="hidden" name="c" value={c} />)}
-            {input.styles.map((s) => <input key={s} type="hidden" name="style" value={s} />)}
-            <div>
-              <label htmlFor="plan-venue" className="text-sm font-semibold">행사 장소 (선택)</label>
-              <input id="plan-venue" name="venue" maxLength={100} placeholder="예: 마포구 ○○웨딩홀 3층" className="mt-2 h-12 w-full border px-3 text-[15px]" />
-              <p className="mt-1 text-sm text-muted-foreground">예약을 신청한 메이트에게만 보여요.</p>
+        {chosen.length > 0 ? (
+          <>
+            <div className="sticky bottom-[calc(66px+env(safe-area-inset-bottom))] z-10 flex items-baseline justify-between gap-3 border-y border-border bg-background py-3 lg:bottom-0" data-testid="plan-summary">
+              <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">합계</span><span className="serif text-[26px] leading-tight" data-testid="plan-total">{formatPrice(total)}</span></p>
+              {left !== null && <p className={cn("text-[14px] whitespace-nowrap", left < 0 ? "text-destructive" : "text-muted-foreground")} data-testid="plan-left">{leftText}</p>}
             </div>
-            <div>
-              <label htmlFor="plan-note" className="text-sm font-semibold">요청사항 (선택)</label>
-              <textarea id="plan-note" name="note" rows={3} maxLength={500} placeholder="하객 수, 진행 순서, 원하는 느낌 등" className="mt-2 w-full border p-3 text-[15px]" />
-              <p className="mt-1 text-sm text-muted-foreground">이름이나 연락처는 적지 말아 주세요.</p>
-            </div>
-            <label className="flex items-start gap-2.5 text-sm leading-relaxed">
-              <input type="checkbox" name="ask" value="1" className="mt-1 size-4 shrink-0" />
-              <span><strong className="font-semibold">조건에 맞는 메이트에게 참여 가능한지 물어보기</strong><br />날짜, 지역, 필요한 서비스, 분위기, 요청사항만 전해요. 이름, 예산, 상세 장소는 보이지 않아요.</span>
-            </label>
-            <div><Button type="submit" size="lg" disabled={pending} className="w-full" data-testid="plan-save">{pending ? "저장 중…" : "이 구성 저장하기"}</Button></div>
-            <p className="text-sm text-muted-foreground">저장만으로는 예약되지 않아요. 다음 화면에서 확인하고 예약해요.</p>
-            <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
-          </form>
+            <p className="mt-4 text-[13px] leading-[1.7] text-muted-foreground">메이트가 등록한 가격을 더한 금액입니다. 거리나 진행 시간에 따라 상담 후 달라질 수 있습니다.</p>
+            {loggedIn ? (
+              <form {...formProps} className="mt-4 flex flex-col gap-5" data-testid="plan-save-form">
+                <input type="hidden" name="items" value={JSON.stringify(selection)} />
+                <input type="hidden" name="eventType" value={input.eventType} />
+                <input type="hidden" name="day" value={input.day} />
+                <input type="hidden" name="region" value={input.region} />
+                <input type="hidden" name="budget" value={budget ?? ""} />
+                {cats.map((c) => <input key={c} type="hidden" name="c" value={c} />)}
+                {input.styles.map((s) => <input key={s} type="hidden" name="style" value={s} />)}
+                <details data-testid="plan-more">
+                  <summary className={`${text} cursor-pointer`}>장소와 요청사항 (선택)</summary>
+                  <div className="soft-in flex flex-col gap-6 pt-3">
+                    <div>
+                      <label htmlFor="plan-venue" className="text-[14px] text-muted-foreground">행사 장소</label>
+                      <input id="plan-venue" name="venue" maxLength={100} placeholder="예: 마포구 ○○웨딩홀 3층" className="h-12 w-full text-[16px]" />
+                      <p className="mt-1 text-[13px] text-muted-foreground">예약을 신청한 메이트에게만 전달됩니다.</p>
+                    </div>
+                    <div>
+                      <label htmlFor="plan-note" className="text-[14px] text-muted-foreground">요청사항</label>
+                      <textarea id="plan-note" name="note" rows={3} maxLength={500} placeholder="하객 수, 진행 순서 등" className="mt-1 w-full py-2 text-[16px]" />
+                      <p className="mt-1 text-[13px] text-muted-foreground">이름이나 연락처는 적지 말아 주세요.</p>
+                    </div>
+                    <label className="flex min-h-11 items-start gap-3 text-[14px] leading-[1.7]">
+                      <input type="checkbox" name="ask" value="1" className="mt-1 size-4 shrink-0" />
+                      <span>조건에 맞는 메이트에게 참여 가능한지 물어보기<br /><span className="text-muted-foreground">날짜, 지역, 직군, 요청사항만 전달합니다. 이름, 예산, 상세 장소는 보이지 않습니다.</span></span>
+                    </label>
+                  </div>
+                </details>
+                <Button type="submit" size="lg" disabled={pending} className="final w5 w-full" data-testid="plan-save">{pending ? "저장 중" : "저장하고 예약으로"}</Button>
+                <p className="text-[13px] text-muted-foreground">다음 화면에서 확인한 뒤 예약합니다.</p>
+                <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
+              </form>
+            ) : (
+              <Button asChild size="lg" className="final w5 mt-5 w-full"><Link href={`/login?next=${encodeURIComponent(`/plan?${query}`)}`} data-testid="plan-login">로그인하고 예약으로</Link></Button>
+            )}
+          </>
         ) : (
-          <div className="mt-5">
-            <Button asChild size="lg" className="w-full"><Link href={`/login?next=${encodeURIComponent(`/plan?${query}`)}`} data-testid="plan-login">로그인하고 저장하기</Link></Button>
-          </div>
+          <p className="border-t border-border pt-5 text-[15px] leading-[1.7] text-muted-foreground" data-testid="plan-missing">이 날짜와 지역에 예약할 수 있는 메이트가 아직 없습니다. 날짜나 지역을 변경해 주세요.</p>
         )}
-      </section>
+      </div>
+      {opened && <MateSheet key={opened.slug} c={opened} picked={chosen.some((x) => x.slug === opened.slug)} onPick={() => { setSwap(null); pin(opened); }} onClose={closeSheet} />}
     </div>
   );
 }

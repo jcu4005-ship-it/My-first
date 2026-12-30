@@ -8,5 +8,5 @@ import { cn } from "@/lib/utils";
  * body 에 ".theme-blue 가 있으면 …" 같은 규칙을 걸면 숨겨진 화면 때문에 다른 화면의 바탕이 바뀝니다(2026-11-21 실제 발생).
  */
 export function Blue({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("theme-blue flex min-h-dvh flex-1 flex-col", className)}>{children}</div>;
+  return <div className={cn("theme-blue look flex min-h-dvh flex-1 flex-col", className)}>{children}</div>;
 }

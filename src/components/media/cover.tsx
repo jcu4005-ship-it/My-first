@@ -19,7 +19,7 @@ export function Cover({ src, alt, word, seed, sizes, priority, className }: { sr
   const text = word.replace(/\s+/g, " ").trim().slice(0, 12);
   return (
     <Photo src={src} alt={alt} sizes={sizes} priority={priority} className={className} fallback={
-      <span aria-hidden className={cn("absolute inset-0 block overflow-hidden [container-type:size]", field(seed))}>
+      <span aria-hidden className={cn("cover-field absolute inset-0 block overflow-hidden [container-type:size]", field(seed))}>
         <LogoSymbol className="absolute top-1/2 left-1/2 w-[62cqmin] -translate-x-1/2 -translate-y-[58%] opacity-25" />
         <span className="absolute inset-x-[8cqmin] bottom-[8cqmin] truncate text-center text-[clamp(11px,8cqmin,22px)] leading-tight font-medium">{text}</span>
       </span>

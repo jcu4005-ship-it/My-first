@@ -7,7 +7,7 @@ import { isComingSoon } from "@/lib/site-mode";
 
 const LINKS = [
   { href: "/providers", label: "메이트 찾기" },
-  { href: "/plan", label: "행사 맞춤 구성" },
+  { href: "/plan", label: "예산으로 구성" },
   { href: "/products", label: "행사 상품" },
   { href: "/provider/apply", label: "메이트 입점" },
   { href: "/signup", label: "회원가입" },

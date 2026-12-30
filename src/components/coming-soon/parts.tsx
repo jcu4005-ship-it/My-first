@@ -9,7 +9,7 @@ export function ComingSoonHeader() {
   return (
     <header className="sticky top-0 z-30 bg-background" data-testid="coming-soon-header">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-3 text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">
+        <Link href="/" className="flex min-h-11 items-center gap-3 text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">
           {/* 로고의 O는 어느 화면에서나 시그니처 의자 (대표 지시) */}
           <LogoInline />
         </Link>
@@ -34,9 +34,9 @@ export function ComingSoonFooter() {
           <p className="text-xl font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{brand.description}</p>
         </div>
-        <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-sm font-semibold" data-testid="footer-policy-links">
+        <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 border-t border-border pt-5 text-sm font-semibold" data-testid="footer-policy-links">
           {POLICY_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:underline hover:underline-offset-4">
+            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center hover:underline hover:underline-offset-4">
               {l.label}
             </Link>
           ))}

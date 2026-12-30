@@ -24,7 +24,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
     <section>
       <h1 className="text-3xl font-bold">회원가입</h1>
       {settings.invite_only && (
-        <p className="mt-3 inline-flex rounded-full bg-forest px-3 py-1 text-xs font-semibold text-white" data-testid="beta-badge">
+        <p className="mt-3 inline-flex border border-foreground px-2 py-0.5 text-xs" data-testid="beta-badge">
           비공개 베타 · 초대받은 분만 가입할 수 있어요
         </p>
       )}

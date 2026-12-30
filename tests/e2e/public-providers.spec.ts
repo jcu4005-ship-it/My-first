@@ -38,9 +38,6 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
   await expect(card(page, `미확인사회자 ${tag}`)).toHaveCount(0);
 
-  await page.getByTestId("providers-category-planning").click();
-  await expect(card(page, `시험사회자 ${tag}`)).toBeVisible();
-  await expect(card(page, `시험작가 ${tag}`)).toHaveCount(0);
   await page.getByTestId("providers-category-emcee").click();
   await expect(page).toHaveURL(/category=emcee/);
   await expect(page.getByTestId("providers-title")).toHaveText("사회자");
@@ -51,8 +48,12 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await expect(page).toHaveURL(/\/providers\/[a-z0-9-]+$/);
 
   // 홈의 분야 탭도 같은 목록으로 이어진다
-  await page.goto("/");
-  await page.getByTestId("home-categories").getByRole("link", { name: "사진·영상" }).click();
-  await expect(page).toHaveURL(/\/providers\?category=media/);
+  await page.goto("/events/wedding");
+  await page.getByTestId("event-service").filter({ hasText: "사진작가" }).click();
+  await page.getByTestId("scene-link").click();
+  await expect(page).toHaveURL(/\/providers\?event=wedding&category=photographer/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 }); // 휴대폰: 고른 직군이 줄 밖에 숨지 않는다
+  await page.reload();
+  await expect(page.getByTestId("providers-category-photographer")).toBeInViewport({ ratio: 1 });
 });

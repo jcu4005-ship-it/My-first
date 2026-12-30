@@ -56,7 +56,7 @@ export default function HelpPage() {
       <main className="flex-1" data-testid="help">
         <PageHero title="고객센터" description={`${brand.name} 이용 중 궁금한 점을 찾아보고, 해결되지 않으면 1:1로 물어보세요.`}>
           <div className="mt-6 grid max-w-xl grid-cols-2 gap-2">
-            <Link href="/help/contact" className="flex items-center gap-3 rounded-xl bg-forest px-4 py-4 text-white hover:bg-forest/90" data-testid="help-contact">
+            <Link href="/help/contact" className="flex items-center gap-3 border border-foreground px-4 py-4" data-testid="help-contact">
               <MessageCircle aria-hidden className="size-5" strokeWidth={1.8} />
               <span className="text-sm font-bold">1:1 문의하기</span>
             </Link>
@@ -73,7 +73,7 @@ export default function HelpPage() {
             {FAQ.map((g) => (
               <div key={g.group}>
                 <h3 className="mb-2 px-1 text-sm font-semibold text-muted-foreground">{g.group}</h3>
-                <div className="divide-y divide-dashed divide-[#ddd3c2] rounded-xl bg-card px-4 ">
+                <div className="divide-y border-y">
                   {g.items.map((it) => (
                     <details key={it.q} className="group py-1" data-testid="faq-item">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] font-medium">

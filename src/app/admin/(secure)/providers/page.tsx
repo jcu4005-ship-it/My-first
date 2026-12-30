@@ -44,7 +44,7 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="지원서 상태">
         {TABS.map((t) => (
           <Link key={t.key} href={`/admin/providers?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
-            className={cn("border px-3 py-2 text-sm", tab === t.key ? "border-foreground bg-foreground text-background" : "hover:border-foreground")}>
+            className={cn("inline-flex min-h-11 items-center border px-3 text-sm", tab === t.key ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>
             {t.label} {apps.filter((a) => inTab(a.status, t.key)).length}
           </Link>
         ))}

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, MessageCircle, PackageCheck, Receipt, Scale, UserCheck } from "lucide-react";
 
-import { mood } from "@/config/mood";
 import { requireAdmin } from "@/lib/auth/guards";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -33,22 +31,18 @@ export default async function Page() {
   ];
   return (
     <div data-testid="admin-dashboard">
-      <section data-dark className="relative overflow-hidden rounded-2xl bg-[#120d0b] p-5 text-white sm:p-8">
-        <Image src={mood("bloom")} alt="" width={342} height={420} priority className="absolute top-0 right-0 h-[210px] w-auto [mask-image:radial-gradient(circle_at_60%_45%,#000_45%,transparent_72%)] sm:h-[270px]" />
-        <div className="relative">
-          <h1 className="text-[14px]! font-medium!">운영 대시보드</h1>
-          <p className="mt-6 text-[24px] leading-[1.5] tracking-[-0.03em] sm:text-[32px]">더 나은<br />웨딩 &amp; 이벤트를 위해</p>
-          <p className="mt-2 text-[13px] text-[#d9cbc4]">{admin.nickname}님 · 2단계 인증 완료</p>
-          {o && <div className="mt-8 rounded-2xl bg-[#2a2321] p-5"><p className="text-[14px]">확정 거래 금액</p><p className="mt-1 text-[28px] font-semibold tracking-[-0.03em] tabular-nums">{won(o.agreed_total)}</p></div>}
+      <section>
+          <h1>운영 대시보드</h1>
+          <p className="mt-2 text-[13px] text-muted-foreground">{admin.nickname}님 · 2단계 인증 완료</p>
+          {o && <div className="mt-8 border-y py-5"><p className="text-[14px]">확정 거래 금액</p><p className="serif mt-1 text-[34px] tabular-nums">{won(o.agreed_total)}</p></div>}
           <h2 className="sr-only">오늘 처리할 일</h2>
-          <ul className="mt-3 rounded-2xl bg-[#2a2321] px-4">
+          <ul className="mt-3">
             {cards.map((c) => (
-              <li key={c.href} className="border-b border-white/10 last:border-0">
-                <Link href={c.href} className="flex min-h-[72px] items-center gap-4"><span className="flex size-11 items-center justify-center rounded-xl bg-[#3a302d]"><c.icon aria-hidden className="size-5" strokeWidth={1.6} /></span><span className="flex-1"><span className="block text-[15px] font-medium">{c.label}</span><span className="block text-[13px] text-[#d9cbc4] tabular-nums">{c.value}건 대기 중</span></span><ChevronRight aria-hidden className="size-4" /></Link>
+              <li key={c.href} className="border-b">
+                <Link href={c.href} className="flex min-h-[72px] items-center gap-4"><span className="flex size-11 items-center justify-center "><c.icon aria-hidden className="size-5" strokeWidth={1.4} /></span><span className="flex-1"><span className="block text-[15px] font-medium">{c.label}</span><span className="block text-[13px] text-muted-foreground tabular-nums">{c.value}건 대기 중</span></span><ChevronRight aria-hidden className="size-4" /></Link>
               </li>
             ))}
           </ul>
-        </div>
       </section>
       {o ? (
         <>

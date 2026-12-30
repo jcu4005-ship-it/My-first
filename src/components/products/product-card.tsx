@@ -15,13 +15,13 @@ export function ProductList({ products, testId, rail = false }: { products: Publ
       {products.map((p) => (
         <li key={p.slug} className={rail ? "w-[80vw] max-w-[340px] lg:w-auto lg:max-w-none" : "min-w-0"}>
           <Link href={`/products/${p.slug}`} className="group block" data-testid="product-card" data-title={p.title}>
-            <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#ecdfd9]">
+            <span className="relative block aspect-[4/3] overflow-hidden cover-box bg-muted">
               <Cover src={publicImageUrl("product-photos", p.cover_path)} alt={`${p.title} 대표 사진`} word={p.category_name} seed={p.slug} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 92vw" />
             </span>
             <span className="mt-3 block text-[13px] text-muted-foreground">{p.provider_name} · {p.category_name}</span>
-            <span className="mt-0.5 line-clamp-2 text-[17px] leading-[1.4] font-semibold tracking-[-0.03em] break-keep group-hover:underline group-hover:underline-offset-4">{p.title}</span>
+            <span className="mt-0.5 line-clamp-2 text-[17px] leading-[1.4] tracking-[-0.03em] break-keep group-hover:underline group-hover:underline-offset-4">{p.title}</span>
             <span className="mt-1 flex items-center gap-3">
-              <span className="text-[16px] font-semibold tabular-nums" data-testid="product-card-price">{price(p)}</span>
+              <span className="text-[16px] tabular-nums" data-testid="product-card-price">{price(p)}</span>
               {p.rating_avg != null && <span className="flex items-center gap-1 text-[14px]"><Star aria-hidden className="size-3.5 fill-[#f0a92e] text-[#f0a92e]" />{p.rating_avg} <span className="text-muted-foreground">({p.review_count})</span></span>}
             </span>
           </Link>

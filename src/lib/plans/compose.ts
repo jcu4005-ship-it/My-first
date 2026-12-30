@@ -22,15 +22,9 @@ export type PlanCandidate = {
   options: { name: string; extra_price: number }[];
 };
 
-export type PlanCombo = {
-  key: "best" | "saver" | "rich" | "over";
-  title: string;
-  reason: string;
-  slugs: string[];
-  total: number;
-  /** 예산 - 총액. 예산이 없으면 null, 넘으면 음수 */
-  remaining: number | null;
-};
+export type PlanPick = { slugs: string[]; total: number; /** 예산 안에 드는 구성이 없어 가장 낮은 금액으로 골랐다 */ over: boolean };
+/** 직군이 정해지면 한 번만 만들어 두는 조합표. 예산을 밀 때는 여기서 고르기만 해서 바로 반응한다 */
+export type PlanTable = { rows: { slugs: string[]; total: number; fit: number }[]; missing: string[] };
 
 const MAX_COMBOS = 60_000;
 
@@ -56,7 +50,7 @@ const sum = (combo: PlanCandidate[]) => combo.reduce((n, c) => n + c.starting_pr
 /** 어울림 점수: 고른 분위기와 맞는 정도가 먼저, 그다음 실제 후기 평균 */
 const fit = (combo: PlanCandidate[]) => combo.reduce((n, c) => n + c.style_hits * 10 + (c.rating_avg ?? 0), 0);
 
-export function composePlans(candidates: PlanCandidate[], categories: string[], budget: number | null): { combos: PlanCombo[]; missing: string[] } {
+export function buildPlanTable(candidates: PlanCandidate[], categories: string[]): PlanTable {
   // 분야가 많으면 분야별 후보 수를 줄여 계산량을 제한한다 (후보는 어울리는 순서로 들어온다)
   const perCategory = categories.length >= 5 ? 8 : 12;
   const used = new Map<string, number>();
@@ -74,36 +68,36 @@ export function composePlans(candidates: PlanCandidate[], categories: string[], 
     all = enumerate(pool, need);
   }
   const missing = categories.filter((c) => !need.includes(c));
-  if (need.length === 0) return { combos: [], missing };
-
-  const scored = all.map((items) => ({ items, total: sum(items), fit: fit(items) }));
-  const inBudget = budget === null ? scored : scored.filter((s) => s.total <= budget);
-  const make = (key: PlanCombo["key"], title: string, reason: string, s: (typeof scored)[number]): PlanCombo => ({
-    key, title, reason, slugs: s.items.map((i) => i.slug), total: s.total, remaining: budget === null ? null : budget - s.total,
-  });
-  const cheapest = (list: typeof scored) => list.reduce((a, b) => (b.total < a.total || (b.total === a.total && b.fit > a.fit) ? b : a));
-  if (inBudget.length === 0) {
-    return { combos: [make("over", "예산에 가장 가까운 구성", "예산 안에 들어오는 구성이 없어, 금액이 가장 낮은 구성을 보여 드려요.", cheapest(scored))], missing };
-  }
-
-  const best = inBudget.reduce((a, b) => (b.fit > a.fit || (b.fit === a.fit && b.total < a.total) ? b : a));
-  const list = [
-    make("best", "가장 잘 맞는 구성", best.items.some((i) => i.style_hits > 0) ? "고르신 분위기와 후기를 먼저 보고 골랐어요." : "후기와 가격을 함께 보고 골랐어요.", best),
-    make("saver", "비용을 아끼는 구성", "조건에 맞는 상품 중 총액이 가장 낮아요.", cheapest(inBudget)),
-  ];
-  if (budget !== null) {
-    const rich = inBudget.reduce((a, b) => (b.total > a.total || (b.total === a.total && b.fit > a.fit) ? b : a));
-    list.push(make("rich", "예산을 넉넉히 쓰는 구성", "예산 안에서 가격대가 가장 높은 상품으로 채웠어요.", rich));
-  }
-  const seen = new Set<string>();
-  return { combos: list.filter((c) => { const k = [...c.slugs].sort().join("|"); if (seen.has(k)) return false; seen.add(k); return true; }), missing };
+  return { missing, rows: need.length === 0 ? [] : all.map((items) => ({ slugs: items.map((c) => c.slug), total: sum(items), fit: fit(items) })) };
 }
 
-/** 고른 상품을 목록에 넣는다. 같은 분야를 맡는 다른 상품은 자동으로 빠진다 */
-export function replaceInSelection(current: string[], next: PlanCandidate, candidates: PlanCandidate[]): string[] {
-  const bySlug = new Map(candidates.map((c) => [c.slug, c]));
-  return [...current.filter((s) => !bySlug.get(s)?.covers.some((x) => next.covers.includes(x))), next.slug];
+/** 예산 안에서 하나를 고른다: 후기·어울림이 먼저, 같으면 예산에 가까운 쪽. 예산이 없으면 같은 점수 중 낮은 금액 */
+export function pickPlan({ rows }: PlanTable, budget: number | null): PlanPick | null {
+  if (rows.length === 0) return null;
+  let best: PlanTable["rows"][number] | null = null;
+  let low = rows[0];
+  for (const r of rows) {
+    if (r.total < low.total || (r.total === low.total && r.fit > low.fit)) low = r;
+    if (budget !== null && r.total > budget) continue;
+    if (!best || r.fit > best.fit || (r.fit === best.fit && (budget === null ? r.total < best.total : r.total > best.total))) best = r;
+  }
+  return { slugs: (best ?? low).slugs, total: (best ?? low).total, over: best === null };
 }
+
+/** 고객이 직접 고른 상품(pins)은 그대로 두고, 남은 직군과 남은 예산으로 나머지를 채운다 */
+export function splitByPins(candidates: PlanCandidate[], categories: string[], pins: string[]): { pinned: PlanCandidate[]; pool: PlanCandidate[]; need: string[] } {
+  const pool = candidates.map((c) => ({ ...c, covers: c.covers.filter((x) => categories.includes(x)) })).filter((c) => c.covers.length > 0);
+  const pinned: PlanCandidate[] = [];
+  for (const slug of pins) {
+    const c = pool.find((x) => x.slug === slug);
+    if (c && !pinned.some((p) => p.covers.some((x) => c.covers.includes(x)))) pinned.push(c);
+  }
+  const held = pinned.flatMap((p) => p.covers);
+  return { pinned, need: categories.filter((x) => !held.includes(x)), pool: pool.filter((c) => !c.covers.some((x) => held.includes(x))) };
+}
+
+/** 500만원, 1,234,500원 */
+export const shortWon = (n: number) => (n % 10_000 === 0 ? `${(n / 10_000).toLocaleString("ko-KR")}만원` : `${n.toLocaleString("ko-KR")}원`);
 
 /** 예산 대비 안내 문구 */
 export function budgetNote(total: number, budget: number | null): { text: string; over: boolean } | null {

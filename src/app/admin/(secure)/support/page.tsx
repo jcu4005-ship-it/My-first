@@ -34,7 +34,7 @@ export default async function AdminSupportPage({ searchParams }: PageProps<"/adm
           const v = t.value ?? "all";
           return (
             <Link key={v} href={`/admin/support?status=${v}`} aria-current={status === v ? "page" : undefined}
-              className={cn("rounded-full border px-4 py-1.5 text-sm", status === v ? "border-forest bg-forest text-white" : "bg-card hover:border-forest/40")}>
+              className={cn("inline-flex min-h-11 items-center border px-4 text-sm", status === v ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>
               {t.label}
             </Link>
           );

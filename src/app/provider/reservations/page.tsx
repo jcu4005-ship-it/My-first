@@ -61,7 +61,7 @@ export default async function ProviderReservationsPage() {
         ) : (
           <ul className="mt-8 flex flex-col gap-4">
             {items.map((r) => (
-              <li key={r.id} className="flex items-start gap-4 rounded-2xl bg-white p-4" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
+              <li key={r.id} className="flex items-start gap-4 border-t pt-5" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
                 <DayMark day={r.event_day} />
                 <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -75,7 +75,7 @@ export default async function ProviderReservationsPage() {
                 )}
                 {payments.get(r.id)?.amount != null && <p className="mt-1 text-[15px] font-semibold">{formatPrice(payments.get(r.id)!.amount!)}</p>}
                 <PaymentLine payment={payments.get(r.id)} />
-                {(r.status === "requested" || r.status === "accepted") && <Link href={`/chat/${r.id}`} className="mt-1 inline-flex min-h-9 items-center text-sm underline underline-offset-4" data-testid="chat-link">대화하기</Link>}
+                {(r.status === "requested" || r.status === "accepted") && <Link href={`/chat/${r.id}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4" data-testid="chat-link">대화하기</Link>}
                 {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="provider-reservation-note">고객 요청: {r.customer_note}</p>}
                 {r.provider_note && <p className="mt-2 text-sm text-muted-foreground">내 메모: {r.provider_note}</p>}
                 {r.status === "accepted" && (() => {

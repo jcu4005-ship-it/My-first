@@ -31,7 +31,7 @@ export default async function ProviderEventsPage() {
         ) : (
           <ul className="mt-8 flex flex-col gap-4">
             {items.map((i) => (
-              <li key={i.id} className="rounded-2xl bg-white p-5" data-testid="provider-event" data-response={i.response}>
+              <li key={i.id} className="border-t pt-5" data-testid="provider-event" data-response={i.response}>
                 <div className="flex items-start gap-4"><DayMark day={i.event_day} /><div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-2">
                   <h2>{i.event_type_name}</h2>
                   <StatusPill tone={RESPONSE_TONE[i.response]}>{RESPONSE_LABEL[i.response]}</StatusPill>
@@ -39,7 +39,7 @@ export default async function ProviderEventsPage() {
                 <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-y-1.5 text-sm">
                   <dt className="text-muted-foreground">지역</dt><dd>{i.region}</dd>
                   <dt className="text-muted-foreground">필요 서비스</dt><dd>{i.categories.join(", ")}</dd>
-                  <dt className="text-muted-foreground">내 상품</dt><dd>{i.product_title ?? "-"}{i.selected && <strong className="ml-2 text-[#1c1512]">고객이 담았어요</strong>}</dd>
+                  <dt className="text-muted-foreground">내 상품</dt><dd>{i.product_title ?? "-"}{i.selected && <strong className="ml-2 w5">고객이 담았어요</strong>}</dd>
                   {i.styles.length > 0 && <><dt className="text-muted-foreground">분위기</dt><dd>{i.styles.join(", ")}</dd></>}
                   {i.note && <><dt className="text-muted-foreground">요청사항</dt><dd className="whitespace-pre-line">{i.note}</dd></>}
                   {i.response_note && <><dt className="text-muted-foreground">내 메모</dt><dd>{i.response_note}</dd></>}

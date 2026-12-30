@@ -23,7 +23,7 @@ export default async function AdminProductReviewsPage({ searchParams }: PageProp
       <nav className="mb-6 flex gap-2" aria-label="후기 상태">
         {[{ k: "shown", l: "공개 중", href: "/admin/product-reviews" }, { k: "hidden", l: "숨김", href: "/admin/product-reviews?tab=hidden" }].map((t) => (
           <Link key={t.k} href={t.href} aria-current={(t.k === "hidden") === hidden ? "page" : undefined}
-            className={cn("border px-3 py-2 text-sm", (t.k === "hidden") === hidden ? "border-foreground bg-foreground text-background" : "hover:border-foreground")}>{t.l}</Link>
+            className={cn("inline-flex min-h-11 items-center border px-3 text-sm", (t.k === "hidden") === hidden ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>{t.l}</Link>
         ))}
       </nav>
       {rows.length === 0 ? (

@@ -27,8 +27,8 @@ export default async function AdminDisputesPage({ searchParams }: PageProps<"/ad
       <h1 className="mb-6 font-display text-3xl font-bold">예약 분쟁</h1>
       <p className="mb-6 text-sm text-muted-foreground">양쪽 내용을 확인하고 처리 기록을 남겨요. 환불·정산은 이 화면에서 처리하지 않아요(정책 확정 전).</p>
       <nav className="mb-6 flex gap-2" aria-label="신고 상태">
-        <Link href="/admin/disputes" aria-current={!done ? "page" : undefined} className={cn("border px-3 py-2 text-sm", !done ? "border-foreground bg-foreground text-background" : "hover:border-foreground")}>진행 중 {active.length}</Link>
-        <Link href="/admin/disputes?tab=done" aria-current={done ? "page" : undefined} className={cn("border px-3 py-2 text-sm", done ? "border-foreground bg-foreground text-background" : "hover:border-foreground")}>처리 완료 {closed.length}</Link>
+        <Link href="/admin/disputes" aria-current={!done ? "page" : undefined} className={cn("inline-flex min-h-11 items-center border px-3 text-sm", !done ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>진행 중 {active.length}</Link>
+        <Link href="/admin/disputes?tab=done" aria-current={done ? "page" : undefined} className={cn("inline-flex min-h-11 items-center border px-3 text-sm", done ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>처리 완료 {closed.length}</Link>
       </nav>
       {rows.length === 0 ? (
         <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-disputes-empty">{done ? "처리 완료된 신고가 없어요." : "진행 중인 신고가 없어요."}</p>

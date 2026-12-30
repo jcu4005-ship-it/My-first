@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${pretendard.variable} ${displaySerif.variable} ${dmSans.variable} ${instrument.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="theme-blue flex min-h-full flex-col">
+      <body className="theme-blue look flex min-h-full flex-col">
         {/* 임시 공개 모드(운영)에서는 결제 자체가 없으므로 "테스트 결제" 안내를 숨김 */}
         {!(isComingSoon() && env.NEXT_PUBLIC_APP_ENV === "production") && (
           <EnvironmentBanner

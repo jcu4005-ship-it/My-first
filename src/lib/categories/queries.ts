@@ -31,9 +31,10 @@ export async function getProviderCategoriesForAdmin(userId: string): Promise<Pro
 }
 
 export type AdminCategory = Omit<CategoryNode, "extra_docs"> & { sort_order: number; extra_docs?: string; mate_count: number; product_count: number };
-export async function getCategoryTreeForAdmin(): Promise<{ events: AdminCategory[]; services: AdminCategory[] }> {
+export type AdminCategoryTree = { events: AdminCategory[]; services: AdminCategory[]; event_services: Record<string, string[]> };
+export async function getCategoryTreeForAdmin(): Promise<AdminCategoryTree> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_category_tree");
   if (error) throw new Error(`분류표 조회 실패: ${error.message}`);
-  return data as { events: AdminCategory[]; services: AdminCategory[] };
+  return data as AdminCategoryTree;
 }

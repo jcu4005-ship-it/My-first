@@ -46,7 +46,7 @@ export default function ComingSoonPage() {
                 <a href={`mailto:${email}`}>메이트 문의하기</a>
               </Button>
             ) : null}
-            <Link href="/terms" className="text-[15px] font-semibold underline underline-offset-4">이용약관 보기</Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center text-[15px] underline underline-offset-4">이용약관 보기</Link>
           </div>
           {!applyOpen && email && <p className="mt-3 text-sm text-muted-foreground">메이트 입점은 이메일로 문의해 주세요. {email}</p>}
         </section>

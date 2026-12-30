@@ -15,8 +15,8 @@ export function SupportThread({ messages, viewer }: { messages: SupportMessage[]
             </span>
             <p
               className={cn(
-                "max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line",
-                m.from_staff ? "bg-forest text-white" : "bg-card ",
+                "max-w-[85%] border px-4 py-3 text-sm leading-relaxed whitespace-pre-line",
+                mine && "border-transparent bg-muted",
               )}
             >
               {m.body}

@@ -40,7 +40,7 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
                 return (
                   <td key={d} className="p-0.5">
                     <label
-                      className={`flex h-14 flex-col items-center justify-center border text-[13px] has-[:checked]:border-foreground has-[:checked]:bg-notice ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${s === "open" && count < capacity ? "border-foreground" : "border-border"}`}
+                      className={`flex h-14 flex-col items-center justify-center border text-[13px] has-[:checked]:border-[3px] has-[:checked]:border-foreground has-[:checked]:[font-weight:500] ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${s === "open" && count < capacity ? "border-foreground" : "border-border"}`}
                       data-testid="schedule-day"
                       data-day={d}
                       data-state={s ?? "none"}

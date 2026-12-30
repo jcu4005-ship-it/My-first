@@ -42,6 +42,9 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
   const editable = open !== null && (open.status === "draft" || open.status === "revision_requested") && product.status !== "suspended";
   const lastReviewed = versions.find((v) => v.review_note && v.status !== "approved" && v.status !== "superseded");
   const hasPublished = product.published_version_id !== null;
+  // 고른 행사 가운데, 이 상품의 직군을 보여 주지 않는 행사 (어느 행사에도 연결하지 않은 직군은 막지 않는다)
+  const linked = new Set(Object.values(tree.event_services).flat());
+  const mismatched = editable && open ? open.events.filter((x) => tree.event_services[x.slug] && open.services.every((s) => linked.has(s.slug) && !tree.event_services[x.slug].includes(s.slug))).map((x) => x.name) : [];
 
   return (
     <>
@@ -97,6 +100,11 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
           </section>
         )}
 
+        {mismatched.length > 0 && (
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-event-mismatch">
+            고른 직군은 {mismatched.join(", ")}에서 보여 주지 않는 직군이라, 그 행사를 고른 고객에게는 이 상품이 보이지 않아요. 행사나 직군을 확인해 주세요.
+          </p>
+        )}
         {editable && open && (
           <section className="mt-8" data-testid="product-edit-section" data-version-status={open.status}>
             <h2 className="text-lg font-semibold">{hasPublished ? "수정본 편집" : "상품 내용"}</h2>
