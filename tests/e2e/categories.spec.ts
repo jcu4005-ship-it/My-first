@@ -83,7 +83,7 @@ test("메이트: 활동 행사를 고치고, 승인받은 직군 안에서 상�
     [m.id, number, `${m.id}/biz.pdf`],
   );
   const page = await loginPage(browser, m.email);
-  await page.goto("/provider");
+  await page.goto("/provider/profile");
   const box = page.getByTestId("provider-categories");
   await expect(box).toContainText("사회자, DJ");
   await box.getByText("웨딩", { exact: true }).click();

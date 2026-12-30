@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { MateHeader } from "@/components/mate/mate-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
@@ -33,7 +33,7 @@ export default async function ProviderBusinessPage() {
 
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-business-page">
         <h1>사업자 정보</h1>
         {current ? (
@@ -68,7 +68,7 @@ export default async function ProviderBusinessPage() {
             <BusinessChangeForm userId={member.id} defaults={defaults} />
           </div>
         ) : null}
-        <Button asChild variant="outline" className="mt-8"><Link href="/provider">메이트 공간으로</Link></Button>
+        <Button asChild variant="outline" className="mt-8"><Link href="/provider">메이트 홈으로</Link></Button>
       </main>
       <SiteFooter />
     </>

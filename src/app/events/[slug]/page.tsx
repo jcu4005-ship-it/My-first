@@ -93,7 +93,7 @@ export default async function EventHome({ params }: PageProps<"/events/[slug]">)
           <ul className="mt-3 flex flex-wrap gap-x-6">
             {BUSINESS_REGIONS.map((r) => <li key={r}><Link href={`/providers?${q}&region=${encodeURIComponent(r)}`} className="inline-flex min-h-11 min-w-11 items-center text-[16px] text-muted-foreground transition-colors duration-500 hover:text-foreground">{r}</Link></li>)}
           </ul>
-          <Link href="/provider/apply" className={`${line} mt-10 border-y border-border`} data-testid="home-provider-apply">메이트 입점 신청<ArrowRight aria-hidden className="size-5" strokeWidth={1.4} /></Link>
+          <Link href="/join" className={`${line} mt-10 border-y border-border`} data-testid="home-provider-apply">메이트 입점 안내<ArrowRight aria-hidden className="size-5" strokeWidth={1.4} /></Link>
         </section>
       </main>
       <SiteFooter />

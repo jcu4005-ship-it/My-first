@@ -7,7 +7,7 @@ import { StatusPill } from "@/components/forms/controls";
 import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { MateHeader } from "@/components/mate/mate-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
 import { CHANGE_KIND_LABEL, RESERVATION_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, QUOTE_STATUS_LABEL } from "@/lib/products/reservations";
@@ -26,14 +26,13 @@ export default async function ProviderReservationsPage() {
 
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-reservations-page">
-        <Link href="/provider" className="text-sm text-muted-foreground">← 메이트 홈</Link>
-        <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4">신고 내역</Link>
-        <h1 className="mt-4">받은 예약</h1>
+        <h1>받은 예약</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           수락해야 예약이 확정돼요. 하루 예약 가능 수가 다 차면 그날은 모든 상품에서 마감되고, 남은 요청은 자동으로 거절돼요. 확정된 예약의 취소·날짜 변경은 고객이 요청하면 여기서 승인하거나 거절해요.
         </p>
+        <Link href="/me/disputes" className="mt-1 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">신고 내역</Link>
         {changes.length > 0 && (
           <section className="mt-8" data-testid="provider-changes">
             <h2 className="font-semibold">취소·변경 요청 {changes.length}건</h2>
@@ -61,7 +60,7 @@ export default async function ProviderReservationsPage() {
         ) : (
           <ul className="mt-8 flex flex-col gap-4">
             {items.map((r) => (
-              <li key={r.id} className="flex items-start gap-4 border-t pt-5" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
+              <li key={r.id} id={`r-${r.id}`} className="flex scroll-mt-24 items-start gap-4 border-t pt-5" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
                 <DayMark day={r.event_day} />
                 <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -99,7 +98,7 @@ export default async function ProviderReservationsPage() {
                 {r.status === "accepted" && !r.is_past && (
                   <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소" confirmText="확정된 예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3" />
                 )}
-                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
+                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                 {r.status === "requested" && (
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
                     {!r.is_past && (

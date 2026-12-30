@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/providers", label: "메이트 찾기" },
   { href: "/plan", label: "예산으로 구성" },
   { href: "/products", label: "행사 상품" },
-  { href: "/provider/apply", label: "메이트 입점" },
+  { href: "/join", label: "메이트 입점" },
   { href: "/signup", label: "회원가입" },
   { href: "/help", label: "고객센터" },
 ];

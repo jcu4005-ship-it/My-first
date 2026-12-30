@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { MateHeader } from "@/components/mate/mate-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getMyBookedDays, getMyBookingCapacity, getMyProductDays, getMyProducts } from "@/lib/products/queries";
 import { HORIZON_DAYS, addDays, addMonths, clampMonth, kstToday } from "@/lib/products/schedule";
@@ -33,7 +33,7 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
 
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-schedule-page">
         <Link href={`/provider/products/${id}`} className="text-sm text-muted-foreground">← 상품 관리</Link>
         <h1 className="mt-4">예약 가능 날짜</h1>
@@ -44,7 +44,7 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
         </p>
         <p className="mt-3 text-sm leading-relaxed" data-testid="schedule-capacity">
           지금은 하루 <b>{capacity}건</b>까지 확정할 수 있어요. 확정 예약이 다 찬 날은 모든 상품에서 자동으로 <b>마감</b>돼요.{" "}
-          <Link href="/provider#capacity" className="underline underline-offset-4">하루 예약 가능 수 바꾸기</Link>
+          <Link href="/provider/profile#capacity" className="underline underline-offset-4">하루 예약 가능 수 바꾸기</Link>
         </p>
 
         {suspended ? (

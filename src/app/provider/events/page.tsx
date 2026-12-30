@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { MateHeader } from "@/components/mate/mate-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { RESPONSE_LABEL, RESPONSE_TONE, getProviderEventInvites } from "@/lib/plans/queries";
 
@@ -18,10 +17,9 @@ export default async function ProviderEventsPage() {
   const items = await getProviderEventInvites();
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-events-page">
-        <Link href="/provider" className="text-sm text-muted-foreground">← 메이트 홈</Link>
-        <h1 className="mt-4">참여할 수 있는 행사</h1>
+        <h1>참여할 수 있는 행사</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">고객이 조건을 보고 참여 여부를 물어본 행사예요. 가격은 등록한 상품 가격이 기준이고, 여기서 답해도 예약이 확정되지는 않아요. 고객이 예약하면 따로 알려 드려요.</p>
         {items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="provider-events-empty">

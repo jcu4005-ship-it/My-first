@@ -23,7 +23,7 @@ async function AccountNav() {
         <Link href="/login" className="inline-flex min-h-11 items-center px-2 font-semibold text-foreground hover:text-forest">
           로그인
         </Link>
-        <Link href="/provider/apply" className="inline-flex min-h-11 items-center px-2 font-semibold sm:hidden" data-testid="header-mate-apply">메이트 입점</Link>
+        <Link href="/join" className="inline-flex min-h-11 items-center px-2 font-semibold sm:hidden" data-testid="header-mate-apply">메이트 입점</Link>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
         </Button>
@@ -39,7 +39,7 @@ async function AccountNav() {
         </Link>
       )}
       <Link href="/provider" className={link} data-testid="nav-provider">
-        메이트 공간
+        메이트 센터
       </Link>
       <Link href="/me/reservations" className={link}>
         내 예약
@@ -52,7 +52,7 @@ async function AccountNav() {
   );
 }
 
-async function UnreadBadge({ userId }: { userId: string }) {
+export async function UnreadBadge({ userId }: { userId: string }) {
   const supabase = await createSupabaseServerClient();
   const { count } = await supabase
     .from("notifications")
@@ -76,7 +76,7 @@ const NAV: NavItem[] = [
   { href: "/plan", label: "예산으로 구성" },
   { href: "/products", label: "행사 상품" },
   { href: "/help", label: "고객센터" },
-  { href: "/provider/apply", label: "메이트 입점", highlight: true },
+  { href: "/join", label: "메이트 입점", highlight: true },
 ];
 
 type NavItem = { href: string; label: string; highlight?: boolean };

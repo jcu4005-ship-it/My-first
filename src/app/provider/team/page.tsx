@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { MateHeader } from "@/components/mate/mate-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getMyTeamInvites } from "@/lib/products/teams";
 
@@ -17,10 +17,9 @@ export default async function ProviderTeamPage() {
   const items = await getMyTeamInvites();
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-team-page">
-        <Link href="/provider" className="text-sm text-muted-foreground">← 메이트 홈</Link>
-        <h1 className="mt-4">팀 상품</h1>
+        <h1>팀 상품</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">다른 메이트의 상품에 구성원으로 참여해요. 예약과 일정은 상품을 등록한 대표 메이트가 관리해요. 내가 상품을 만들고 초대하려면 내 상품의 관리 화면에서 할 수 있어요.</p>
         {items.length === 0 ? <p className="mt-8 border border-dashed p-8 text-center text-sm text-muted-foreground">받은 초대나 참여 중인 팀 상품이 없어요.</p> : (
           <ul className="mt-8 flex flex-col gap-3">

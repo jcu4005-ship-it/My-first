@@ -276,7 +276,7 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(admin.getByTestId("provider-verification-current")).toContainText("서류 확인");
 
     // 5. 지원자: 메이트 공간에서 공개 프로필 요약 확인
-    await page.goto("/provider");
+    await page.goto("/provider/profile");
     await expect(page.getByTestId("provider-profile-summary")).toContainText(name);
     await expect(page.getByTestId("provider-profile-summary")).toContainText("서류 확인");
     await expect(page.getByTestId("provider-portfolio-list")).toContainText("포트폴리오");
@@ -302,7 +302,7 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(page.getByTestId("provider-business-change-status")).toHaveAttribute("data-status", "submitted");
     await expect(page.getByTestId("provider-business-change-status")).toContainText("새 판매는 멈춰 있어요");
     await expect(page.getByTestId("business-change-form")).toHaveCount(0);
-    await page.goto("/provider");
+    await page.goto("/provider/profile");
     await expect(page.getByTestId("provider-change-pending")).toBeVisible();
   } finally {
     // 테스트용 관리자 권한은 남기지 않음

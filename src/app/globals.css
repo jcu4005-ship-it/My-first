@@ -358,6 +358,8 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 /* 머리글·바닥글·아래 메뉴 */
 .look header[data-overlay] { --foreground: #fff; --brand-green: #fff; }
 @media (width >= 64rem) { .look header[data-overlay] { --foreground: var(--ink-1); --brand-green: var(--ink-1); color: var(--ink-1); } }
+/* PC에서도 머리글 아래가 사진인 화면 */
+@media (width >= 64rem) { .look [data-on-photo] header[data-overlay] { --foreground: #fff; --brand-green: #fff; color: #fff; } }
 .look footer.site-footer { background: var(--paper); color: var(--ink-1); border-top: 1px solid var(--rule); --foreground: var(--ink-1); --muted-foreground: var(--ink-2); --border: var(--rule); }
 .look footer.site-footer :is(a:hover, .text-forest, .text-brand) { color: var(--ink-1); }
 .look footer.site-footer nav a { display: inline-flex; min-height: 44px; align-items: center; }

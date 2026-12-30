@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { MateHeader } from "@/components/mate/mate-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/format";
 import { getProviderReviews } from "@/lib/products/reservations";
@@ -19,10 +18,9 @@ export default async function ProviderReviewsPage() {
   const items = await getProviderReviews();
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-reviews-page">
-        <Link href="/provider" className="text-sm text-muted-foreground">← 메이트 홈</Link>
-        <h1 className="mt-4">받은 후기</h1>
+        <h1>받은 후기</h1>
         {items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="provider-reviews-empty">
             <p className="font-semibold">아직 받은 후기가 없어요</p>

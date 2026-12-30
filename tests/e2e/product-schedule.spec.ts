@@ -137,7 +137,7 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await expect(page.locator(day(dayValue))).toContainText("마감");
 
   // 여러 팀을 운영하는 메이트는 직접 늘린다
-  await page.goto("/provider");
+  await page.goto("/provider/profile");
   await page.waitForLoadState("networkidle");
   const form = page.getByTestId("capacity-form");
   await expect(form.getByLabel("하루 예약 가능 수")).toHaveValue("1");

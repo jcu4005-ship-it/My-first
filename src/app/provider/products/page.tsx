@@ -5,8 +5,7 @@ import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
+import { MateHeader } from "@/components/mate/mate-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getMyProducts } from "@/lib/products/queries";
@@ -30,7 +29,7 @@ export default async function ProviderProductsPage() {
 
   return (
     <>
-      <SiteHeader />
+      <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-products-page">
         <h1>내 상품</h1>
         <p className="mt-3 text-sm text-muted-foreground">
@@ -70,7 +69,6 @@ export default async function ProviderProductsPage() {
             ))}
           </ul>
         )}
-        <Button asChild variant="outline" className="mt-8"><Link href="/provider">메이트 공간으로</Link></Button>
       </main>
       <SiteFooter />
     </>

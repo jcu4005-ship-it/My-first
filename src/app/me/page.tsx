@@ -48,8 +48,8 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   const tiles: { href: string; label: string; sub: string; dot?: boolean }[] = [
     { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", dot: Boolean(unread) },
     seller
-      ? { href: "/provider", label: "메이트 공간", sub: "상품·예약 관리" }
-      : { href: "/provider/apply", label: "메이트 입점", sub: "입점 신청하기" },
+      ? { href: "/provider", label: "메이트 센터", sub: "예약·일정·상품 관리" }
+      : { href: "/join", label: "메이트 입점", sub: "안내 보기" },
     ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면" }] : []),
   ];
 
