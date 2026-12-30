@@ -6,7 +6,6 @@ import { TextTabs } from "@/components/layout/text-tabs";
 import { ProductList } from "@/components/products/product-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { displayName } from "@/config/brand";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
 import { listEventTypes } from "@/lib/products/queries";
@@ -65,9 +64,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <SiteHeader />
       <main className="flex-1" data-testid="products-page">
         <div className="mx-auto w-full max-w-6xl px-5 pt-8 lg:px-6 lg:pt-16">
-          <p lang="en" className="en text-[clamp(44px,13vw,56px)] lg:text-[80px]">Your special day,<br />with {displayName()}</p>
-          <h1 className="mt-5 text-[20px]!">행사 상품</h1>
-          <p className="mt-1 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
+          <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!">행사 상품</h1>
+          <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
         </div>
 
         <div className="mx-auto w-full max-w-6xl px-5 lg:px-6"><div className="flex flex-col gap-2" data-testid="product-filters">

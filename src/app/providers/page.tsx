@@ -44,9 +44,8 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
         <div className="relative overflow-hidden pt-8 lg:pt-16">
           <span aria-hidden className="absolute -top-[150px] -right-[110px] size-[300px] rounded-full bg-[radial-gradient(circle_at_40%_70%,#f3cfc7,#ecd5e2_60%,#e6dcea)] lg:right-[4%] lg:size-[460px]" />
           <div className="relative mx-auto max-w-6xl px-5 lg:px-6">
-            <p lang="en" className="en text-[clamp(58px,17.5vw,72px)] leading-[0.96]! lg:text-[96px]">Find<br />your perfect<br />match.</p>
-            <h1 className="mt-6 text-[20px]!" data-testid="providers-title">{current ? current.name : "전문가 찾기"}</h1>
-            <p className="mt-1 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">{current?.description || "사업자 확인을 마친 전문가를 작업 사진으로 만나 보세요."}</p>
+            <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!" data-testid="providers-title">{current ? current.name : "전문가 찾기"}</h1>
+            <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">{current?.description || "사업자 확인을 마친 전문가를 작업 사진으로 만나 보세요."}</p>
             <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center rounded-full border border-[#cbbab2] bg-white pr-2 pl-5">
               <input type="search" name="q" maxLength={40} placeholder="어떤 서비스를 찾으시나요?" aria-label="상품·전문가 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>

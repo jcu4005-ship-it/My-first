@@ -17,8 +17,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <span aria-hidden className="absolute inset-0 -z-10 bg-[#1c1512]/35" />
           <Link href="/" className="self-start text-white" aria-label={`${displayName()} 홈`}><LogoInline /></Link>
           <div>
-            <p lang="en" className="en text-[44px] lg:text-[76px]">Discover<br />your own way.</p>
-            <p className="mt-3 text-[15px] lg:text-[17px]">웨딩·행사 전문가를 한곳에서 만나는 예약 플랫폼</p>
+            <p className="text-[24px] leading-[1.45] font-semibold tracking-[-0.035em] break-keep lg:text-[38px]">웨딩·행사 전문가를 한곳에서 만나는 예약 플랫폼</p>
           </div>
         </aside>
         <div className="flex flex-1 items-start justify-center lg:items-center lg:py-16">

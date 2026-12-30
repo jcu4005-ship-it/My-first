@@ -46,8 +46,7 @@ export default async function Home() {
             <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#1c1512] via-[#1c1512]/45 to-[#1c1512]/20 lg:bg-linear-to-r lg:via-transparent lg:to-transparent" />
           </div>
           <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-6xl px-5 pb-16 lg:bottom-auto lg:top-[112px] lg:px-6 lg:pb-0">
-            <p lang="en" className="en text-[clamp(44px,12.6vw,56px)] lg:text-[72px]">Find the<br />perfect expert<br />for your event.</p>
-            <h1 className="mt-4 text-[16px]! leading-[1.6]! font-normal! tracking-[-0.02em]! lg:text-[19px]!" data-testid="home-tagline">내 행사에 맞는 전문가,<br />직접 골라 구성하세요</h1>
+            <h1 className="text-[34px]! leading-[1.35]! font-semibold! lg:text-[52px]!" data-testid="home-tagline">내 행사에 맞는 전문가,<br />직접 골라 구성하세요</h1>
             <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center rounded-full border border-white/70 bg-[#1c1512]/45 pr-1.5 pl-5" data-testid="home-search">
               <input type="search" name="q" maxLength={40} placeholder="어떤 서비스를 찾으시나요?" aria-label="상품·전문가 검색" className="h-full min-w-0 flex-1 text-[15px] text-white! placeholder:text-white/85" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-[#1c1512]"><Search aria-hidden className="size-5" /></button>
@@ -72,8 +71,7 @@ export default async function Home() {
             <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#150f0b] via-[#150f0b]/55 via-40% to-transparent to-65% lg:bg-linear-to-l lg:via-transparent" />
           </div>
           <Link href="/plan" className="group absolute inset-x-0 bottom-0 mx-auto block w-full max-w-6xl px-5 pb-14 lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2 lg:pb-0 lg:pl-[54%]" data-testid="home-plan-link">
-            <span lang="en" className="en block text-[clamp(38px,10.6vw,48px)] lg:text-[64px]">Make time<br />for what inspires you.</span>
-            <span className="mt-4 block text-[16px] leading-[1.7] break-keep">날짜와 지역, 예산만 적으면<br />그날 가능한 전문가로 한 팀을 만들어 드려요.</span>
+            <span className="block text-[24px] leading-[1.5] font-semibold tracking-[-0.035em] break-keep lg:text-[36px]">날짜와 지역, 예산만 적으면<br />그날 가능한 전문가로<br />한 팀을 만들어 드려요.</span>
             <span className={`${pill} mt-7 border border-white/80 group-hover:bg-white group-hover:text-[#1c1512]`}>행사 맞춤 구성 <ArrowRight aria-hidden className="size-5" strokeWidth={1.6} /></span>
           </Link>
         </section>
@@ -107,7 +105,6 @@ export default async function Home() {
             {([["bouquet", "top-[56px] left-[-14px] h-[210px] w-[230px] -rotate-[14deg] lg:left-[4%] lg:h-[290px] lg:w-[310px]"], ["vase", "top-[128px] right-[-22px] h-[220px] w-[160px] rotate-[13deg] lg:right-[34%] lg:h-[330px] lg:w-[250px]"], ["veil", "top-[272px] left-[2px] h-[240px] w-[172px] -rotate-[11deg] lg:top-[190px] lg:left-[33%] lg:h-[330px] lg:w-[240px]"], ["aisle", "top-[352px] right-[-10px] h-[200px] w-[182px] rotate-[7deg] lg:top-[90px] lg:right-[4%] lg:h-[330px] lg:w-[330px]"]] as const).map(([n, c]) => (
               <span key={n} aria-hidden className={`absolute border-[5px] border-[#f8f3f0] ${c}`}><Image src={mood(n)} alt="" fill sizes="(min-width: 1024px) 330px, 230px" className="object-cover" /></span>
             ))}
-            <span lang="en" className="en absolute top-[326px] left-[42px] text-[56px] leading-[0.95]! text-white italic lg:top-[260px] lg:left-[30%] lg:text-[96px]">Wedding<br /><span className="ml-10">&amp; Events</span></span>
             <span className="absolute inset-x-5 bottom-7 flex items-end justify-between text-[17px] leading-[1.6] font-medium lg:inset-x-6">
               <span>다양한 전문가와 함께하는<br />특별한 순간</span>
               <span className="flex size-[60px] items-center justify-center rounded-full bg-[#1c1512] text-white transition-transform group-hover:translate-x-1"><ArrowRight aria-hidden className="size-6" strokeWidth={1.5} /></span>
