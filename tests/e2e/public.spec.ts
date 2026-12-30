@@ -19,12 +19,12 @@ test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 �
     }
     return out.join(" | ");
   });
-  await expect(page.getByTestId("home-tagline")).toContainText("결혼식과 행사");
-  await expect(page.getByTestId("home-tagline")).toContainText("믿을 수 있는 전문가를 한곳에서");
+  await expect(page.getByTestId("home-tagline")).toContainText("내 행사에 맞는 전문가");
+  await expect(page.getByTestId("home-tagline")).toContainText("직접 골라 구성하세요");
   for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
-  const first = page.getByTestId("home-hero-cta"); // 행사 상품 입구 버튼이 첫 화면 안에 보임
+  const first = page.getByTestId("home-search"); // 행사 상품 입구 버튼이 첫 화면 안에 보임
   await expect(first).toBeVisible();
   const box = await first.boundingBox();
   expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 입구 버튼이 보임
@@ -129,7 +129,7 @@ test("약관·환불 정책: 바닥글에서 연결, 초안 표시, 웨딩·행�
 });
 
 test("로고 규칙(대표 지시): 머리글의 ROUNDI 글자 O는 시그니처 의자 모양 (일반 글자 O 금지)", async ({ page }) => {
-  for (const url of ["/products", "/help", "/packages"]) {
+  for (const url of ["/products", "/help", "/plan"]) {
     await page.goto(url);
     const logo = page.getByTestId("site-logo").filter({ visible: true }).first().getByTestId("header-wordmark");
     await expect(logo).toBeVisible();
@@ -142,7 +142,7 @@ test("로고 규칙(대표 지시): 머리글의 ROUNDI 글자 O는 시그니처
 test("320px 폰: 주요 공개 화면에 가로 넘침이 없다", async ({ browser }) => {
   const ctx = await newContext(browser, { viewport: { width: 320, height: 700 } });
   const page = await ctx.newPage();
-  for (const path of ["/", "/products", "/packages", "/provider/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
+  for (const path of ["/", "/products", "/plan", "/provider/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
@@ -156,7 +156,7 @@ test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async
   // 홈의 프로그램 슬라이더가 2초마다 서서히 바뀌어, 바뀌는 중간 순간의 반투명 글자가 "대비 부족"으로 잘못 잡힘 → 모션 줄이기(슬라이더 정지)로 안정적으로 검사
   const ctx = await newContext(browser, { viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  for (const path of ["/", "/products", "/packages", "/provider/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
+  for (const path of ["/", "/products", "/plan", "/provider/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     await page.evaluate(axeSrc);
     const violations = await page.evaluate(async () => {

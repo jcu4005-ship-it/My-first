@@ -63,13 +63,13 @@ export function TextareaField({
 
 export function StatusPill({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "accent" | "ok" | "warn" }) {
   const tones = {
-    muted: "bg-secondary text-secondary-foreground",
-    accent: "bg-accent text-accent-foreground",
-    ok: "bg-primary text-primary-foreground",
+    muted: "bg-[#f5ebe6] text-[#5a4d47]",
+    accent: "bg-[#ecd3c9] text-[#1c1512]",
+    ok: "bg-[#1c1512] text-white",
     warn: "bg-[#f6e7d9] text-[#9a3a14]",
   };
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone])} data-testid="status-pill">
+    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[tone])} data-testid="status-pill">
       {children}
     </span>
   );

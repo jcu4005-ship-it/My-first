@@ -12,6 +12,7 @@ const GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin", label: "대시보드" },
       { href: "/admin/launch", label: "운영 설정" },
+      { href: "/admin/categories", label: "분야 관리" },
     ],
   },
   {
@@ -20,13 +21,14 @@ const GROUPS: AdminNavGroup[] = [
       { href: "/admin/providers", label: "전문가 입점 심사" },
       { href: "/admin/products", label: "상품 심사" },
       { href: "/admin/product-reviews", label: "상품 후기" },
+      { href: "/admin/plans", label: "행사 구성 현황" },
       { href: "/admin/reservations", label: "예약 조회" },
       { href: "/admin/disputes", label: "예약 분쟁" },
     ],
   },
   {
     title: "거래 · 정산",
-    items: [{ href: "/admin/payments", label: "결제 준비" }],
+    items: [{ href: "/admin/payments", label: "결제·거래" }],
   },
   {
     title: "사용자 · 지원",
@@ -45,11 +47,11 @@ const GROUPS: AdminNavGroup[] = [
 export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-1 flex-col" data-testid="admin-shell">
-      <header className="border-b border-foreground bg-foreground text-background">
+      <header className="bg-[#1c1512] text-background">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
           <Link href="/admin" className="flex items-center gap-3" aria-label="관리자 홈">
             <LogoInline className="text-background" />
-            <span className="cap rounded-full border border-background/60 px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
+            <span className="cap rounded-full border border-background/60 max-[380px]:hidden px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
           </Link>
           <nav aria-label="계정" className="flex items-center gap-4 text-sm whitespace-nowrap">
             <Link href="/" className="text-background/75 hover:text-background" data-testid="admin-to-consumer">사이트 보기</Link>
@@ -61,7 +63,7 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-8 lg:flex-row lg:gap-8">
         <AdminNav groups={GROUPS} />
-        <main className="min-w-0 flex-1 pt-4 pb-16 lg:pt-8">{children}</main>
+        <main data-admin className="min-w-0 flex-1 pt-4 pb-16 lg:pt-8">{children}</main>
       </div>
     </div>
   );

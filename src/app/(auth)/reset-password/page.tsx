@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "새 비밀번호 설정" };
 export default function ResetPasswordPage() {
   return (
     <section>
-      <h1 className="font-display text-3xl font-bold">새 비밀번호 설정</h1>
+      <h1 className="text-3xl font-bold">새 비밀번호 설정</h1>
       <div className="mt-8">
         <ResetPasswordForm />
       </div>

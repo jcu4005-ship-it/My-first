@@ -35,7 +35,7 @@ export default async function ProviderBusinessPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-business-page">
-        <h1 className="font-display text-3xl font-medium sm:text-4xl">사업자 정보</h1>
+        <h1>사업자 정보</h1>
         {current ? (
           <section className="mt-8 border p-5" data-testid="provider-business-current">
             <p className="font-semibold">사업자 확인 완료 (운영팀 수동 확인)</p>

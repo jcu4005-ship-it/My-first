@@ -46,7 +46,7 @@ export default async function AdminSupportPage({ searchParams }: PageProps<"/adm
         <ul className="flex flex-col gap-2">
           {tickets.map((t) => (
             <li key={t.id}>
-              <Link href={`/admin/support/${t.id}`} className="flex flex-col gap-1 rounded-2xl border bg-card p-4 hover:border-forest/40 sm:flex-row sm:items-center sm:justify-between" data-testid="admin-ticket-row" data-subject={t.subject}>
+              <Link href={`/admin/support/${t.id}`} className="flex flex-col gap-1 rounded-xl border bg-card p-4 hover:border-forest/40 sm:flex-row sm:items-center sm:justify-between" data-testid="admin-ticket-row" data-subject={t.subject}>
                 <span className="min-w-0">
                   <span className="flex items-center gap-2">
                     <StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>

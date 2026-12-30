@@ -17,7 +17,11 @@ import {
   getMyProducts,
   listEventTypes,
 } from "@/lib/products/queries";
+import { TEAM_STATUS_LABEL, getProductTeam } from "@/lib/products/teams";
 import { publicImageUrl } from "@/lib/storage/images";
+
+import { removeTeamMemberAction } from "@/app/provider/team/actions";
+import { TeamInviteForm } from "@/app/provider/team/invite-form";
 
 import { setProductArchivedAction, startProductRevisionAction, withdrawProductVersionAction } from "../actions";
 import { ProductForm } from "./product-form";
@@ -32,7 +36,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
   const product = products.find((p) => p.product_id === id);
   if (!product) notFound();
 
-  const [versions, eventTypes] = await Promise.all([getMyProductVersions(id), listEventTypes()]);
+  const [versions, eventTypes, team] = await Promise.all([getMyProductVersions(id), listEventTypes(), getProductTeam(id)]);
   const open = product.open_version_id ? await getMyProductVersion(product.open_version_id) : null;
   const editable = open !== null && (open.status === "draft" || open.status === "revision_requested") && product.status !== "suspended";
   const lastReviewed = versions.find((v) => v.review_note && v.status !== "approved" && v.status !== "superseded");
@@ -44,7 +48,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-product-page" data-product-status={product.status}>
         <Link href="/provider/products" className="text-sm text-muted-foreground">← 내 상품</Link>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl font-medium sm:text-4xl">{product.published_title || product.open_title || "새 상품"}</h1>
+          <h1>{product.published_title || product.open_title || "새 상품"}</h1>
           <StatusPill tone={product.is_public ? "ok" : "muted"}>{product.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[product.status]}</StatusPill>
         </div>
 
@@ -63,7 +67,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
           <section className="mt-8 border p-5" data-testid="product-published-summary">
             <p className="font-semibold">고객에게 공개 중인 내용</p>
             <p className="mt-2 text-sm">{product.published_title}</p>
-            {product.published_price != null && <p className="mt-1 text-sm text-muted-foreground">시작가 {formatPrice(product.published_price)}</p>}
+            {product.published_price != null && <p className="mt-1 text-sm text-muted-foreground">기본 가격 {formatPrice(product.published_price)}</p>}
             <p className="mt-2 text-xs text-muted-foreground">수정본을 승인받기 전까지는 이 내용이 그대로 보여요.</p>
           </section>
         )}
@@ -85,7 +89,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
             <p className="mt-2 text-sm text-muted-foreground">운영팀이 확인하고 있어요. 확인하는 동안 내용을 바꿀 수 없어요.{hasPublished ? " 승인되기 전까지 기존 상품이 그대로 공개돼요." : ""}</p>
             <dl className="mt-4 grid gap-1 text-sm">
               <div>상품명: {open.title}</div>
-              <div>시작가: {open.starting_price != null ? formatPrice(open.starting_price) : "-"}</div>
+              <div>기본 가격: {open.starting_price != null ? formatPrice(open.starting_price) : "-"}</div>
               <div>사진 {open.photos.length}장 · 옵션 {open.options.length}개</div>
             </dl>
             <ActionForm action={withdrawProductVersionAction} hidden={{ id: open.version_id, productId: id }} label="심사 요청 취소" testId="product-withdraw-form" className="mt-4" />
@@ -109,6 +113,8 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
                   regions: open.regions.join(", "),
                   startingPrice: open.starting_price != null ? String(open.starting_price) : "",
                   priceNote: open.price_note,
+                  serviceDuration: open.service_duration,
+                  priceType: open.price_type,
                   inclusions: open.inclusions.join("\n"),
                   cancellationPolicy: open.cancellation_policy,
                   options: open.options.map((o) => ({ name: o.name, price: String(o.extra_price), description: o.description })),
@@ -137,6 +143,24 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
             <p className="font-semibold">예약 가능 날짜</p>
             <p className="mt-2 text-sm text-muted-foreground">예약을 받을 수 있는 날을 달력에서 표시해요. 공개 중인 상품에만 고객에게 보여요.</p>
             <Button asChild variant="outline" className="mt-4"><Link href={`/provider/products/${id}/schedule`}>날짜 관리</Link></Button>
+          </section>
+        )}
+
+        {product.status !== "suspended" && (
+          <section className="mt-8 border p-5" data-testid="product-team-manage">
+            <p className="font-semibold">함께하는 전문가 (팀 상품)</p>
+            <p className="mt-2 text-sm text-muted-foreground">다른 전문가를 초대해 한 상품으로 함께 판매해요. 상대가 수락해야 고객에게 보여요. 예약과 일정은 내가 대표로 관리해요.</p>
+            {team.length > 0 && (
+              <ul className="mt-4 divide-y divide-border">
+                {team.map((t) => (
+                  <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-3" data-testid="product-team-member" data-status={t.status}>
+                    <span className="text-sm"><Link href={`/providers/${t.slug}`} className="font-semibold underline-offset-4 hover:underline">{t.name}</Link> · {t.category_name}{t.role_note ? ` · ${t.role_note}` : ""} <span className="text-muted-foreground">({TEAM_STATUS_LABEL[t.status]})</span></span>
+                    <ActionForm action={removeTeamMemberAction} hidden={{ id: t.id, productId: id }} label="빼기" confirmText="이 전문가를 팀에서 뺄까요?" testId="team-remove-form" />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <TeamInviteForm productId={id} />
           </section>
         )}
 

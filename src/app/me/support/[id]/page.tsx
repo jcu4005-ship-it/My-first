@@ -36,11 +36,11 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
           <StatusPill tone={SUPPORT_STATUS_TONE[ticket.status]}>{SUPPORT_STATUS_LABEL[ticket.status]}</StatusPill>
           <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]} · {formatShortDateTime(ticket.created_at)}</span>
         </div>
-        <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl" data-testid="ticket-subject">{ticket.subject}</h1>
+        <h1 className="mt-2 text-xl font-bold sm:text-2xl" data-testid="ticket-subject">{ticket.subject}</h1>
         <div className="mt-6">
           <SupportThread messages={messages} viewer="member" />
         </div>
-        <div className="mt-8 rounded-[20px] bg-card p-5 shadow-[0_2px_0_rgb(35_51_42/0.08),0_14px_24px_-14px_rgb(35_51_42/0.4)]">
+        <div className="mt-8 rounded-xl bg-card p-5 ">
           <ReplyForm ticketId={ticket.id} />
         </div>
       </main>

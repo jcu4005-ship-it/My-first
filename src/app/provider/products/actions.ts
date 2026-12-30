@@ -68,6 +68,8 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
     p_cancellation_policy: v.cancellationPolicy,
     p_options: options.map((o) => ({ name: o.name, extra_price: Number(o.extraPrice), description: o.description })),
     p_photos: photos.map((p) => ({ path: p.path, alt: p.alt })),
+    p_service_duration: v.serviceDuration,
+    p_price_type: v.priceType,
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
   if (intent === "submit") {

@@ -26,7 +26,7 @@ export default function TermsPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-8 sm:py-16" data-testid="terms">
         <p className="cap text-[12px] font-semibold text-brand">Terms of Service</p>
-        <h1 className="font-display mt-3 text-[32px] font-light sm:text-[40px]">이용약관</h1>
+        <h1 className="mt-3 text-[32px] font-light sm:text-[40px]">이용약관</h1>
         <LegalMeta doc="terms" />
         <DraftNote testId="terms-draft-note" />
 

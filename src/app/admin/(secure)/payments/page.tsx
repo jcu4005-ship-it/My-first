@@ -1,38 +1,60 @@
 import type { Metadata } from "next";
 
+import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { FeeForm } from "./fee-form";
+import { RefundForm } from "./refund-form";
 
-export const metadata: Metadata = { title: "결제 준비" };
+export const metadata: Metadata = { title: "결제·거래" };
 export const instant = false;
 
-type Overview = { fee_bps: number; plans_draft: number; gross_draft: number; fee_draft: number; payout_draft: number };
+type Overview = { fee_bps: number | null; plans_draft: number; gross_draft: number };
+type Payment = { payment_id: string; product_title: string; customer_nickname: string; provider_name: string | null; event_day: string; reservation_status: string; amount: number; status: "approved" | "refund_required" | "refunded"; refunded_amount: number | null; created_at: string; history: { event: string; amount: number; note: string | null; at: string }[] | null };
+const STATUS = { approved: "테스트 결제 완료", refund_required: "환불 검토 필요", refunded: "테스트 환불 완료" } as const;
+const won = (n: number | null | undefined) => `${Number(n ?? 0).toLocaleString("ko-KR")}원`;
 
 export default async function AdminPaymentsPage() {
   await requireAdmin("/admin/payments");
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.rpc("admin_payment_overview");
+  const [{ data }, { data: list, error }] = await Promise.all([supabase.rpc("admin_payment_overview"), supabase.rpc("admin_list_payments")]);
   const o = (data as Overview[] | null)?.[0];
-  const bps = o?.fee_bps ?? 1000;
+  const payments = (list ?? []) as Payment[];
+  const bps = o?.fee_bps ?? null;
   return (
     <div data-testid="admin-payments">
-      <h1 className="mb-6 font-display text-3xl font-bold">결제 준비</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        실제 결제·환불·정산은 아직 없어요(법무·세무·PG 검토 후). 금액이 합의된 예약마다 <strong>예상</strong> 수수료와 사업자 지급액만 기록해 둬요.
-      </p>
+      <h1 className="mb-3 font-display text-3xl font-bold">결제·거래</h1>
+      <p className="mb-6 text-sm text-muted-foreground">결제대행사(PG)가 아직 연결되지 않았어요. 아래 결제는 모두 테스트 기록이고, 실제 돈은 움직이지 않아요.</p>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="payments-overview">
-        <div className="border p-4"><dt className="text-xs text-muted-foreground">초안 건수</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}</dd></div>
-        <div className="border p-4"><dt className="text-xs text-muted-foreground">합의 총액</dt><dd className="mt-1 text-xl font-bold">{formatPrice(Number(o?.gross_draft ?? 0))}</dd></div>
-        <div className="border p-4"><dt className="text-xs text-muted-foreground">예상 수수료</dt><dd className="mt-1 text-xl font-bold">{formatPrice(Number(o?.fee_draft ?? 0))}</dd></div>
-        <div className="border p-4"><dt className="text-xs text-muted-foreground">예상 사업자 지급액</dt><dd className="mt-1 text-xl font-bold">{formatPrice(Number(o?.payout_draft ?? 0))}</dd></div>
+        <div className="border p-4"><dt className="text-sm text-muted-foreground">금액을 합의한 예약</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}건</dd></div>
+        <div className="border p-4"><dt className="text-sm text-muted-foreground">합의 총액</dt><dd className="mt-1 text-xl font-bold">{won(o?.gross_draft)}</dd></div>
+        <div className="border p-4"><dt className="text-sm text-muted-foreground">플랫폼 수수료</dt><dd className="mt-1 font-bold" data-testid="fee-state">{bps === null ? "추후 사업 결정 필요" : `${bps / 100}% (적용 전)`}</dd></div>
+        <div className="border p-4"><dt className="text-sm text-muted-foreground">전문가 정산</dt><dd className="mt-1 font-bold">추후 사업 결정 필요</dd></div>
       </dl>
-      <section className="mt-8">
-        <h2 className="font-semibold">수수료율 (현재 {bps / 100}%)</h2>
-        <p className="mt-1 text-xs text-muted-foreground">기본값 10%는 임시 기본 정책이에요. 대표가 확정하면 여기서 바꿔요. 이미 만들어진 계획은 바뀌지 않아요.</p>
-        <FeeForm percent={bps / 100} />
+
+      <section className="mt-10">
+        <h2 className="font-semibold">결제·환불 기록</h2>
+        {error ? <p className="mt-3 text-sm text-destructive">기록을 불러오지 못했어요.</p> : payments.length === 0 ? <p className="mt-3 border border-dashed p-6 text-center text-sm text-muted-foreground">결제 기록이 없어요.</p> : (
+          <ul className="mt-3 flex flex-col gap-2">
+            {payments.map((p) => (
+              <li key={p.payment_id} className="border p-4 text-sm" data-testid="admin-payment" data-status={p.status}>
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{p.product_title}</span><StatusPill tone={p.status === "refund_required" ? "warn" : p.status === "approved" ? "ok" : "muted"}>{STATUS[p.status]}</StatusPill></div>
+                <p className="mt-1 text-muted-foreground">행사일 {formatDate(p.event_day)} · 고객 {p.customer_nickname} · 전문가 {p.provider_name ?? "-"}</p>
+                <p className="mt-1 font-semibold">{won(p.amount)}{p.status === "refunded" ? ` · 환불 ${won(p.refunded_amount)}` : ""}</p>
+                {p.history && <ul className="mt-2 text-muted-foreground">{p.history.map((h, i) => <li key={i}>{formatDateTime(h.at)} · {STATUS[h.event as keyof typeof STATUS] ?? h.event} · {won(h.amount)}{h.note ? ` · ${h.note}` : ""}</li>)}</ul>}
+                {p.status === "refund_required" && <RefundForm id={p.payment_id} max={p.amount} />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-semibold">수수료율 ({bps === null ? "미정" : `현재 ${bps / 100}%`})</h2>
+        <p className="mt-1 text-sm text-muted-foreground">추후 사업 결정이 필요해요. 정해지기 전에는 비워 두세요. 바꿔도 이미 합의된 예약에는 적용되지 않아요.</p>
+        <FeeForm percent={bps === null ? null : bps / 100} />
       </section>
     </div>
   );

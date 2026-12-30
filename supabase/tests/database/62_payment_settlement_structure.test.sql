@@ -2,7 +2,7 @@
 -- 대상 테이블: public.reservation_payment_plans, public.platform_fee_settings
 begin;
 \ir _helpers.psql
-select plan(16);
+select plan(20);
 
 select pg_temp.create_member('pa2@test.local', 'payProv') as a \gset
 select pg_temp.create_member('pc2@test.local', 'payCust') as c \gset
@@ -29,7 +29,12 @@ select throws_ok($$ select public.admin_set_platform_fee_bps(500, '고객이 시
 select throws_ok($$ select * from public.admin_payment_overview() $$, '42501', null, '일반 회원은 결제 현황을 볼 수 없다');
 select pg_temp.logout();
 
--- 합의 전에는 계획이 없다. 사업자 제안 → 고객 수락으로 계획 생성(기본 10%)
+-- 수수료 정책은 미정(null)이 기본이다. 여기서는 운영이 값을 정한 뒤의 계산을 확인한다
+select is((select fee_bps from public.platform_fee_settings), null, '수수료율은 정해지지 않은 상태가 기본이다');
+select pg_temp.login_as(:'e', 'aal2');
+select lives_ok($$ select public.admin_set_platform_fee_bps(1000, '계산 확인용') $$, '운영이 수수료 정책을 입력할 수 있다');
+select pg_temp.logout();
+-- 합의 전에는 계획이 없다. 사업자 제안 → 고객 수락으로 계획 생성
 select pg_temp.login_as(:'a');
 select set_config('t.q', public.provider_propose_quote(:'r1'::uuid, 450005, '')::text, false);
 select is((select count(*)::int from public.provider_my_payment_plans()), 0, '제안만으로는 결제 계획이 없다');
@@ -59,6 +64,17 @@ select is((select fee_bps from public.reservation_payment_plans), 1000, '이미 
 update public.product_reservations set status = 'cancelled' where id = :'r1'::uuid;
 select is((select status from public.reservation_payment_plans), 'cancelled', '예약이 취소되면 계획도 취소된다');
 select throws_ok($$ update public.reservation_payment_plans set gross_amount = 1 $$, '23514', null, '계획 금액은 바꿀 수 없다');
+
+-- 미정으로 되돌리면 합의 금액만 기록하고 수수료·지급액은 만들지 않는다
+select pg_temp.login_as(:'e', 'aal2');
+select public.admin_set_platform_fee_bps(null, '정책 미정으로 되돌림');
+select pg_temp.logout();
+insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
+values (:'pa', :'va', :'a', :'c', :'today'::date + 12, '결제 상품', 'accepted', now()) returning id as r2 \gset
+insert into public.reservation_quotes (reservation_id, proposed_by, amount) values (:'r2', :'a', 300000);
+update public.reservation_quotes set status = 'accepted' where reservation_id = :'r2';
+select is((select gross_amount from public.reservation_payment_plans where reservation_id = :'r2'), 300000, '미정이어도 합의 금액은 기록한다');
+select is((select num_nonnulls(fee_bps, fee_amount, provider_payout) from public.reservation_payment_plans where reservation_id = :'r2'), 0, '미정이면 수수료·지급액을 만들지 않는다');
 
 select * from finish();
 rollback;

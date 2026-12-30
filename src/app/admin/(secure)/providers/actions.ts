@@ -20,7 +20,7 @@ function dbMessage(error: { code?: string; message: string }): string {
 const REVIEW_DONE = {
   start_review: "심사를 시작했어요.",
   request_revision: "수정을 요청했어요. 지원자에게 알림이 가요.",
-  approve: "승인했어요. 공개 전문가 프로필이 만들어졌어요. 검증 수준은 '단순 입점'으로 시작해요.",
+  approve: "승인했어요. 공개 전문가 프로필이 만들어졌어요. 검증 수준은 '사업자 확인'으로 시작해요.",
   reject: "반려했어요. 지원자에게 알림이 가요.",
 } as const;
 

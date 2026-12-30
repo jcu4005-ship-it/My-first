@@ -30,7 +30,7 @@ test("임시 공개 페이지: 메인에 소개·사업자 정보·약관 링크
 });
 
 test("열려 있지 않은 화면은 소개 페이지로 돌아가고, 약관·방침·환불은 열린다", async ({ page }) => {
-  for (const path of ["/products", "/signup", "/providers/someone", "/me", "/packages"]) {
+  for (const path of ["/products", "/signup", "/providers/someone", "/me", "/plan"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/$/);
     await expect(page.getByTestId("coming-soon")).toBeVisible();

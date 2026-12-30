@@ -30,8 +30,8 @@ export default function ComingSoonPage() {
       <ComingSoonHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-10 sm:px-6" data-testid="coming-soon">
         <section className="max-w-3xl pt-6 sm:pt-12">
-          <h1 className="font-display text-[40px] leading-[1.2] font-light break-keep sm:text-[64px]">
-            곧 <span className="it-serif text-brand">문을 엽니다.</span>
+          <h1 className="text-[40px] leading-[1.2] font-light break-keep sm:text-[64px]">
+            곧 <span className="text-brand">문을 엽니다.</span>
           </h1>
           <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="coming-soon-notice">
             예약 신청과 결제는 아직 열리지 않았어요. 정식 오픈 후에 시작돼요.
@@ -57,7 +57,7 @@ export default function ComingSoonPage() {
           <ul className="mt-4 grid gap-6 border-t border-foreground pt-6 md:grid-cols-3 md:gap-8" data-testid="coming-soon-does">
             {DOES.map((d) => (
               <li key={d.name}>
-                <b className="font-display text-[22px] font-medium">{d.name}</b>
+                <b className="text-[22px] font-medium">{d.name}</b>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{d.body}</p>
               </li>
             ))}

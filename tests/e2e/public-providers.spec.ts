@@ -1,0 +1,55 @@
+import { expect, newContext, test } from "./fixtures";
+
+import { requireTestEnv } from "../support/env";
+import { createMember, dbQuery } from "../support/fixtures";
+
+test.beforeAll(requireTestEnv);
+test.setTimeout(120_000);
+
+/** 사업자 확인이 끝난 전문가(verified=true) 또는 확인 전 전문가를 DB에 직접 만든다 */
+async function seedProvider(name: string, category: "emcee" | "singer" | "photo_video" | "planner", verified: boolean, photo?: string) {
+  const m = await createMember("lstprov");
+  const [{ slug }] = await dbQuery<{ slug: string }>(
+    "insert into public.provider_profiles (user_id, category_slug, display_name, headline) values ($1, $2, $3, '따뜻하고 차분한 진행') returning slug",
+    [m.id, category, name],
+  );
+  if (verified) {
+    const number = String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999));
+    await dbQuery(
+      `insert into public.provider_business (user_id, business_type, business_number, legal_name, representative_name, business_address, business_region, business_item, document_path, verified_by)
+       values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
+      [m.id, number, `${m.id}/biz.pdf`],
+    );
+  }
+  if (photo) await dbQuery("insert into public.provider_portfolio_items (provider_id, kind, url, title) values ($1, 'photo', $2, '대표')", [m.id, photo]);
+  return slug;
+}
+
+test("전문가 찾기: 분야를 누르면 그 분야 전문가 프로필만 모이고, 확인 전 전문가는 안 보인다", async ({ browser }) => {
+  const tag = String(Date.now() % 100000);
+  await seedProvider(`시험사회자 ${tag}`, "emcee", true);
+  await seedProvider(`시험작가 ${tag}`, "photo_video", true);
+  await seedProvider(`미확인사회자 ${tag}`, "emcee", false);
+  const card = (page: import("@playwright/test").Page, name: string) => page.getByTestId("providers-list").locator(`[data-testid=provider-card][data-name="${name}"]`);
+
+  const page = await (await newContext(browser)).newPage(); // 로그인 없이
+  await page.goto("/providers");
+  await expect(card(page, `시험사회자 ${tag}`)).toBeVisible();
+  await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
+  await expect(card(page, `미확인사회자 ${tag}`)).toHaveCount(0);
+
+  await page.getByTestId("providers-category-emcee").click();
+  await expect(page).toHaveURL(/category=emcee/);
+  await expect(page.getByTestId("providers-title")).toHaveText("웨딩 사회자");
+  await expect(card(page, `시험사회자 ${tag}`)).toBeVisible();
+  await expect(card(page, `시험작가 ${tag}`)).toHaveCount(0);
+
+  await card(page, `시험사회자 ${tag}`).click();
+  await expect(page).toHaveURL(/\/providers\/[a-z0-9-]+$/);
+
+  // 홈의 분야 탭도 같은 목록으로 이어진다
+  await page.goto("/");
+  await page.getByTestId("home-categories").getByRole("link", { name: "사진·영상" }).click();
+  await expect(page).toHaveURL(/\/providers\?category=photo_video/);
+  await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
+});

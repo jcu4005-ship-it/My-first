@@ -65,7 +65,7 @@ test("이메일 가입 → 인증 → 로그인 → 로그아웃 → 비밀번�
   await page.getByLabel("새 비밀번호", { exact: true }).fill("short1");
   await page.getByLabel("새 비밀번호 확인").fill("short1");
   await page.getByRole("button", { name: "비밀번호 변경" }).click();
-  await expect(page.getByText("10자 이상")).toBeVisible();
+  await expect(page.getByText("비밀번호는 10자 이상이어야 합니다")).toBeVisible(); // 항상 보이는 힌트가 아니라 제출 뒤의 오류 문구를 기다린다
   await page.getByLabel("새 비밀번호", { exact: true }).fill("Secondpass456");
   await page.getByLabel("새 비밀번호 확인").fill("Secondpass456");
   await page.getByRole("button", { name: "비밀번호 변경" }).click();

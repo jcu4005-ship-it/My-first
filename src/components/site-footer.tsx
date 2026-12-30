@@ -6,8 +6,9 @@ import { brand, displayName } from "@/config/brand";
 import { isComingSoon } from "@/lib/site-mode";
 
 const LINKS = [
-  { href: "/products", label: "전문가 찾기" },
-  { href: "/packages", label: "한 번에 요청" },
+  { href: "/providers", label: "전문가 찾기" },
+  { href: "/plan", label: "행사 맞춤 구성" },
+  { href: "/products", label: "행사 상품" },
   { href: "/provider/apply", label: "전문가 입점" },
   { href: "/signup", label: "회원가입" },
   { href: "/help", label: "고객센터" },
@@ -23,10 +24,11 @@ const POLICY_LINKS = [
 export function SiteFooter() {
   if (isComingSoon()) return <ComingSoonFooter />;
   return (
-    <footer className="site-footer mt-20">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
+    <footer className="site-footer mt-24">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 sm:py-20">
         <div className="flex flex-col gap-2">
-          <p className="font-display text-xl font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
+          <p lang="en" className="en text-[clamp(38px,11vw,72px)] text-white">Life is more<br />interesting together</p>
+          <p className="mt-5 text-lg font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{brand.description}</p>
         </div>
         <nav aria-label="사이트 안내" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -36,7 +38,7 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
-        <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-sm font-semibold" data-testid="footer-policy-links">
+        <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold" data-testid="footer-policy-links">
           {POLICY_LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="hover:underline hover:underline-offset-4">
               {l.label}

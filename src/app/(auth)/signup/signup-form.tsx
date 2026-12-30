@@ -42,7 +42,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
       <FormMessage message={state.message} />
       {next && <input type="hidden" name="next" value={next} />}
       {inviteOnly && (
-        <div className="rounded-2xl bg-forest/5 p-4" data-testid="invite-field">
+        <div className="rounded-xl bg-forest/5 p-4" data-testid="invite-field">
           <Field
             name="inviteCode"
             label="초대 코드"

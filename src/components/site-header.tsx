@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 import { Suspense } from "react";
 
 import { displayName } from "@/config/brand";
@@ -23,9 +23,7 @@ async function AccountNav() {
         <Link href="/login" className="px-2 py-2 font-semibold text-foreground hover:text-forest">
           로그인
         </Link>
-        <Button asChild size="sm" variant="secondary" className="sm:hidden" data-testid="header-mate-apply">
-          <Link href="/provider/apply">전문가 입점</Link>
-        </Button>
+        <Link href="/provider/apply" className="px-2 py-2 font-semibold sm:hidden" data-testid="header-mate-apply">전문가 입점</Link>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
         </Button>
@@ -63,9 +61,9 @@ async function UnreadBadge({ userId }: { userId: string }) {
     .is("read_at", null);
   return (
     <Link href="/me/notifications" className={iconButton} aria-label={`알림 ${count ?? 0}개`} data-testid="nav-notifications">
-      <Mail aria-hidden strokeWidth={1.6} />
+      <Bell aria-hidden className="size-[22px]" strokeWidth={1.7} />
       {!!count && (
-        <span className="absolute -top-1 -right-1 min-w-4 rounded-full bg-clay px-1 text-center text-[10px] leading-4 text-white" data-testid="unread-count">
+        <span className="absolute -top-1 -right-1 min-w-4 rounded-full bg-[#a8452f] px-1 text-center text-[10px] leading-4 text-white" data-testid="unread-count">
           {count > 9 ? "9+" : count}
         </span>
       )}
@@ -74,8 +72,9 @@ async function UnreadBadge({ userId }: { userId: string }) {
 }
 
 const NAV: NavItem[] = [
-  { href: "/products", label: "전문가 찾기" },
-  { href: "/packages", label: "한 번에 요청" },
+  { href: "/providers", label: "전문가 찾기" },
+  { href: "/plan", label: "행사 맞춤 구성" },
+  { href: "/products", label: "행사 상품" },
   { href: "/help", label: "고객센터" },
   { href: "/provider/apply", label: "전문가 입점", highlight: true },
 ];
@@ -84,15 +83,15 @@ type NavItem = { href: string; label: string; highlight?: boolean };
 
 function MainNavLinks({ items }: { items: NavItem[] }) {
   return (
-    <nav aria-label="주요 메뉴" className="hidden items-center gap-7 md:flex">
+    <nav aria-label="주요 메뉴" className="hidden items-center gap-5 lg:flex xl:gap-7">
       {items.map((n) => (
         <Link
           key={n.href}
           href={n.href}
           className={
             n.highlight
-              ? "rounded-full bg-primary px-4 py-1.5 text-[13.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              : "text-[13.5px] font-medium tracking-[0.02em] text-foreground/75 transition-colors hover:text-foreground"
+              ? "text-[15px] font-semibold text-foreground underline underline-offset-[6px]"
+              : "text-[15px] font-medium text-foreground hover:underline hover:decoration-2 hover:underline-offset-[6px]"
           }
         >
           {n.label}
@@ -110,15 +109,16 @@ function MainNav() {
  * 사이트 머리글: 이름 + 큰 메뉴 4개(PC) + 검색·알림 아이콘.
  * 휴대폰에서는 위쪽 메뉴 대신 아래 탭 막대(홈·탐색·메이트·예약·마이)를 씁니다.
  * tabBar=false: 아래쪽에 자체 고정 버튼이 있는 화면(프로그램 상세)에서 탭 막대를 숨김.
+ * overlay: 큰 사진 위에 투명하게 얹는다 (홈). 부모가 relative 여야 한다.
  */
-export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boolean; masthead?: boolean }) {
+export function SiteHeader({ tabBar = true, masthead = false, overlay = false }: { tabBar?: boolean; masthead?: boolean; overlay?: boolean }) {
   if (isComingSoon()) return <ComingSoonHeader />; // 임시 공개 모드: 열려 있지 않은 화면으로 가는 메뉴·로그인 없이
   return (
     <>
-      <header className={`sticky top-0 z-30 bg-background/92 backdrop-blur ${masthead ? "" : "border-b border-border/70"}`}>
+      <header data-overlay={overlay || undefined} className={overlay ? "absolute inset-x-0 top-0 z-30" : "sticky top-0 z-30 bg-background"}>
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-10 whitespace-nowrap">
-            <Link href="/" className="flex items-center text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">
+          <div className="flex items-center gap-6 whitespace-nowrap">
+            <Link href="/" className="flex items-center text-foreground" aria-label={`${displayName()} 홈`} data-testid="site-logo">
               {/* 메인은 아래에 큰 제호가 있으므로 심볼만 */}
               {masthead ? <LogoSymbol className="w-6" /> : <LogoInline />}
             </Link>
@@ -126,7 +126,8 @@ export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boole
               <MainNav />
             </Suspense>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <Link href="/products" className={iconButton + " hidden min-[360px]:inline-flex"} aria-label="상품 검색"><Search aria-hidden className="size-5" strokeWidth={1.7} /></Link>
             <Suspense fallback={<div className="h-10 w-10" />}>
               <AccountNav />
             </Suspense>

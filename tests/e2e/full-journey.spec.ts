@@ -35,7 +35,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
 }
 
 test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 합의 → 행사 후 후기 → 관리자 확인", async ({ browser }) => {
-  await dbQuery("update public.platform_fee_settings set fee_bps = 1000 where id"); // 반복 실행해도 같은 결과가 나오도록 기본 수수료로 되돌림
+  await dbQuery("update public.platform_fee_settings set fee_bps = null where id"); // 수수료는 미정이 기본값이다
   const tag = String(Date.now() % 100000);
   const title = `통합시험 웨딩 사회 ${tag}`;
   const provider = await createMember("jrnprov");
@@ -91,6 +91,8 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await cust.locator("#reservation-note").fill("봄 야외 결혼식이에요. 하객은 100명 정도예요.");
   await shot(cust, "07-reservation-form");
   await cust.getByTestId("reservation-submit").click();
+  await cust.waitForURL(/\/pay$/); // 테스트 결제가 켜진 환경: 결제 확인 화면이 먼저 나온다
+  await cust.getByTestId("pay-later").click();
   await cust.waitForURL(/\/me\/reservations\?requested=1/);
   await expect(cust.getByTestId("reservation-requested")).toBeVisible();
   await shot(cust, "08-my-reservations-requested");
@@ -124,7 +126,7 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await cust.getByTestId("quote-accept-form").getByRole("button", { name: "금액 수락" }).click();
   await expect(cust.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
   await shot(cust, "12-my-reservations-accepted");
-  // 금액이 합의되면 사업자 화면에 예상 정산(수수료 10%)이 보인다. 결제·정산은 아직 없다
+  // 수수료는 정해지지 않았으므로 사업자 화면에 수수료·정산 금액을 지어내지 않는다
   // 확정 후 연락처 교환: 고객이 남기면 사업자만 본다
   await cust.goto("/me/reservations");
   await cust.getByTestId("contact-form").locator("input[name=note], input[name=contact]").first().fill("010-5555-0101");
@@ -132,8 +134,8 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await expect(cust.getByTestId("contact-block")).toContainText("010-5555-0101");
   await prov.goto("/provider/reservations");
   await expect(prov.getByTestId("contact-theirs")).toHaveText("010-5555-0101");
-  await expect(prov.getByTestId("payment-plan")).toContainText("35,000원");
-  await expect(prov.getByTestId("payment-plan")).toContainText("315,000원");
+  await expect(prov.getByTestId("payment-plan")).toContainText("정해지면 안내");
+  await expect(prov.getByTestId("payment-plan")).not.toContainText("%");
   await shot(prov, "12b-provider-payment-plan");
   await cust.goto("/me");
   await shot(cust, "13-me");
@@ -148,8 +150,8 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await shot(cust, "15b-change-request");
   await cust.goto(`/me/disputes/new?reservation=${resId}`);
   await shot(cust, "15c-dispute-new");
-  await cust.goto("/packages");
-  await shot(cust, "15d-packages");
+  await cust.goto("/plan");
+  await shot(cust, "15d-plan");
   // 5) 행사가 지나간 상태를 만든다 (승인된 날짜 변경 경로와 같은 표시를 켜고 한 트랜잭션으로 이동)
   const past = addDays(kstToday(), -2);
   await dbQuery(
@@ -189,11 +191,19 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await shot(admin, "21-admin-products-m");
   await admin.goto("/admin/payments");
   await expect(admin.getByTestId("payments-overview")).toContainText("합의 총액"); // 합계 값은 반복 실행에서 누적되므로 항목 표시만 확인
+  await expect(admin.getByTestId("fee-state")).toHaveText("추후 사업 결정 필요");
   await admin.getByTestId("fee-form").locator("input[name=percent]").fill("8");
   await admin.getByTestId("fee-form").locator("input[name=reason]").fill("출시 기념 인하");
   await admin.getByTestId("fee-submit").click();
   await expect(admin.getByTestId("fee-form")).toContainText("수수료율을 바꿨어요");
+  await admin.getByTestId("fee-form").locator("input[name=percent]").fill(""); // 다시 미정으로
+  await admin.getByTestId("fee-submit").click();
+  await expect(admin.getByTestId("fee-form")).toContainText("미정으로 두었어요");
   await shot(admin, "21b-admin-payments-m");
   await admin.goto("/admin/disputes");
   await shot(admin, "22-admin-disputes-m");
+  await admin.goto("/admin/plans");
+  await expect(admin.getByTestId("admin-plans")).toBeVisible();
+  await admin.goto("/admin/categories");
+  await expect(admin.getByTestId("admin-category")).toHaveCount(12);
 });

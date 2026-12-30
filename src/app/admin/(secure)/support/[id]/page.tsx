@@ -37,7 +37,7 @@ export default async function AdminSupportTicketPage({ params }: PageProps<"/adm
         <h1 className="mt-2 font-display text-2xl font-bold">{ticket.subject}</h1>
       </div>
       <SupportThread messages={messages} viewer="staff" />
-      <div className="rounded-2xl border bg-card p-5">
+      <div className="rounded-xl border bg-card p-5">
         <AdminReplyForm ticketId={ticket.id} />
       </div>
       <div className="flex flex-wrap gap-2">

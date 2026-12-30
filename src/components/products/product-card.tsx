@@ -1,32 +1,32 @@
 import Link from "next/link";
+import { Star } from "lucide-react";
 
-import { Photo } from "@/components/media/photo";
-import { Scene } from "@/components/media/scene";
+import { Cover } from "@/components/media/cover";
 import { formatPrice } from "@/lib/format";
 import type { PublicProductCard } from "@/lib/products/public-queries";
 import { publicImageUrl } from "@/lib/storage/images";
 
-/** 상품 카드: 대표 사진 · 상품명 · 한 줄 소개 · 사업자 · 시작가. 사진이 없으면 사진 같은 장면(빛망울)에 상품명 */
-export function ProductCard({ product }: { product: PublicProductCard }) {
-  const cover = publicImageUrl("product-photos", product.cover_path);
+const price = (p: PublicProductCard) => (p.starting_price != null ? `${formatPrice(p.starting_price)}${p.price_type === "consult" ? " 상담" : "~"}` : "");
+
+/** 상품 목록. rail: 옆으로 넘기는 넓은 사진 줄, 아니면 격자 */
+export function ProductList({ products, testId, rail = false }: { products: PublicProductCard[]; testId?: string; rail?: boolean }) {
   return (
-    <Link href={`/products/${product.slug}`} className="group flex h-full flex-col" data-testid="product-card" data-title={product.title}>
-      <span className="lift-sm relative block aspect-[4/3] overflow-hidden rounded-md bg-muted">
-        <Photo src={cover} alt={`${product.title} 대표 사진`} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="transition-transform duration-500 group-hover:scale-[1.03]"
-          fallback={<><Scene seed={product.slug} /><span aria-hidden className="absolute inset-x-0 bottom-0 z-10 p-4 font-display text-lg leading-tight font-medium break-keep text-white [text-shadow:0_2px_14px_rgba(0,0,0,.5)]">{product.title}</span></>} />
-      </span>
-      <span className="mt-3 flex min-w-0 flex-col gap-1">
-        <span className="text-xs text-muted-foreground">{product.category_name}{product.event_type_name ? ` · ${product.event_type_name}` : ""}</span>
-        <span className="font-display text-[18px] font-medium tracking-[-0.02em] group-hover:underline group-hover:underline-offset-4">{product.title}</span>
-        <span className="line-clamp-2 text-sm text-muted-foreground">{product.summary}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-sm">
-          <span className="text-muted-foreground">{product.provider_name}</span>
-          <span className="text-xs text-muted-foreground">· 사업자 확인</span>
-        </span>
-        {product.starting_price != null && (
-          <span className="mt-1 text-[15px] font-bold" data-testid="product-card-price">{formatPrice(product.starting_price)}<span className="ml-1 text-xs font-normal text-muted-foreground">부터</span></span>
-        )}
-      </span>
-    </Link>
+    <ul className={rail ? "rail gap-4 px-5 lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 lg:px-6" : "grid gap-y-10 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3 lg:gap-y-14"} data-testid={testId}>
+      {products.map((p) => (
+        <li key={p.slug} className={rail ? "w-[80vw] max-w-[340px] lg:w-auto lg:max-w-none" : "min-w-0"}>
+          <Link href={`/products/${p.slug}`} className="group block" data-testid="product-card" data-title={p.title}>
+            <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#ecdfd9]">
+              <Cover src={publicImageUrl("product-photos", p.cover_path)} alt={`${p.title} 대표 사진`} word={p.category_name} seed={p.slug} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 92vw" />
+            </span>
+            <span className="mt-3 block text-[13px] text-muted-foreground">{p.provider_name} · {p.category_name}</span>
+            <span className="mt-0.5 line-clamp-2 text-[17px] leading-[1.4] font-semibold tracking-[-0.03em] break-keep group-hover:underline group-hover:underline-offset-4">{p.title}</span>
+            <span className="mt-1 flex items-center gap-3">
+              <span className="text-[16px] font-semibold tabular-nums" data-testid="product-card-price">{price(p)}</span>
+              {p.rating_avg != null && <span className="flex items-center gap-1 text-[14px]"><Star aria-hidden className="size-3.5 fill-[#f0a92e] text-[#f0a92e]" />{p.rating_avg} <span className="text-muted-foreground">({p.review_count})</span></span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

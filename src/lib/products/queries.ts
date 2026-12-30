@@ -64,6 +64,8 @@ export type ProductVersionDetail = {
   regions: string[];
   starting_price: number | null;
   price_note: string;
+  price_type: "fixed" | "consult";
+  service_duration: string;
   inclusions: string[];
   cancellation_policy: string;
   options: { name: string; extra_price: number; description: string }[];

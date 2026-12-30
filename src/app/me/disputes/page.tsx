@@ -25,7 +25,7 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-disputes-page">
         <Link href="/me/reservations" className="text-sm text-muted-foreground">← 내 예약 요청</Link>
-        <h1 className="mt-4 font-display text-3xl font-medium sm:text-4xl">신고 내역</h1>
+        <h1 className="mt-4">신고 내역</h1>
         {sp.opened === "1" && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-opened">신고를 접수했어요. 상대방에게 알림이 가고, 운영팀이 확인해요.</p>}
         {items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="my-disputes-empty"><p className="font-semibold">접수된 신고가 없어요</p></div>

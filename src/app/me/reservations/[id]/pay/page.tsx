@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+
+import { Steps } from "@/components/layout/steps";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { requireActiveMember } from "@/lib/auth/guards";
+import { formatDate, formatPrice } from "@/lib/format";
+import { getPublicProduct } from "@/lib/products/public-queries";
+import { getMyPayments, getMyReservations, testPaymentsEnabled } from "@/lib/products/reservations";
+
+import { PayForm } from "./pay-form";
+
+export const metadata: Metadata = { title: "결제 확인" };
+export const instant = false;
+
+export default async function PayPage({ params }: PageProps<"/me/reservations/[id]/pay">) {
+  const { id } = await params;
+  await requireActiveMember(`/me/reservations/${id}/pay`);
+  const [enabled, reservations, payments] = await Promise.all([testPaymentsEnabled(), getMyReservations(), getMyPayments()]);
+  const r = reservations.find((x) => x.id === id);
+  if (!r) notFound();
+  const pay = payments.get(id);
+  // 결제가 꺼진 환경(운영)이나 이미 끝난 예약이면 예약 목록으로
+  if (!enabled || !pay || pay.payment_status !== "unpaid" || (r.status !== "requested" && r.status !== "accepted")) redirect("/me/reservations");
+  const product = await getPublicProduct(r.product_slug);
+  const listed = (r.starting_price ?? 0) + r.selected_options.reduce((n, o) => n + o.extra_price, 0);
+  return (
+    <>
+      <SiteHeader tabBar={false} />
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:py-12" data-testid="pay-page">
+        <Steps now={3} labels={["날짜", "정보", "결제"]} />
+        <h1 className="mt-7">결제 확인</h1>
+        <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제예요.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않아요.</p>
+        <section className="mt-5 border p-5">
+          <p className="text-[18px] leading-snug font-semibold tracking-[-0.035em] break-keep">{r.product_title}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{r.provider_name} · {formatDate(r.event_day)}</p>
+          <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
+            {pay.amount === listed ? (
+              <>
+                <dt>기본 가격</dt><dd>{formatPrice(r.starting_price ?? 0)}</dd>
+                {r.selected_options.map((o) => <div key={o.name} className="contents"><dt>{o.name}</dt><dd>{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</dd></div>)}
+              </>
+            ) : <><dt>합의한 최종 금액</dt><dd>{formatPrice(pay.amount ?? 0)}</dd></>}
+            <dt className="mt-5 self-end pb-2 font-semibold">결제 금액</dt><dd className="mt-5 text-[28px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="pay-amount">{formatPrice(pay.amount ?? 0)}</dd>
+          </dl>
+        </section>
+        <section className="mt-6">
+          <h2 className="text-[16px]! font-semibold">취소·변경 정책</h2>
+          <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{product?.cancellation_policy ?? "상품 상세의 취소·변경 정책을 확인해 주세요."}</p>
+        </section>
+        <PayForm id={id} />
+        <Link href="/me/reservations?requested=1" className="mt-5 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="pay-later">결제하지 않고 전문가 응답 기다리기</Link>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

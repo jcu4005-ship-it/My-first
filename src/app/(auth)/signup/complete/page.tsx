@@ -19,7 +19,7 @@ export default async function CompleteSignupPage({ searchParams }: PageProps<"/s
   const settings = await getAppSettings();
   return (
     <section>
-      <h1 className="font-display text-3xl font-bold">거의 다 됐어요</h1>
+      <h1 className="text-3xl font-bold">거의 다 됐어요</h1>
       <p className="mt-2 text-sm text-muted-foreground">닉네임을 정하고 약관을 확인하면 가입이 끝나요.</p>
       <div className="mt-8">
         <CompleteSignupForm inviteOnly={settings.invite_only} initialInviteCode={cleanInvite(params.invite) || undefined} next={next} />

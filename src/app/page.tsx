@@ -1,204 +1,138 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarCheck, Heart, Layers, Search, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 
-import { Scene } from "@/components/media/scene";
-import { ProductCard } from "@/components/products/product-card";
+import { Blue } from "@/components/layout/blue";
+import { CategoryRail } from "@/components/layout/category-rail";
+import { SectionHead } from "@/components/layout/section-head";
+import { ProductList } from "@/components/products/product-card";
+import { ProviderList } from "@/components/providers/provider-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Blue } from "@/components/layout/blue";
+import { EVENT_ICON, mood } from "@/config/mood";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
-import { listPublicProducts } from "@/lib/products/public-queries";
+import { listPublicProducts, listPublicProviders } from "@/lib/products/public-queries";
+import { listEventTypes } from "@/lib/products/queries";
 import { getProviderCategories } from "@/lib/providers/queries";
 
 /*
- * 홈: 웨딩·행사 전문가 중개. 로그인 없이 둘러볼 수 있고, 예약 요청만 가입이 필요하다.
- * 숫자·후기·사진은 실제 데이터만. 없으면 없다고 보여 주고 채우지 않는다. 결제·수수료·정산 문구는 두지 않는다.
+ * 홈: 대표 시안의 장면을 차례로 잇는다. 어두운 연회장 → 둥근 사진 분야 → 전문가 → 인물(행사 구성) → 상품 → 아치(행사 선택) → 기울어진 사진 → 입점.
+ * 숫자·후기·전문가 사진은 실제 데이터만. 없으면 구역을 숨긴다. /images/mood 는 분위기 연출용이다.
  */
 export const instant = false;
 
-/** 구역 머리: 얇은 세리프 제목 (+ 전체 보기). 제목 위에 장식 문구를 붙이지 않는다. */
-function Head({ title, href, more }: { title: React.ReactNode; href?: string; more?: string }) {
-  return (
-    <div className="mb-5 flex items-end justify-between gap-3">
-      <h2 className="font-display text-[28px] leading-[1.35] font-light break-keep text-foreground sm:text-[46px]">{title}</h2>
-      {href && (
-        <Link href={href} className="flex min-h-11 shrink-0 items-center gap-1.5 text-[15px] font-bold text-brand hover:underline hover:underline-offset-4">
-          {more ?? "전체 보기"}
-          <ArrowRight aria-hidden className="size-4" strokeWidth={1.8} />
-        </Link>
-      )}
-    </div>
-  );
-}
+const pill = "inline-flex h-[52px] items-center justify-center gap-3 rounded-full px-7 text-[15px] font-medium";
 
 export default async function Home() {
-  const [categories, featuredProductsRaw] = await Promise.all([
+  const none = { items: [], hasMore: false };
+  const [categories, eventTypes, recent, providersRaw, popularRaw] = await Promise.all([
     getProviderCategories().catch(() => []),
-    listPublicProducts({ sort: "recent", page: 1 }).catch(() => ({ items: [], hasMore: false })),
+    listEventTypes().catch(() => []),
+    listPublicProducts({ sort: "recent", page: 1 }).catch(() => none),
+    listPublicProviders({ page: 1 }).catch(() => none),
+    listPublicProducts({ sort: "popular", page: 1 }).catch(() => none),
   ]);
-  const featuredProducts = featuredProductsRaw.items.slice(0, 3);
+  const providers = providersRaw.items.slice(0, 8);
+  const popular = popularRaw.items.filter((p) => p.booking_count > 0).slice(0, 6); // 실제 확정 예약이 있는 상품만
+  const products = popular.length > 0 ? popular : recent.items.slice(0, 6);
 
   return (
-    <Blue>
-      <SiteHeader />
-      <main className="flex-1">
-        {/* 분야 탭: 어디서든 한 번에 이동 (로그인 없이 둘러보기) */}
-        {categories.length > 0 && (
-          <nav aria-label="분야 바로가기" className="no-scrollbar sticky top-16 z-20 overflow-x-auto border-b border-[#e6dccb] bg-[#fbf8f2]/95 backdrop-blur" data-testid="home-category-tabs">
-            <ul className="flex w-max min-w-full items-center gap-1 px-4 sm:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem-0.75rem))]">
-              {[{ slug: "", name: "전체" }, ...categories].map((c) => (
-                <li key={c.slug || "all"}>
-                  <Link href={c.slug ? `/products?category=${c.slug}` : "/products"} className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#3b3128] hover:text-[#8c4a36]">{c.name}</Link>
-                </li>
-              ))}
-              <li><Link href="/packages" className="flex h-12 items-center px-3 text-[15px] font-semibold whitespace-nowrap text-[#8c4a36]">한 번에 요청</Link></li>
-            </ul>
-          </nav>
-        )}
-
-        {/* 1. 대표 문구: 웨딩·행사 전문가 중개 (시안 1: 사진 같은 장면 위에 유리 검색 카드) */}
-        <section className="relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden bg-[#3a2a22] px-4 pt-6 pb-6 text-white sm:min-h-[540px] sm:flex-row sm:items-end sm:justify-between sm:gap-10 sm:px-10 sm:pb-16 lg:px-16" data-testid="home-tagline" aria-label="라운디 소개">
-          <Scene seed="home-hero" className="-z-10 sc-hall" />
-          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-          <div className="max-w-2xl">
-            <h1 className="font-display text-[36px] leading-[1.3] font-light tracking-[-0.03em] break-keep [text-shadow:0_2px_30px_rgba(0,0,0,.35)] sm:text-[64px]">
-              <span className="block">결혼식과 행사,</span>
-              <span className="block">믿을 수 있는 <span className="gold-text">전문가</span>를 한곳에서.</span>
-            </h1>
-            <p className="mt-4 hidden max-w-md text-[15px] leading-relaxed break-keep text-white/90 sm:block sm:text-[17px]">
-              사회자·축가·사진·영상·플래너까지. 사업자 확인을 마친 전문가에게 날짜를 골라 예약을 요청해요.
-            </p>
+    <Blue className="relative [&_footer]:mt-0">
+      <SiteHeader overlay />
+      <main className="flex-1 overflow-x-clip">
+        <section data-dark className="relative h-[calc(100svh-90px)] min-h-[560px] max-h-[820px] overflow-hidden bg-[#1c1512] text-white lg:h-[620px]">
+          <div className="absolute inset-0 lg:left-[42%]">
+            <Image src={mood("banquet")} alt="" fill priority sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover object-[50%_30%]" />
+            <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#1c1512] via-[#1c1512]/45 to-[#1c1512]/20 lg:bg-linear-to-r lg:via-transparent lg:to-transparent" />
           </div>
-          <div className="mt-6 w-full sm:mt-0 sm:w-[420px] sm:shrink-0" data-testid="home-hero-cta">
-            <form action="/products" method="get" className="glass rounded-[22px] p-4 text-white sm:p-5" data-testid="home-search">
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <label className="rounded-[14px] border border-white/20 bg-white/15 px-3 py-2">분야
-                  <select name="category" className="mt-0.5 block w-full bg-transparent text-[15px] font-semibold text-white outline-none" defaultValue="">
-                    <option value="" className="text-black">전체</option>
-                    {categories.map((c) => <option key={c.slug} value={c.slug} className="text-black">{c.name}</option>)}
-                  </select>
-                </label>
-                <label className="rounded-[14px] border border-white/20 bg-white/15 px-3 py-2">지역
-                  <select name="region" className="mt-0.5 block w-full bg-transparent text-[15px] font-semibold text-white outline-none" defaultValue="">
-                    <option value="" className="text-black">전체</option>
-                    {BUSINESS_REGIONS.map((r) => <option key={r} value={r} className="text-black">{r}</option>)}
-                  </select>
-                </label>
-              </div>
-              <div className="mt-2 flex gap-2">
-                <button type="submit" className="flex h-12 flex-1 items-center justify-center rounded-[14px] bg-white text-[15px] font-bold text-[#1d1814]" data-testid="home-products-link-btn">전문가 찾기</button>
-                <Link href="/packages" className="flex h-12 flex-1 items-center justify-center rounded-[14px] border border-white/50 text-[15px] font-bold text-white" data-testid="home-packages-link">날짜로 한 번에 요청</Link>
-              </div>
-              <Link href="/products" className="sr-only" data-testid="home-products-link">행사 상품 보기</Link>
+          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-6xl px-5 pb-16 lg:bottom-auto lg:top-[112px] lg:px-6 lg:pb-0">
+            <p lang="en" className="en text-[clamp(44px,12.6vw,56px)] lg:text-[72px]">Find the<br />perfect expert<br />for your event.</p>
+            <h1 className="mt-4 text-[16px]! leading-[1.6]! font-normal! tracking-[-0.02em]! lg:text-[19px]!" data-testid="home-tagline">내 행사에 맞는 전문가,<br />직접 골라 구성하세요</h1>
+            <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center rounded-full border border-white/70 bg-[#1c1512]/45 pr-1.5 pl-5" data-testid="home-search">
+              <input type="search" name="q" maxLength={40} placeholder="어떤 서비스를 찾으시나요?" aria-label="상품·전문가 검색" className="h-full min-w-0 flex-1 text-[15px] text-white! placeholder:text-white/85" />
+              <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-[#1c1512]"><Search aria-hidden className="size-5" /></button>
             </form>
           </div>
         </section>
 
-        {/* 흐르는 띠: 어떤 행사든 (장식, 읽기 도구에서는 숨김) */}
-        <div aria-hidden className="marquee">
-          <div className="marquee-track">
-            {[0, 1].map((k) => (
-              <span key={k} className="flex shrink-0 items-center gap-10 pr-10">
-                {["결혼식", "웨딩 사회", "축가", "스냅·영상", "웨딩플래너", "돌잔치", "기업 행사", "시상식", "워크숍", "송년회", "팬미팅", "개업식"].map((t) => (
-                  <span key={t} className="flex items-center gap-10 font-display text-[22px] font-light tracking-[-0.02em] sm:text-[30px]">{t}<i className="size-1.5 rounded-full bg-[#d8b98a]" /></span>
-                ))}
-              </span>
-            ))}
-          </div>
+        <div className="relative -mt-7 rounded-t-[28px] bg-background pt-8 lg:mt-0 lg:rounded-none lg:pt-16">
+          <section className="mx-auto max-w-6xl" aria-label="분야별로 찾기" data-testid="home-categories">
+            <CategoryRail items={categories.map((c) => ({ slug: c.slug, name: c.name, href: `/providers?category=${c.slug}` }))} />
+          </section>
+
+          <section className="mx-auto max-w-6xl pt-12 lg:pt-24" aria-label="전문가" data-testid="home-providers">
+            <div className="mb-3 px-5 lg:mb-6 lg:px-6"><SectionHead title="지금 만날 수 있는 전문가" href="/providers" srMore="전문가 더보기" /></div>
+            {providers.length > 0 ? <ProviderList providers={providers} rail /> : <p className="px-5 text-muted-foreground lg:px-6">사업자 확인을 마친 전문가들이 곧 올라와요.</p>}
+          </section>
         </div>
 
-        {/* 바로가기: 자주 쓰는 곳을 아이콘으로 */}
-        <section className="mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-16 sm:px-6" aria-label="바로가기" data-testid="home-shortcuts">
-          <ul className="grid grid-cols-4 gap-y-6 sm:grid-cols-7">
-            {[[Search, "상품 찾기", "/products"], [Layers, "한 번에 요청", "/packages"], [CalendarCheck, "내 예약", "/me/reservations"], [Heart, "저장한 상품", "/me/favorites"], [BookOpen, "저널", "/journal"], [Store, "입점 신청", "/provider/apply"], [ShieldCheck, "이용 안내", "/help"]].map(([Icon, label, href]) => {
-              const I = Icon as typeof Search;
-              return (
-                <li key={href as string}>
-                  <Link href={href as string} className="group flex flex-col items-center gap-2 text-center">
-                    <span className="lift-sm flex size-[60px] items-center justify-center rounded-[20px] bg-white text-[#8c4a36] sm:size-[68px]"><I className="size-6" strokeWidth={1.6} /></span>
-                    <span className="text-[13px] font-medium text-[#3b3128] sm:text-[14px]">{label as string}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="reveal mx-auto mt-16 w-full max-w-6xl px-4 sm:mt-28 sm:px-6" aria-label="분야별로 찾기">
-          <Head title={<>어떤 순간을<br />함께할 분이 필요하세요?</>} href="/products" more="전체 보기" />
-          {categories.length > 0 && (
-            <ul className="grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[230px] sm:grid-cols-4 sm:gap-4" data-testid="home-categories" aria-label="분야별로 찾기">
-              {categories.map((c, i) => (
-                <li key={c.slug} className={`${i % 3 === 0 ? "col-span-2" : ""} ${i === 0 ? "sm:col-span-2 sm:row-span-2" : i === 3 ? "sm:col-span-2" : "sm:col-span-1"}`}>
-                  <Link href={`/products?category=${c.slug}`} className="tile group relative flex h-full items-end justify-between overflow-hidden rounded-[18px] bg-[#3a2a22] p-5 text-white">
-                    <Scene seed={c.slug} className="transition-transform duration-700 group-hover:scale-110" />
-                    <span aria-hidden className="absolute inset-0 z-[5] bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                    <span className={`relative z-10 font-display font-light tracking-[-0.02em] [text-shadow:0_2px_16px_rgba(0,0,0,.5)] ${i === 0 ? "text-[28px] sm:text-[42px]" : "text-[21px] sm:text-[24px]"}`}>{c.name}</span>
-                    <span aria-hidden className="relative z-10 flex size-10 items-center justify-center rounded-full bg-white/90 text-[#1d1814] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"><ArrowRight className="size-4 -rotate-45" strokeWidth={2} /></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* 믿을 수 있는 이유: 어두운 구역 */}
-        <section className="relative mt-20 overflow-hidden bg-[#1d1814] px-4 py-16 text-white sm:mt-32 sm:px-10 sm:py-28" aria-label="라운디가 약속하는 것" data-testid="home-promises">
-          <span aria-hidden className="pointer-events-none absolute -top-40 right-[-10%] size-[34rem] rounded-full bg-[#c98c6b]/25 blur-[110px]" />
-          <span aria-hidden className="pointer-events-none absolute -bottom-48 left-[-10%] size-[30rem] rounded-full bg-[#d8b98a]/15 blur-[110px]" />
-          <div className="relative mx-auto max-w-6xl">
-            <h2 className="reveal max-w-2xl font-display text-[30px] leading-[1.35] font-light break-keep text-white sm:text-[52px]">
-              소중한 날을 맡기는 일,<br />그래서 <span className="gold-text">확인부터</span> 합니다.
-            </h2>
-            <ul className="mt-10 grid gap-4 sm:mt-16 sm:grid-cols-3 sm:gap-6">
-              {[["01", "사업자 확인", "사업자등록 정보를 운영팀이 확인한 전문가만 목록에 올라요."], ["02", "날짜 기준 예약", "전문가가 열어 둔 날짜만 보여 줘서, 겹치는 예약이 생기지 않아요."], ["03", "예약한 사람만 후기", "행사가 끝난 뒤 실제로 예약한 분만 후기를 남길 수 있어요."]].map(([n, t, d]) => (
-                <li key={n} className="reveal glass-dark rounded-[22px] p-6 sm:p-8">
-                  <span className="gold-text font-display text-[44px] leading-none font-light sm:text-[56px]">{n}</span>
-                  <p className="mt-6 text-[19px] font-semibold text-white">{t}</p>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#e6d9c6]">{d}</p>
-                </li>
-              ))}
-            </ul>
+        <section data-dark className="relative mt-16 h-[720px] overflow-hidden bg-[#150f0b] text-white lg:mt-28 lg:h-[680px]" aria-label="행사 맞춤 구성">
+          <div className="absolute inset-0 lg:right-1/2">
+            <Image src={mood("bride")} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_12%]" />
+            <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#150f0b] via-[#150f0b]/55 via-40% to-transparent to-65% lg:bg-linear-to-l lg:via-transparent" />
           </div>
+          <Link href="/plan" className="group absolute inset-x-0 bottom-0 mx-auto block w-full max-w-6xl px-5 pb-14 lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2 lg:pb-0 lg:pl-[54%]" data-testid="home-plan-link">
+            <span lang="en" className="en block text-[clamp(38px,10.6vw,48px)] lg:text-[64px]">Make time<br />for what inspires you.</span>
+            <span className="mt-4 block text-[16px] leading-[1.7] break-keep">날짜와 지역, 예산만 적으면<br />그날 가능한 전문가로 한 팀을 만들어 드려요.</span>
+            <span className={`${pill} mt-7 border border-white/80 group-hover:bg-white group-hover:text-[#1c1512]`}>행사 맞춤 구성 <ArrowRight aria-hidden className="size-5" strokeWidth={1.6} /></span>
+          </Link>
         </section>
 
-        {featuredProducts.length > 0 && (
-          <section className="reveal mx-auto mt-20 w-full max-w-6xl px-4 sm:mt-32 sm:px-6" data-testid="home-featured" aria-label="지금 예약할 수 있는 전문가">
-            <Head title={<>사업자 확인을 마친<br />전문가들이에요</>} href="/products" more="전체 보기" />
-            <ul className="grid gap-10 sm:grid-cols-3 sm:gap-7">
-              {featuredProducts.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
-            </ul>
+        {products.length > 0 && (
+          <section className="mx-auto max-w-6xl pt-14 lg:pt-28" data-testid={popular.length > 0 ? "home-popular" : "home-featured"} aria-label="행사 상품">
+            <div className="mb-3 px-5 lg:mb-6 lg:px-6"><SectionHead title={popular.length > 0 ? "예약이 많은 서비스" : "새로 올라온 서비스"} href={popular.length > 0 ? "/products?sort=popular" : "/products"} srMore="행사 상품 더보기" /></div>
+            <ProductList products={products} rail />
+          </section>
+        )}
+        <Link href="/products" className="sr-only" data-testid="home-products-link">행사 상품 보기</Link>
+
+        {eventTypes.length > 0 && (
+          <section className="relative mt-16 overflow-hidden bg-[#f3ddd6] lg:mt-28" aria-label="행사 종류로 찾기">
+            <div className="absolute top-0 right-0 h-[350px] w-full [mask-image:linear-gradient(#000_70%,transparent)] lg:h-full lg:w-3/5 lg:[mask-image:none]"><Image src={mood("arch")} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover object-right-top" /><span aria-hidden className="absolute inset-0 bg-linear-to-r from-[#f3ddd6]/80 to-[#f3ddd6]/0 to-50% lg:from-[#f3ddd6]" /></div>
+            <div className="relative mx-auto max-w-6xl px-5 py-14 lg:px-6 lg:py-24">
+              <h2 className="text-[28px]! leading-[1.35]! lg:text-[40px]!">오늘,<br />어떤 행사를<br />준비하시나요?</h2>
+              <ul className="mt-9 grid max-w-xl grid-cols-2 gap-1.5">
+                {eventTypes.map((t) => { const Icon = EVENT_ICON[t.slug] ?? EVENT_ICON.other; return (
+                  <li key={t.slug}><Link href={`/products?event=${t.slug}`} className="flex h-[124px] flex-col items-center justify-center gap-3 rounded-2xl bg-[#fcf4f1] text-[15px] font-medium hover:bg-white"><Icon aria-hidden className="size-7" strokeWidth={1.4} />{t.name}</Link></li>
+                ); })}
+              </ul>
+            </div>
           </section>
         )}
 
-        <section className="mx-auto mt-20 w-full max-w-6xl px-4 sm:mt-32 sm:px-6" data-testid="home-how" aria-label="이용 방법">
-          <div className="reveal champagne rounded-[28px] p-6 sm:p-14">
-            <Head title="세 단계로 끝나요" />
-            <ol className="mt-6 grid gap-8 sm:mt-10 sm:grid-cols-3 sm:gap-10">
-              {[["날짜를 골라 요청", "예약 가능한 날짜의 전문가만 보여요."], ["수락 후 금액 합의", "행사에 맞는 최종 금액을 정하고, 연락처를 주고받아요."], ["행사 후 후기", "다음 사람을 위한 후기를 남겨요."]].map(([t, d], i) => (
-                <li key={t} className="relative">
-                  <span className="font-display text-[64px] leading-none font-extralight text-clay sm:text-[88px]">{i + 1}</span>
-                  <span className="mt-3 block text-[19px] font-semibold">{t}</span>
-                  <span className="mt-1 block text-[15px] leading-relaxed text-muted-foreground">{d}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+        {/* 기울어진 사진 모음 */}
+        <section className="relative overflow-hidden bg-[#ece4e0]" aria-label="전문가 모두 보기">
+          <span aria-hidden className="absolute -top-10 right-0 h-[260px] w-1/2 origin-top-right -skew-x-[18deg] bg-[#1c1512]" />
+          <Link href="/providers" className="group relative mx-auto block h-[640px] max-w-md lg:h-[600px] lg:max-w-6xl">
+            {([["bouquet", "top-[56px] left-[-14px] h-[210px] w-[230px] -rotate-[14deg] lg:left-[4%] lg:h-[290px] lg:w-[310px]"], ["vase", "top-[128px] right-[-22px] h-[220px] w-[160px] rotate-[13deg] lg:right-[34%] lg:h-[330px] lg:w-[250px]"], ["veil", "top-[272px] left-[2px] h-[240px] w-[172px] -rotate-[11deg] lg:top-[190px] lg:left-[33%] lg:h-[330px] lg:w-[240px]"], ["aisle", "top-[352px] right-[-10px] h-[200px] w-[182px] rotate-[7deg] lg:top-[90px] lg:right-[4%] lg:h-[330px] lg:w-[330px]"]] as const).map(([n, c]) => (
+              <span key={n} aria-hidden className={`absolute border-[5px] border-[#f8f3f0] ${c}`}><Image src={mood(n)} alt="" fill sizes="(min-width: 1024px) 330px, 230px" className="object-cover" /></span>
+            ))}
+            <span lang="en" className="en absolute top-[326px] left-[42px] text-[56px] leading-[0.95]! text-white italic lg:top-[260px] lg:left-[30%] lg:text-[96px]">Wedding<br /><span className="ml-10">&amp; Events</span></span>
+            <span className="absolute inset-x-5 bottom-7 flex items-end justify-between text-[17px] leading-[1.6] font-medium lg:inset-x-6">
+              <span>다양한 전문가와 함께하는<br />특별한 순간</span>
+              <span className="flex size-[60px] items-center justify-center rounded-full bg-[#1c1512] text-white transition-transform group-hover:translate-x-1"><ArrowRight aria-hidden className="size-6" strokeWidth={1.5} /></span>
+            </span>
+          </Link>
         </section>
 
-        {/* 입점 신청 안내 */}
-        <section className="mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6" aria-label="전문가 입점">
-          <div className="reveal relative isolate flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[28px] bg-[#2b1f1a] p-7 text-white sm:flex-row sm:items-center sm:p-12">
-            <Scene seed="home-provider" className="-z-10 sc-dusk opacity-80" figure={false} />
-            <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 to-black/20" />
-            <div>
-              <p className="font-display text-[26px] leading-[1.4] font-light break-keep text-white sm:text-[38px]">웨딩·행사 전문가이신가요?</p>
-              <p className="mt-2 text-[15px] text-[#efe3d1]">입점은 무료예요. 사업자 확인 후 바로 고객을 만나 보세요.</p>
-            </div>
-            <Link href="/provider/apply" className="flex h-13 shrink-0 items-center gap-2 rounded-full bg-white px-8 text-[16px] font-bold text-[#1d1814] shadow-[0_14px_30px_-8px_rgba(0,0,0,.5)] transition-transform hover:-translate-y-0.5" data-testid="home-provider-apply">입점 신청하기<ArrowRight className="size-4" /></Link>
-          </div>
+        <section className="mx-auto max-w-6xl px-5 pt-14 lg:px-6 lg:pt-24" aria-label="지역별 전문가" data-testid="home-regions">
+          <h2>지역으로 찾기</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {BUSINESS_REGIONS.map((r) => <li key={r}><Link href={`/providers?region=${encodeURIComponent(r)}`} className="inline-flex h-11 items-center rounded-full bg-[#f3e6e0] px-5 text-[15px] hover:bg-[#ecd3c9]">{r}</Link></li>)}
+          </ul>
+        </section>
+        <section className="mx-auto max-w-6xl px-5 py-14 lg:px-6 lg:py-24" data-testid="home-promises" aria-label="라운디가 약속하는 것">
+          <p className="max-w-2xl text-[18px] leading-[1.75] font-medium tracking-[-0.025em] break-keep lg:text-[24px]">사업자 확인을 마친 전문가만 올라옵니다. 전문가가 열어 둔 날짜만 보여서 예약이 겹치지 않고, 후기는 실제로 예약한 분만 남깁니다.</p>
         </section>
 
+        <section data-dark className="relative h-[600px] overflow-hidden bg-[#1c1512] text-white" aria-label="전문가 입점" data-testid="home-provider-apply">
+          <div className="absolute inset-0 lg:left-[35%]"><Image src={mood("florals")} alt="" fill sizes="(min-width: 1024px) 65vw, 100vw" className="object-cover object-[60%_75%]" /><span aria-hidden className="absolute inset-0 bg-linear-to-b from-[#1c1512]/60 via-transparent to-[#1c1512] lg:bg-linear-to-r lg:from-[#1c1512] lg:to-transparent" /></div>
+          <Link href="/provider/apply" className="absolute inset-0 mx-auto flex max-w-6xl flex-col px-5 pt-14 pb-12 lg:justify-center lg:px-6">
+            <span className="text-[28px] leading-[1.4] font-medium tracking-[-0.035em] lg:text-[44px]">함께 만드는<br />더 특별한 순간</span>
+            <span className="mt-3 text-[15px] lg:text-[17px]">전문가로서의 새로운 기회를 만나 보세요</span>
+            <span className={`${pill} mt-auto bg-[#fcf4f1] text-[#1c1512] lg:mt-9 lg:self-start`}>전문가 입점 신청 <ArrowRight aria-hidden className="size-5" strokeWidth={1.6} /></span>
+          </Link>
+        </section>
       </main>
       <SiteFooter />
     </Blue>
