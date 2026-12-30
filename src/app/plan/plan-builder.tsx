@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 
 import { FormMessage } from "@/components/forms/field";
@@ -15,20 +15,23 @@ import { publicImageUrl } from "@/lib/storage/images";
 import { cn } from "@/lib/utils";
 
 import { savePlanAction } from "./actions";
+import { MateSheet } from "./mate-sheet";
 
 const MIN = 100, MAX = 2000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범위(만원). 더 큰 금액은 숫자를 눌러 적는다
 const text = "inline-flex min-h-11 items-center text-[14px] text-muted-foreground underline decoration-[#b9b2a7] underline-offset-[6px] hover:text-foreground";
 
-function Mate({ c }: { c: PlanCandidate }) {
+/** 메이트 한 줄. 누르면 소개와 포트폴리오가 열린다 */
+function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => void }) {
   return (
-    <span className="flex min-w-0 flex-1 gap-4">
+    <button type="button" onClick={() => onOpen(c)} className="group flex min-w-0 flex-1 gap-4 text-left" aria-haspopup="dialog" data-testid="plan-mate">
       <span className="relative block h-[100px] w-[76px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="76px" /></span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
         <span className="line-clamp-2 text-[16px] leading-[1.5] break-keep">{c.title}</span>
         <span className="truncate text-[14px] text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
         <span className="text-[15px] tabular-nums">{formatPrice(c.starting_price)}{c.price_type === "consult" && " · 유료 상담"}{c.rating_avg != null && <span className="text-muted-foreground"> · 후기 {c.rating_avg} ({c.review_count})</span>}</span>
+        <span className="mt-0.5 text-[13px] text-muted-foreground underline decoration-[#b9b2a7] underline-offset-[5px] group-hover:text-foreground">소개·포트폴리오 보기</span>
       </span>
-    </span>
+    </button>
   );
 }
 
@@ -41,6 +44,8 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
   const [options, setOptions] = useState<Record<string, string[]>>({});
   const [full, setFull] = useState(false);
   const [swap, setSwap] = useState<string | null>(null); // 다른 메이트를 펼쳐 둔 직군
+  const [opened, setOpened] = useState<PlanCandidate | null>(null); // 소개를 열어 본 메이트
+  const closeSheet = useCallback(() => setOpened(null), []);
   const [state, formProps, pending] = useDirectFormAction(savePlanAction);
 
   const budget = decided && man >= 1 ? man * 10_000 : null;
@@ -124,7 +129,7 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
             return (
               <li key={cat} className="border-t border-border pt-3 pb-2" data-testid="plan-item" data-title={c.title}>
                 <p className="text-[14px] text-muted-foreground">{c.covers.map(nameOf).join(" + ")}</p>
-                <div key={c.slug} className="soft-in mt-2 flex"><Mate c={c} /></div>
+                <div key={c.slug} className="soft-in mt-2 flex"><Mate c={c} onOpen={setOpened} /></div>
                 {c.options.length > 0 && (
                   <fieldset className="mt-1">
                     <legend className="sr-only">{c.title} 추가 선택</legend>
@@ -139,12 +144,11 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
                 <div>
                   <p className="flex gap-6">
                     {others.length > 0 && <button type="button" className={text} aria-expanded={swap === cat} onClick={() => setSwap(swap === cat ? null : cat)} data-testid="plan-swap">{swap === cat ? "닫기" : "바꾸기"}<span className="sr-only"> {nameOf(cat)}</span></button>}
-                    <Link href={`/products/${c.slug}`} target="_blank" className={text}>자세히<span className="sr-only"> {c.title} 새 창</span></Link>
                   </p>
                   {swap === cat && <ul className="soft-in">
                     {others.map((o) => (
                       <li key={o.slug} className="flex items-center gap-3 border-t border-border py-3">
-                        <Mate c={o} />
+                        <Mate c={o} onOpen={setOpened} />
                         <button type="button" className={`${text} shrink-0 text-foreground!`} onClick={() => { setSwap(null); pin(o); }} data-testid="plan-swap-button">선택<span className="sr-only"> {o.title}</span></button>
                       </li>
                     ))}
@@ -202,6 +206,7 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
           <p className="border-t border-border pt-5 text-[15px] leading-[1.7] text-muted-foreground" data-testid="plan-missing">이 날짜와 지역에 예약할 수 있는 메이트가 아직 없습니다. 날짜나 지역을 변경해 주세요.</p>
         )}
       </div>
+      {opened && <MateSheet key={opened.slug} c={opened} picked={chosen.some((x) => x.slug === opened.slug)} onPick={() => { setSwap(null); pin(opened); }} onClose={closeSheet} />}
     </div>
   );
 }

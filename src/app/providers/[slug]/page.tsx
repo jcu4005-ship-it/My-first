@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Star } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
-import { PhotoStrip } from "@/components/media/detail-hero";
+import { Portfolio } from "@/components/providers/portfolio";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { formatPrice } from "@/lib/format";
@@ -26,8 +26,8 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
   if (!p) notFound();
   const tabs = [
     { href: "#about", label: "소개" },
+    ...(p.portfolio.length + p.photos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
     { href: "#products", label: "상품" },
-    ...(p.portfolio.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
     ...(p.career ? [{ href: "#career", label: "경력" }] : []),
   ];
   const from = p.products.map((x) => x.starting_price).filter((v): v is number => v != null).sort((a, b) => a - b)[0];
@@ -47,7 +47,6 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
               <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px]">{p.trust.avg != null ? <><Star aria-hidden className="size-[18px] fill-[#f0a92e] text-[#f0a92e]" />{p.trust.avg} <span className="text-muted-foreground">(후기 {p.trust.review_count}개)</span></> : <span className="text-muted-foreground">아직 후기가 없어요</span>}<span className="text-muted-foreground">· 진행한 예약 {p.trust.completed}건</span></p>
               <p className="mt-1 text-[15px]">{p.category_name} · {VERIFICATION_LABEL[p.verification_level] ?? p.verification_level}</p>
             </section>
-            {p.photos.length > 1 && <PhotoStrip className="-mx-5 mt-5 px-5 lg:mx-0 lg:px-0" photos={p.photos.slice(1).map((f, i) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt || `${p.name} 작업 사진 ${i + 2}` }))} />}
           </div>
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-14 lg:px-6">
@@ -64,6 +63,13 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
               {p.style_tags.length > 0 && <><dt className="text-muted-foreground">스타일</dt><dd>{p.style_tags.join(", ")}</dd></>}
             </dl>
           </section>
+
+          {p.portfolio.length + p.photos.length > 0 && (
+            <section id="portfolio" className="mt-12 scroll-mt-20" data-testid="provider-public-portfolio">
+              <h2>포트폴리오</h2>
+              <div className="max-w-2xl"><Portfolio name={p.name} photos={p.photos} links={p.portfolio} /></div>
+            </section>
+          )}
 
           <section id="products" className="mt-12 scroll-mt-20" data-testid="provider-public-products">
             <h2>예약할 수 있는 상품</h2>
@@ -84,16 +90,6 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
             )}
           </section>
 
-          {p.portfolio.length > 0 && (
-            <section id="portfolio" className="mt-12 scroll-mt-20" data-testid="provider-public-portfolio">
-              <h2>포트폴리오</h2>
-              <ul className="mt-4 flex flex-col gap-3 text-[16px]">
-                {p.portfolio.map((i, n) => (
-                  <li key={n}><a href={i.url} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">{i.title || i.url}</a>{i.caption ? <span className="text-muted-foreground"> {i.caption}</span> : null}</li>
-                ))}
-              </ul>
-            </section>
-          )}
           {p.career && <section id="career" className="mt-12 max-w-2xl scroll-mt-20"><h2>경력</h2><p className="mt-3 text-[16px] leading-[1.8] whitespace-pre-line">{p.career}</p></section>}
         </div>
       </main>

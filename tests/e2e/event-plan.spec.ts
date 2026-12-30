@@ -98,8 +98,23 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await c.goto(path);
   await c.waitForLoadState("networkidle");
   const item = c.locator(`[data-testid=plan-item][data-title="구성사회 ${tag}"]`);
+  // 메이트를 누르면 소개·포트폴리오가 열리고, 휴대폰의 뒤로 가기로 닫아도 구성은 그대로다
+  await item.getByTestId("plan-mate").first().click();
+  const sheet = c.getByTestId("mate-sheet");
+  await expect(sheet.getByTestId("mate-sheet-picked")).toBeVisible();
+  await expect(sheet.getByTestId("mate-sheet-portfolio")).toContainText("포트폴리오");
+  await expect(sheet.getByTestId("mate-sheet-product")).toContainText(`구성사회 ${tag}`);
+  await c.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(item).toHaveCount(1);
+  // 다른 메이트의 소개를 보고 그 자리에서 고른다
   await item.getByTestId("plan-swap").click();
-  await item.getByTestId("plan-swap-button").click();
+  await item.getByTestId("plan-mate").nth(1).click();
+  await expect(sheet.getByTestId("mate-sheet-product")).toContainText(`구성사회B ${tag}`);
+  await sheet.getByTestId("mate-sheet-pick").click();
+  await expect(sheet).toHaveCount(0);
+  await expect(c).toHaveURL(/\/plan\?/);
+  expect((await c.request.get("/api/mate?product=no-such-item")).status()).toBe(404); // 공개되지 않은 상품은 열리지 않는다
   const swapped = c.locator(`[data-testid=plan-item][data-title="구성사회B ${tag}"]`);
   await expect(swapped).toHaveCount(1);
   await expect(c.getByTestId("plan-total")).toHaveText("1,900,000원");
