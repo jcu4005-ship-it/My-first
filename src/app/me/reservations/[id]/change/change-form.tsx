@@ -36,7 +36,7 @@ export function ChangeForm({ reservationId, openDays }: { reservationId: string;
         <label htmlFor="change-reason" className="text-sm font-semibold">사유 (선택)</label>
         <textarea id="change-reason" name="reason" rows={3} maxLength={500} className="mt-2 w-full border border-border bg-card p-3 text-sm" />
       </div>
-      <p className="text-xs text-muted-foreground">사업자가 승인해야 바뀌어요. 승인 전에는 기존 예약이 그대로 유지돼요. 환불은 이 화면에서 처리하지 않아요.</p>
+      <p className="text-xs text-muted-foreground">메이트가 승인해야 바뀌어요. 승인 전에는 기존 예약이 그대로 유지돼요. 환불은 이 화면에서 처리하지 않아요.</p>
       <div>
         <Button type="submit" disabled={pending} data-testid="change-submit">{pending ? "요청 중…" : "요청 보내기"}</Button>
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />

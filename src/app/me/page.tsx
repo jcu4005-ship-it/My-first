@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "마이페이지" };
 // 권한 확인이 끝나기 전에는 응답을 시작하지 않음 → 권한 없으면 HTTP 403
 export const instant = false;
 
-const ROLE_LABEL = { participant: "고객", host: "전문가", admin: "관리자" } as const;
+const ROLE_LABEL = { participant: "고객", host: "메이트", admin: "관리자" } as const;
 
 async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMember>> }) {
   const supabase = await createSupabaseServerClient();
@@ -48,8 +48,8 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   const tiles: { href: string; label: string; sub: string; dot?: boolean }[] = [
     { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", dot: Boolean(unread) },
     seller
-      ? { href: "/provider", label: "전문가 공간", sub: "상품·예약 관리" }
-      : { href: "/provider/apply", label: "전문가 입점", sub: "입점 신청하기" },
+      ? { href: "/provider", label: "메이트 공간", sub: "상품·예약 관리" }
+      : { href: "/provider/apply", label: "메이트 입점", sub: "입점 신청하기" },
     ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면" }] : []),
   ];
 
@@ -85,7 +85,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       <section>
         <SectionHead title="다가오는 일정" href={upcoming.length > 0 ? "/me/reservations" : undefined} srMore="예약 더보기" />
         {upcoming.length === 0 ? (
-          <p className="mt-3 rounded-2xl bg-card p-5 text-[15px] text-muted-foreground">아직 예약이 없어요. <Link href="/providers" className="font-medium text-foreground underline underline-offset-4">전문가 둘러보기</Link></p>
+          <p className="mt-3 rounded-2xl bg-card p-5 text-[15px] text-muted-foreground">아직 예약이 없어요. <Link href="/providers" className="font-medium text-foreground underline underline-offset-4">메이트 둘러보기</Link></p>
         ) : (
           <ul className="mt-2 flex flex-col gap-3">
             {upcoming.slice(0, 3).map((r) => {
@@ -134,7 +134,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
               <ChevronRight aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
             <div className="pb-4">
-              <p className="mb-3 text-xs text-muted-foreground">본인만 볼 수 있으며 전문가에게 공개되지 않습니다.</p>
+              <p className="mb-3 text-xs text-muted-foreground">본인만 볼 수 있으며 메이트에게 공개되지 않습니다.</p>
               <PrivateForm phone={priv?.phone ?? null} birthYear={priv?.birth_year ?? null} />
             </div>
           </details>

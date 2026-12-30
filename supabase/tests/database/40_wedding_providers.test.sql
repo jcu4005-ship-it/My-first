@@ -1,4 +1,4 @@
--- 웨딩 전문가: 카테고리·공개 범위, 입점 지원서 흐름, 승인 시 공개 프로필·포트폴리오, 활동 중지·검증 수준, 탈퇴 정리
+-- 웨딩 메이트: 카테고리·공개 범위, 입점 지원서 흐름, 승인 시 공개 프로필·포트폴리오, 활동 중지·검증 수준, 탈퇴 정리
 begin;
 \ir _helpers.psql
 select plan(34);
@@ -58,20 +58,20 @@ select ok((select status = 'approved' and verification_level = 'listed' and cate
 select is((select count(*)::int from public.provider_portfolio_items where provider_id = :'a'), 2, '지원서의 링크가 포트폴리오로 옮겨진다');
 select ok(exists(select 1 from public.notifications where user_id = :'a' and kind = 'provider.approved'), '승인 알림');
 
--- 공개 열람: 비로그인도 승인된 전문가와 포트폴리오를 볼 수 있다. 개인 정보는 없다
+-- 공개 열람: 비로그인도 승인된 메이트와 포트폴리오를 볼 수 있다. 개인 정보는 없다
 select pg_temp.login_anon();
-select is((select count(*)::int from public.provider_profiles where status = 'approved'), 1, '비로그인도 승인된 전문가를 볼 수 있다');
+select is((select count(*)::int from public.provider_profiles where status = 'approved'), 1, '비로그인도 승인된 메이트를 볼 수 있다');
 select is((select count(*)::int from public.provider_portfolio_items), 2, '비로그인도 포트폴리오를 볼 수 있다');
 select throws_ok($$ select reviewed_by from public.provider_profiles $$, '42501', null, '심사자 정보는 공개되지 않는다');
 select pg_temp.logout();
 
--- 전문가 본인: 프로필 수정·포트폴리오 추가/삭제. 남은 지울 수 없다
+-- 메이트 본인: 프로필 수정·포트폴리오 추가/삭제. 남은 지울 수 없다
 select pg_temp.login_as(:'a');
 select lives_ok($$ select public.update_my_provider_profile('진심을 담은 진행', '결혼식 사회 8년 경력의 사회자입니다.', '웨딩홀 사회 300회', array['서울'], array['따뜻한', '유쾌한'], 'kim_emcee') $$, '프로필 수정');
 select lives_ok($$ select public.add_provider_portfolio_item('photo', 'https://example.com/p1.jpg', '본식 사진', '') $$, '포트폴리오 추가');
 select pg_temp.logout();
 select pg_temp.login_as(:'b');
-select throws_ok($$ select public.add_provider_portfolio_item('photo', 'https://example.com/x.jpg', '', '') $$, '42501', null, '전문가가 아니면 포트폴리오를 추가할 수 없다');
+select throws_ok($$ select public.add_provider_portfolio_item('photo', 'https://example.com/x.jpg', '', '') $$, '42501', null, '메이트가 아니면 포트폴리오를 추가할 수 없다');
 select throws_ok($$ select public.delete_provider_portfolio_item((select id from public.provider_portfolio_items limit 1)) $$, 'P0002', null, '남의 포트폴리오는 지울 수 없다');
 select pg_temp.logout();
 
@@ -82,14 +82,14 @@ select lives_ok(format($$ select public.admin_set_provider_verification(%L, 'por
 select lives_ok(format($$ select public.admin_set_provider_active(%L, false, '고객 신고 확인 중입니다') $$, :'a'), '활동 중지');
 select pg_temp.logout();
 select pg_temp.login_anon();
-select is((select count(*)::int from public.provider_profiles), 0, '중지된 전문가는 비로그인에게 보이지 않는다');
+select is((select count(*)::int from public.provider_profiles), 0, '중지된 메이트는 비로그인에게 보이지 않는다');
 select pg_temp.logout();
 
--- 탈퇴: 전문가 정보·포트폴리오가 정리된다
+-- 탈퇴: 메이트 정보·포트폴리오가 정리된다
 select pg_temp.login_as(:'a');
 select public.withdraw_my_account();
 select pg_temp.logout();
-select ok((select display_name = '탈퇴한 전문가' and bio = '' and status = 'suspended' from public.provider_profiles where user_id = :'a'), '탈퇴하면 전문가 프로필이 비워진다');
+select ok((select display_name = '탈퇴한 메이트' and bio = '' and status = 'suspended' from public.provider_profiles where user_id = :'a'), '탈퇴하면 메이트 프로필이 비워진다');
 select is((select count(*)::int from public.provider_portfolio_items where provider_id = :'a'), 0, '탈퇴하면 포트폴리오가 삭제된다');
 
 select * from finish();

@@ -6,7 +6,6 @@ import { TextTabs } from "@/components/layout/text-tabs";
 import { ProductList } from "@/components/products/product-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { displayName } from "@/config/brand";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
 import { listEventTypes } from "@/lib/products/queries";
@@ -16,7 +15,7 @@ import { getProviderCategories } from "@/lib/providers/queries";
 export const instant = false;
 export const metadata: Metadata = {
   title: "행사 상품",
-  description: "사업자 확인을 마친 전문가의 행사 상품을 한곳에서 비교해 보세요.",
+  description: "사업자 확인을 마친 메이트의 행사 상품을 한곳에서 비교해 보세요.",
   robots: { index: false },
 };
 
@@ -65,9 +64,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <SiteHeader />
       <main className="flex-1" data-testid="products-page">
         <div className="mx-auto w-full max-w-6xl px-5 pt-8 lg:px-6 lg:pt-16">
-          <p lang="en" className="en text-[clamp(44px,13vw,56px)] lg:text-[80px]">Your special day,<br />with {displayName()}</p>
-          <h1 className="mt-5 text-[20px]!">행사 상품</h1>
-          <p className="mt-1 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
+          <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!">행사 상품</h1>
+          <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
         </div>
 
         <div className="mx-auto w-full max-w-6xl px-5 lg:px-6"><div className="flex flex-col gap-2" data-testid="product-filters">
@@ -75,7 +73,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               {category && <input type="hidden" name="category" value={category} />}
               {eventType && <input type="hidden" name="event" value={eventType} />}
               {(["region", "min", "max", "day", "rating", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
-              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·사업자 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" data-testid="product-search-input" />
+              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·메이트 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" data-testid="product-search-input" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
           <Link href="/plan" className="mt-3 mb-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#1c1512] py-5 pr-5 pl-6 text-[15px] leading-[1.6] font-medium text-white" data-testid="plan-link"><span>예산에 맞춰<br />여러 상품 구성하기</span><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/70"><ArrowRight aria-hidden className="size-5" strokeWidth={1.5} /></span></Link>
@@ -132,7 +130,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           ) : (
             <div className="border border-dashed border-border px-6 py-16 text-center" data-testid="empty-state">
               <p className="text-xl font-bold">{filtered ? "조건에 맞는 상품이 없어요" : "아직 공개된 상품이 없어요"}</p>
-              <p className="mt-3 text-sm text-muted-foreground">{filtered ? "조건을 바꾸거나 줄여서 다시 찾아보세요." : "곧 전문가들의 상품이 올라와요."}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{filtered ? "조건을 바꾸거나 줄여서 다시 찾아보세요." : "곧 메이트들의 상품이 올라와요."}</p>
               {filtered && <Link href="/products" className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">조건 지우기</Link>}
             </div>
           )}

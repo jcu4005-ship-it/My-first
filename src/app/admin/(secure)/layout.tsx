@@ -18,7 +18,7 @@ const GROUPS: AdminNavGroup[] = [
   {
     title: "심사 · 검수",
     items: [
-      { href: "/admin/providers", label: "전문가 입점 심사" },
+      { href: "/admin/providers", label: "메이트 입점 심사" },
       { href: "/admin/products", label: "상품 심사" },
       { href: "/admin/product-reviews", label: "상품 후기" },
       { href: "/admin/plans", label: "행사 구성 현황" },

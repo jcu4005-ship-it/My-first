@@ -12,7 +12,7 @@ import { setProductDaysAction } from "./actions";
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 /** 한 달 달력: 날짜를 체크하고 열기·닫기·표시 지우기 중 하나를 누른다. 지난 날짜는 고를 수 없다 */
-export function ScheduleForm({ productId, month, today, last, states }: { productId: string; month: string; today: string; last: string; states: Record<string, "open" | "closed"> }) {
+export function ScheduleForm({ productId, month, today, last, states, booked, capacity }: { productId: string; month: string; today: string; last: string; states: Record<string, "open" | "closed">; booked: Record<string, number>; capacity: number }) {
   const [state, { action, onSubmit }, pending] = useDirectFormAction(setProductDaysAction);
   const weeks = monthGrid(month);
   const formRef = useRef<HTMLFormElement>(null);
@@ -35,17 +35,20 @@ export function ScheduleForm({ productId, month, today, last, states }: { produc
                 if (!d) return <td key={j} />;
                 const disabled = d < today || d > last;
                 const s = states[d];
+                const count = booked[d] ?? 0;
+                const label = count >= capacity ? "마감" : count > 0 ? `확정 ${count}` : s ? DAY_STATE_LABEL[s] : "";
                 return (
                   <td key={d} className="p-0.5">
                     <label
-                      className={`flex h-14 flex-col items-center justify-center border text-[13px] has-[:checked]:border-foreground has-[:checked]:bg-notice ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${s === "open" ? "border-foreground" : "border-border"}`}
+                      className={`flex h-14 flex-col items-center justify-center border text-[13px] has-[:checked]:border-foreground has-[:checked]:bg-notice ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${s === "open" && count < capacity ? "border-foreground" : "border-border"}`}
                       data-testid="schedule-day"
                       data-day={d}
                       data-state={s ?? "none"}
+                      data-booked={count}
                     >
-                      <input type="checkbox" name="days" value={d} disabled={disabled} className="sr-only" aria-label={`${Number(d.slice(8))}일${s ? ` ${DAY_STATE_LABEL[s]}` : ""}`} />
+                      <input type="checkbox" name="days" value={d} disabled={disabled} className="sr-only" aria-label={`${Number(d.slice(8))}일${label ? ` ${label}` : ""}`} />
                       <span>{Number(d.slice(8))}</span>
-                      <span className="text-[11px] text-muted-foreground">{s ? DAY_STATE_LABEL[s] : "\u00a0"}</span>
+                      <span className="text-[11px] text-muted-foreground">{label || "\u00a0"}</span>
                     </label>
                   </td>
                 );

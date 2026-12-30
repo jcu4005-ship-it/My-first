@@ -17,7 +17,7 @@ select id::text as va from public.product_versions where product_id = :'pa' \gse
 select (now() at time zone 'Asia/Seoul')::date as today \gset
 insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
 values (:'pa', :'va', :'a', :'c', :'today'::date + 5, '점검 상품', 'accepted', now());
-insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 5, 'closed');
+insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 5, 'open');
 
 select pg_temp.login_as(:'c');
 select throws_ok($$ select * from public.admin_reservation_consistency() $$, '42501', null, '일반 회원은 호출할 수 없다');
@@ -25,10 +25,15 @@ select pg_temp.logout();
 select pg_temp.login_as(:'e', 'aal2');
 select is((select count(*)::int from public.admin_reservation_consistency()), 0, '정상이면 불일치가 없다');
 select pg_temp.logout();
-update public.product_availability set state = 'open' where product_id = :'pa'::uuid;
+-- 하루 2건으로 받던 메이트가 1건으로 줄이면, 넘긴 날이 점검에 보인다
+update public.provider_profiles set daily_capacity = 2 where user_id = :'a'::uuid;
+insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
+values (:'pa', :'va', :'a', :'e', :'today'::date + 5, '점검 상품', 'accepted', now()) returning id::text as r2 \gset
+update public.provider_profiles set daily_capacity = 1 where user_id = :'a'::uuid;
 select pg_temp.login_as(:'e', 'aal2');
-select is((select kind from public.admin_reservation_consistency()), 'accepted_day_open', '확정인데 날짜가 열려 있으면 잡힌다');
+select is((select count(*)::int from public.admin_reservation_consistency() where kind = 'double_accepted'), 2, '하루 예약 가능 수를 넘긴 확정이 잡힌다');
 select pg_temp.logout();
+update public.product_reservations set status = 'cancelled', responded_at = now() where id = :'r2'::uuid;
 delete from public.product_availability where product_id = :'pa'::uuid;
 select pg_temp.login_as(:'e', 'aal2');
 select is((select kind from public.admin_reservation_consistency()), 'accepted_day_missing', '일정 행이 없으면 잡힌다');

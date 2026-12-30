@@ -1,4 +1,4 @@
--- 전문가 목록(분야별): 입점 확인된 사업자만, 분야 필터, 비공개 정보 미포함
+-- 메이트 목록(분야별): 입점 확인된 사업자만, 분야 필터, 비공개 정보 미포함
 -- 대상 함수: public.public_list_providers
 begin;
 \ir _helpers.psql
@@ -17,9 +17,9 @@ insert into public.provider_business (user_id, business_type, business_number, l
 insert into public.provider_portfolio_items (provider_id, kind, url, title) values (:'a', 'photo', 'https://example.com/a.jpg', '대표 사진');
 
 select pg_temp.login_anon();
-select is(jsonb_array_length(public.public_list_providers()), 2, '비로그인도 입점 확인된 전문가 목록을 본다');
+select is(jsonb_array_length(public.public_list_providers()), 2, '비로그인도 입점 확인된 메이트 목록을 본다');
 select is(jsonb_array_length(public.public_list_providers('emcee')), 1, '분야로 거른다');
-select is(public.public_list_providers('emcee') -> 0 ->> 'name', '박사회', '확인 전 사업자는 목록에 없다');
+select is(public.public_list_providers('emcee') -> 0 ->> 'name', '박사회', '확인 전 메이트는 목록에 없다');
 select is(public.public_list_providers('emcee') -> 0 ->> 'cover', 'https://example.com/a.jpg', '첫 사진이 대표 사진으로 나온다');
 select is(jsonb_array_length(public.public_list_providers('photo_video')), 1, '다른 분야도 따로 나온다');
 select is(public.public_list_providers('bad slug;'), '[]'::jsonb, '허용되지 않는 분야 형식은 빈 목록');

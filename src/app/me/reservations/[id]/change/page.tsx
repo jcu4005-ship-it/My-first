@@ -30,7 +30,7 @@ export default async function ChangePage({ params }: PageProps<"/me/reservations
         <h1 className="mt-4">예약 취소·변경 요청</h1>
         <p className="mt-3 text-sm">{r.product_title} · {r.provider_name} · 행사일 {formatDate(r.event_day)}</p>
         {pending ? (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있어요. 사업자 확인을 기다리고 있어요.</p>
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있어요. 메이트의 확인을 기다리고 있어요.</p>
         ) : (
           <ChangeForm reservationId={id} openDays={days} />
         )}

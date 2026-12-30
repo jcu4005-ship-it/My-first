@@ -28,7 +28,7 @@ export async function savePlanAction(_prev: FormState, formData: FormData): Prom
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return NEED_LOGIN;
   const items = readItems(formValue(formData, "items"));
-  if (!items) return { status: "error", message: "전문가 상품을 하나 이상 골라 주세요." };
+  if (!items) return { status: "error", message: "메이트 상품을 하나 이상 골라 주세요." };
   const day = formValue(formData, "day");
   if (!isValidIsoDay(day)) return { status: "error", message: "행사 날짜를 골라 주세요." };
   const budget = Number(formValue(formData, "budget"));
@@ -50,7 +50,7 @@ export async function savePlanAction(_prev: FormState, formData: FormData): Prom
   redirect(`/me/plans/${data}?saved=1`);
 }
 
-/** 저장한 구성으로 예약한다: 전문가별 예약이 만들어진다. 하나라도 안 되면 아무것도 만들어지지 않는다(DB가 보장) */
+/** 저장한 구성으로 예약한다: 메이트별 예약이 만들어진다. 하나라도 안 되면 아무것도 만들어지지 않는다(DB가 보장) */
 export async function bookPlanAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return NEED_LOGIN;

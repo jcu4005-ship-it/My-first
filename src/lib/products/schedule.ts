@@ -2,6 +2,8 @@
 
 export const DAY_STATE_LABEL = { open: "열림", closed: "닫힘" } as const;
 export const MAX_DAYS_PER_CHANGE = 62; // DB 함수의 한 번에 바꿀 수 있는 최대 날짜 수와 같다
+/** 하루 예약 가능 수의 최댓값 (DB 제한과 같음) */
+export const MAX_DAILY_CAPACITY = 50;
 export const HORIZON_DAYS = 365; // 오늘부터 1년 (DB 함수와 같다)
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;

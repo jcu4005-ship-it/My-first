@@ -40,7 +40,7 @@ export default async function AdminDisputesPage({ searchParams }: PageProps<"/ad
                 <span className="font-semibold">{d.product_title}</span>
                 <StatusPill tone={TONE[d.status]}>{DISPUTE_STATUS_LABEL[d.status]}</StatusPill>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(d.event_day)} · 고객 {d.customer_nickname} · 사업자 {d.provider_name} · {d.opener_role === "customer" ? "고객" : "사업자"}가 접수 · {formatDateTime(d.created_at)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(d.event_day)} · 고객 {d.customer_nickname} · 메이트 {d.provider_name} · {d.opener_role === "customer" ? "고객" : "메이트"}가 접수 · {formatDateTime(d.created_at)}</p>
               <p className="mt-3 text-sm font-medium">{DISPUTE_CATEGORY_LABEL[d.category]}</p>
               <p className="mt-1 whitespace-pre-line text-sm">{d.body}</p>
               {d.counter_statement ? <p className="mt-3 border-l-2 pl-3 text-sm text-muted-foreground">상대방 의견: {d.counter_statement}</p> : <p className="mt-3 text-xs text-muted-foreground">상대방 의견 없음</p>}

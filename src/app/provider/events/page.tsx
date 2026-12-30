@@ -20,7 +20,7 @@ export default async function ProviderEventsPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-events-page">
-        <Link href="/provider" className="text-sm text-muted-foreground">← 전문가 홈</Link>
+        <Link href="/provider" className="text-sm text-muted-foreground">← 메이트 홈</Link>
         <h1 className="mt-4">참여할 수 있는 행사</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">고객이 조건을 보고 참여 여부를 물어본 행사예요. 가격은 등록한 상품 가격이 기준이고, 여기서 답해도 예약이 확정되지는 않아요. 고객이 예약하면 따로 알려 드려요.</p>
         {items.length === 0 ? (

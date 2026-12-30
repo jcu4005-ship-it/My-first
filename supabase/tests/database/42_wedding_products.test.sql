@@ -11,7 +11,7 @@ select pg_temp.create_member('pc@test.local', 'prodC') as c \gset
 select pg_temp.create_member('pd@test.local', 'prodAdmin') as d \gset
 select pg_temp.grant_role_direct(:'d', 'admin');
 
--- 입점·사업자 확인이 끝난 전문가를 만든다 (입점 흐름 자체는 40·41번 시험에서 검증)
+-- 입점·사업자 확인이 끝난 메이트를 만든다 (입점 흐름 자체는 40·41번 시험에서 검증)
 create or replace function pg_temp.make_provider(p_user uuid, p_cat text, p_name text, p_number text, p_admin uuid)
 returns void language sql as $$
   insert into public.provider_profiles (user_id, category_slug, display_name) values (p_user, p_cat, p_name);
@@ -59,7 +59,7 @@ select pg_temp.login_as(:'a');
 select set_config('t.p1', public.provider_create_product()::text, false);
 select set_config('t.v1', (select version_id::text from public.my_product_versions(current_setting('t.p1')::uuid)), false);
 select is((select status from public.my_product_versions(current_setting('t.p1')::uuid)), 'draft', '새 상품의 첫 버전은 초안이다');
-select is((select category_slug from public.my_products()), 'emcee', '상품 분야는 전문가 분야로 자동 정해진다');
+select is((select category_slug from public.my_products()), 'emcee', '상품 분야는 메이트 분야로 자동 정해진다');
 select throws_ok($$ select public.provider_submit_product_version(current_setting('t.v1')::uuid) $$, '22023', null, '내용 없이는 심사를 요청할 수 없다');
 select throws_ok(format($$ select public.provider_save_product_version(%L, '제목', '소개글입니다', '설명', 'wedding', '{서울}', 1000, '', '{}', '', '[]'::jsonb,
   (select jsonb_agg(jsonb_build_object('path', %L || '/p' || g || '.jpg')) from generate_series(1, 9) g)) $$, current_setting('t.v1'), :'a'),
@@ -87,13 +87,13 @@ select is((select jsonb_array_length(public.my_product_version(current_setting('
 select is((select jsonb_array_length(public.my_product_version(current_setting('t.v1')::uuid) -> 'options')), 2, '옵션 2개가 저장된다');
 select pg_temp.logout();
 
--- 다른 전문가는 남의 상품을 만지지 못한다
+-- 다른 메이트는 남의 상품을 만지지 못한다
 select pg_temp.login_as(:'b');
-select is((select count(*)::int from public.my_products()), 0, '다른 전문가는 내 상품 목록에서 남의 상품을 볼 수 없다');
-select is(public.my_product_version(current_setting('t.v1')::uuid), null::jsonb, '다른 전문가는 남의 버전을 열 수 없다');
-select throws_ok($$ select public.provider_submit_product_version(current_setting('t.v1')::uuid) $$, 'P0002', null, '다른 전문가는 남의 상품을 심사 요청할 수 없다');
-select throws_ok($$ select public.provider_start_product_revision(current_setting('t.p1')::uuid) $$, 'P0002', null, '다른 전문가는 남의 상품 수정본을 만들 수 없다');
-select throws_ok($$ select public.provider_set_product_archived(current_setting('t.p1')::uuid, true) $$, 'P0002', null, '다른 전문가는 남의 상품을 보관할 수 없다');
+select is((select count(*)::int from public.my_products()), 0, '다른 메이트는 내 상품 목록에서 남의 상품을 볼 수 없다');
+select is(public.my_product_version(current_setting('t.v1')::uuid), null::jsonb, '다른 메이트는 남의 버전을 열 수 없다');
+select throws_ok($$ select public.provider_submit_product_version(current_setting('t.v1')::uuid) $$, 'P0002', null, '다른 메이트는 남의 상품을 심사 요청할 수 없다');
+select throws_ok($$ select public.provider_start_product_revision(current_setting('t.p1')::uuid) $$, 'P0002', null, '다른 메이트는 남의 상품 수정본을 만들 수 없다');
+select throws_ok($$ select public.provider_set_product_archived(current_setting('t.p1')::uuid, true) $$, 'P0002', null, '다른 메이트는 남의 상품을 보관할 수 없다');
 select pg_temp.logout();
 
 -- 3. 심사 전에는 고객에게 보이지 않는다 ------------------------------------------------
@@ -127,17 +127,17 @@ select pg_temp.login_as(:'d', 'aal2');
 select is((select count(*)::int from public.admin_list_product_reviews()), 1, '관리자는 심사 대기 상품을 본다');
 select is((select is_revision from public.admin_list_product_reviews()), false, '첫 심사는 수정본이 아니다');
 select is((select title from public.admin_list_product_reviews()), '따뜻한 웨딩 사회', '심사 목록에 상품명이 보인다');
-select is(public.admin_get_product_version(current_setting('t.v1')::uuid) #>> '{provider,name}', '박사회', '심사 상세에 사업자 이름이 보인다');
+select is(public.admin_get_product_version(current_setting('t.v1')::uuid) #>> '{provider,name}', '박사회', '심사 상세에 메이트 이름이 보인다');
 select throws_ok($$ select public.admin_review_product_version(current_setting('t.v1')::uuid, 'request_revision', null) $$, '22023', null, '수정 요청에는 사유가 필요하다');
 select throws_ok($$ select public.admin_review_product_version(current_setting('t.v1')::uuid, 'reject', ' ') $$, '22023', null, '반려에는 사유가 필요하다');
 select throws_ok($$ select public.admin_review_product_version(current_setting('t.v1')::uuid, 'delete', null) $$, '22023', null, '알 수 없는 동작은 거부한다');
 select is(public.admin_review_product_version(current_setting('t.v1')::uuid, 'request_revision', '사진을 더 선명한 것으로 바꿔 주세요'), 'revision_requested', '수정 요청을 보낸다');
 select throws_ok($$ select public.admin_review_product_version(current_setting('t.v1')::uuid, 'approve', null) $$, '22023', null, '수정 요청 상태는 다시 심사 요청이 와야 처리할 수 있다');
 select pg_temp.logout();
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'product.revision_requested'), 1, '사업자에게 수정 요청 알림이 간다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'product.revision_requested'), 1, '메이트에게 수정 요청 알림이 간다');
 
 select pg_temp.login_as(:'a');
-select is((select open_review_note from public.my_products()), '사진을 더 선명한 것으로 바꿔 주세요', '사업자는 수정 요청 사유를 볼 수 있다');
+select is((select open_review_note from public.my_products()), '사진을 더 선명한 것으로 바꿔 주세요', '메이트는 수정 요청 사유를 볼 수 있다');
 select lives_ok(format($$ select pg_temp.save_full(%L, %L, '수정 반영 웨딩 사회') $$, :'a', current_setting('t.v1')), '수정 요청 상태에서는 내용을 고칠 수 있다');
 select lives_ok($$ select public.provider_submit_product_version(current_setting('t.v1')::uuid) $$, '고쳐서 다시 심사를 요청한다');
 select pg_temp.logout();
@@ -146,7 +146,7 @@ select is(public.admin_review_product_version(current_setting('t.v1')::uuid, 'ap
 select throws_ok($$ select public.admin_review_product_version(current_setting('t.v1')::uuid, 'reject', '다시 반려') $$, '22023', null, '이미 처리한 버전은 다시 처리할 수 없다');
 select pg_temp.logout();
 select is((select published_version_id from public.products where id = current_setting('t.p1')::uuid), current_setting('t.v1')::uuid, '승인하면 그 버전이 공개 버전이 된다');
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'product.approved'), 1, '사업자에게 승인 알림이 간다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'product.approved'), 1, '메이트에게 승인 알림이 간다');
 
 -- 6. 고객 조회 ------------------------------------------------------------------------------
 select pg_temp.login_anon();
@@ -162,7 +162,7 @@ select is((select count(*)::int from public.public_list_products(null, null, '�
 select is(public.public_get_product(current_setting('t.slug1')) ->> 'title', '수정 반영 웨딩 사회', '상세에 승인된 내용이 보인다');
 select is(jsonb_array_length(public.public_get_product(current_setting('t.slug1')) -> 'options'), 2, '상세에 옵션이 보인다');
 select is(jsonb_array_length(public.public_get_product(current_setting('t.slug1')) -> 'photos'), 2, '상세에 사진이 보인다');
-select is(public.public_get_product(current_setting('t.slug1')) #>> '{provider,name}', '박사회', '상세에 사업자 이름이 보인다');
+select is(public.public_get_product(current_setting('t.slug1')) #>> '{provider,name}', '박사회', '상세에 메이트 이름이 보인다');
 select ok(not (public.public_get_product(current_setting('t.slug1')) ?| array['review_note', 'status', 'version_id', 'product_id', 'submitted_at']), '상세에 심사 메모·내부 식별자는 나오지 않는다');
 select pg_temp.logout();
 
@@ -221,7 +221,7 @@ select throws_ok($$ insert into public.product_version_options (version_id, posi
 select throws_ok($$ delete from public.product_version_photos where version_id = current_setting('t.v3')::uuid $$, '22023', null, '공개 중인 버전의 사진은 지울 수 없다');
 select throws_ok($$ update public.products set published_version_id = current_setting('t.v1')::uuid where id = current_setting('t.p1')::uuid $$, '22023', null, '대체된 버전을 공개 버전으로 되돌릴 수 없다');
 select throws_ok($$ update public.products set published_version_id = null where id = current_setting('t.p1')::uuid $$, '22023', null, '공개 버전 지정은 해제할 수 없다');
-select throws_ok($$ update public.products set provider_id = (select user_id from public.provider_profiles where display_name = '이축가') where id = current_setting('t.p1')::uuid $$, '22023', null, '상품의 사업자는 바꿀 수 없다');
+select throws_ok($$ update public.products set provider_id = (select user_id from public.provider_profiles where display_name = '이축가') where id = current_setting('t.p1')::uuid $$, '22023', null, '상품의 메이트는 바꿀 수 없다');
 select throws_ok($$ delete from public.product_versions where id = current_setting('t.v1')::uuid $$, '42501', null, '버전은 삭제할 수 없다');
 select throws_ok($$ delete from public.products where id = current_setting('t.p1')::uuid $$, '42501', null, '상품은 삭제할 수 없다');
 
@@ -234,7 +234,7 @@ select throws_ok($$ update public.products set published_version_id = current_se
 
 -- 9. 공개 조건: 보관·판매 중지·자격 상실 ---------------------------------------------------------
 select pg_temp.login_as(:'a');
-select lives_ok($$ select public.provider_set_product_archived(current_setting('t.p1')::uuid, true) $$, '사업자가 상품을 보관한다');
+select lives_ok($$ select public.provider_set_product_archived(current_setting('t.p1')::uuid, true) $$, '메이트가 상품을 보관한다');
 select pg_temp.logout();
 select pg_temp.login_anon();
 select is((select count(*)::int from public.public_list_products()), 0, '보관한 상품은 고객에게 보이지 않는다');
@@ -251,7 +251,7 @@ select pg_temp.login_anon();
 select is((select count(*)::int from public.public_list_products()), 0, '판매 중지된 상품은 고객에게 보이지 않는다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select throws_ok($$ select public.provider_set_product_archived(current_setting('t.p1')::uuid, false) $$, '22023', null, '판매 중지된 상품은 사업자가 풀 수 없다');
+select throws_ok($$ select public.provider_set_product_archived(current_setting('t.p1')::uuid, false) $$, '22023', null, '판매 중지된 상품은 메이트가 풀 수 없다');
 select throws_ok($$ select public.provider_start_product_revision(current_setting('t.p1')::uuid) $$, '22023', null, '판매 중지된 상품은 수정본을 만들 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'d', 'aal2');
@@ -270,7 +270,7 @@ rollback to savepoint s1;
 savepoint s2;
 update public.provider_profiles set status = 'suspended' where user_id = :'a';
 select pg_temp.login_anon();
-select is((select count(*)::int from public.public_list_products()), 0, '전문가 활동이 중지되면 공개 상품도 숨겨진다');
+select is((select count(*)::int from public.public_list_products()), 0, '메이트 활동이 중지되면 공개 상품도 숨겨진다');
 select pg_temp.logout();
 rollback to savepoint s2;
 
@@ -291,7 +291,7 @@ select is((select status from public.product_versions where id = current_setting
 select is((select status from public.products where id = current_setting('t.p1')::uuid), 'archived', '탈퇴하면 상품은 보관 처리된다');
 select is((select count(*)::int from public.product_versions where product_id = current_setting('t.p1')::uuid), 4, '탈퇴해도 심사 이력(버전)은 남는다');
 select pg_temp.login_anon();
-select is((select count(*)::int from public.public_list_products()), 0, '탈퇴한 사업자의 상품은 고객에게 보이지 않는다');
+select is((select count(*)::int from public.public_list_products()), 0, '탈퇴한 메이트의 상품은 고객에게 보이지 않는다');
 select pg_temp.logout();
 
 -- 11. 감사 기록 · 저장소 ------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
--- 사업자의 확정 예약 직접 취소: 사유 필수, 본인 예약만, 날짜 다시 열림, 대기 요청 정리, 알림·감사 기록
+-- 메이트의 확정 예약 직접 취소: 사유 필수, 본인 예약만, 날짜 다시 열림, 대기 요청 정리, 알림·감사 기록
 -- 대상 테이블: public.product_reservations (기본 규칙은 44번 시험에서 검증)
 begin;
 \ir _helpers.psql
@@ -20,7 +20,7 @@ insert into public.product_reservations (product_id, version_id, provider_id, cu
  (:'pa', :'va', :'a', :'c', :'today'::date + 10, '취소 상품', 'accepted', now()),
  (:'pa', :'va', :'a', :'c', :'today'::date + 12, '취소 상품', 'requested', null),
  (:'pa', :'va', :'a', :'c', :'today'::date - 2, '취소 상품', 'accepted', now());
-insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 10, 'closed');
+insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 10, 'open');
 select id::text as r1 from public.product_reservations where event_day = :'today'::date + 10 \gset
 select id::text as rq from public.product_reservations where status = 'requested' \gset
 select id::text as rp from public.product_reservations where event_day = :'today'::date - 2 \gset
@@ -34,7 +34,7 @@ select pg_temp.login_as(:'c');
 select throws_ok(format($$ select public.provider_cancel_reservation(%L, '고객이 사업자 취소를 시도') $$, :'r1'), 'P0002', null, '고객은 사업자 취소를 쓸 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'d');
-select throws_ok(format($$ select public.provider_cancel_reservation(%L, '다른 사업자가 시도합니다') $$, :'r1'), 'P0002', null, '다른 사업자는 취소할 수 없다');
+select throws_ok(format($$ select public.provider_cancel_reservation(%L, '다른 메이트가 시도합니다') $$, :'r1'), 'P0002', null, '다른 메이트는 취소할 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
 select throws_ok(format($$ select public.provider_cancel_reservation(%L, '짧') $$, :'r1'), '22023', null, '사유가 짧으면 거부');
@@ -45,7 +45,7 @@ select throws_ok(format($$ select public.provider_cancel_reservation(%L, '불가
 select pg_temp.logout();
 
 select is((select status from public.product_reservations where id = :'r1'::uuid), 'cancelled', '예약이 취소 상태가 된다');
-select is((select state from public.product_availability where product_id = :'pa'::uuid and day = :'today'::date + 10), 'open', '날짜가 다시 열린다');
+select is(private.product_day_open(:'pa'::uuid, :'today'::date + 10), true, '날짜가 다시 열린다');
 select is((select status from public.reservation_change_requests where reservation_id = :'r1'::uuid), 'withdrawn', '처리 중이던 변경 요청은 정리된다');
 select is((select status from public.reservation_quotes where reservation_id = :'r1'::uuid), 'withdrawn', '대기 중이던 금액 제안은 정리된다');
 select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'reservation.provider_cancelled'), 1, '고객에게 알림이 간다');

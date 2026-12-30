@@ -16,9 +16,9 @@ function dbMessage(error: { code?: string; message: string }): string {
 }
 
 const REVIEW_DONE = {
-  approve: "승인했어요. 사업자에게 알림이 가고, 고객에게 공개돼요.",
-  request_revision: "수정을 요청했어요. 사업자에게 알림이 가요.",
-  reject: "반려했어요. 사업자에게 알림이 가요. 이미 공개 중인 상품이 있으면 그대로 유지돼요.",
+  approve: "승인했어요. 메이트에게 알림이 가고, 고객에게 공개돼요.",
+  request_revision: "수정을 요청했어요. 메이트에게 알림이 가요.",
+  reject: "반려했어요. 메이트에게 알림이 가요. 이미 공개 중인 상품이 있으면 그대로 유지돼요.",
 } as const;
 
 /** 상품 버전 심사: 승인 / 수정 요청 / 반려 (사유 필수·알림·감사 기록·공개 버전 교체는 DB가 처리) */

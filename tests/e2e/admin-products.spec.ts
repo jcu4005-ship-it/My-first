@@ -102,7 +102,7 @@ test("관리자 상품 심사: 승인 → 수정본 비교·수정 요청·반�
   await admin.getByTestId("product-suspension-form").getByRole("button", { name: "판매 중지 풀기" }).click();
   await expect(admin.getByTestId("product-review-detail")).toHaveAttribute("data-product-status", "active");
 
-  // 사업자에게 알림이 갔다
+  // 메이트에게 알림이 갔다
   const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.notifications where user_id = $1 and kind like 'product.%'", [provider.id]);
   expect(Number(n)).toBeGreaterThanOrEqual(4); // 승인·수정 요청·반려·중지(+해제)
 });

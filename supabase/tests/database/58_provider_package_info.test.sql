@@ -27,7 +27,7 @@ insert into public.product_order_items (order_id, reservation_id, position)
 select :'o1'::uuid, id, case product_title when '상품 A' then 0 else 1 end from public.product_reservations where product_title in ('상품 A', '상품 B');
 
 select pg_temp.login_as(:'a');
-select is((select count(*)::int from public.provider_reservation_package_sizes()), 1, '사업자는 자기 예약 중 패키지 소속만 본다');
+select is((select count(*)::int from public.provider_reservation_package_sizes()), 1, '메이트는 자기 예약 중 패키지 소속만 본다');
 select is((select package_size from public.provider_reservation_package_sizes()), 2, '구성 개수만 알려 준다');
 select pg_temp.logout();
 select pg_temp.login_as(:'c');

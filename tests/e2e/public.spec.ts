@@ -19,7 +19,7 @@ test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 �
     }
     return out.join(" | ");
   });
-  await expect(page.getByTestId("home-tagline")).toContainText("내 행사에 맞는 전문가");
+  await expect(page.getByTestId("home-tagline")).toContainText("내 행사에 맞는 메이트");
   await expect(page.getByTestId("home-tagline")).toContainText("직접 골라 구성하세요");
   for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
@@ -106,7 +106,7 @@ test("약관·방침 문서 구조: 개정일·시행일·버전 표시(확정 �
   for (const name of ["Supabase", "Vercel", "결제대행사", "카카오톡"]) await expect(services).toContainText(name);
   await expect(page.getByTestId("privacy-officer")).toContainText("주찬욱");
   await page.goto("/refund");
-  await expect(page.getByTestId("refund-policy")).toContainText("전문가가 상품마다 정해");
+  await expect(page.getByTestId("refund-policy")).toContainText("메이트가 상품마다 정해");
 });
 
 test("가입 화면: 필수 약관 동의 칸마다 약관·방침 보기 링크", async ({ page }) => {

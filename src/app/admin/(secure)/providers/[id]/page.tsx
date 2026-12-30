@@ -63,7 +63,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
 
   return (
     <div className="max-w-3xl" data-testid="provider-application-detail" data-status={app.status}>
-      <Link href="/admin/providers" className="text-sm text-muted-foreground">← 전문가 입점 심사</Link>
+      <Link href="/admin/providers" className="text-sm text-muted-foreground">← 메이트 입점 심사</Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-bold">{app.display_name || "(이름 없음)"}</h1>
         <StatusPill tone={app.status === "approved" ? "ok" : app.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[app.status]}</StatusPill>
@@ -135,7 +135,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
 
       {provider && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-manage">
-          <p className="font-semibold">승인된 전문가 관리</p>
+          <p className="font-semibold">승인된 메이트 관리</p>
           <p className="text-sm text-muted-foreground" data-testid="provider-verification-current">
             현재 검증 수준: <strong>{VERIFICATION_LABEL[provider.verification_level]}</strong> · 상태: {provider.status === "approved" ? "활동 중" : "활동 중지"}
           </p>
@@ -148,7 +148,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
           </div>
           {provider.status === "approved" ? (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "false" }} label="활동 중지"
-              note={{ name: "note", placeholder: "중지 사유 (5자 이상, 전문가에게 알림이 가요)" }} testId="provider-deactivate" />
+              note={{ name: "note", placeholder: "중지 사유 (5자 이상, 메이트에게 알림이 가요)" }} testId="provider-deactivate" />
           ) : (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "true" }} label="활동 재개"
               note={{ name: "note", placeholder: "재개 사유 (5자 이상)" }} testId="provider-reactivate" />

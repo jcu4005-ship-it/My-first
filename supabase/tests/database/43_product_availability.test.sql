@@ -41,7 +41,7 @@ select throws_ok($$ insert into public.product_availability (product_id, day, st
 
 -- 2. 본인 상품만 바꿀 수 있다 ---------------------------------------------------------------
 select throws_ok(format($$ select public.provider_set_product_days(%L, array[%L::date], 'open') $$, :'pa', :'today'::date + 5),
-  'P0002', null, '다른 사업자의 상품 날짜는 바꿀 수 없다');
+  'P0002', null, '다른 메이트의 상품 날짜는 바꿀 수 없다');
 select is((select count(*)::int from public.my_product_days(:'pa'::uuid)), 0, '다른 사업자 상품의 날짜는 보이지 않는다');
 select pg_temp.logout();
 

@@ -14,7 +14,7 @@ import {
 } from "@/lib/providers/queries";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "전문가 입점 심사" };
+export const metadata: Metadata = { title: "메이트 입점 심사" };
 export const instant = false;
 
 const TABS: { key: ApplicationStatus | "open"; label: string }[] = [
@@ -33,13 +33,13 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
   const inTab = (status: ApplicationStatus, key: string) => (key === "open" ? status === "submitted" || status === "reviewing" : status === key);
   const shown = apps.filter((a) => inTab(a.status, tab));
   const approved = providers.filter((p) => p.status === "approved");
-  const suspended = providers.filter((p) => p.status === "suspended" && p.display_name !== "탈퇴한 전문가");
+  const suspended = providers.filter((p) => p.status === "suspended" && p.display_name !== "탈퇴한 메이트");
   // 승인된 지원서 → 관리 화면 이동용 (applicant_id → application id)
   const appByUser = new Map(apps.filter((a) => a.status === "approved").map((a) => [a.applicant_id, a.id]));
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-3xl font-bold">전문가 입점 심사</h1>
+      <h1 className="mb-6 font-display text-3xl font-bold">메이트 입점 심사</h1>
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="지원서 상태">
         {TABS.map((t) => (
           <Link key={t.key} href={`/admin/providers?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
@@ -72,7 +72,7 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
         </ul>
       )}
 
-      <h2 className="mb-3 font-semibold">입점한 전문가 {approved.length}명</h2>
+      <h2 className="mb-3 font-semibold">입점한 메이트 {approved.length}명</h2>
       <ul className="flex flex-col gap-2 text-sm">
         {approved.map((p) => (
           <li key={p.user_id} className="flex flex-wrap items-center justify-between gap-2 border px-4 py-3" data-testid="provider-row" data-name={p.display_name}>

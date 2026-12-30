@@ -31,7 +31,7 @@ export default async function AdminPaymentsPage() {
         <div className="border p-4"><dt className="text-sm text-muted-foreground">금액을 합의한 예약</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}건</dd></div>
         <div className="border p-4"><dt className="text-sm text-muted-foreground">합의 총액</dt><dd className="mt-1 text-xl font-bold">{won(o?.gross_draft)}</dd></div>
         <div className="border p-4"><dt className="text-sm text-muted-foreground">플랫폼 수수료</dt><dd className="mt-1 font-bold" data-testid="fee-state">{bps === null ? "추후 사업 결정 필요" : `${bps / 100}% (적용 전)`}</dd></div>
-        <div className="border p-4"><dt className="text-sm text-muted-foreground">전문가 정산</dt><dd className="mt-1 font-bold">추후 사업 결정 필요</dd></div>
+        <div className="border p-4"><dt className="text-sm text-muted-foreground">메이트 정산</dt><dd className="mt-1 font-bold">추후 사업 결정 필요</dd></div>
       </dl>
 
       <section className="mt-10">
@@ -41,7 +41,7 @@ export default async function AdminPaymentsPage() {
             {payments.map((p) => (
               <li key={p.payment_id} className="border p-4 text-sm" data-testid="admin-payment" data-status={p.status}>
                 <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{p.product_title}</span><StatusPill tone={p.status === "refund_required" ? "warn" : p.status === "approved" ? "ok" : "muted"}>{STATUS[p.status]}</StatusPill></div>
-                <p className="mt-1 text-muted-foreground">행사일 {formatDate(p.event_day)} · 고객 {p.customer_nickname} · 전문가 {p.provider_name ?? "-"}</p>
+                <p className="mt-1 text-muted-foreground">행사일 {formatDate(p.event_day)} · 고객 {p.customer_nickname} · 메이트 {p.provider_name ?? "-"}</p>
                 <p className="mt-1 font-semibold">{won(p.amount)}{p.status === "refunded" ? ` · 환불 ${won(p.refunded_amount)}` : ""}</p>
                 {p.history && <ul className="mt-2 text-muted-foreground">{p.history.map((h, i) => <li key={i}>{formatDateTime(h.at)} · {STATUS[h.event as keyof typeof STATUS] ?? h.event} · {won(h.amount)}{h.note ? ` · ${h.note}` : ""}</li>)}</ul>}
                 {p.status === "refund_required" && <RefundForm id={p.payment_id} max={p.amount} />}

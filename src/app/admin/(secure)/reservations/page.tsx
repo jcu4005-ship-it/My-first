@@ -33,7 +33,7 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
   return (
     <div data-testid="admin-reservations">
       <h1 className="mb-6 font-display text-3xl font-bold">예약 조회</h1>
-      <p className="mb-6 text-sm text-muted-foreground">예약의 수락·거절은 사업자가, 분쟁 처리는 예약 분쟁 화면에서 해요. 확정된 예약은 사유를 적어 운영팀이 취소할 수 있어요(환불·정산은 없어요).</p>
+      <p className="mb-6 text-sm text-muted-foreground">예약의 수락·거절은 메이트가, 분쟁 처리는 예약 분쟁 화면에서 해요. 확정된 예약은 사유를 적어 운영팀이 취소할 수 있어요(환불·정산은 없어요).</p>
       {issues.length > 0 && (
         <section className="mb-6 border border-destructive p-3 text-sm" data-testid="consistency-issues">
           <h2 className="font-semibold">상태 점검: 확인이 필요한 예약 {issues.length}건</h2>
@@ -61,10 +61,10 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
                   <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
                 </span>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(r.event_day)} · 고객 {r.customer_nickname} · 사업자 {r.provider_name} · 요청 {formatDateTime(r.requested_at)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(r.event_day)} · 고객 {r.customer_nickname} · 메이트 {r.provider_name} · 요청 {formatDateTime(r.requested_at)}</p>
               {quotes.get(r.reservation_id) && <p className="mt-1 text-xs" data-testid="admin-reservation-quote">최종 금액 {formatPrice(quotes.get(r.reservation_id)!.amount)} · {quotes.get(r.reservation_id)!.status === "accepted" ? "합의됨" : quotes.get(r.reservation_id)!.status === "proposed" ? "응답 대기" : "거절됨"}</p>}
               {r.status === "accepted" && r.event_day >= today && (
-                <ActionForm action={adminCancelAction} hidden={{ id: r.reservation_id }} label="운영 취소" confirmText="확정된 예약을 취소할까요? 고객과 사업자에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 양쪽에 보여요)" }} testId="admin-cancel-form" className="mt-2" />
+                <ActionForm action={adminCancelAction} hidden={{ id: r.reservation_id }} label="운영 취소" confirmText="확정된 예약을 취소할까요? 고객과 메이트에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 양쪽에 보여요)" }} testId="admin-cancel-form" className="mt-2" />
               )}
             </li>
           ))}

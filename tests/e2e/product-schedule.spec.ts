@@ -19,6 +19,8 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
+const day = (d: string) => `[data-testid=schedule-day][data-day="${d}"]`;
+
 /** 입점·사업자 확인 완료 + 공개 중인 상품 1개 */
 async function seedPublicProduct(prefix: string) {
   const provider = await createMember(prefix);
@@ -41,17 +43,16 @@ async function seedPublicProduct(prefix: string) {
   return { provider, productId, slug };
 }
 
-test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에 열린 날짜만 보이고, 다른 사업자는 접근 못 함", async ({ browser }) => {
+test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에 열린 날짜만 보이고, 다른 메이트는 접근 못 함", async ({ browser }) => {
   const { provider, productId, slug } = await seedPublicProduct("sched");
   const d1 = addDays(kstToday(), 7);
   const d2 = addDays(kstToday(), 8);
   const month = d1.slice(0, 7);
-  const day = (d: string) => `[data-testid=schedule-day][data-day="${d}"]`;
   const customer = await (await newContext(browser)).newPage();
 
   // 날짜를 정하기 전: 고객에게는 안내 문구만
   await customer.goto(`/products/${slug}`);
-  await expect(customer.getByTestId("product-open-days")).toContainText("아직 사업자가 정한 날짜가 없어요");
+  await expect(customer.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없어요");
 
   const page = await loginPage(browser, provider.email);
   await page.goto(`/provider/products/${productId}`);
@@ -104,11 +105,47 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   await page.reload();
   await expect(page.getByTestId("schedule-suspended")).toBeVisible();
 
-  // 다른 사업자는 이 상품의 일정 화면에 들어갈 수 없다
+  // 다른 메이트는 이 상품의 일정 화면에 들어갈 수 없다
   const other = await seedPublicProduct("schedother");
   const otherPage = await loginPage(browser, other.provider.email);
   await otherPage.goto(`/provider/products/${productId}/schedule`);
   await expect(otherPage.getByTestId("provider-schedule-page")).toHaveCount(0); // 내용 없이 "찾을 수 없어요" 화면
   await expect(otherPage.getByTestId("schedule-form")).toHaveCount(0);
   await expect(otherPage.getByTestId("not-found")).toBeVisible();
+});
+
+test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 마감 → 2건으로 늘리면 다시 열림", async ({ browser }) => {
+  const { provider, productId, slug } = await seedPublicProduct("schedcap");
+  const dayValue = addDays(kstToday(), 40);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, dayValue]);
+  // 같은 메이트의 두 번째 상품 (첫 상품과 같은 내용)
+  const [{ id: second }] = await dbQuery<{ id: string }>("insert into public.products (provider_id, category_slug) select provider_id, category_slug from public.products where id = $1 returning id", [productId]);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [second, dayValue]);
+  const customer = await createMember("schedcapcust");
+  await dbQuery(
+    `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
+     select id, published_version_id, provider_id, $2, $3, '확정 예약', 'accepted', now() from public.products where id = $1`, [productId, customer.id, dayValue]);
+
+  const guest = await (await newContext(browser)).newPage();
+  await guest.goto(`/products/${slug}`);
+  await expect(guest.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없어요");
+
+  // 확정은 첫 상품에 있지만 두 번째 상품 달력에도 마감으로 보인다
+  const page = await loginPage(browser, provider.email);
+  await page.goto(`/provider/products/${second}/schedule?month=${dayValue.slice(0, 7)}`);
+  await expect(page.getByTestId("schedule-capacity")).toContainText("하루 1건");
+  await expect(page.locator(day(dayValue))).toContainText("마감");
+
+  // 여러 팀을 운영하는 메이트는 직접 늘린다
+  await page.goto("/provider");
+  await page.waitForLoadState("networkidle");
+  const form = page.getByTestId("capacity-form");
+  await expect(form.getByLabel("하루 예약 가능 수")).toHaveValue("1");
+  await form.getByLabel("하루 예약 가능 수").fill("2");
+  await form.getByRole("button", { name: "저장" }).click();
+  await expect(form).toContainText("이제 하루 2건까지 확정할 수 있어요.");
+  await page.goto(`/provider/products/${second}/schedule?month=${dayValue.slice(0, 7)}`);
+  await expect(page.locator(day(dayValue))).toContainText("확정 1");
+  await guest.reload();
+  await expect(guest.getByTestId("product-open-days")).toContainText(`${Number(dayValue.slice(8))}일`);
 });

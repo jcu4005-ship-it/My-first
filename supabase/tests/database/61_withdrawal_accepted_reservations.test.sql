@@ -18,18 +18,18 @@ insert into public.product_reservations (product_id, version_id, provider_id, cu
  (:'pa', :'va', :'a', :'c', :'today'::date + 10, '미래 확정', 'accepted', now()),
  (:'pa', :'va', :'a', :'c', :'today'::date - 3, '지난 확정', 'accepted', now()),
  (:'pa', :'va', :'a', :'d', :'today'::date + 20, '다른 고객 확정', 'accepted', now());
-insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 10, 'closed'), (:'pa', :'today'::date + 20, 'closed');
+insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 10, 'open'), (:'pa', :'today'::date + 20, 'open');
 
 update public.profiles set status = 'withdrawn' where id = :'c';
 select is((select status from public.product_reservations where product_title = '미래 확정'), 'cancelled', '탈퇴한 고객의 앞으로 있을 확정 예약은 취소된다');
 select is((select status from public.product_reservations where product_title = '지난 확정'), 'accepted', '이미 지난 예약은 그대로 둔다');
 select is((select status from public.product_reservations where product_title = '다른 고객 확정'), 'accepted', '다른 고객의 예약은 영향 없다');
-select is((select state from public.product_availability where product_id = :'pa'::uuid and day = :'today'::date + 10), 'open', '취소된 날짜는 다시 열린다');
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.cancelled_by_withdrawal'), 1, '사업자에게 알림이 간다');
+select is(private.product_day_open(:'pa'::uuid, :'today'::date + 10), true, '취소된 날짜는 다시 열린다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.cancelled_by_withdrawal'), 1, '메이트에게 알림이 간다');
 
 update public.profiles set status = 'withdrawn' where id = :'a';
-select is((select status from public.product_reservations where product_title = '다른 고객 확정'), 'cancelled', '탈퇴한 사업자의 확정 예약도 취소된다');
-select is((select provider_note from public.product_reservations where product_title = '다른 고객 확정'), '사업자가 탈퇴해 예약이 취소되었어요', '사유가 남는다');
+select is((select status from public.product_reservations where product_title = '다른 고객 확정'), 'cancelled', '탈퇴한 메이트의 확정 예약도 취소된다');
+select is((select provider_note from public.product_reservations where product_title = '다른 고객 확정'), '메이트가 탈퇴해 예약이 취소되었어요', '사유가 남는다');
 select is((select count(*)::int from public.notifications where user_id = :'d' and kind = 'reservation.cancelled_by_withdrawal'), 1, '고객에게 알림이 간다');
 select is((select status from public.product_reservations where product_title = '지난 확정'), 'accepted', '지난 예약은 여전히 그대로다');
 

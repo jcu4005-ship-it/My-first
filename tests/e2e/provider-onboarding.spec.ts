@@ -116,7 +116,7 @@ async function expectSubmitted(page: Page, before: string, missingBefore: string
   }
 }
 
-test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·제출) → 관리자 수정 요청 → 재제출 → 사업자 확인 4항목 → 승인 → 검증 수준 변경 → 사업자 정보 변경 신청", async ({ browser }) => {
+test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·제출) → 관리자 수정 요청 → 재제출 → 사업자 확인 4항목 → 승인 → 검증 수준 변경 → 사업자 정보 변경 신청", async ({ browser }) => {
   const applicant = await createMember("provap");
   const adminUser = await createMember("provad");
   await grantRoleDirect(adminUser.id, "admin");
@@ -275,14 +275,14 @@ test("전문가 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await admin.reload();
     await expect(admin.getByTestId("provider-verification-current")).toContainText("서류 확인");
 
-    // 5. 지원자: 전문가 공간에서 공개 프로필 요약 확인
+    // 5. 지원자: 메이트 공간에서 공개 프로필 요약 확인
     await page.goto("/provider");
     await expect(page.getByTestId("provider-profile-summary")).toContainText(name);
     await expect(page.getByTestId("provider-profile-summary")).toContainText("서류 확인");
     await expect(page.getByTestId("provider-portfolio-list")).toContainText("포트폴리오");
     await expect(page.getByTestId("provider-business-summary")).toContainText("사업자 확인 완료");
     await page.goto("/provider/apply");
-    await expect(page).toHaveURL(/\/provider$/); // 이미 입점했으면 지원 화면 대신 전문가 공간
+    await expect(page).toHaveURL(/\/provider$/); // 이미 입점했으면 지원 화면 대신 메이트 공간
 
     // 6. 사업자 정보 변경 신청: 심사 중에는 새 판매가 멈춘다는 안내
     await page.goto("/provider/business");

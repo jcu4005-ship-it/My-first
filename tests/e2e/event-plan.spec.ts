@@ -24,7 +24,7 @@ type Cat = "emcee" | "singer" | "photo_video";
 async function seedProvider(prefix: string, category: Cat, title: string, day: string, price: number) {
   const provider = await createMember(prefix);
   const number = String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999));
-  const [{ slug: profileSlug }] = await dbQuery<{ slug: string }>("insert into public.provider_profiles (user_id, category_slug, display_name, regions) values ($1, $2, $3, '{제주}') returning slug", [provider.id, category, `${title} 전문가`]);
+  const [{ slug: profileSlug }] = await dbQuery<{ slug: string }>("insert into public.provider_profiles (user_id, category_slug, display_name, regions) values ($1, $2, $3, '{제주}') returning slug", [provider.id, category, `${title} 메이트`]);
   await dbQuery(
     `insert into public.provider_business (user_id, business_type, business_number, legal_name, representative_name, business_address, business_region, business_item, document_path, verified_by)
      values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
@@ -33,7 +33,7 @@ async function seedProvider(prefix: string, category: Cat, title: string, day: s
   const [{ id: productId, slug }] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, $2) returning id, slug", [provider.id, category]);
   const [{ id: versionId }] = await dbQuery<{ id: string }>(
     `insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, cancellation_policy)
-     values ($1, 1, $2, '하객 눈높이에 맞춘 진행', '결혼식 경력 8년의 전문가가 전체 흐름을 책임집니다.', 'wedding', '{제주}', $3, '행사 7일 전까지 무료 취소') returning id`,
+     values ($1, 1, $2, '하객 눈높이에 맞춘 진행', '결혼식 경력 8년의 메이트가 전체 흐름을 책임집니다.', 'wedding', '{제주}', $3, '행사 7일 전까지 무료 취소') returning id`,
     [productId, title, price],
   );
   await dbQuery("insert into public.product_version_options (version_id, position, name, extra_price) values ($1, 0, '사전 미팅 추가', 50000)", [versionId]);
@@ -44,7 +44,7 @@ async function seedProvider(prefix: string, category: Cat, title: string, day: s
   return { ...provider, productId, slug, profileSlug };
 }
 
-test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 → 저장 → 전문가 답변 → 예약 → 테스트 결제 → 취소·환불 → 대화", async ({ browser }) => {
+test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 → 저장 → 메이트 답변 → 예약 → 테스트 결제 → 취소·환불 → 대화", async ({ browser }) => {
   // 다른 시험과 겹치지 않도록 날짜를 흩뿌리고 다른 시험이 쓰지 않는 지역(제주)을 쓴다
   const day = addDays(kstToday(), 80 + (Date.now() % 200));
   const tag = String(Date.now() % 100000);
@@ -92,7 +92,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(c.getByTestId("plan-detail-total")).toHaveText("1,950,000원");
   const planUrl = c.url().replace("?saved=1", "");
 
-  // 전문가: 조건만 보고 답한다. 고객 이름·예산·상세 장소는 보이지 않고, 답해도 예약이 생기지 않는다
+  // 메이트: 조건만 보고 답한다. 고객 이름·예산·상세 장소는 보이지 않고, 답해도 예약이 생기지 않는다
   const a = await loginPage(browser, mc2.email);
   await a.goto("/provider/events");
   const ev = a.getByTestId("provider-event");
@@ -110,7 +110,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(a.getByText("찾을 수 없").first()).toBeVisible();
   await expect(a.getByTestId("plan-detail")).toHaveCount(0);
 
-  // 고객: 답변을 보고 예약 → 전문가별 예약 3건
+  // 고객: 답변을 보고 예약 → 메이트별 예약 3건
   await c.goto(planUrl);
   await expect(c.getByTestId("plan-detail")).toContainText("참여 가능");
   await c.waitForLoadState("networkidle");
@@ -146,7 +146,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(other.getByText("찾을 수 없").first()).toBeVisible();
   await expect(other.getByText("식순을 상의")).toHaveCount(0);
 
-  // 전문가가 취소하면 자동 환불된 척하지 않고 "환불 검토 중"이 된다
+  // 메이트가 취소하면 자동 환불된 척하지 않고 "환불 검토 중"이 된다
   await a.goto("/provider/reservations");
   await a.waitForLoadState("networkidle");
   await a.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("갑작스러운 일정이 생겼어요");
@@ -159,7 +159,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   const lead = other;
   await lead.goto(`/provider/products/${mc.productId}`);
   await lead.waitForLoadState("networkidle");
-  await lead.getByLabel("전문가 프로필 주소").fill(`https://roundi.kr/providers/${si.profileSlug}`);
+  await lead.getByLabel("메이트 프로필 주소").fill(`https://roundi.kr/providers/${si.profileSlug}`);
   await lead.getByLabel("맡는 일 (선택)").fill("축가 1곡");
   await lead.getByRole("button", { name: "초대하기" }).click();
   await expect(lead.getByTestId("product-team-member")).toHaveAttribute("data-status", "invited");
@@ -171,7 +171,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await s.getByTestId("team-accept-form").getByRole("button", { name: "수락" }).click();
   await expect(s.getByTestId("team-invite")).toHaveAttribute("data-status", "accepted");
   await anon.goto(`/products/${mc.slug}`);
-  await expect(anon.getByTestId("product-team")).toContainText(`구성축가 ${tag} 전문가`);
+  await expect(anon.getByTestId("product-team")).toContainText(`구성축가 ${tag} 메이트`);
   // 팀 상품은 두 분야를 함께 채운다
   await anon.goto(path);
   await expect(anon.locator('[data-testid=plan-combo][data-total="1500000"]')).toHaveCount(1);

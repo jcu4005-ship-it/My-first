@@ -22,5 +22,5 @@ export async function adminCancelAction(_prev: FormState, formData: FormData): P
     return { status: "error", message: ok ? error.message.replace(/^forbidden: /, "") : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   }
   revalidatePath("/admin/reservations");
-  return { status: "success", message: "예약을 취소했어요. 고객과 사업자에게 알렸어요." };
+  return { status: "success", message: "예약을 취소했어요. 고객과 메이트에게 알렸어요." };
 }

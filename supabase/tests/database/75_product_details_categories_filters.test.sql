@@ -57,7 +57,7 @@ select lives_ok(format($$ select public.provider_save_product_version(%L, '상�
 select is(public.my_product_version(current_setting('t.v')::uuid) ->> 'price_type', 'consult', '상담 상품으로 저장된다');
 select is(public.my_product_version(current_setting('t.v')::uuid) ->> 'service_duration', '60분', '소요 시간이 저장된다');
 select throws_ok(format($$ select public.provider_save_product_version(%L, '', '', '', null, '{}', null, '', '{}', '', '[]', '[]', '', 'auction') $$, current_setting('t.v')), '22023', null, '없는 상품 유형은 거부한다');
-select throws_ok($$ select public.admin_save_category('test_cat', '시험 분야', '', 1, true) $$, '42501', null, '전문가는 분야를 만들 수 없다');
+select throws_ok($$ select public.admin_save_category('test_cat', '시험 분야', '', 1, true) $$, '42501', null, '메이트는 분야를 만들 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'e', 'aal2');
 select lives_ok($$ select public.admin_save_category('test_cat', '시험 분야', '설명', 1, true) $$, '관리자가 분야를 추가한다');

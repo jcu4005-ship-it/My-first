@@ -28,11 +28,11 @@ export default async function ProviderReservationsPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-reservations-page">
-        <Link href="/provider" className="text-sm text-muted-foreground">← 전문가 홈</Link>
+        <Link href="/provider" className="text-sm text-muted-foreground">← 메이트 홈</Link>
         <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4">신고 내역</Link>
         <h1 className="mt-4">받은 예약</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          수락하면 그 날짜는 닫히고, 같은 날의 다른 요청은 자동으로 거절돼요. 확정된 예약의 취소·날짜 변경은 고객이 요청하면 여기서 승인하거나 거절해요.
+          수락해야 예약이 확정돼요. 하루 예약 가능 수가 다 차면 그날은 모든 상품에서 마감되고, 남은 요청은 자동으로 거절돼요. 확정된 예약의 취소·날짜 변경은 고객이 요청하면 여기서 승인하거나 거절해요.
         </p>
         {changes.length > 0 && (
           <section className="mt-8" data-testid="provider-changes">

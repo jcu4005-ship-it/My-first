@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { getMyProductDays, getMyProducts } from "@/lib/products/queries";
+import { getMyBookedDays, getMyBookingCapacity, getMyProductDays, getMyProducts } from "@/lib/products/queries";
 import { HORIZON_DAYS, addDays, addMonths, clampMonth, kstToday } from "@/lib/products/schedule";
 
 import { ScheduleForm } from "./schedule-form";
@@ -23,7 +23,8 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
   const today = kstToday();
   const last = addDays(today, HORIZON_DAYS);
   const month = clampMonth(typeof sp.month === "string" ? sp.month : undefined, today);
-  const days = await getMyProductDays(id, `${month}-01`, addDays(`${addMonths(month, 1)}-01`, -1));
+  const monthEnd = addDays(`${addMonths(month, 1)}-01`, -1);
+  const [days, booked, capacity] = await Promise.all([getMyProductDays(id, `${month}-01`, monthEnd), getMyBookedDays(`${month}-01`, monthEnd), getMyBookingCapacity()]);
   const states = Object.fromEntries(days.map((d) => [d.day, d.state])) as Record<string, "open" | "closed">;
   const prev = addMonths(month, -1);
   const next = addMonths(month, 1);
@@ -39,7 +40,11 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
         <p className="mt-2 text-sm text-muted-foreground">{product.published_title || product.open_title || "새 상품"}</p>
         <p className="mt-4 text-sm leading-relaxed">
           예약을 받을 수 있는 날을 <b>열림</b>으로 표시해요. 표시하지 않은 날과 <b>닫힘</b>인 날은 고객에게 보이지 않아요.
-          공개 중인 상품만 고객에게 날짜가 보여요. 하루에 몇 건까지 받을지, 시간대는 아직 정하지 않았어요.
+          공개 중인 상품만 고객에게 날짜가 보여요.
+        </p>
+        <p className="mt-3 text-sm leading-relaxed" data-testid="schedule-capacity">
+          지금은 하루 <b>{capacity}건</b>까지 확정할 수 있어요. 확정 예약이 다 찬 날은 모든 상품에서 자동으로 <b>마감</b>돼요.{" "}
+          <Link href="/provider#capacity" className="underline underline-offset-4">하루 예약 가능 수 바꾸기</Link>
         </p>
 
         {suspended ? (
@@ -51,7 +56,7 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
               <h2 className="text-lg font-semibold" data-testid="schedule-month">{year}년 {Number(m)}월</h2>
               {month < addMonths(today.slice(0, 7), 12) ? <Link href={`?month=${next}`} className="text-sm underline underline-offset-4">다음 달 →</Link> : <span />}
             </nav>
-            <ScheduleForm productId={id} month={month} today={today} last={last} states={states} />
+            <ScheduleForm productId={id} month={month} today={today} last={last} states={states} booked={booked} capacity={capacity} />
           </section>
         )}
       </main>

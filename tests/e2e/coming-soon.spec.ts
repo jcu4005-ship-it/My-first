@@ -24,7 +24,7 @@ test("임시 공개 페이지: 메인에 소개·사업자 정보·약관 링크
   await expect(footer.getByTestId("footer-business-info")).toContainText("사업자등록번호");
   // 열려 있지 않은 메뉴·로그인 링크는 없다
   await expect(page.getByRole("link", { name: "회원가입" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "전문가 찾기", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "메이트 찾기", exact: true })).toHaveCount(0);
   // 정식 오픈 전에는 검색에 올리지 않음
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
@@ -45,10 +45,10 @@ test("열려 있지 않은 화면은 소개 페이지로 돌아가고, 약관·�
   }
 });
 
-test("운영 DB 연결 여부에 따라 전문가 입점 신청이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
+test("운영 DB 연결 여부에 따라 메이트 입점 신청이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
   await page.goto("/");
   if (hasDb) {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "전문가 입점 신청" })).toHaveAttribute("href", "/provider/apply");
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 입점 신청" })).toHaveAttribute("href", "/provider/apply");
     await page.goto("/provider/apply");
     await expect(page).toHaveURL(/\/login\?next=/); // 로그인 후 신청
     await page.goto("/login");
@@ -56,7 +56,7 @@ test("운영 DB 연결 여부에 따라 전문가 입점 신청이 열리거나 
     await page.goto("/signup"); // 회원가입은 계속 막힘
     await expect(page).toHaveURL(/\/$/);
   } else {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "전문가 문의하기" })).toHaveAttribute("href", /^mailto:/);
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 문의하기" })).toHaveAttribute("href", /^mailto:/);
     await page.goto("/provider/apply");
     await expect(page).toHaveURL(/\/$/); // 저장할 DB가 없으므로 지원 접수는 닫혀 있음
     await page.goto("/admin");

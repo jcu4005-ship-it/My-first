@@ -25,7 +25,7 @@ select public.provider_reply_product_review(:'rv'::uuid, '감사합니다, 또 �
 select pg_temp.logout();
 
 select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'review.replied'), 1, '답글이 달리면 고객에게 알림이 간다');
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'review.replied'), 0, '사업자에게는 가지 않는다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'review.replied'), 0, '메이트에게는 가지 않는다');
 select is((select link from public.notifications where kind = 'review.replied'), '/me/reservations', '알림은 내 예약 화면으로 연결된다');
 
 select * from finish();

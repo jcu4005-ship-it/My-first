@@ -18,13 +18,13 @@ insert into public.product_versions (product_id, version_no, title, summary, des
 values (:'pa', 1, '변경 상품', '한 줄 소개입니다', '상세 설명은 스무 자 이상으로 충분히 길게 적습니다.', '{서울}', 100000, '행사 7일 전까지 취소 가능');
 select id::text as va from public.product_versions where product_id = :'pa' \gset
 select (now() at time zone 'Asia/Seoul')::date as today \gset
--- 확정 예약 3건(미래 2, 과거 1) + 날짜 상태: 확정일 closed, 변경 후보 open
+-- 확정 예약 3건(미래 2, 과거 1) + 날짜 상태: 확정일·변경 후보 open (자리가 찼는지는 확정 수로 계산)
 insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at) values
  (:'pa', :'va', :'a', :'c', :'today'::date + 10, '변경 상품', 'accepted', now()),
  (:'pa', :'va', :'a', :'c', :'today'::date + 20, '변경 상품', 'accepted', now()),
  (:'pa', :'va', :'a', :'c', :'today'::date - 3, '변경 상품', 'accepted', now());
 insert into public.product_availability (product_id, day, state) values
- (:'pa', :'today'::date + 10, 'closed'), (:'pa', :'today'::date + 20, 'closed'),
+ (:'pa', :'today'::date + 10, 'open'), (:'pa', :'today'::date + 20, 'open'),
  (:'pa', :'today'::date + 15, 'open'), (:'pa', :'today'::date + 30, 'open'), (:'pa', :'today'::date + 40, 'closed');
 select id::text as r10 from public.product_reservations where event_day = :'today'::date + 10 \gset
 select id::text as r20 from public.product_reservations where event_day = :'today'::date + 20 \gset
@@ -49,7 +49,7 @@ select set_config('t.c1', public.customer_request_reservation_change(:'r10'::uui
 select throws_ok(format($$ select public.customer_request_reservation_change(%L, 'cancel') $$, :'r10'), '22023', '이미 처리 중인 요청이 있어요', '예약당 처리 중인 요청은 1건');
 select is((select status from public.my_reservation_changes() where request_id = current_setting('t.c1')::uuid), 'pending', '내 요청 목록에 대기로 보인다');
 select pg_temp.logout();
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.change_requested'), 1, '사업자에게 알림이 간다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.change_requested'), 1, '메이트에게 알림이 간다');
 
 -- 직접 변경 금지
 select throws_ok(format($$ update public.product_reservations set event_day = event_day + 1 where id = %L $$, :'r10'), '23514', null, '예약 날짜는 직접 바꿀 수 없다');
@@ -58,17 +58,17 @@ select throws_ok(format($$ delete from public.reservation_change_requests where 
 
 -- 사업자 처리
 select pg_temp.login_as(:'d');
-select throws_ok(format($$ select public.provider_respond_reservation_change(%L, 'approve') $$, current_setting('t.c1')), 'P0002', null, '다른 사업자는 처리할 수 없다');
+select throws_ok(format($$ select public.provider_respond_reservation_change(%L, 'approve') $$, current_setting('t.c1')), 'P0002', null, '다른 메이트는 처리할 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select is((select count(*)::int from public.provider_reservation_changes()), 1, '사업자는 대기 요청을 본다');
+select is((select count(*)::int from public.provider_reservation_changes()), 1, '메이트는 대기 요청을 본다');
 select throws_ok(format($$ select public.provider_respond_reservation_change(%L, 'maybe') $$, current_setting('t.c1')), '22023', null, '승인/거절만 가능');
 select is(public.provider_respond_reservation_change(current_setting('t.c1')::uuid, 'approve', '확인했습니다'), 'approved', '날짜 변경을 승인한다');
 select throws_ok(format($$ select public.provider_respond_reservation_change(%L, 'reject') $$, current_setting('t.c1')), '22023', '이미 처리된 요청이에요', '처리된 요청은 다시 처리할 수 없다');
 select pg_temp.logout();
 select is((select event_day from public.product_reservations where id = :'r10'::uuid), :'today'::date + 15, '예약 날짜가 바뀌었다');
-select is((select state from public.product_availability where product_id = :'pa'::uuid and day = :'today'::date + 10), 'open', '옛 날짜는 다시 열린다');
-select is((select state from public.product_availability where product_id = :'pa'::uuid and day = :'today'::date + 15), 'closed', '새 날짜는 닫힌다');
+select is(private.product_day_open(:'pa'::uuid, :'today'::date + 10), true, '옛 날짜는 다시 열린다');
+select is(private.product_day_open(:'pa'::uuid, :'today'::date + 15), false, '새 날짜는 닫힌다');
 select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'reservation.change_approved'), 1, '고객에게 승인 알림이 간다');
 
 -- 취소 요청 → 거절 → 다시 요청 → 승인
@@ -88,7 +88,7 @@ select pg_temp.login_as(:'a');
 select is(public.provider_respond_reservation_change(current_setting('t.c4')::uuid, 'approve', '취소 처리했습니다'), 'approved', '취소를 승인한다');
 select pg_temp.logout();
 select is((select status from public.product_reservations where id = :'r20'::uuid), 'cancelled', '예약이 취소로 바뀐다');
-select is((select state from public.product_availability where product_id = :'pa'::uuid and day = :'today'::date + 20), 'open', '취소된 날짜는 다시 열린다');
+select is(private.product_day_open(:'pa'::uuid, :'today'::date + 20), true, '취소된 날짜는 다시 열린다');
 
 select * from finish();
 rollback;

@@ -6,7 +6,7 @@ import { createMember, dbQuery } from "../support/fixtures";
 test.beforeAll(requireTestEnv);
 test.setTimeout(120_000);
 
-/** 사업자 확인이 끝난 전문가(verified=true) 또는 확인 전 전문가를 DB에 직접 만든다 */
+/** 사업자 확인이 끝난 메이트(verified=true) 또는 확인 전 메이트를 DB에 직접 만든다 */
 async function seedProvider(name: string, category: "emcee" | "singer" | "photo_video" | "planner", verified: boolean, photo?: string) {
   const m = await createMember("lstprov");
   const [{ slug }] = await dbQuery<{ slug: string }>(
@@ -25,7 +25,7 @@ async function seedProvider(name: string, category: "emcee" | "singer" | "photo_
   return slug;
 }
 
-test("전문가 찾기: 분야를 누르면 그 분야 전문가 프로필만 모이고, 확인 전 전문가는 안 보인다", async ({ browser }) => {
+test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 모이고, 확인 전 메이트는 안 보인다", async ({ browser }) => {
   const tag = String(Date.now() % 100000);
   await seedProvider(`시험사회자 ${tag}`, "emcee", true);
   await seedProvider(`시험작가 ${tag}`, "photo_video", true);

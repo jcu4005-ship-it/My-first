@@ -20,7 +20,7 @@ function dbMessage(error: { code?: string; message: string }): string {
 const REVIEW_DONE = {
   start_review: "심사를 시작했어요.",
   request_revision: "수정을 요청했어요. 지원자에게 알림이 가요.",
-  approve: "승인했어요. 공개 전문가 프로필이 만들어졌어요. 검증 수준은 '사업자 확인'으로 시작해요.",
+  approve: "승인했어요. 공개 메이트 프로필이 만들어졌어요. 검증 수준은 '사업자 확인'으로 시작해요.",
   reject: "반려했어요. 지원자에게 알림이 가요.",
 } as const;
 
@@ -45,7 +45,7 @@ export async function reviewProviderApplicationAction(_prev: FormState, formData
   return { status: "success", message: REVIEW_DONE[parsed.data.action] };
 }
 
-/** 승인된 전문가의 활동 중지·재개 (사유 필수, 감사 기록) */
+/** 승인된 메이트의 활동 중지·재개 (사유 필수, 감사 기록) */
 export async function setProviderActiveAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = providerStatusSchema.safeParse({

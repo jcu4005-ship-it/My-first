@@ -114,7 +114,7 @@ test("상품 한 흐름: 등록 → 심사 요청 → 승인 전 비공개 → �
   const missing = await customer.goto("/providers/없는-사업자");
   expect(missing?.status()).toBe(404);
 
-  // 5) 사업자는 공개 중 상태를 본다
+  // 5) 메이트는 공개 중 상태를 본다
   await prov.goto("/provider/products");
   await expect(prov.getByTestId("provider-product-item")).toContainText("공개 중");
 });

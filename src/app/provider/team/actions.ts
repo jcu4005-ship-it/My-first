@@ -24,8 +24,8 @@ export async function inviteTeamMemberAction(_prev: FormState, formData: FormDat
   const productId = formValue(formData, "productId");
   const slug = formValue(formData, "slug").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop() ?? "";
   if (!UUID.test(productId)) return { status: "error", message: "상품을 찾을 수 없습니다." };
-  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return { status: "error", message: "전문가 프로필 주소를 넣어 주세요." };
-  return run("provider_invite_team_member", { p_product_id: productId, p_provider_slug: slug, p_role_note: formValue(formData, "role") }, "초대했어요. 상대 전문가가 수락하면 고객에게 보여요.", [`/provider/products/${productId}`]);
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return { status: "error", message: "메이트 프로필 주소를 넣어 주세요." };
+  return run("provider_invite_team_member", { p_product_id: productId, p_provider_slug: slug, p_role_note: formValue(formData, "role") }, "초대했어요. 상대 메이트가 수락하면 고객에게 보여요.", [`/provider/products/${productId}`]);
 }
 
 export async function respondTeamInviteAction(_prev: FormState, formData: FormData): Promise<FormState> {

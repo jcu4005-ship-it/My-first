@@ -68,7 +68,7 @@ export default async function ProviderBusinessPage() {
             <BusinessChangeForm userId={member.id} defaults={defaults} />
           </div>
         ) : null}
-        <Button asChild variant="outline" className="mt-8"><Link href="/provider">전문가 공간으로</Link></Button>
+        <Button asChild variant="outline" className="mt-8"><Link href="/provider">메이트 공간으로</Link></Button>
       </main>
       <SiteFooter />
     </>

@@ -21,7 +21,7 @@ $$;
 select pg_temp.make_provider(:'a', 'emcee', '박사회', '1000000009', :'e');
 select pg_temp.make_provider(:'b', 'singer', '이축가', '1000000014', :'e');
 
--- 두 사업자의 공개 상품 + 열린 날짜
+-- 두 메이트의 공개 상품 + 열린 날짜
 create or replace function pg_temp.publish(p_provider uuid, p_cat text, p_title text)
 returns text language plpgsql as $$
 declare v_p uuid; v_v uuid; v_slug text;
@@ -64,10 +64,10 @@ select throws_ok(format($$ select public.customer_request_order(jsonb_build_arra
 select is((select count(*)::int from public.my_orders()), 0, '실패한 주문은 남지 않는다');
 select is((select count(*)::int from public.my_reservations()), 0, '실패한 주문의 하위 요청도 남지 않는다');
 select throws_ok(format($$ select public.customer_request_order(jsonb_build_array(jsonb_build_object('slug', %L), jsonb_build_object('slug', %L)), %L::date) $$, :'sa', :'sb', :'today'::date + 5),
-  '22023', '사업자가 열어 둔 날짜만 요청할 수 있어요', '열리지 않은 날짜면 주문 전체가 실패한다');
+  '22023', '메이트가 열어 둔 날짜만 요청할 수 있어요', '열리지 않은 날짜면 주문 전체가 실패한다');
 select is((select count(*)::int from public.my_reservations()), 0, '날짜 오류로 실패해도 하위 요청이 남지 않는다');
 
--- 4. 패키지 주문: 두 사업자에게 한 번에 요청 --------------------------------------------------------------
+-- 4. 패키지 주문: 두 메이트에게 한 번에 요청 --------------------------------------------------------------
 select set_config('t.o1', public.customer_request_order(
   jsonb_build_array(jsonb_build_object('slug', :'sa'), jsonb_build_object('slug', :'sb')), :'today'::date + 10, '봄 야외 결혼식이에요')::text, false);
 select is((select status from public.my_orders() where order_id = current_setting('t.o1')::uuid), 'pending', '새 패키지 주문은 응답 대기다');

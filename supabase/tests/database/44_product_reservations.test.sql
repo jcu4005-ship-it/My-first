@@ -48,12 +48,12 @@ select pg_temp.login_as(:'c');
 select throws_ok($$ select * from public.product_reservations $$, '42501', null, '로그인 회원도 예약 표를 직접 읽을 수 없다');
 select throws_ok($$ insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title) values (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), current_date, 'x') $$,
   '42501', null, '로그인 회원도 예약 표에 직접 쓸 수 없다');
-select is((select count(*)::int from public.provider_reservations()), 0, '사업자가 아닌 회원의 받은 요청 목록은 비어 있다');
+select is((select count(*)::int from public.provider_reservations()), 0, '메이트가 아닌 회원의 받은 요청 목록은 비어 있다');
 
 -- 2. 요청 검증 ---------------------------------------------------------------------------------
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sb', :'today'::date + 10), 'P0002', null, '비공개 상품에는 요청할 수 없다');
 select throws_ok(format($$ select public.customer_request_reservation('nothing', %L::date) $$, :'today'::date + 10), 'P0002', null, '없는 상품에는 요청할 수 없다');
-select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 20), '22023', '사업자가 열어 둔 날짜만 요청할 수 있어요', '열리지 않은 날짜는 요청할 수 없다');
+select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 20), '22023', '메이트가 열어 둔 날짜만 요청할 수 있어요', '열리지 않은 날짜는 요청할 수 없다');
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date - 1), '22023', null, '지난 날짜는 요청할 수 없다');
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date, array['없는옵션']) $$, :'sa', :'today'::date + 10), '22023', null, '없는 옵션은 고를 수 없다');
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date, '{}', repeat('가', 1001)) $$, :'sa', :'today'::date + 10), '22023', null, '요청 내용이 1000자를 넘으면 거절한다');
@@ -64,11 +64,11 @@ select is((select selected_options->0->>'extra_price' from public.my_reservation
 select is((select product_title from public.my_reservations() where id = current_setting('t.r1')::uuid), '공개 상품', '요청 시점의 상품명이 저장된다');
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 10), '22023', '같은 날짜로 이미 요청했어요', '같은 날짜로 중복 요청할 수 없다');
 select pg_temp.logout();
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.requested'), 1, '사업자에게 새 요청 알림이 간다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.requested'), 1, '메이트에게 새 요청 알림이 간다');
 
 -- 사업자 본인은 자기 상품에 요청할 수 없다
 select pg_temp.login_as(:'a');
-select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 11), '22023', '내 상품에는 예약을 요청할 수 없어요', '사업자는 자기 상품에 요청할 수 없다');
+select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 11), '22023', '내 상품에는 예약을 요청할 수 없어요', '메이트는 자기 상품에 요청할 수 없다');
 select pg_temp.logout();
 
 -- 두 번째 고객 D도 같은 날짜로 요청 (수락 전에는 여러 요청이 가능)
@@ -82,11 +82,11 @@ select pg_temp.logout();
 
 -- 3. 사업자: 받은 요청과 권한 -------------------------------------------------------------------
 select pg_temp.login_as(:'b');
-select is((select count(*)::int from public.provider_reservations()), 0, '다른 사업자는 받은 요청이 보이지 않는다');
-select throws_ok(format($$ select public.provider_respond_reservation(%L, 'accept') $$, current_setting('t.r1')), 'P0002', null, '다른 사업자는 수락할 수 없다');
+select is((select count(*)::int from public.provider_reservations()), 0, '다른 메이트는 받은 요청이 보이지 않는다');
+select throws_ok(format($$ select public.provider_respond_reservation(%L, 'accept') $$, current_setting('t.r1')), 'P0002', null, '다른 메이트는 수락할 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select is((select count(*)::int from public.provider_reservations('requested')), 3, '사업자는 받은 요청 3건을 본다');
+select is((select count(*)::int from public.provider_reservations('requested')), 3, '메이트는 받은 요청 3건을 본다');
 select is((select customer_nickname from public.provider_reservations() where id = current_setting('t.r1')::uuid), 'rsvCustC', '요청한 고객의 닉네임이 보인다');
 select throws_ok(format($$ select public.provider_respond_reservation(%L, 'maybe') $$, current_setting('t.r1')), '22023', null, '수락·거절 외의 동작은 거부한다');
 
@@ -96,7 +96,7 @@ select is((select status from public.provider_reservations() where id = current_
 select is((select status from public.provider_reservations() where id = current_setting('t.r2')::uuid), 'declined', '같은 날 다른 요청은 자동 거절된다');
 select is((select provider_note from public.provider_reservations() where id = current_setting('t.r2')::uuid), '같은 날 다른 예약이 확정되었어요', '자동 거절 사유가 기록된다');
 select is((select status from public.provider_reservations() where id = current_setting('t.r3')::uuid), 'requested', '다른 날짜의 요청은 그대로 대기다');
-select is((select state from public.my_product_days(:'pa'::uuid) where day = :'today'::date + 10), 'closed', '확정된 날짜는 닫힌다');
+select is((select count(*)::int from public.public_product_open_days(:'sa') d where d = :'today'::date + 10), 0, '확정된 날짜는 고객에게 마감으로 보인다');
 select throws_ok(format($$ select public.provider_respond_reservation(%L, 'decline') $$, current_setting('t.r1')), '22023', '이미 처리된 요청이에요', '처리된 요청은 다시 처리할 수 없다');
 select pg_temp.logout();
 select is((select count(*)::int from public.notifications where kind = 'reservation.accepted' and user_id = :'c'), 1, '확정되면 고객에게 알림이 간다');
@@ -105,8 +105,8 @@ select pg_temp.login_anon();
 select is((select array_agg(day order by day) from public.public_product_open_days(:'sa')), array[:'today'::date + 11, :'today'::date + 12], '확정된 날짜는 고객에게 열린 날짜로 보이지 않는다');
 select pg_temp.logout();
 select pg_temp.login_as(:'c');
-select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 10), '22023', '사업자가 열어 둔 날짜만 요청할 수 있어요', '확정된 날짜에는 새 요청을 할 수 없다');
-select throws_ok(format($$ select public.customer_cancel_reservation(%L) $$, current_setting('t.r1')), '22023', '확정된 예약의 취소는 아직 지원하지 않아요. 사업자에게 직접 문의해 주세요', '확정된 예약은 고객이 취소할 수 없다(정책 미정)');
+select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 10), '22023', '메이트가 열어 둔 날짜만 요청할 수 있어요', '확정된 날짜에는 새 요청을 할 수 없다');
+select throws_ok(format($$ select public.customer_cancel_reservation(%L) $$, current_setting('t.r1')), '22023', '확정된 예약의 취소는 아직 지원하지 않아요. 메이트에게 직접 문의해 주세요', '확정된 예약은 고객이 취소할 수 없다(정책 미정)');
 select pg_temp.logout();
 
 -- 5. 거절·취소 ----------------------------------------------------------------------------------
@@ -120,7 +120,7 @@ select set_config('t.r4', public.customer_request_reservation(:'sa', :'today'::d
 select lives_ok(format($$ select public.customer_cancel_reservation(%L) $$, current_setting('t.r4')), '응답 전 요청은 고객이 취소할 수 있다');
 select is((select status from public.my_reservations() where id = current_setting('t.r4')::uuid), 'cancelled', '취소되면 cancelled 상태다');
 select pg_temp.logout();
-select is((select count(*)::int from public.notifications where kind = 'reservation.cancelled' and user_id = :'a'), 1, '사업자에게 취소 알림이 간다');
+select is((select count(*)::int from public.notifications where kind = 'reservation.cancelled' and user_id = :'a'), 1, '메이트에게 취소 알림이 간다');
 
 -- 6. 수락 조건: 지난 날짜·닫힌 날짜·판매 중지 ------------------------------------------------------------
 -- (지난 날짜 요청은 함수로는 만들 수 없으므로 시험용으로 직접 넣는다)

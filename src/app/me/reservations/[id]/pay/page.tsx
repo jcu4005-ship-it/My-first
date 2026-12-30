@@ -51,7 +51,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
           <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{product?.cancellation_policy ?? "상품 상세의 취소·변경 정책을 확인해 주세요."}</p>
         </section>
         <PayForm id={id} />
-        <Link href="/me/reservations?requested=1" className="mt-5 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="pay-later">결제하지 않고 전문가 응답 기다리기</Link>
+        <Link href="/me/reservations?requested=1" className="mt-5 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="pay-later">결제하지 않고 메이트 응답 기다리기</Link>
       </main>
       <SiteFooter />
     </>
