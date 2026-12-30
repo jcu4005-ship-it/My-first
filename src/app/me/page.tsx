@@ -68,7 +68,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
         {member.email && <p className="relative truncate text-[13px] text-muted-foreground" data-testid="me-email">로그인 이메일 · {member.email}</p>}
         <Link href="/me/reservations" className="relative mt-7 flex h-[156px] overflow-hidden border-y border-border" data-testid="me-upcoming">
           <span className="relative z-10 flex flex-1 flex-col py-5"><span className="text-[15px]">예정된 예약</span><span className="serif mt-1 text-[30px]">{upcoming.length}<span className="ml-0.5 text-[16px]">건</span></span><span className="mt-auto inline-flex items-center gap-1.5 text-[14px]">더보기 <ArrowRight aria-hidden className="size-4" strokeWidth={1.6} /></span></span>
-          <span className="relative w-[56%]"><Image src={mood("pair")} alt="" fill sizes="300px" className="object-cover object-[50%_18%]" /></span>
+          <span className="relative w-[56%]"><Image src={mood("florals")} alt="" fill sizes="300px" className="object-cover" /></span>
         </Link>
         <nav aria-label="바로가기" className="mt-2 grid grid-cols-4">
           {quick.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className="flex h-[96px] flex-col items-center justify-center gap-2.5 text-[13px] text-muted-foreground hover:text-foreground"><Icon aria-hidden className="size-[22px]" strokeWidth={1.4} />{label}</Link>)}
