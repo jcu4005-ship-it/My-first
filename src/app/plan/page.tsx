@@ -12,6 +12,7 @@ import { listEventTypes } from "@/lib/products/queries";
 import { kstToday } from "@/lib/products/schedule";
 import { getProviderCategories } from "@/lib/providers/queries";
 
+import { BudgetField } from "./budget-field";
 import { PlanBuilder } from "./plan-builder";
 
 export const instant = false;
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const chip = "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border bg-white px-4 text-sm has-[:checked]:border-[#193b63] has-[:checked]:bg-[#193b63] has-[:checked]:font-semibold has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#193b63] has-[:focus-visible]:ring-offset-2";
+const chip = "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border bg-white px-4 text-sm has-[:checked]:border-[#1b2636] has-[:checked]:bg-[#1b2636] has-[:checked]:font-semibold has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1b2636] has-[:focus-visible]:ring-offset-2";
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const sp = await searchParams;
@@ -40,6 +41,13 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-testid="plan-page">
         <h1 className="font-display">행사 맞춤 구성</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">필요한 서비스와 예산을 고르면, 그날 예약할 수 있는 전문가 상품으로 구성을 만들어 드려요. 마음에 드는 상품으로 바꿔 담을 수도 있어요.</p>
+
+        <ol className="mt-7 grid max-w-md grid-cols-3 text-center text-[13px]" aria-label="진행 단계">
+          {["조건 입력", "구성 고르기", "예약하기"].map((t, i) => {
+            const on = i === (ready && combos.length > 0 ? 1 : 0);
+            return <li key={t} aria-current={on ? "step" : undefined} className="relative flex flex-col items-center gap-1.5">{i > 0 && <span aria-hidden className="absolute top-3.5 right-[calc(50%+20px)] left-[calc(-50%+20px)] h-px bg-border" />}<span className={`relative flex size-7 items-center justify-center rounded-full text-[13px] font-semibold ${on ? "bg-[#1b2636] text-white" : "bg-[#e9dfd8] text-[#4d4a44]"}`}>{i + 1}</span><span className={on ? "font-semibold" : "text-muted-foreground"}>{t}</span></li>;
+          })}
+        </ol>
 
         <form action="/plan" method="get" className="mt-7 flex flex-col gap-7" data-testid="plan-form">
           <fieldset>
@@ -70,10 +78,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
                 {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
             </div>
-            <div>
-              <label htmlFor="plan-budget" className="text-[15px] font-semibold">예산 <span className="font-normal text-muted-foreground">(만원, 선택)</span></label>
-              <input id="plan-budget" type="text" inputMode="numeric" name="budget" maxLength={7} placeholder="예: 200" defaultValue={input.budget ? input.budget / 10_000 : ""} className="mt-2 h-12 w-full border px-3 text-[15px]" />
-            </div>
+            <BudgetField defaultValue={input.budget ? input.budget / 10_000 : ""} />
           </div>
           <fieldset>
             <legend className="text-[15px] font-semibold">원하는 분위기 <span className="font-normal text-muted-foreground">(선택)</span></legend>

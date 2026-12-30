@@ -49,7 +49,7 @@ export default async function ProviderHomePage() {
         <p className="mt-2 text-sm text-muted-foreground">거래 금액은 등록·합의한 금액의 합계예요. 수수료와 정산 방식은 아직 정해지지 않았어요.</p>
         <nav aria-label="전문가 메뉴" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[["/provider/reservations", "예약 관리", waiting], ["/provider/events", "참여할 수 있는 행사", eventWaiting], ["/provider/products", "내 상품", 0], ["/provider/team", "팀 상품", teamWaiting]].map(([href, label, n]) => (
-            <Link key={href} href={href as string} className="flex min-h-14 items-center justify-between rounded-xl border border-border bg-white px-4 py-3 text-[15px] font-semibold hover:border-[#193b63]">{label}{Number(n) > 0 && <span className="ml-2 rounded-full bg-[#193b63] px-2 text-sm text-white">{n}<span className="sr-only">건 답변 필요</span></span>}</Link>
+            <Link key={href} href={href as string} className="flex min-h-14 items-center justify-between rounded-xl border border-border bg-white px-4 py-3 text-[15px] font-semibold hover:border-[#1b2636]">{label}{Number(n) > 0 && <span className="ml-2 rounded-full bg-[#1b2636] px-2 text-sm text-white">{n}<span className="sr-only">건 답변 필요</span></span>}</Link>
           ))}
         </nav>
         <section className="mt-8 border p-5" data-testid="provider-profile-summary">

@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
     <Blue>
       <main className="flex min-h-[640px] flex-1 flex-col lg:flex-row">
         <aside data-dark className="relative isolate flex flex-col justify-between overflow-hidden bg-[#14304f] px-6 py-8 text-white lg:w-[46%] lg:px-14 lg:py-14">
-          <span aria-hidden className="absolute inset-0 -z-10 bg-[#193b63]" />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-[#1b2636]" />
           <Link href="/" className="font-display text-[22px] font-medium tracking-[0.04em] text-white">{displayName()}</Link>
           <div className="mt-10 hidden lg:block">
             <p className="font-display text-[44px] leading-[1.3] font-light break-keep text-white">소중한 날을<br /><span className="text-[#d8c8b5]">믿을 수 있는 전문가</span>와.</p>

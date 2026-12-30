@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 function chipClass(isActive: boolean) {
   return cn(
     "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
-    isActive ? "border-[#193b63] bg-[#193b63] font-semibold text-white" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
+    isActive ? "border-[#1b2636] bg-[#1b2636] font-semibold text-white" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
   );
 }
 
@@ -65,7 +65,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
               <option value="">전국</option>
               {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
-            <button type="submit" className="h-11 rounded-full border border-[#193b63] px-5 text-sm font-semibold text-[#193b63]">적용</button>
+            <button type="submit" className="h-11 rounded-full border border-[#1b2636] px-5 text-sm font-semibold text-[#1b2636]">적용</button>
           </form>
 
           {items.length === 0 ? (
@@ -75,7 +75,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
               <Link href="/plan" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">행사 맞춤 구성 해보기</Link>
             </div>
           ) : (
-            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4" data-testid="providers-list">
+            <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4" data-testid="providers-list">
               {items.map((p) => <li key={p.slug}><ProviderCard provider={p} /></li>)}
             </ul>
           )}

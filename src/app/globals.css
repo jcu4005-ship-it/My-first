@@ -3,22 +3,22 @@
 
 /*
  * 디자인 토큰 — 색·글꼴·모서리 값은 여기서만 정의합니다.
- * 방향 (2026-12 대표 선택 "시안 1 밝은 아이보리"): 아이보리 종이 바탕, 따뜻한 잉크, 딥 브라운(브랜드·주요 버튼), 클레이 포인트(#193b63), 명조 제목, 부드러운 그림자·빛망울 사진 자리. 변수 이름(forest·navy 등)은 예전 것을 그대로 쓰되 값만 바뀜.
+ * 방향 (2026-12 대표 선택 "시안 1 밝은 아이보리"): 아이보리 종이 바탕, 따뜻한 잉크, 딥 브라운(브랜드·주요 버튼), 클레이 포인트(#1b2636), 명조 제목, 부드러운 그림자·빛망울 사진 자리. 변수 이름(forest·navy 등)은 예전 것을 그대로 쓰되 값만 바뀜.
  * 팔레트: Paper #F3F0EA · Ink #121311 · Forest #1C3326 · Fog #8A877F · Ember #D2522B · Card #FBFAF7
  * 대비: 작은 본문 글자는 ink·muted-foreground·forest만 사용 (아이보리 바탕에서 4.5:1 이상). sage는 큰 글자·장식에만.
  * 시스템 다크 모드에 따라 색을 뒤집지 않습니다 (브랜드 화면 고정).
  */
 :root {
-  --forest: #193b63;
+  --forest: #1b2636;
   --forest-deep: #1a2536;
-  --forest-soft: #23405f;
+  --forest-soft: #2a3648;
   --ink: #1a2536;
-  --cream: #f7f4ed;
-  --linen: #efe9dc;
+  --cream: #f8f4f1;
+  --linen: #f0e6df;
   --sage: #8c7a68;
   --mint: #e4d8c6;
   --fog: #8a7f72;
-  --clay: #193b63;               /* Ember: 마지막 자리·호 번호 등 화면당 한두 곳 */
+  --clay: #1b2636;               /* Ember: 마지막 자리·호 번호 등 화면당 한두 곳 */
   --white: #ffffff;
 
   --background: var(--cream);
@@ -34,23 +34,23 @@
   --accent: var(--forest);
   --accent-foreground: #ffffff;
   --destructive: #a33a2a;
-  --notice: #efe9dc;               /* 테스트 모드·샘플 안내 띠 */
+  --notice: #f0e6df;               /* 테스트 모드·샘플 안내 띠 */
   --notice-foreground: #1a2536;
   --ring: var(--forest);
   --radius: 0.5rem;
   color-scheme: light;
   /* 10번 에디토리얼 매거진 (대표 선택 2026-11-21): Main Blue · Soft Blue · Warm Ivory · Charcoal. 로고의 O는 언제나 시그니처 의자. */
-  --brand-green: #193b63; /* (예전 이름) 브랜드 블루 = Main Blue: 로고·제호·강조 글자·주요 버튼 */
-  --navy: #193b63;     /* Main Blue: 주요 버튼 */
-  --gold: #193b63;     /* (예전 이름) 핵심 버튼 = Main Blue. 골드는 쓰지 않음 */
+  --brand-green: #1b2636; /* (예전 이름) 브랜드 블루 = Main Blue: 로고·제호·강조 글자·주요 버튼 */
+  --navy: #1b2636;     /* Main Blue: 주요 버튼 */
+  --gold: #1b2636;     /* (예전 이름) 핵심 버튼 = Main Blue. 골드는 쓰지 않음 */
   --gold-ink: #ffffff; /* 버튼 위 글자 */
-  --ice: #f7f4ed;
+  --ice: #f8f4f1;
   --white: #ffffff;
   --text-main: #1a2536;
   --text-sub: #5b6068;
   --line: #d8c8b5;
   --soft: #e9e4d8;     /* Soft Blue */
-  --navy-2: #23405f;
+  --navy-2: #2a3648;
   --navy-3: #6d5547;
   --lit: #b89a82;
   --ivory: #ffffff;
@@ -62,28 +62,28 @@
  * 대비: 본문 #111827 / 보조 #4b5563 는 흰 바탕 위 7:1 이상. 골드 글자는 쓰지 않음(밝은 바탕에서 안 읽힘).
  */
 .theme-blue {
-  --background: #f7f4ed;
+  --background: #f8f4f1;
   --foreground: #1a2536;
   --card: #ffffff;
-  --muted: #efe9dc;
+  --muted: #f0e6df;
   --muted-foreground: #5b6068;
   --border: #d8c8b5;
   --primary: var(--navy);
-  --primary-foreground: #f7f4ed;
-  --secondary: #efe9dc;
+  --primary-foreground: #f8f4f1;
+  --secondary: #f0e6df;
   --secondary-foreground: #1a2536;
-  --accent: #efe9dc;
+  --accent: #f0e6df;
   --accent-foreground: #1a2536;
   --destructive: #b3382b;
-  --notice: #efe9dc;
+  --notice: #f0e6df;
   --notice-foreground: #1a2536;
   --ring: var(--navy);
   --forest: var(--navy);
   --forest-deep: var(--navy);
   --forest-soft: #d8c8b5;
-  --linen: #efe9dc;
-  --cream: #f7f4ed;
-  --clay: #193b63;
+  --linen: #f0e6df;
+  --cream: #f8f4f1;
+  --clay: #1b2636;
   --fog: #5b6068;
   --sage: #5b6068;
   --mint: #d8c8b5;
@@ -91,7 +91,7 @@
   --seat-you: var(--brand-green);
   --seat-dim: #d8c8b5;
   color-scheme: light;
-  background-color: #f7f4ed;
+  background-color: #f8f4f1;
   color: var(--foreground);
 }
 .theme-blue ::selection { background: var(--gold); color: var(--gold-ink); }
@@ -114,11 +114,9 @@
 /* 한글 이탤릭은 영문 글꼴(Instrument Serif)의 좁은 띄어쓰기 칸을 써서 "곧 문을"이 붙어 보임 → 단어 간격을 넓혀 보정 */
 .theme-blue .it-serif { font-family: var(--font-instrument), var(--font-display-serif), serif; font-style: italic; font-weight: 400; word-spacing: 0.28em; }
 /* 모서리는 직각에 가깝게 (동그란 아바타·아이콘 버튼은 그대로) */
-.theme-blue [class*="rounded-["],
-.theme-blue .rounded-xl,
-.theme-blue .rounded-2xl,
-.theme-blue .rounded-3xl,
-.theme-blue .rounded-lg { border-radius: 6px; }
+.theme-blue .rounded-lg { border-radius: 10px; }
+.theme-blue .rounded-xl { border-radius: 14px; }
+.theme-blue :is(.rounded-2xl, .rounded-3xl) { border-radius: 18px; }
 .theme-blue [class*="shadow-["]:not([data-testid="seat-table"]) { box-shadow: none; }
 .theme-blue > header { border-bottom: 0; }
 .theme-blue > [data-tabbar] [aria-current="page"] { color: var(--brand-green); }
@@ -130,16 +128,16 @@
 .sheet {
   --background: #ffffff;
   --foreground: #1a2536;
-  --card: #f7f4ed;
-  --muted: #efe9dc;
+  --card: #f8f4f1;
+  --muted: #f0e6df;
   --muted-foreground: #5b6068;
   --border: #d8c8b5;
-  --secondary: #efe9dc;
+  --secondary: #f0e6df;
   --secondary-foreground: #1a2536;
-  --notice: #efe9dc;
+  --notice: #f0e6df;
   --notice-foreground: #1a2536;
   --forest: var(--navy);
-  --clay: #193b63;
+  --clay: #1b2636;
   --linen: #f2ece1;
   --destructive: #b3382b;
   --primary: var(--navy);
@@ -241,8 +239,8 @@
   }
   /* 종이색 시트 (세이지 바닥 위로 올라오는 본문) */
   .paper {
-    --notch: #f7f4ed;
-    background-color: #f7f4ed;
+    --notch: #f8f4f1;
+    background-color: #f8f4f1;
   }
   /* 초대장 티켓: 카드 + 절취선(.perf, 양 끝 반원 홈) */
   .ticket {
@@ -270,7 +268,7 @@
     @apply bg-forest-deep text-cream;
     --foreground: var(--cream);
     --muted-foreground: #cdbfad;
-    --border: #23405f;
+    --border: #2a3648;
     --ring: var(--cream);
   }
 }
@@ -289,13 +287,13 @@
   }
 }
 
-/* ── 화면 규칙 (대표 확정 2026-12-30): 딥 네이비 · 아이보리 · 샴페인 베이지 ──
+/* ── 화면 규칙 (대표 시안 2026-12-30): 짙은 네이비 · 밝은 아이보리 · 살구 베이지, 큰 사진 ──
  * 고딕 본문 + 절제된 명조 제목, 평평한 면과 가는 선, 적당히 둥근 모서리(12px).
- * 쓰지 않는 것: 그라데이션 장식, 유리 효과, 그림자, 움직이는 장식. */
-:root { --border: #ded3c2; --foreground: #242424; --ink: #242424; }
-html, body { background: #f7f4ed; }
+ * 사진 위에 글자를 얹을 때만 어두운 덮개를 쓴다. 쓰지 않는 것: 그라데이션 장식, 유리 효과, 그림자, 움직이는 장식. */
+:root { --border: #e6ddd5; --foreground: #242424; --ink: #242424; }
+html, body { background: #f8f4f1; }
 body { background-image: none; }
-.theme-blue { --foreground: #242424; --border: #ded3c2; font-size: 16px; line-height: 1.6; }
+.theme-blue { --foreground: #242424; --border: #e6ddd5; font-size: 16px; line-height: 1.6; }
 .theme-blue .text-xs { font-size: 13px; }
 .theme-blue .text-sm { font-size: 15px; }
 .theme-blue :is(h1, h2, h3) { color: #242424; letter-spacing: -0.02em; }
@@ -305,22 +303,29 @@ body { background-image: none; }
 .theme-blue main h2 { font-size: clamp(1.25rem, 3.4vw, 1.5rem); line-height: 1.4; }
 .theme-blue main h3 { font-size: 1.1rem; }
 /* 테두리 있는 상자 = 흰 면 + 가는 선 */
-.theme-blue main :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: #fff; border-color: var(--border); border-radius: 12px; }
+.theme-blue main :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: #fff; border-color: var(--border); border-radius: 14px; }
 .theme-blue main :is(div, section, li, article, form, details, fieldset)[class~="border"] :is(div, section, li, article, form, details)[class~="border"] { background: #faf8f3; }
 .theme-blue main :is(p, div, section)[class*="bg-notice"] { border-radius: 12px; }
 .theme-blue main span[class~="border"]:not(.pill) { border-radius: 999px; }
-.theme-blue input:not([type=checkbox]):not([type=radio]), .theme-blue textarea, .theme-blue select { border-radius: 10px; border-color: #cdbda6; background: #fff; }
-.theme-blue :is(input, textarea, select):focus-visible { border-color: #193b63; outline: 2px solid #193b63; outline-offset: 1px; }
-.theme-blue input:is([type=checkbox], [type=radio]) { accent-color: #193b63; }
-[data-tabbar] a[aria-current="page"] { color: #193b63; }
+.theme-blue input:not([type=checkbox]):not([type=radio]), .theme-blue textarea, .theme-blue select { border-radius: 12px; border-color: #d3c6bb; background: #fff; }
+.theme-blue :is(input, textarea, select):focus-visible { border-color: #1b2636; outline: 2px solid #1b2636; outline-offset: 1px; }
+.theme-blue input:is([type=checkbox], [type=radio]) { accent-color: #1b2636; }
+[data-tabbar] a[aria-current="page"] { color: #1b2636; }
 /* 짙은 네이비 면 위에서는 글자를 밝게 */
 .theme-blue main [data-dark] :is(h1, h2, h3) { color: #fff; }
-footer.site-footer { background: #12263f; color: #e9e4d8; --foreground: #e9e4d8; --muted-foreground: #cdc4b4; --border: rgba(239, 230, 216, .2); }
+footer.site-footer { background: #141c28; color: #e9e4d8; --foreground: #e9e4d8; --muted-foreground: #cdc4b4; --border: rgba(239, 230, 216, .2); }
 footer.site-footer a:hover { color: #fff; }
 footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 /* 사진이 아직 없는 자리: 장식 없이 단색 면 */
 .scene { background: var(--sc); color: var(--sc-ink); }
-.sc-navy { --sc: #23405f; --sc-ink: #e9dfcf; }
-.sc-beige { --sc: #d8c8b5; --sc-ink: #193b63; }
-.sc-sand { --sc: #e8dfd0; --sc-ink: #193b63; }
-.sc-slate { --sc: #3b5570; --sc-ink: #f2eadd; }
+.sc-navy { --sc: #2a3648; --sc-ink: #e9dfcf; }
+.sc-beige { --sc: #d8c8b5; --sc-ink: #1b2636; }
+.sc-sand { --sc: #e8dfd0; --sc-ink: #1b2636; }
+.sc-slate { --sc: #4a5768; --sc-ink: #f2eadd; }
+
+/* 사진 위에 얹는 머리글(홈): 글자와 버튼을 흰색으로 */
+.theme-blue header[data-overlay] { --foreground: #fff; --muted-foreground: #fff; --brand-green: #fff; --forest: #fff; --primary: #fff; --primary-foreground: #1b2636; --secondary: rgba(20, 28, 40, .55); --secondary-foreground: #fff; --linen: rgba(255, 255, 255, .16); --border: rgba(255, 255, 255, .5); color: #fff; }
+.theme-blue header[data-overlay] [data-testid="header-mate-apply"] { background: rgba(20, 28, 40, .55); border-color: rgba(255, 255, 255, .5); color: #fff; }
+/* 상세 화면: 사진 위로 올라오는 본문 */
+.detail-sheet { position: relative; z-index: 1; margin-top: -24px; border-radius: 24px 24px 0 0; background: #f8f4f1; }
+@media (width >= 64rem) { .detail-sheet { margin-top: 0; border-radius: 0; } }

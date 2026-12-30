@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { DetailHero } from "@/components/media/detail-hero";
 import { Photo } from "@/components/media/photo";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -37,10 +38,11 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
     <>
       <SiteHeader tabBar={false} />
       <main className="flex-1" data-testid="product-detail">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
-          <Link href="/products" className="text-sm text-muted-foreground">← 행사 상품</Link>
-          <p className="mt-5 text-sm text-muted-foreground">{p.category_name}{p.event_type_name ? ` · ${p.event_type_name}` : ""}{p.price_type === "consult" ? " · 유료 상담" : ""}</p>
-          <h1 className="mt-1 max-w-3xl font-display break-keep" data-testid="product-title">{p.title}</h1>
+        <DetailHero src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} seed={slug} count={photos.length} back="/products" backLabel="행사 상품으로 돌아가기" />
+        <div className="detail-sheet">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+          <p className="text-sm text-muted-foreground">{p.category_name}{p.event_type_name ? ` · ${p.event_type_name}` : ""}{p.price_type === "consult" ? " · 유료 상담" : ""}</p>
+          <h1 className="mt-1 max-w-3xl font-sans! text-[23px]! font-semibold! break-keep sm:text-[30px]!" data-testid="product-title">{p.title}</h1>
           <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">{p.summary}</p>
           <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[15px]" data-testid="product-provider">
             <Link href={`/providers/${p.provider.slug}`} className="font-semibold underline-offset-4 hover:underline" data-testid="provider-profile-link">{p.provider.name}</Link>
@@ -51,11 +53,11 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
 
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
           <div className="min-w-0">
-            {photos.length > 0 && (
-              <ul className="grid grid-cols-3 gap-2 sm:gap-3" data-testid="product-photos">
-                {photos.map((f, i) => (
-                  <li key={i} className={`relative overflow-hidden rounded-xl bg-muted ${i === 0 ? "col-span-3 aspect-[4/3] sm:aspect-[16/9]" : "aspect-[4/3]"}`}>
-                    <Photo src={f.url} alt={f.alt || `${p.title} 사진 ${i + 1}`} priority={i === 0} sizes={i === 0 ? "(min-width: 1024px) 700px, 100vw" : "(min-width: 640px) 230px, 33vw"} fallback={null} />
+            {photos.length > 1 && (
+              <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:px-0" data-testid="product-photos">
+                {photos.slice(1).map((f, i) => (
+                  <li key={i} className="relative aspect-[4/3] w-[42vw] shrink-0 overflow-hidden rounded-xl bg-muted sm:w-auto">
+                    <Photo src={f.url} alt={f.alt || `${p.title} 사진 ${i + 2}`} sizes="(min-width: 640px) 230px, 42vw" fallback={null} />
                   </li>
                 ))}
               </ul>
@@ -67,7 +69,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                 <p className="mt-1 text-sm text-muted-foreground">{p.provider.name} 님이 대표로 예약과 일정을 맡아요.</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {team.map((t) => (
-                    <li key={t.slug}><Link href={`/providers/${t.slug}`} className="block rounded-xl border border-border bg-white p-4 hover:border-[#193b63]"><span className="font-semibold">{t.name}</span><span className="ml-2 text-sm text-muted-foreground">{t.category_name}</span>{(t.role_note || t.headline) && <span className="mt-0.5 block text-sm text-muted-foreground">{t.role_note || t.headline}</span>}</Link></li>
+                    <li key={t.slug}><Link href={`/providers/${t.slug}`} className="block rounded-xl border border-border bg-white p-4 hover:border-[#1b2636]"><span className="font-semibold">{t.name}</span><span className="ml-2 text-sm text-muted-foreground">{t.category_name}</span>{(t.role_note || t.headline) && <span className="mt-0.5 block text-sm text-muted-foreground">{t.role_note || t.headline}</span>}</Link></li>
                   ))}
                 </ul>
               </section>
@@ -170,6 +172,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             </div>
           </aside>
         </div>
+        </div>
       </main>
       {/* 휴대폰: 가격과 예약 요청 버튼을 화면 아래에 고정 */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden" data-testid="product-sticky-cta">
@@ -178,7 +181,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             <span className="block text-xs text-muted-foreground">{p.price_type === "consult" ? "상담 가격" : "기본 가격"}</span>
             <span className="block truncate text-lg font-bold">{p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정"}</span>
           </p>
-          <a href="#reservation" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#193b63] px-6 text-[15px] font-semibold text-white">예약하기</a>
+          <a href="#reservation" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#1b2636] px-6 text-[15px] font-semibold text-white">예약하기</a>
         </div>
       </div>
       <SiteFooter />

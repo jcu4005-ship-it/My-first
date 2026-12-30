@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 function chipClass(isActive: boolean) {
   return cn(
     "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
-    isActive ? "border-[#193b63] bg-[#193b63] font-semibold text-white" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
+    isActive ? "border-[#1b2636] bg-[#1b2636] font-semibold text-white" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
   );
 }
 
@@ -81,7 +81,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
             {eventType && <input type="hidden" name="event" value={eventType} />}
             {(["region", "min", "max", "day", "rating", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
             <input type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder="상품명·사업자 이름 검색" aria-label="상품 검색" className="h-12 w-full max-w-md rounded-full border border-border bg-white px-5 text-[15px]" data-testid="product-search-input" />
-            <button type="submit" className="h-12 rounded-full bg-[#193b63] px-6 text-sm font-semibold text-white">검색</button>
+            <button type="submit" className="h-12 rounded-full bg-[#1b2636] px-6 text-sm font-semibold text-white">검색</button>
           </form>
           <nav aria-label="분야" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
             <Link href={href(base, { category: undefined })} className={chipClass(!category)} aria-current={!category ? "page" : undefined}>전체 분야</Link>
@@ -118,7 +118,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <label htmlFor="filter-rating" className="text-sm">평점</label>
                 <select id="filter-rating" name="rating" defaultValue={rating ?? ""} className="mt-1 h-11 w-full border px-3 text-sm"><option value="">전체</option><option value="3">3점 이상</option><option value="4">4점 이상</option><option value="4.5">4.5점 이상</option></select>
               </div>
-              <button type="submit" className="h-11 self-end rounded-full bg-[#193b63] px-6 text-sm font-semibold text-white">적용</button>
+              <button type="submit" className="h-11 self-end rounded-full bg-[#1b2636] px-6 text-sm font-semibold text-white">적용</button>
             </form>
           </details>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -135,8 +135,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-20 sm:px-6">
           {items.length > 0 ? (
             <>
-              <ul className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:gap-x-10 sm:divide-y-0" data-testid="product-list">
-                {items.map((p) => <li key={p.slug} className="sm:border-b sm:border-border"><ProductCard product={p} /></li>)}
+              <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4" data-testid="product-list">
+                {items.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
               </ul>
               {(hasMore || page > 1) && (
                 <nav aria-label="쪽 이동" className="mt-10 flex justify-center gap-4 text-sm">

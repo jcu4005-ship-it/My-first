@@ -27,7 +27,7 @@ function PayAndChat({ id, status, payment, payNow, past }: { id: string; status:
   if (status !== "requested" && status !== "accepted") return null;
   return (
     <>
-      {payNow && !past && payment?.payment_status === "unpaid" && <Link href={`/me/reservations/${id}/pay`} className={`${linkClass} font-semibold text-[#193b63]`} data-testid="pay-link">결제하기</Link>}
+      {payNow && !past && payment?.payment_status === "unpaid" && <Link href={`/me/reservations/${id}/pay`} className={`${linkClass} font-semibold text-[#1b2636]`} data-testid="pay-link">결제하기</Link>}
       <Link href={`/chat/${id}`} className={linkClass} data-testid="chat-link">대화하기</Link>
     </>
   );

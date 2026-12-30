@@ -47,7 +47,7 @@ const GROUPS: AdminNavGroup[] = [
 export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-1 flex-col" data-testid="admin-shell">
-      <header className="bg-[#193b63] text-background">
+      <header className="bg-[#1b2636] text-background">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
           <Link href="/admin" className="flex items-center gap-3" aria-label="관리자 홈">
             <LogoInline className="text-background" />

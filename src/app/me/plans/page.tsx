@@ -31,7 +31,7 @@ export default async function MyPlansPage() {
           <ul className="mt-8 flex flex-col gap-3">
             {plans.map((p) => (
               <li key={p.id}>
-                <Link href={`/me/plans/${p.id}`} className="block rounded-xl border bg-white p-4 hover:border-[#193b63]" data-testid="my-plan" data-status={p.status}>
+                <Link href={`/me/plans/${p.id}`} className="block rounded-xl border bg-white p-4 hover:border-[#1b2636]" data-testid="my-plan" data-status={p.status}>
                   <span className="flex items-center justify-between gap-3"><span className="font-semibold">{p.event_type_name} · {formatDate(p.event_day)}</span><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></span>
                   <span className="mt-1 block text-sm text-muted-foreground">{p.region} · {p.categories.join(", ")}</span>
                   <span className="mt-2 block font-bold">{formatPrice(p.items.reduce((n, i) => n + i.price, 0))}</span>

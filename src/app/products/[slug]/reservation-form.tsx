@@ -25,7 +25,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
         <legend className="text-sm font-semibold">날짜를 골라 주세요</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {days.slice(0, 60).map((d) => (
-            <label key={d} className="cursor-pointer border px-3 py-2 text-sm rounded-lg has-[:checked]:border-[#193b63] has-[:checked]:bg-[#193b63] has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#193b63]" data-testid="reservation-day" data-day={d}>
+            <label key={d} className="cursor-pointer border px-3 py-2 text-sm rounded-lg has-[:checked]:border-[#1b2636] has-[:checked]:bg-[#1b2636] has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1b2636]" data-testid="reservation-day" data-day={d}>
               <input type="radio" name="day" value={d} required className="sr-only" />
               {label(d)}
             </label>

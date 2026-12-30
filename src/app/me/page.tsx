@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Heart, Layers, LayoutDashboard, Mail, ShieldCheck, Store, Ticket } from "lucide-react";
+import { ChevronRight, Heart, Layers, Bell, LayoutDashboard, Settings, ShieldCheck, Store, Ticket } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { Blue } from "@/components/layout/blue";
@@ -24,7 +24,7 @@ const sheet = "rounded-xl border border-border bg-card";
 function Heading({ children, href, linkLabel }: { children: React.ReactNode; href?: string; linkLabel?: string }) {
   return (
     <div className="mb-2.5 flex items-end justify-between px-1">
-      <h2 className="font-display text-[19px] font-bold">{children}</h2>
+      <h2 className="text-[19px] font-bold">{children}</h2>
       {href && (
         <Link href={href} className="text-[13px] text-muted-foreground hover:text-foreground">
           {linkLabel}
@@ -58,7 +58,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   const tiles = [
     { href: "/me/reservations", label: "내 예약", sub: `${upcoming.length}건`, icon: Ticket },
     { href: "/me/plans", label: "내 행사 구성", sub: "저장한 구성", icon: Layers },
-    { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", icon: Mail, dot: Boolean(unread) },
+    { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", icon: Bell, dot: Boolean(unread) },
     { href: "/me/favorites", label: "저장한 상품", sub: "관심 상품", icon: Heart },
     seller
       ? { href: "/provider", label: "전문가 공간", sub: "상품·예약 관리", icon: LayoutDashboard }
@@ -69,27 +69,26 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   return (
     <div className="flex flex-col gap-7">
       {/* 1. 내 카드 */}
-      <section className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 sm:p-5">
-        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy font-display text-2xl text-white">
-          {profile?.nickname?.slice(0, 1)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-xl font-bold sm:text-2xl" data-testid="me-nickname">
-            {profile?.nickname}
-          </h1>
-          <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
-            {member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}
-            {joined && ` · 가입 ${joinedLabel(joined)}`}
-          </p>
-          {member.email && (
-            <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground" data-testid="me-email">
-              로그인 이메일 · {member.email}
+      <section data-dark className="-mx-4 -mt-6 rounded-b-[24px] bg-[#1b2636] px-4 pt-7 pb-6 text-white sm:mx-0 sm:mt-0 sm:rounded-2xl sm:px-6">
+        <div className="flex items-center gap-3.5">
+          <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#e9d7c5] font-display text-2xl text-[#1b2636]">
+            {profile?.nickname?.slice(0, 1)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-sans! text-[20px]! font-semibold!" data-testid="me-nickname">{profile?.nickname}</h1>
+            <p className="mt-0.5 truncate text-[13px] text-white/85">
+              {member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}
+              {joined && ` · 가입 ${joinedLabel(joined)}`}
             </p>
-          )}
+            {member.email && <p className="mt-0.5 truncate text-[13px] text-white/85" data-testid="me-email">로그인 이메일 · {member.email}</p>}
+          </div>
+          <a href="#my-info" aria-label="프로필 수정" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"><Settings aria-hidden className="size-5" strokeWidth={1.7} /></a>
         </div>
-        <a href="#my-info" className="shrink-0 rounded-full border-[1.5px] border-border px-3 py-1.5 text-[13px] font-bold hover:border-gold">
-          프로필 수정
-        </a>
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-white/15 rounded-xl bg-[#2a3648] py-3.5 text-center">
+          {[["응답 대기", upcoming.filter((r) => r.status === "requested").length], ["확정 예약", upcoming.filter((r) => r.status === "accepted").length], ["지난 행사", reservations.filter((r) => r.status === "accepted" && r.event_day < today).length]].map(([k, v]) => (
+            <div key={k}><dt className="text-[13px] text-white/85">{k}</dt><dd className="mt-0.5 text-[17px] font-semibold">{v}건</dd></div>
+          ))}
+        </dl>
       </section>
       {member.status !== "active" && (
         <p className="-mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
@@ -111,10 +110,10 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           <ul className="flex flex-col gap-2.5">
             {upcoming.slice(0, 3).map((r) => (
               <li key={r.id}>
-                <Link href="/me/reservations" className="block rounded-xl bg-[#193b63] p-4 text-white" data-testid="me-next">
-                  <span className="text-[13px] opacity-90">{RESERVATION_STATUS_LABEL[r.status]} · {formatDate(r.event_day)}</span>
-                  <span className="mt-1.5 block text-[18px] leading-snug font-semibold break-keep">{r.product_title}</span>
-                  <span className="mt-1 block text-[14px] opacity-90">{r.provider_name}{payments.get(r.id)?.amount != null ? ` · ${formatPrice(payments.get(r.id)!.amount!)}` : ""}</span>
+                <Link href="/me/reservations" className="block rounded-xl border border-border bg-white p-4 hover:border-[#1b2636]" data-testid="me-next">
+                  <span className="text-[13px] text-muted-foreground">{RESERVATION_STATUS_LABEL[r.status]} · {formatDate(r.event_day)}</span>
+                  <span className="mt-1 block text-[16px] leading-snug font-semibold break-keep">{r.product_title}</span>
+                  <span className="mt-1 block text-[14px] text-muted-foreground">{r.provider_name}{payments.get(r.id)?.amount != null ? ` · ${formatPrice(payments.get(r.id)!.amount!)}` : ""}</span>
                 </Link>
               </li>
             ))}

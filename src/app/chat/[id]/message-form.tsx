@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -25,8 +26,8 @@ export function MessageForm({ id }: { id: string }) {
     <form {...formProps} className="mt-6" data-testid="chat-form">
       <input type="hidden" name="id" value={id} />
       <div className="flex items-end gap-2">
-        <textarea ref={ref} name="body" rows={2} maxLength={1000} required aria-label="메시지" placeholder="메시지를 입력하세요" className="min-w-0 flex-1 border p-3 text-[15px]" />
-        <Button type="submit" disabled={pending}>{pending ? "전송 중" : "보내기"}</Button>
+        <textarea ref={ref} name="body" rows={1} maxLength={1000} required aria-label="메시지" placeholder="메시지를 입력하세요" className="min-w-0 flex-1 resize-none rounded-[24px]! border px-5 py-3 text-[15px]" />
+        <Button type="submit" size="icon" disabled={pending} aria-label="보내기" className="size-12 shrink-0 rounded-full"><Send aria-hidden className="size-5" /></Button>
       </div>
       {state.status === "error" && <FormMessage message={state.message} />}
     </form>

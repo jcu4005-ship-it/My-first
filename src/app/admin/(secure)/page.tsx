@@ -36,7 +36,7 @@ export default async function Page() {
       <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cards.map((c) => (
           <li key={c.href}>
-            <Link href={c.href} className="block rounded-xl border bg-white p-4 hover:border-[#193b63] sm:p-5">
+            <Link href={c.href} className="block rounded-xl border bg-white p-4 hover:border-[#1b2636] sm:p-5">
               <p className="text-sm text-muted-foreground">{c.label}</p>
               <p className="mt-1 text-3xl font-bold tabular-nums">{c.value}</p>
             </Link>
