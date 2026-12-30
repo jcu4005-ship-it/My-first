@@ -18,6 +18,7 @@ export function ActionForm({
   variant = "outline",
   size = "sm",
   note,
+  choice,
   confirmText,
   testId,
   className,
@@ -28,6 +29,8 @@ export function ActionForm({
   variant?: "default" | "outline" | "ghost" | "secondary";
   size?: "sm" | "default" | "lg";
   note?: { name: string; placeholder: string };
+  /** 버튼 앞에 고르는 칸 하나 */
+  choice?: { name: string; label: string; options: { value: string; label: string }[] };
   confirmText?: string;
   testId?: string;
   className?: string;
@@ -55,6 +58,11 @@ export function ActionForm({
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
+      {choice && (
+        <label className="flex flex-col gap-2 text-sm font-medium">{choice.label}
+          <select name={choice.name} className="h-11 max-w-xs rounded-xl border border-border bg-white px-3 text-base font-normal sm:text-sm">{choice.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        </label>
+      )}
       {note && <Input name={note.name} placeholder={note.placeholder} aria-label={note.placeholder} />}
       <Button type="submit" variant={variant} size={size} disabled={pending} className="self-start">
         {pending ? "처리 중…" : label}

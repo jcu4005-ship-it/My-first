@@ -14,11 +14,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NEED_LOGIN: FormState = { status: "error", message: "로그인이 필요합니다." };
 
 /** 새 상품 만들기: 빈 초안을 만들고 편집 화면으로 이동 (자격은 DB가 확인) */
-export async function createProductAction(): Promise<FormState> {
+export async function createProductAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return NEED_LOGIN;
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("provider_create_product");
+  const { data, error } = await supabase.rpc("provider_create_product", { p_category: formValue(formData, "category") || null });
   if (error || typeof data !== "string") return { status: "error", message: rpcErrorMessage(error) || "처리하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   revalidatePath("/provider/products");
   redirect(`/provider/products/${data}`);
@@ -34,7 +34,7 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
   const intent = formValue(formData, "intent") === "submit" ? "submit" : "save";
 
   const get = (k: string) => formValue(formData, k);
-  const values: Record<string, string> = Object.fromEntries(PRODUCT_KEYS.map((k) => [k, get(k)]));
+  const values: Record<string, string> = Object.fromEntries(PRODUCT_KEYS.map((k) => [k, k === "events" || k === "services" ? formData.getAll(k).join(",") : get(k)]));
   for (let i = 0; i < PRODUCT_LIMITS.options; i++) for (const k of ["optionName", "optionPrice", "optionDescription"]) values[`${k}_${i}`] = get(`${k}_${i}`);
   for (let i = 0; i < PRODUCT_LIMITS.photos; i++) for (const k of ["photoPath", "photoAlt"]) values[`${k}_${i}`] = get(`${k}_${i}`);
 
@@ -60,7 +60,9 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
     p_title: v.title,
     p_summary: v.summary,
     p_description: v.description,
-    p_event_type: v.eventType === "" ? null : v.eventType,
+    p_event_type: null, // 대표 행사는 p_events 에서 DB가 정한다
+    p_events: v.events,
+    p_services: v.services,
     p_regions: v.regions,
     p_starting_price: v.startingPrice === "" ? null : Number(v.startingPrice),
     p_price_note: v.priceNote,

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getMyProducts } from "@/lib/products/queries";
+import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
+import { nameOf } from "@/lib/categories/tree";
 import { getMyBusinessStatus, getMyProviderProfile } from "@/lib/providers/queries";
 
 import { createProductAction } from "./actions";
@@ -22,7 +24,8 @@ export default async function ProviderProductsPage() {
   const member = await requireActiveMember("/provider/products");
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
-  const [products, business] = await Promise.all([getMyProducts(), getMyBusinessStatus()]);
+  const [products, business, mine, tree] = await Promise.all([getMyProducts(), getMyBusinessStatus(), getMyProviderCategories(), getCategoryTree()]);
+  const services = [...new Set([profile.category_slug, ...(mine?.services ?? [])])].map((s) => ({ value: s, label: nameOf(tree.services, s) }));
   const canSell = business?.can_sell === true && profile.status === "approved";
 
   return (
@@ -43,7 +46,7 @@ export default async function ProviderProductsPage() {
         )}
 
         {canSell && (
-          <ActionForm action={createProductAction} hidden={{}} label="새 상품 만들기" variant="default" size="default" testId="product-create-form" className="mt-6" />
+          <ActionForm action={createProductAction} hidden={services.length > 1 ? {} : { category: profile.category_slug }} choice={services.length > 1 ? { name: "category", label: "대표 직군", options: services } : undefined} label="새 상품 만들기" variant="default" size="default" testId="product-create-form" className="mt-6" />
         )}
 
         {products.length === 0 ? (

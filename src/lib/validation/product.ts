@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { splitSlugs } from "@/lib/categories/tree";
+
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 
 /** 상품 한도 (DB 제약과 같은 값) */
@@ -77,12 +79,16 @@ const inclusionsField = z
     if (arr.some((r) => r.length > PRODUCT_LIMITS.inclusionLength)) ctx.addIssue({ code: "custom", message: `한 줄은 ${PRODUCT_LIMITS.inclusionLength}자 이내로 입력해 주세요.` });
   });
 
+/** 여러 개 고른 값 (쉼표로 이어 온다). 고를 수 있는 값인지는 DB 함수가 확인한다 */
+const slugs = (max: number, label: string) => z.string().transform(splitSlugs).pipe(z.array(z.string().max(30)).max(max, `${label} 최대 ${max}개까지 고를 수 있어요.`));
+
 /** 임시 저장: 길이·형식만 확인 (빈 칸 허용) */
 export const productDraftSchema = z.object({
   title: trimmed(PRODUCT_LIMITS.title, "상품명"),
   summary: trimmed(PRODUCT_LIMITS.summary, "한 줄 소개"),
   description: trimmed(PRODUCT_LIMITS.description, "상세 설명"),
-  eventType: z.string().trim().max(30),
+  events: slugs(20, "행사는"),
+  services: slugs(5, "직군은"),
   regions: regionsField,
   startingPrice: price,
   priceNote: trimmed(PRODUCT_LIMITS.priceNote, "추가 비용 안내"),
@@ -100,14 +106,14 @@ export const productSubmitSchema = productDraftSchema.superRefine((v, ctx) => {
   need(v.title.length >= 2, "title", "상품명을 2자 이상 입력해 주세요.");
   need(v.summary.length >= 5, "summary", "한 줄 소개를 5자 이상 입력해 주세요.");
   need(v.description.length >= 20, "description", "상세 설명을 20자 이상 입력해 주세요.");
-  need(v.eventType !== "", "eventType", "행사 유형을 선택해 주세요.");
+  need(v.events.length >= 1, "events", "행사를 하나 이상 골라 주세요.");
   need(v.regions.length >= 1, "regions", "활동 지역을 1곳 이상 입력해 주세요.");
   need(v.startingPrice !== "", "startingPrice", "기본 가격을 입력해 주세요.");
   need(v.cancellationPolicy.length >= 10, "cancellationPolicy", "취소·변경 정책을 10자 이상 입력해 주세요.");
 });
 
 export const PRODUCT_KEYS = [
-  "title", "summary", "description", "eventType", "regions", "startingPrice", "priceNote", "serviceDuration", "priceType", "inclusions", "cancellationPolicy",
+  "title", "summary", "description", "events", "services", "regions", "startingPrice", "priceNote", "serviceDuration", "priceType", "inclusions", "cancellationPolicy",
 ] as const;
 
 /** 폼에서 옵션 행(optionName_0, optionPrice_0, optionDescription_0 …)을 읽는다. 이름이 빈 행은 버린다 */

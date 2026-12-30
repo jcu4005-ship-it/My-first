@@ -6,12 +6,13 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { groupCategories, nameOf, type CategoryNode } from "@/lib/categories/tree";
 import {
   PROVIDER_STATUS_LABEL,
   getMyApplicationBusiness,
   getMyProviderApplication,
   getMyProviderProfile,
-  getProviderCategories,
   type ApplicationBusiness,
   type ProviderApplicationRow,
 } from "@/lib/providers/queries";
@@ -22,12 +23,12 @@ export const metadata: Metadata = { title: "메이트 입점 지원" };
 export const instant = false;
 
 function toDefaults(a: ProviderApplicationRow | null, b: ApplicationBusiness | null): Record<string, string> {
-  if (!a) return {};
+  if (!a) return { events: "wedding" };
   return {
     businessType: b?.business_type ?? "", businessNumber: b?.business_number ?? "", legalName: b?.legal_name ?? "",
     representativeName: b?.representative_name ?? "", businessAddress: b?.business_address ?? "", businessRegion: b?.business_region ?? "",
     businessItem: b?.business_item ?? "", documentPath: b?.document_path ?? "",
-    category: a.category_slug ?? "", displayName: a.display_name, headline: a.headline, bio: a.bio, career: a.career,
+    category: a.category_slug ?? "", services: a.service_slugs.filter((s) => s !== a.category_slug).join(","), events: a.event_slugs.join(","), displayName: a.display_name, headline: a.headline, bio: a.bio, career: a.career,
     regions: a.regions.join(", "), styleTags: a.style_tags.join(", "), portfolioUrl: a.portfolio_url ?? "", videoUrl: a.video_url ?? "",
     instagram: a.instagram_handle ?? "", serviceIntro: a.service_intro, consent: a.consented_at ? "on" : "",
   };
@@ -37,7 +38,8 @@ export default async function ProviderApplyPage() {
   const member = await requireActiveMember("/provider/apply");
   const profile = await getMyProviderProfile(member.id);
   if (profile?.status === "approved") redirect("/provider");
-  const [app, categories, business] = await Promise.all([getMyProviderApplication(member.id), getProviderCategories(), getMyApplicationBusiness()]);
+  const [app, tree, business] = await Promise.all([getMyProviderApplication(member.id), getCategoryTree(), getMyApplicationBusiness()]);
+  const pickable = (nodes: CategoryNode[]) => groupCategories(nodes, ["open", "coming_soon"]);
   const editable = !app || app.status === "draft" || app.status === "revision_requested";
   const canReapply = app?.status === "rejected";
 
@@ -47,7 +49,7 @@ export default async function ProviderApplyPage() {
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-apply-page">
         <h1>메이트 입점 지원</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          입점 비용은 없어요. 사회자, 축가·공연, 사진·영상, 웨딩플래너 분야의 메이트를 모시고 있어요. 운영팀이 사업자등록증과 작품·경력을 확인한 뒤 결과를 알려 드려요.
+          입점 비용은 없어요. 진행, 촬영, 공연, 스타일링, 공간까지 행사를 만드는 메이트를 모시고 있어요. 운영팀이 사업자등록증과 작품·경력을 확인한 뒤 결과를 알려 드려요.
         </p>
 
         {profile?.status === "suspended" ? (
@@ -77,13 +79,15 @@ export default async function ProviderApplyPage() {
             )}
 
             {editable || canReapply ? (
-              <ProviderApplicationForm userId={member.id} categories={categories} defaults={canReapply ? { ...toDefaults(app, business), consent: "", documentPath: "" } : toDefaults(app, business)} />
+              <ProviderApplicationForm userId={member.id} services={pickable(tree.services)} events={pickable(tree.events)} defaults={canReapply ? { ...toDefaults(app, business), consent: "", documentPath: "" } : toDefaults(app, business)} />
             ) : (
               app && (
                 <section className="flex flex-col gap-4 text-sm" data-testid="provider-application-summary">
                   <p className="eyebrow text-muted-foreground">제출한 내용</p>
                   <dl className="flex flex-col">
                     {([
+                      ["지원 직군", [app.category_slug, ...app.service_slugs.filter((s) => s !== app.category_slug)].map((s) => nameOf(tree.services, s)).join(", ")],
+                      ["활동 행사", app.event_slugs.map((s) => nameOf(tree.events, s)).join(", ")],
                       ["활동 이름", app.display_name],
                       ["한 줄 소개", app.headline],
                       ["자기소개", app.bio],

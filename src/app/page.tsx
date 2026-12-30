@@ -9,11 +9,11 @@ import { ProductList } from "@/components/products/product-card";
 import { ProviderList } from "@/components/providers/provider-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { EVENT_ICON, mood } from "@/config/mood";
+import { categoryIcon, mood } from "@/config/mood";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { EMPTY_TREE, groupCategories } from "@/lib/categories/tree";
 import { listPublicProducts, listPublicProviders } from "@/lib/products/public-queries";
-import { listEventTypes } from "@/lib/products/queries";
-import { getProviderCategories } from "@/lib/providers/queries";
 
 /*
  * 홈: 대표 시안의 장면을 차례로 잇는다. 어두운 연회장 → 둥근 사진 분야 → 메이트 → 인물(행사 구성) → 상품 → 아치(행사 선택) → 기울어진 사진 → 입점.
@@ -25,13 +25,14 @@ const pill = "inline-flex h-[52px] items-center justify-center gap-3 rounded-ful
 
 export default async function Home() {
   const none = { items: [], hasMore: false };
-  const [categories, eventTypes, recent, providersRaw, popularRaw] = await Promise.all([
-    getProviderCategories().catch(() => []),
-    listEventTypes().catch(() => []),
+  const [tree, recent, providersRaw, popularRaw] = await Promise.all([
+    getCategoryTree().catch(() => EMPTY_TREE),
     listPublicProducts({ sort: "recent", page: 1 }).catch(() => none),
     listPublicProviders({ page: 1 }).catch(() => none),
     listPublicProducts({ sort: "popular", page: 1 }).catch(() => none),
   ]);
+  const categories = groupCategories(tree.services, ["open"]);
+  const events = groupCategories(tree.events, ["open", "coming_soon"]);
   const providers = providersRaw.items.slice(0, 8);
   const popular = popularRaw.items.filter((p) => p.booking_count > 0).slice(0, 6); // 실제 확정 예약이 있는 상품만
   const products = popular.length > 0 ? popular : recent.items.slice(0, 6);
@@ -56,7 +57,7 @@ export default async function Home() {
 
         <div className="relative -mt-7 rounded-t-[28px] bg-background pt-8 lg:mt-0 lg:rounded-none lg:pt-16">
           <section className="mx-auto max-w-6xl" aria-label="분야별로 찾기" data-testid="home-categories">
-            <CategoryRail items={categories.map((c) => ({ slug: c.slug, name: c.name, href: `/providers?category=${c.slug}` }))} />
+            <CategoryRail items={categories.map((c) => ({ slug: c.slug, name: c.name, image: c.image_path, href: `/providers?category=${c.slug}` }))} />
           </section>
 
           <section className="mx-auto max-w-6xl pt-12 lg:pt-24" aria-label="메이트" data-testid="home-providers">
@@ -84,14 +85,18 @@ export default async function Home() {
         )}
         <Link href="/products" className="sr-only" data-testid="home-products-link">행사 상품 보기</Link>
 
-        {eventTypes.length > 0 && (
-          <section className="relative mt-16 overflow-hidden bg-[#f3ddd6] lg:mt-28" aria-label="행사 종류로 찾기">
+        {events.length > 0 && (
+          <section className="relative mt-16 overflow-hidden bg-[#f3ddd6] lg:mt-28" aria-label="행사 종류로 찾기" data-testid="home-events">
             <div className="absolute top-0 right-0 h-[350px] w-full [mask-image:linear-gradient(#000_70%,transparent)] lg:h-full lg:w-3/5 lg:[mask-image:none]"><Image src={mood("arch")} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover object-right-top" /><span aria-hidden className="absolute inset-0 bg-linear-to-r from-[#f3ddd6]/80 to-[#f3ddd6]/0 to-50% lg:from-[#f3ddd6]" /></div>
             <div className="relative mx-auto max-w-6xl px-5 py-14 lg:px-6 lg:py-24">
               <h2 className="text-[28px]! leading-[1.35]! lg:text-[40px]!">오늘,<br />어떤 행사를<br />준비하시나요?</h2>
               <ul className="mt-9 grid max-w-xl grid-cols-2 gap-1.5">
-                {eventTypes.map((t) => { const Icon = EVENT_ICON[t.slug] ?? EVENT_ICON.other; return (
-                  <li key={t.slug}><Link href={`/products?event=${t.slug}`} className="flex h-[124px] flex-col items-center justify-center gap-3 rounded-2xl bg-[#fcf4f1] text-[15px] font-medium hover:bg-white"><Icon aria-hidden className="size-7" strokeWidth={1.4} />{t.name}</Link></li>
+                {events.map((t) => { const Icon = categoryIcon(t.icon); const box = "flex h-[124px] flex-col items-center justify-center rounded-2xl text-[15px] font-medium"; return (
+                  <li key={t.slug} data-testid="home-event" data-slug={t.slug} data-status={t.status}>
+                    {t.status === "open"
+                      ? <Link href={`/products?event=${t.slug}`} className={`${box} gap-3 bg-[#fcf4f1] hover:bg-white`}><Icon aria-hidden className="size-7" strokeWidth={1.4} />{t.name}</Link>
+                      : <div className={`${box} gap-2 bg-[#fcf4f1]/60 text-[#5a4d47]`}><Icon aria-hidden className="size-7" strokeWidth={1.4} /><span className="text-center break-keep">{t.name}</span><span className="text-[13px] font-normal">준비 중</span></div>}
+                  </li>
                 ); })}
               </ul>
             </div>

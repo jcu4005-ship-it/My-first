@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
+import { EventChecks } from "@/components/forms/category-checks";
 import { SelectField, TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
 import { MultiPhotoField } from "@/components/forms/multi-photo-field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
+import type { CategoryGroup } from "@/lib/categories/tree";
 import { PRODUCT_LIMITS } from "@/lib/validation/product";
 
 import { saveProductAction } from "../actions";
@@ -15,7 +17,8 @@ export type ProductFormDefaults = {
   title: string;
   summary: string;
   description: string;
-  eventType: string;
+  events: string[];
+  services: string[];
   regions: string;
   startingPrice: string;
   priceNote: string;
@@ -33,13 +36,16 @@ export function ProductForm({
   versionId,
   userId,
   defaults,
-  eventTypes,
+  events,
+  services,
 }: {
   productId: string;
   versionId: string;
   userId: string;
   defaults: ProductFormDefaults;
-  eventTypes: { slug: string; name: string }[];
+  events: CategoryGroup[];
+  /** 내가 승인받은 직군. 첫 번째가 이 상품의 대표 직군(고정) */
+  services: { slug: string; name: string }[];
 }) {
   const [state, formProps, pending] = useDirectFormAction(saveProductAction);
   const e = state.fieldErrors ?? {};
@@ -57,13 +63,19 @@ export function ProductForm({
         <legend className="mb-2 text-base font-semibold">기본 정보</legend>
         <Field name="title" label="상품명" defaultValue={defaults.title} error={e.title} maxLength={PRODUCT_LIMITS.title} placeholder="예: 따뜻한 웨딩 사회 (하객 눈높이 진행)" />
         <Field name="summary" label="한 줄 소개" defaultValue={defaults.summary} error={e.summary} maxLength={PRODUCT_LIMITS.summary} hint="목록에 보여요. 5자 이상" />
-        <SelectField
-          name="eventType"
-          label="행사 유형"
-          defaultValue={defaults.eventType}
-          error={e.eventType}
-          options={[{ value: "", label: "선택해 주세요" }, ...eventTypes.map((t) => ({ value: t.slug, label: t.name }))]}
-        />
+        <EventChecks groups={events} selected={defaults.events} legend="어떤 행사에 맞는 상품인가요? (여러 개 선택)" hint="준비 중인 행사는 문을 열면 고객에게 보여요." error={e.events} testId="product-event-checks" />
+        <fieldset data-testid="product-service-checks">
+          <legend className="text-sm font-medium">상품의 직군</legend>
+          <p className="mt-1.5 text-xs text-muted-foreground">대표 직군은 상품을 만들 때 정해져요. 한 상품에 여러 일이 들어 있으면 함께 골라 주세요 (최대 5개).</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {services.map((s, i) => (
+              <label key={s.slug} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-white px-4 text-[15px]">
+                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} className="size-4" />{s.name}{i === 0 && <span className="text-[13px] text-muted-foreground">대표</span>}
+              </label>
+            ))}
+          </div>
+          {e.services && <p className="mt-2 text-xs text-destructive" role="alert">{e.services}</p>}
+        </fieldset>
         <Field name="regions" label="활동 지역" defaultValue={defaults.regions} error={e.regions} hint="쉼표(,)로 나눠 입력해요. 시·도 이름으로 적으면 고객 검색에 잘 보여요. 예: 서울, 경기 (최대 10곳)" />
         <TextareaField name="description" label="상세 설명" defaultValue={defaults.description} error={e.description} rows={8} maxLength={PRODUCT_LIMITS.description} hint="진행 방식, 경력, 준비 과정을 구체적으로 적어 주세요. 20자 이상" />
       </fieldset>

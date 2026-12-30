@@ -7,7 +7,7 @@ test.beforeAll(requireTestEnv);
 test.setTimeout(120_000);
 
 /** 사업자 확인이 끝난 메이트(verified=true) 또는 확인 전 메이트를 DB에 직접 만든다 */
-async function seedProvider(name: string, category: "emcee" | "singer" | "photo_video" | "planner", verified: boolean, photo?: string) {
+async function seedProvider(name: string, category: "emcee" | "singer" | "photographer" | "planner", verified: boolean, photo?: string) {
   const m = await createMember("lstprov");
   const [{ slug }] = await dbQuery<{ slug: string }>(
     "insert into public.provider_profiles (user_id, category_slug, display_name, headline) values ($1, $2, $3, '따뜻하고 차분한 진행') returning slug",
@@ -28,7 +28,7 @@ async function seedProvider(name: string, category: "emcee" | "singer" | "photo_
 test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 모이고, 확인 전 메이트는 안 보인다", async ({ browser }) => {
   const tag = String(Date.now() % 100000);
   await seedProvider(`시험사회자 ${tag}`, "emcee", true);
-  await seedProvider(`시험작가 ${tag}`, "photo_video", true);
+  await seedProvider(`시험작가 ${tag}`, "photographer", true);
   await seedProvider(`미확인사회자 ${tag}`, "emcee", false);
   const card = (page: import("@playwright/test").Page, name: string) => page.getByTestId("providers-list").locator(`[data-testid=provider-card][data-name="${name}"]`);
 
@@ -38,9 +38,12 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
   await expect(card(page, `미확인사회자 ${tag}`)).toHaveCount(0);
 
+  await page.getByTestId("providers-category-planning").click();
+  await expect(card(page, `시험사회자 ${tag}`)).toBeVisible();
+  await expect(card(page, `시험작가 ${tag}`)).toHaveCount(0);
   await page.getByTestId("providers-category-emcee").click();
   await expect(page).toHaveURL(/category=emcee/);
-  await expect(page.getByTestId("providers-title")).toHaveText("웨딩 사회자");
+  await expect(page.getByTestId("providers-title")).toHaveText("사회자");
   await expect(card(page, `시험사회자 ${tag}`)).toBeVisible();
   await expect(card(page, `시험작가 ${tag}`)).toHaveCount(0);
 
@@ -50,6 +53,6 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   // 홈의 분야 탭도 같은 목록으로 이어진다
   await page.goto("/");
   await page.getByTestId("home-categories").getByRole("link", { name: "사진·영상" }).click();
-  await expect(page).toHaveURL(/\/providers\?category=photo_video/);
+  await expect(page).toHaveURL(/\/providers\?category=media/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
 });

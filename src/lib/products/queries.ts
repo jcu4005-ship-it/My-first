@@ -61,6 +61,8 @@ export type ProductVersionDetail = {
   description: string;
   category_slug: string;
   event_type_slug: string | null;
+  services: { slug: string; name: string }[];
+  events: { slug: string; name: string }[];
   regions: string[];
   starting_price: number | null;
   price_note: string;
@@ -74,14 +76,6 @@ export type ProductVersionDetail = {
   reviewed_at: string | null;
   review_note: string | null;
 };
-
-export type EventType = { slug: string; name: string };
-
-export async function listEventTypes(): Promise<EventType[]> {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.rpc("list_event_types");
-  return (data ?? []) as EventType[];
-}
 
 export async function getMyProducts(): Promise<MyProduct[]> {
   const supabase = await createSupabaseServerClient();

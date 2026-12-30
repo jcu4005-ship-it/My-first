@@ -8,6 +8,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
+import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
+import { groupCategories, nameOf } from "@/lib/categories/tree";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import {
   PRODUCT_STATUS_LABEL,
@@ -15,7 +17,6 @@ import {
   getMyProductVersion,
   getMyProductVersions,
   getMyProducts,
-  listEventTypes,
 } from "@/lib/products/queries";
 import { TEAM_STATUS_LABEL, getProductTeam } from "@/lib/products/teams";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -36,7 +37,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
   const product = products.find((p) => p.product_id === id);
   if (!product) notFound();
 
-  const [versions, eventTypes, team] = await Promise.all([getMyProductVersions(id), listEventTypes(), getProductTeam(id)]);
+  const [versions, tree, mine, team] = await Promise.all([getMyProductVersions(id), getCategoryTree(), getMyProviderCategories(), getProductTeam(id)]);
   const open = product.open_version_id ? await getMyProductVersion(product.open_version_id) : null;
   const editable = open !== null && (open.status === "draft" || open.status === "revision_requested") && product.status !== "suspended";
   const lastReviewed = versions.find((v) => v.review_note && v.status !== "approved" && v.status !== "superseded");
@@ -104,12 +105,14 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
                 productId={id}
                 versionId={open.version_id}
                 userId={member.id}
-                eventTypes={eventTypes}
+                events={groupCategories(tree.events, ["open", "coming_soon"], open.events.map((x) => x.slug))}
+                services={[...new Set([open.category_slug, ...(mine?.services ?? [])])].map((s) => ({ slug: s, name: nameOf(tree.services, s) }))}
                 defaults={{
                   title: open.title,
                   summary: open.summary,
                   description: open.description,
-                  eventType: open.event_type_slug ?? "",
+                  events: open.events.map((x) => x.slug),
+                  services: open.services.map((x) => x.slug),
                   regions: open.regions.join(", "),
                   startingPrice: open.starting_price != null ? String(open.starting_price) : "",
                   priceNote: open.price_note,

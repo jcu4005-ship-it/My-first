@@ -205,5 +205,7 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await admin.goto("/admin/plans");
   await expect(admin.getByTestId("admin-plans")).toBeVisible();
   await admin.goto("/admin/categories");
-  await expect(admin.getByTestId("admin-category")).toHaveCount(12);
+  await expect(admin.getByTestId("admin-category")).toHaveCount(8);
+  await admin.goto("/admin/categories?kind=service");
+  await expect(admin.getByTestId("category-list").getByRole("listitem")).toHaveCount(12);
 });

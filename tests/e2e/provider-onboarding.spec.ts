@@ -132,7 +132,7 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     const page = await loginPage(browser, applicant.email);
     await page.goto("/provider/apply");
     const form = page.getByTestId("provider-application-form");
-    await expect(form.getByLabel("지원 분야")).toContainText("웨딩 사회자");
+    await expect(form.getByLabel("지원 분야")).toContainText("사회자");
     await form.getByLabel("활동 이름", { exact: true }).fill(name);
     await form.getByRole("button", { name: "입점 지원서 제출하기" }).click();
     await expect(form.getByText("지원 분야를 선택해 주세요")).toBeVisible();

@@ -123,3 +123,15 @@ export async function revealBusinessNumberAction(_prev: FormState, formData: For
   if (error) return { status: "error", message: dbMessage(error) };
   return { status: "success", message: `사업자등록번호: ${String(data)} (열람 기록이 남았어요. 이 화면을 닫으면 다시 가려져요.)` };
 }
+
+/** 메이트의 직군·활동 행사 고치기. 유효성·감사 기록·메이트 알림은 DB 함수가 처리 */
+export async function setProviderCategoriesAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await checkAdminForAction())) return FORBIDDEN;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("admin_set_provider_categories", {
+    p_user: formValue(formData, "userId"), p_services: formData.getAll("services").map(String), p_events: formData.getAll("events").map(String),
+  });
+  if (error) return { status: "error", message: dbMessage(error) };
+  revalidatePath("/admin/providers", "layout");
+  return { status: "success", message: "직군과 활동 행사를 저장했어요." };
+}

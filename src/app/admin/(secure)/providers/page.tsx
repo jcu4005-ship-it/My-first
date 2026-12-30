@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { nameOf } from "@/lib/categories/tree";
 import { formatYmd } from "@/lib/format";
 import {
   PROVIDER_STATUS_LABEL,
   VERIFICATION_LABEL,
-  getProviderCategories,
   listProviderApplicationsForAdmin,
   listProvidersForAdmin,
   type ApplicationStatus,
@@ -28,8 +29,8 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
   await requireAdmin("/admin/providers");
   const sp = (await searchParams) as { tab?: string };
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "open") as (typeof TABS)[number]["key"];
-  const [apps, providers, categories] = await Promise.all([listProviderApplicationsForAdmin(), listProvidersForAdmin(), getProviderCategories()]);
-  const catName = (slug: string | null) => categories.find((c) => c.slug === slug)?.name ?? "분야 없음";
+  const [apps, providers, tree] = await Promise.all([listProviderApplicationsForAdmin(), listProvidersForAdmin(), getCategoryTree()]);
+  const catName = (slug: string | null) => nameOf(tree.services, slug) || "분야 없음";
   const inTab = (status: ApplicationStatus, key: string) => (key === "open" ? status === "submitted" || status === "reviewing" : status === key);
   const shown = apps.filter((a) => inTab(a.status, tab));
   const approved = providers.filter((p) => p.status === "approved");

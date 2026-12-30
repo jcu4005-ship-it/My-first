@@ -48,7 +48,7 @@ test("상품 한 흐름: 등록 → 심사 요청 → 승인 전 비공개 → �
   await prov.locator("#title").fill(title);
   await prov.locator("#summary").fill("하객 눈높이에 맞춘 진행");
   await prov.locator("#description").fill("결혼식 사회 8년 경력의 사회자가 식 전체 흐름을 책임집니다. 사전 미팅 1회 포함.");
-  await prov.locator("#eventType").selectOption("wedding");
+  await prov.getByTestId("product-event-checks").getByText("웨딩", { exact: true }).click();
   await prov.locator("#regions").fill("서울, 경기");
   await prov.locator("#startingPrice").fill("300000");
   await prov.locator("#cancellationPolicy").fill("행사 7일 전까지 무료 취소, 이후 협의");

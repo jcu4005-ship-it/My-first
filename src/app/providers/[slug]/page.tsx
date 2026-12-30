@@ -59,6 +59,8 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
             {p.bio && <p className="mt-3 max-w-2xl text-[15.5px] leading-[1.8] whitespace-pre-line text-[#e3d8d2]">{p.bio}</p>}
             <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 text-[15px]">
               <dt className="text-muted-foreground">활동 지역</dt><dd>{p.regions.length > 0 ? p.regions.join(", ") : "협의"}</dd>
+              {p.services.length > 1 && <><dt className="text-muted-foreground">하는 일</dt><dd>{p.services.join(", ")}</dd></>}
+              {p.events.length > 0 && <><dt className="text-muted-foreground">행사</dt><dd>{p.events.join(", ")}</dd></>}
               {p.style_tags.length > 0 && <><dt className="text-muted-foreground">스타일</dt><dd>{p.style_tags.join(", ")}</dd></>}
             </dl>
           </section>

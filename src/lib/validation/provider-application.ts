@@ -58,6 +58,8 @@ function requireBusiness(
 /** 임시 저장: 길이·형식만 확인 (빈 칸 허용) */
 export const providerDraftSchema = z.object({
   category: z.string().trim().max(30),
+  services: list(60).refine((v) => v.length <= 10, "직군은 최대 10개까지 고를 수 있어요."),
+  events: list(20),
   displayName: t(30, "활동 이름"),
   headline: t(60, "한 줄 소개"),
   bio: t(2000, "자기소개"),
@@ -76,6 +78,7 @@ export const providerDraftSchema = z.object({
 export const providerSubmitSchema = providerDraftSchema.superRefine((v, ctx) => {
   const need = (ok: boolean, path: string, message: string) => { if (!ok) ctx.addIssue({ code: "custom", path: [path], message }); };
   need(v.category !== "", "category", "지원 분야를 선택해 주세요.");
+  need(v.events.length >= 1, "events", "활동할 행사를 하나 이상 골라 주세요.");
   need(v.displayName.length >= 2, "displayName", "활동 이름을 2자 이상 입력해 주세요.");
   need(v.headline.length >= 5, "headline", "한 줄 소개를 5자 이상 입력해 주세요.");
   need(v.bio.length >= 20, "bio", "자기소개를 20자 이상 입력해 주세요.");
@@ -87,7 +90,7 @@ export const providerSubmitSchema = providerDraftSchema.superRefine((v, ctx) => 
 });
 
 export const PROVIDER_KEYS = [
-  "category", "displayName", "headline", "bio", "career", "regions", "styleTags", "portfolioUrl", "videoUrl", "instagram", "serviceIntro", "consent",
+  "category", "services", "events", "displayName", "headline", "bio", "career", "regions", "styleTags", "portfolioUrl", "videoUrl", "instagram", "serviceIntro", "consent",
   "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",
 ] as const;
 

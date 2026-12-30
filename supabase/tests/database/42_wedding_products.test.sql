@@ -41,7 +41,7 @@ select throws_ok($$ select * from public.product_versions $$, '42501', null, '�
 select throws_ok($$ select * from public.product_version_options $$, '42501', null, '비로그인은 옵션 표를 직접 읽을 수 없다');
 select throws_ok($$ select * from public.product_version_photos $$, '42501', null, '비로그인은 사진 표를 직접 읽을 수 없다');
 select throws_ok($$ select * from public.event_types $$, '42501', null, '비로그인은 행사 유형 표를 직접 읽을 수 없다');
-select is((select count(*)::int from public.list_event_types()), 4, '행사 유형은 함수로 누구나 읽을 수 있다');
+select is((select count(*)::int from public.list_event_types()), 1, '열린 행사(웨딩)만 함수로 누구나 읽을 수 있다');
 select throws_ok($$ select public.provider_create_product() $$, '42501', null, '비로그인은 상품을 만들 수 없다');
 select throws_ok($$ select public.admin_list_product_reviews() $$, '42501', null, '비로그인은 심사 함수를 쓸 수 없다');
 select pg_temp.logout();
@@ -78,7 +78,7 @@ select throws_ok(format($$ select public.provider_save_product_version(%L, '제�
 select throws_ok(format($$ select public.provider_save_product_version(%L, '제목', '소개글입니다', '설명', 'wedding', '{서울}', 1000, '', '{}', '',
   '[{"name":"옵션","extra_price":"abc"}]'::jsonb, '[]'::jsonb) $$, current_setting('t.v1')),
   '22023', null, '옵션 추가 금액이 숫자가 아니면 저장할 수 없다');
-select throws_ok(format($$ select public.provider_save_product_version(%L, '제목', '소개글입니다', '설명', 'party', '{서울}', 1000, '', '{}', '', '[]'::jsonb, '[]'::jsonb) $$,
+select throws_ok(format($$ select public.provider_save_product_version(%L, '제목', '소개글입니다', '설명', 'no_such', '{서울}', 1000, '', '{}', '', '[]'::jsonb, '[]'::jsonb) $$,
   current_setting('t.v1')), '22023', null, '없는 행사 유형은 저장할 수 없다');
 select lives_ok(format($$ select pg_temp.save_full(%L, %L, '따뜻한 웨딩 사회', 0) $$, :'a', current_setting('t.v1')), '사진 없이 임시 저장은 된다');
 select throws_ok($$ select public.provider_submit_product_version(current_setting('t.v1')::uuid) $$, '22023', '사진을 1장 이상 올려 주세요', '사진이 없으면 심사를 요청할 수 없다');

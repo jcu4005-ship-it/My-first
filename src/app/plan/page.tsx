@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import { mood } from "@/config/mood";
+import { ServiceChecks } from "@/components/forms/category-checks";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { getCurrentMember } from "@/lib/auth/session";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { groupCategories } from "@/lib/categories/tree";
 import { composePlans } from "@/lib/plans/compose";
 import { PLAN_STYLES, parsePlanInput } from "@/lib/plans/input";
 import { listPlanCandidates } from "@/lib/plans/queries";
-import { listEventTypes } from "@/lib/products/queries";
 import { kstToday } from "@/lib/products/schedule";
-import { getProviderCategories } from "@/lib/providers/queries";
 
 import { BudgetField } from "./budget-field";
 import { PlanBuilder } from "./plan-builder";
@@ -28,7 +29,11 @@ const word = "inline-flex min-h-11 cursor-pointer items-center rounded-full bg-w
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const sp = await searchParams;
-  const [member, eventTypes, categories] = await Promise.all([getCurrentMember(), listEventTypes(), getProviderCategories()]);
+  const [member, tree] = await Promise.all([getCurrentMember(), getCategoryTree()]);
+  const events = groupCategories(tree.events, ["open", "coming_soon"]).flatMap((g) => [g, ...g.children.filter((c) => c.status === "open")]);
+  const eventTypes = events.filter((e) => e.status === "open");
+  const groups = groupCategories(tree.services, ["open"]);
+  const categories = groups.flatMap((g) => g.children);
   const today = kstToday();
   const { input, errors, submitted } = parsePlanInput(sp, { eventTypes: eventTypes.map((e) => e.slug), categories: categories.map((c) => c.slug) }, today);
   const ready = submitted && errors.length === 0;
@@ -53,18 +58,16 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           <fieldset>
             <legend className="text-[15px] font-semibold">어떤 행사인가요?</legend>
             <div className="mt-3 flex flex-wrap gap-2">
-              {eventTypes.map((e) => (
+              {events.map((e) => e.status !== "open" ? (
+                <span key={e.slug} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#f1e8e3] px-5 text-[15px] text-[#6f625c]" data-testid="plan-event-soon">{e.name}<span className="text-[13px]">준비 중</span></span>
+              ) : (
                 <label key={e.slug} className={word}><input type="radio" name="event" value={e.slug} defaultChecked={(input.eventType || "wedding") === e.slug} className="sr-only" />{e.name}</label>
               ))}
             </div>
           </fieldset>
           <fieldset>
             <legend className="text-[15px] font-semibold">필요한 서비스 <span className="font-normal text-muted-foreground">(1~5개)</span></legend>
-            <div className="mt-3 flex flex-wrap gap-2" data-testid="plan-categories">
-              {categories.map((c) => (
-                <label key={c.slug} className={word}><input type="checkbox" name="c" value={c.slug} defaultChecked={input.categories.includes(c.slug)} className="sr-only" />{c.name}</label>
-              ))}
-            </div>
+            <div className="mt-3"><ServiceChecks name="c" groups={groups} selected={input.categories} openFirst={submitted ? 0 : 3} testId="plan-categories" /></div>
           </fieldset>
           <div className="grid gap-8 sm:grid-cols-3">
             <div>

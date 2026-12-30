@@ -19,13 +19,13 @@ export const VERIFICATION_LABEL: Record<string, string> = {
   portfolio: "경력·포트폴리오 검증",
 };
 
-export type ProviderCategory = { slug: string; name: string; description: string };
-
 export type ProviderApplicationRow = {
   id: string;
   applicant_id: string;
   status: ApplicationStatus;
   category_slug: string | null;
+  service_slugs: string[];
+  event_slugs: string[];
   display_name: string;
   headline: string;
   bio: string;
@@ -45,17 +45,7 @@ export type ProviderApplicationRow = {
 };
 
 const APP_SELECT =
-  "id, applicant_id, kind, status, category_slug, display_name, headline, bio, career, regions, style_tags, portfolio_url, video_url, instagram_handle, service_intro, consented_at, review_note, reviewed_at, submitted_at, created_at";
-
-export async function getProviderCategories(): Promise<ProviderCategory[]> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("provider_categories")
-    .select("slug, name, description")
-    .order("sort_order", { ascending: true });
-  if (error) throw new Error(`메이트 분야 조회 실패: ${error.message}`);
-  return (data ?? []) as ProviderCategory[];
-}
+  "id, applicant_id, kind, status, category_slug, service_slugs, event_slugs, display_name, headline, bio, career, regions, style_tags, portfolio_url, video_url, instagram_handle, service_intro, consented_at, review_note, reviewed_at, submitted_at, created_at";
 
 /** 내 지원서: 진행 중인 것 우선, 없으면 가장 최근 것 (RLS: 본인 것만) */
 export async function getMyProviderApplication(userId: string): Promise<ProviderApplicationRow | null> {

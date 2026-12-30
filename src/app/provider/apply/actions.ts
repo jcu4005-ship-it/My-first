@@ -15,7 +15,7 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
   const intent = formValue(formData, "intent") === "submit" ? "submit" : "save";
-  const values = Object.fromEntries(PROVIDER_KEYS.map((k) => [k, k === "consent" ? (formData.get(k) === "on" ? "on" : "") : formValue(formData, k)]));
+  const values = Object.fromEntries(PROVIDER_KEYS.map((k) => [k, k === "consent" ? (formData.get(k) === "on" ? "on" : "") : k === "services" || k === "events" ? formData.getAll(k).join(",") : formValue(formData, k)]));
   const parsed = (intent === "submit" ? providerSubmitSchema : providerDraftSchema).safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: intent === "submit" ? "제출 전에 표시된 항목을 확인해 주세요." : "입력 내용을 확인해 주세요.", fieldErrors: fieldErrors(parsed.error), values };
@@ -35,6 +35,8 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
     p_instagram: v.instagram,
     p_service_intro: v.serviceIntro,
     p_consent: v.consent === "on",
+    p_services: v.services,
+    p_events: v.events,
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
   const { error: bizError } = await supabase.rpc("save_provider_business", {

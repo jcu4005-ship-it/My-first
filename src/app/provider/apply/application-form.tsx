@@ -1,34 +1,52 @@
 "use client";
 
+import { useState } from "react";
+
 import { BusinessFields } from "@/components/forms/business-fields";
+import { EventChecks, ServiceChecks } from "@/components/forms/category-checks";
 import { SelectField, TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
+
+import { splitSlugs, type CategoryGroup } from "@/lib/categories/tree";
 
 import { providerApplicationAction } from "./actions";
 
 /** 메이트 입점 지원서: 임시 저장 / 제출 (같은 폼, 버튼으로 구분) */
 export function ProviderApplicationForm({
   defaults,
-  categories,
+  services,
+  events,
   userId,
 }: {
   defaults: Record<string, string>;
-  categories: { slug: string; name: string }[];
+  services: CategoryGroup[];
+  events: CategoryGroup[];
   userId: string;
 }) {
   const [state, formProps, pending] = useDirectFormAction(providerApplicationAction);
   const e = state.fieldErrors ?? {};
   const v = state.values ?? defaults;
+  const leaves = services.flatMap((g) => g.children);
+  const [picked, setPicked] = useState([defaults.category ?? "", ...splitSlugs(defaults.services)]);
+  const docs = [...new Set(leaves.filter((c) => picked.includes(c.slug) && c.extra_docs).map((c) => c.extra_docs))];
   return (
-    <form {...formProps} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
+    <form {...formProps} onChange={(ev) => { const fd = new FormData(ev.currentTarget); setPicked([fd.get("category"), ...fd.getAll("services")].map(String)); }} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
 
       <fieldset className="flex flex-col gap-5">
         <legend className="eyebrow mb-2 text-muted-foreground">01 · 기본 정보</legend>
-        <SelectField name="category" label="지원 분야" defaultValue={v.category ?? ""} error={e.category}
-          options={[{ value: "", label: "선택해 주세요" }, ...categories.map((c) => ({ value: c.slug, label: c.name }))]} />
+        <SelectField name="category" label="지원 분야 (대표 직군)" defaultValue={v.category ?? ""} error={e.category}
+          options={[{ value: "", label: "선택해 주세요" }]} groups={services.map((g) => ({ label: g.name, options: g.children.map((c) => ({ value: c.slug, label: c.name })) }))} />
+        <div data-testid="application-services">
+          <p className="text-sm font-medium">함께 제공하는 직군 (선택)</p>
+          <p className="mt-1.5 mb-3 text-xs text-muted-foreground">대표 직군 말고도 직접 제공하는 일이 있으면 골라 주세요. 모두 합쳐 10개까지예요.</p>
+          <ServiceChecks groups={services} selected={splitSlugs(v.services)} />
+          {e.services && <p className="mt-2 text-xs text-destructive" role="alert">{e.services}</p>}
+        </div>
+        {docs.length > 0 && <ul className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="application-extra-docs">{docs.map((d) => <li key={d}>{d}</li>)}</ul>}
+        <EventChecks groups={events} selected={splitSlugs(v.events)} legend="활동할 행사 (여러 개 선택)" hint="준비 중인 행사도 미리 고를 수 있어요. 문을 열면 고객에게 보여요." error={e.events} testId="application-events" />
         <Field name="displayName" label="활동 이름" defaultValue={v.displayName} error={e.displayName} hint="고객에게 보이는 이름이에요." />
         <Field name="headline" label="한 줄 소개" defaultValue={v.headline} error={e.headline} hint="예: 따뜻하고 단정한 진행 (60자 이내)" />
         <Field name="regions" label="활동 지역 (쉼표로 구분)" defaultValue={v.regions} error={e.regions} placeholder="서울, 경기, 인천" />

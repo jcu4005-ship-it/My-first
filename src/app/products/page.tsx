@@ -7,10 +7,10 @@ import { ProductList } from "@/components/products/product-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { groupCategories, resolveService } from "@/lib/categories/tree";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
-import { listEventTypes } from "@/lib/products/queries";
 import { listPublicProducts, type ProductSort } from "@/lib/products/public-queries";
-import { getProviderCategories } from "@/lib/providers/queries";
 
 export const instant = false;
 export const metadata: Metadata = {
@@ -38,8 +38,12 @@ function href(base: Search, change: Partial<Search>) {
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const sp = (await searchParams) as Search;
-  const [categories, eventTypes] = await Promise.all([getProviderCategories(), listEventTypes()]);
-  const category = categories.some((c) => c.slug === sp.category) ? sp.category : undefined;
+  const { services, events } = await getCategoryTree();
+  const categories = groupCategories(services, ["open"]);
+  const eventTypes = groupCategories(events, ["open"]).flatMap((g) => [g, ...g.children]);
+  const { current, group } = resolveService(services, sp.category);
+  const category = current?.slug;
+  const details = categories.find((c) => c.slug === group?.slug)?.children ?? [];
   const eventType = eventTypes.some((t) => t.slug === sp.event) ? sp.event : undefined;
   const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
   const q = (typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "") || undefined;
@@ -77,8 +81,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
           <Link href="/plan" className="mt-3 mb-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#1c1512] py-5 pr-5 pl-6 text-[15px] leading-[1.6] font-medium text-white" data-testid="plan-link"><span>예산에 맞춰<br />여러 상품 구성하기</span><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/70"><ArrowRight aria-hidden className="size-5" strokeWidth={1.5} /></span></Link>
-          <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...categories.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
-          <TextTabs label="행사 유형" size="sm" items={[{ key: "all", href: href(base, { event: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug }), name: t.name, active: eventType === t.slug }))]} />
+          <TextTabs label="행사 유형" testId="product-events" items={[{ key: "all", href: href(base, { event: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug }), name: t.name, active: eventType === t.slug }))]} />
+          <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...categories.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: group?.slug === c.slug }))]} />
+          {group && details.length > 0 && <TextTabs label={`${group.name} 세부 직군`} size="sm" testId="product-details" items={[{ key: "all", href: href(base, { category: group.slug }), name: "전체", active: category === group.slug }, ...details.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />}
           <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
             <summary className="min-h-11 cursor-pointer content-center text-[15px] font-bold">지역·날짜·가격·평점{detailCount > 0 ? ` (${detailCount}개 적용)` : ""}</summary>
             <form action="/products" method="get" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:items-end" data-testid="product-region-form">

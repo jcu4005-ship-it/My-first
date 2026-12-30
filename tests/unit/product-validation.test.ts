@@ -6,7 +6,7 @@ const full = {
   title: "따뜻한 웨딩 사회",
   summary: "하객 눈높이에 맞춘 진행",
   description: "결혼식 사회 8년 경력의 사회자가 식 전체 흐름을 책임집니다.",
-  eventType: "wedding",
+  events: "wedding,birthday", services: "emcee",
   regions: "서울, 경기\n서울",
   startingPrice: "300,000원",
   priceNote: "",
@@ -25,7 +25,7 @@ describe("상품 입력 검증", () => {
   });
 
   it("임시 저장은 빈 칸을 허용한다", () => {
-    const r = productDraftSchema.safeParse({ title: "", summary: "", description: "", eventType: "", regions: "", startingPrice: "", priceNote: "", inclusions: "", cancellationPolicy: "" });
+    const r = productDraftSchema.safeParse({ title: "", summary: "", description: "", events: "", services: "", regions: "", startingPrice: "", priceNote: "", inclusions: "", cancellationPolicy: "" });
     expect(r.success).toBe(true);
   });
 
@@ -37,7 +37,7 @@ describe("상품 입력 검증", () => {
       expect(ok.data.startingPrice).toBe("300000");
       expect(ok.data.inclusions).toEqual(["사전 미팅 1회", "큐시트 작성"]);
     }
-    for (const [key, value] of Object.entries({ title: "가", summary: "짧음", description: "너무 짧아요", eventType: "", regions: "", startingPrice: "", cancellationPolicy: "짧음" })) {
+    for (const [key, value] of Object.entries({ title: "가", summary: "짧음", description: "너무 짧아요", events: "", regions: "", startingPrice: "", cancellationPolicy: "짧음" })) {
       const r = productSubmitSchema.safeParse({ ...full, [key]: value });
       expect(r.success, key).toBe(false);
       if (!r.success) expect(r.error.issues.some((i) => i.path[0] === key), key).toBe(true);
