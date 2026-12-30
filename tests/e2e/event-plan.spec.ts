@@ -191,6 +191,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   // 메이트가 취소하면 자동 환불된 척하지 않고 "환불 검토 중"이 된다
   await a.goto("/provider/reservations");
   await a.waitForLoadState("networkidle");
+  await a.getByText("예약 취소하기").click();
   await a.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("갑작스러운 일정이 생겼어요");
   await a.getByTestId("provider-cancel-form").getByRole("button", { name: "예약 취소" }).click();
   await expect(a.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(1);

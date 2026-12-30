@@ -22,6 +22,7 @@ export function ActionForm({
   confirmText,
   testId,
   className,
+  buttonClassName,
 }: {
   action: Action;
   hidden: Record<string, string>;
@@ -34,6 +35,7 @@ export function ActionForm({
   confirmText?: string;
   testId?: string;
   className?: string;
+  buttonClassName?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const formRef = useRef<HTMLFormElement>(null);
@@ -64,7 +66,7 @@ export function ActionForm({
         </label>
       )}
       {note && <Input name={note.name} placeholder={note.placeholder} aria-label={note.placeholder} />}
-      <Button type="submit" variant={variant} size={size} disabled={pending} className="self-start">
+      <Button type="submit" variant={variant} size={size} disabled={pending} className={cn("self-start", buttonClassName)}>
         {pending ? "처리 중…" : label}
       </Button>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />

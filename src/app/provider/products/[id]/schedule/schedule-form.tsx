@@ -7,13 +7,13 @@ import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 import { DAY_STATE_LABEL, monthGrid } from "@/lib/products/schedule";
 
-import { setAllProductDaysAction, setProductDaysAction } from "./actions";
+import { setProductDaysAction } from "./actions";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 /** 한 달 달력: 날짜를 체크하고 열기·닫기·표시 지우기 중 하나를 누른다. 지난 날짜는 고를 수 없다 */
-export function ScheduleForm({ productId, month, today, last, states, booked, capacity, partial = [], requested = {} }: { /** 없으면 내 모든 상품을 한 번에 바꾼다 */ productId?: string; /** 일부 상품만 열린 날 */ partial?: string[]; /** 답변을 기다리는 요청 수 */ requested?: Record<string, number>; month: string; today: string; last: string; states: Record<string, "open" | "closed">; booked: Record<string, number>; capacity: number }) {
-  const [state, { action, onSubmit }, pending] = useDirectFormAction(productId ? setProductDaysAction : setAllProductDaysAction);
+export function ScheduleForm({ productId, month, today, last, states, booked, capacity }: { productId: string; month: string; today: string; last: string; states: Record<string, "open" | "closed">; booked: Record<string, number>; capacity: number }) {
+  const [state, { action, onSubmit }, pending] = useDirectFormAction(setProductDaysAction);
   const weeks = monthGrid(month);
   const formRef = useRef<HTMLFormElement>(null);
   // 저장에 성공하면 고른 날짜 표시를 비운다 (다음 변경을 새로 고를 수 있게). 실패하면 그대로 둔다
@@ -29,7 +29,7 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
   };
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} data-testid="schedule-form">
-      {productId && <input type="hidden" name="productId" value={productId} />}
+      <input type="hidden" name="productId" value={productId} />
       {weekends.length > 0 && <button type="button" onClick={pickWeekends} className="mb-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4" data-testid="schedule-weekends">이 달 주말 모두 고르기</button>}
       <table className="w-full table-fixed border-collapse text-center text-sm" aria-label={`${month} 달력`}>
         <thead>
@@ -43,7 +43,7 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
                 const disabled = d < today || d > last;
                 const s = states[d];
                 const count = booked[d] ?? 0;
-                const label = count >= capacity ? "마감" : count > 0 ? `확정 ${count}` : requested[d] ? `요청 ${requested[d]}` : partial.includes(d) ? "일부" : s ? DAY_STATE_LABEL[s] : "";
+                const label = count >= capacity ? "마감" : count > 0 ? `확정 ${count}` : s ? DAY_STATE_LABEL[s] : "";
                 return (
                   <td key={d} className="p-0.5">
                     <label

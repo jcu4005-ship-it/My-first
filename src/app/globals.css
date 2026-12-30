@@ -378,3 +378,38 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .soft-in { animation: look-in .5s ease-out both; }
 .look .drift { animation: look-drift 9s cubic-bezier(.2, .6, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .look :is(main, .soft-in, .drift) { animation: none; } }
+
+/* ── 메이트 센터 홈·예약·일정 (.mate-ui) — 2026-12-30 대표가 준 기준 견본(roundi-mate) 값 그대로 ──
+ * 위의 화보 스타일보다 이 값이 우선한다. 흰 바탕, 제목은 Pretendard 600, 중요한 버튼은 검은 면. */
+.theme-blue.look.mate-ui {
+  --paper: #fff; --ink-1: #161514; --ink-2: #5a5752; --rule: #e5e3df; --muted: #f4f3f1; --notice: #f4f3f1;
+  letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}
+.theme-blue.look.mate-ui .m-h1 { font: 600 26px/36px var(--font-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.theme-blue.look.mate-ui .m-h2 { font: 600 18px/27px var(--font-sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.theme-blue.look.mate-ui .m-date { font: 600 22px/31px var(--font-sans); letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.theme-blue.look.mate-ui .m-body { font-size: 16px; line-height: 24px; }
+.theme-blue.look.mate-ui .m-note { font-weight: 400; font-size: 14px; line-height: 21px; color: var(--ink-2); }
+.theme-blue.look.mate-ui .m-num { font: 300 32px/40px var(--font-sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.theme-blue.look.mate-ui .m-hero { font: 300 35px/40px var(--font-sans); letter-spacing: -0.02em; }
+.theme-blue.look .m-strong { font-weight: 600; }
+.theme-blue.look.mate-ui .m-badge { display: inline-block; padding: 3px 8px; font-size: 14px; line-height: 21px; font-weight: 600; background: #f4f3f1; color: var(--ink-2); }
+.theme-blue.look.mate-ui .m-badge[data-tone="wait"] { background: #fbf0dc; color: #865300; }
+.theme-blue.look.mate-ui .m-badge[data-tone="ok"] { background: #e5f0ea; color: #1e5a40; }
+.theme-blue.look.mate-ui .m-btn { display: flex; width: 100%; height: 52px; padding: 0; align-items: center; justify-content: center; border: 0; background: var(--ink-1); color: #fff; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.theme-blue.look.mate-ui .m-btn.m-line { border: 1px solid #b9b5ae; background: #fff; color: var(--ink-1); font-weight: 500; }
+.theme-blue.look.mate-ui .m-danger { color: #a3322a; font-weight: 500; }
+.look .m-fold > summary { display: flex; min-height: 44px; align-items: center; justify-content: center; list-style: none; cursor: pointer; }
+.look .m-fold > summary::-webkit-details-marker { display: none; }
+/* 달력 칸: 받는 날 회색, 요청 노랑, 확정 초록, 고른 날 검정 */
+.theme-blue.look.mate-ui .m-day { display: flex; height: 52px; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; line-height: 20px; color: #77736d; cursor: pointer; }
+.theme-blue.look.mate-ui .m-day small { font-size: 12px; line-height: 17px; font-weight: 500; }
+.theme-blue.look.mate-ui .m-day[data-tone] { background: #f4f3f1; color: var(--ink-1); font-weight: 600; }
+.theme-blue.look.mate-ui .m-day[data-tone="wait"] { background: #fbf0dc; color: #865300; }
+.theme-blue.look.mate-ui .m-day[data-tone="ok"] { background: #e5f0ea; color: #1e5a40; }
+.theme-blue.look.mate-ui .m-day:has(:checked) { background: var(--ink-1); color: #fff; font-weight: 400; }
+.theme-blue.look.mate-ui .m-day:has(:focus-visible) { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+.theme-blue.look.mate-ui .m-day:has(:disabled) { cursor: not-allowed; opacity: .45; }
+/* 사진 위 글자가 읽히도록 아래로 갈수록 어두운 막 */
+.look .mate-photo { left: -7.7% !important; width: 115.4% !important; max-width: none; object-position: 50% 24.2%; }
+.look .mate-veil { background: linear-gradient(rgba(90, 74, 66, .41) 5%, rgba(112, 98, 82, .29) 25%, rgba(86, 75, 61, .36) 45%, rgba(67, 58, 47, .465) 55%, rgba(56, 49, 39, .57) 65%, rgba(47, 41, 32, .64) 75%, rgba(36, 32, 25, .69) 85%, rgba(25, 21, 17, .74) 95%); }

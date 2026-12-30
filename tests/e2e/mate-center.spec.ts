@@ -118,7 +118,13 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   await cell.click();
   await p.getByTestId("schedule-open").click();
   await expect(p.getByTestId("form-success")).toContainText("상품 2개 · 1일");
-  await expect(cell).toContainText("열림");
+  await expect(cell).not.toContainText("일부");
+  await expect(cell).toHaveAttribute("data-tone", "open");
+  // 고른 날짜가 없으면 버튼이 숨고, 더보기에서 주말을 한 번에 고를 수 있다
+  await expect(p.getByTestId("schedule-open")).toHaveCount(0);
+  await p.getByTestId("more-menu").click();
+  await p.getByTestId("schedule-weekends").click();
+  await expect(p.getByTestId("schedule-bar")).toContainText("선택");
   expect(await dbQuery("select 1 from public.product_availability where product_id = $1 and day = $2 and state = 'open'", [second, day])).toHaveLength(1);
 
   // 예약 요청이 오면 달력·목록·홈에 보인다
@@ -130,10 +136,16 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   await c.getByTestId("reservation-submit").click();
   await c.waitForURL(/\/pay$/);
   await p.goto(`/provider/schedule?month=${day.slice(0, 7)}`);
-  await expect(cell).toContainText("요청 1");
+  await expect(cell).toHaveAttribute("data-tone", "wait");
   await expect(p.getByTestId("mate-schedule-list")).toContainText(`센터사진 ${tag}`);
   await p.goto("/provider");
   await expect(p.getByTestId("provider-waiting-count")).toContainText("1건");
+  await p.getByRole("link", { name: "요청 확인하기" }).click();
+  await expect(p.getByTestId("provider-reservation")).toContainText(cust.nickname); // 고객은 닉네임으로 보인다
+  // 옮긴 메뉴: 내 소개 → 더보기
+  await p.goto("/provider/profile");
+  await p.getByTestId("more-menu").click();
+  for (const name of ["손님 화면으로 가기", "행사 참여 요청", "팀 상품", "받은 후기", "신고 내역"]) await expect(p.getByTestId("more-list").getByRole("link", { name })).toBeVisible();
 });
 
 test("메이트 입점 안내: 로그인 없이 보고, 신청을 누르면 로그인으로 이어진다. 손님은 메이트 센터에 들어갈 수 없다", async ({ browser }) => {

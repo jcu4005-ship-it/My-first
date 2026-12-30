@@ -52,7 +52,7 @@ async function AccountNav() {
   );
 }
 
-export async function UnreadBadge({ userId }: { userId: string }) {
+async function UnreadBadge({ userId }: { userId: string }) {
   const supabase = await createSupabaseServerClient();
   const { count } = await supabase
     .from("notifications")

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { MateHeader } from "@/components/mate/mate-header";
+import { MoreMenu } from "@/components/mate/more-menu";
 import { Photo } from "@/components/media/photo";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,10 @@ export default async function MateProfilePage() {
       <MateHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-8 pb-14 sm:px-6 lg:pt-12" data-testid="mate-profile-page">
         <section data-testid="provider-profile-summary">
-          <h1>{profile.display_name}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1>{profile.display_name}</h1>
+            <MoreMenu items={[{ label: "손님 화면으로 가기", href: "/" }, { label: "행사 참여 요청", href: "/provider/events" }, { label: "팀 상품", href: "/provider/team" }, { label: "받은 후기", href: "/provider/reviews" }, { label: "신고 내역", href: "/me/disputes" }, { label: "운영팀에 문의", href: "/me/support" }, { label: "마이페이지", href: "/me" }]} />
+          </div>
           <p className="mt-1 text-[15px] text-muted-foreground">{nameOf(tree.services, profile.category_slug)} · {VERIFICATION_LABEL[profile.verification_level] ?? profile.verification_level}</p>
           {editable && <Link href={`/providers/${profile.slug}`} className="mt-1 inline-flex min-h-11 items-center text-[15px] underline underline-offset-4" data-testid="mate-preview">고객에게 보이는 화면</Link>}
         </section>
