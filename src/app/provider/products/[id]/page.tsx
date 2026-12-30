@@ -48,7 +48,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-product-page" data-product-status={product.status}>
         <Link href="/provider/products" className="text-sm text-muted-foreground">← 내 상품</Link>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <h1 className="font-display">{product.published_title || product.open_title || "새 상품"}</h1>
+          <h1>{product.published_title || product.open_title || "새 상품"}</h1>
           <StatusPill tone={product.is_public ? "ok" : "muted"}>{product.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[product.status]}</StatusPill>
         </div>
 

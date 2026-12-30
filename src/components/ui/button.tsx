@@ -6,20 +6,20 @@ import { cn } from "@/lib/utils";
 
 /** shadcn/ui Button — 브랜드 디자인 토큰을 사용합니다. */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-none text-[15px] font-bold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-[#1b2636] text-primary-foreground hover:-translate-y-px ",
-        secondary: "border border-border bg-white text-foreground hover:-translate-y-px hover:bg-white",
-        outline: "border border-current/25 bg-transparent hover:border-current/60 hover:bg-current/5",
+        default: "bg-[#1b2636] text-primary-foreground hover:bg-[#2f3f57]",
+        secondary: "bg-secondary text-foreground hover:bg-[#dfe3e8]",
+        outline: "border-[1.5px] border-current bg-transparent hover:bg-[#1b2636] hover:text-white",
         ghost: "hover:bg-muted",
         link: "text-foreground underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-12 px-7",
+        default: "h-13 px-6",
         sm: "h-11 px-4 sm:h-9",
-        lg: "h-12 px-7 text-base",
+        lg: "h-14 px-7 text-base",
         icon: "size-11",
       },
     },

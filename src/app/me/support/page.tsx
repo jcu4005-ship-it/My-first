@@ -21,7 +21,7 @@ export default async function MySupportPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
         <div className="flex items-end justify-between gap-3">
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">내 문의</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">내 문의</h1>
           <Button asChild size="sm"><Link href="/help/contact">새 문의</Link></Button>
         </div>
         {tickets.length === 0 ? (

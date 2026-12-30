@@ -11,9 +11,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <main className="flex min-h-[640px] flex-1 flex-col lg:flex-row">
         <aside data-dark className="relative isolate flex flex-col justify-between overflow-hidden bg-[#14304f] px-6 py-8 text-white lg:w-[46%] lg:px-14 lg:py-14">
           <span aria-hidden className="absolute inset-0 -z-10 bg-[#1b2636]" />
-          <Link href="/" className="font-display text-[22px] font-medium tracking-[0.04em] text-white">{displayName()}</Link>
+          <Link href="/" className="text-[22px] font-medium tracking-[0.04em] text-white">{displayName()}</Link>
           <div className="mt-10 hidden lg:block">
-            <p className="font-display text-[44px] leading-[1.3] font-light break-keep text-white">소중한 날을<br /><span className="text-[#d8c8b5]">믿을 수 있는 전문가</span>와.</p>
+            <p className="text-[44px] leading-[1.3] font-light break-keep text-white">소중한 날을<br /><span className="text-[#d8c8b5]">믿을 수 있는 전문가</span>와.</p>
             <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-white/90">사업자 확인을 마친 사회자·축가·사진·영상·플래너를 한곳에서 만나요.</p>
           </div>
           <p className="mt-6 text-sm text-white/85 lg:mt-0">웨딩·행사 전문가를 한곳에서 만나는 예약 플랫폼</p>

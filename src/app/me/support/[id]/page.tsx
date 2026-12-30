@@ -36,7 +36,7 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
           <StatusPill tone={SUPPORT_STATUS_TONE[ticket.status]}>{SUPPORT_STATUS_LABEL[ticket.status]}</StatusPill>
           <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]} · {formatShortDateTime(ticket.created_at)}</span>
         </div>
-        <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl" data-testid="ticket-subject">{ticket.subject}</h1>
+        <h1 className="mt-2 text-xl font-bold sm:text-2xl" data-testid="ticket-subject">{ticket.subject}</h1>
         <div className="mt-6">
           <SupportThread messages={messages} viewer="member" />
         </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
+import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
 import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
@@ -66,7 +67,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-reservations-page">
         <Link href="/me" className="text-sm text-muted-foreground">← 마이페이지</Link>
         <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4" data-testid="my-disputes-link">신고 내역</Link>
-        <h1 className="mt-4 font-display">내 예약</h1>
+        <h1 className="mt-4">내 예약</h1>
         {sp.requested === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
             예약을 요청했어요. 전문가가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
@@ -86,11 +87,11 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
         {orders.length > 0 && (
           <section className="mt-8" data-testid="my-orders">
             <h2 className="font-semibold">행사 구성으로 예약</h2>
-            <ul className="mt-3 flex flex-col gap-3">
+            <ul className="mt-6 flex flex-col gap-14">
               {orders.map((o) => (
-                <li key={o.order_id} className="border p-4" data-testid="my-order" data-status={o.status}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold">행사일 {formatDate(o.event_day)}</span>
+                <li key={o.order_id} data-testid="my-order" data-status={o.status}>
+                  <div className="flex items-start justify-between gap-2">
+                    <DayMark day={o.event_day} />
                     <StatusPill tone={o.status === "confirmed" ? "ok" : o.status === "pending" ? "accent" : o.status === "partial" ? "warn" : "muted"}>{ORDER_STATUS_LABEL[o.status]}</StatusPill>
                   </div>
                   {o.status === "partial" && (
@@ -100,8 +101,8 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                   )}
                   <ul className="mt-3 flex flex-col gap-2">
                     {o.items.map((i) => (
-                      <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm" data-testid="my-order-item" data-status={i.status}>
-                        <span><Link href={`/products/${i.product_slug}`} className="font-medium underline-offset-4 hover:underline">{i.product_title}</Link> <span className="text-muted-foreground">· {i.provider_name}</span></span>
+                      <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 pt-4 text-sm" data-testid="my-order-item" data-status={i.status}>
+                        <span><Link href={`/products/${i.product_slug}`} className="text-[18px] font-bold tracking-[-0.03em] underline-offset-4 hover:underline">{i.product_title}</Link> <span className="block text-muted-foreground">{i.provider_name}</span></span>
                         <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
                         <span className="flex w-full flex-wrap gap-x-4"><PayAndChat id={i.reservation_id} status={i.status} payment={payments.get(i.reservation_id)} payNow={payNow} past={o.event_day < today} /></span>
                         <PaymentLine payment={payments.get(i.reservation_id)} />
@@ -124,15 +125,16 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
             <Button asChild variant="outline" className="mt-4"><Link href="/products">행사 상품 보기</Link></Button>
           </div>
         ) : (
-          <ul className="mt-8 flex flex-col gap-3" data-testid="my-reservation-list">
+          <ul className="mt-12 flex flex-col gap-14" data-testid="my-reservation-list">
             {items.map((r) => (
-              <li key={r.id} className="border p-4" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+              <li key={r.id} className="flex items-start gap-3" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+                <DayMark day={r.event_day} />
+                <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/products/${r.product_slug}`} className="font-semibold underline-offset-4 hover:underline">{r.product_title}</Link>
+                  <Link href={`/products/${r.product_slug}`} className="text-[20px] leading-tight font-bold tracking-[-0.03em] break-keep underline-offset-4 hover:underline">{r.product_title}</Link>
                   <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{r.provider_name}</p>
-                <p className="mt-2 text-sm">행사일 {formatDate(r.event_day)}</p>
                 {r.selected_options.length > 0 && (
                   <p className="mt-1 text-sm text-muted-foreground">옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>
                 )}
@@ -161,6 +163,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                 )}
                 {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="전문가" />}
                 {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={r.event_day < today} />}
+                </div>
               </li>
             ))}
           </ul>

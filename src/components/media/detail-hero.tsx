@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { Photo } from "@/components/media/photo";
-import { Scene } from "@/components/media/scene";
+import { Cover } from "@/components/media/cover";
 
-/** 상세 화면 맨 위 사진. 휴대폰에서는 화면 끝까지 채우고 뒤로 가기·사진 수를 얹는다. 본문은 DetailSheet 가 사진 위로 겹쳐 올라온다 */
-export function DetailHero({ src, alt, seed, count, back, backLabel }: { src?: string | null; alt: string; seed: string; count: number; back: string; backLabel: string }) {
+/** 상세 표지: 휴대폰에서는 화면을 가득 채우는 세로 사진. 제목 판(.plate)이 사진 아래쪽을 덮고 올라온다 */
+export function DetailHero({ src, alt, word, seed, count, back, backLabel }: { src?: string | null; alt: string; word: string; seed: string; count: number; back: string; backLabel: string }) {
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:aspect-[21/9] lg:mx-auto lg:mt-6 lg:max-w-[69rem] lg:rounded-2xl" data-testid="detail-hero">
-      <Photo src={src} alt={alt} priority sizes="(min-width: 1152px) 1152px, 100vw" fallback={<Scene seed={seed} />} />
-      <Link href={back} aria-label={backLabel} className="absolute top-4 left-4 flex size-11 items-center justify-center rounded-full bg-white text-[#1b2636]"><ArrowLeft aria-hidden className="size-5" /></Link>
-      {count > 1 && <span className="absolute right-4 bottom-10 rounded-full bg-[#141c28]/80 px-3 py-1 text-[13px] text-white lg:bottom-4">사진 {count}장</span>}
+    <div className="relative aspect-[4/5] max-h-[78svh] w-full overflow-hidden bg-[#dfe3e8] sm:aspect-[16/9] lg:aspect-[2/1] lg:max-h-[640px]" data-testid="detail-hero">
+      <Cover src={src} alt={alt} word={word} seed={seed} priority sizes="100vw" />
+      <Link href={back} aria-label={backLabel} className="absolute top-0 left-0 flex size-14 items-center justify-center bg-white text-[#1b2636]"><ArrowLeft aria-hidden className="size-6" /></Link>
+      {count > 1 && <a href="#photos" className="absolute top-0 right-0 flex h-14 items-center bg-[#1b2636] px-5 text-[14px] font-semibold text-white">사진 {count}장</a>}
     </div>
   );
 }

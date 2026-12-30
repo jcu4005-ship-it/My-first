@@ -5,8 +5,7 @@ import { useState } from "react";
 
 import { FormMessage } from "@/components/forms/field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Photo } from "@/components/media/photo";
-import { Scene } from "@/components/media/scene";
+import { Cover } from "@/components/media/cover";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { budgetNote, replaceInSelection, selectionTotal, type PlanCandidate, type PlanCombo } from "@/lib/plans/compose";
@@ -24,11 +23,11 @@ function Budget({ total, budget }: { total: number; budget: number | null }) {
 function Row({ c }: { c: PlanCandidate }) {
   return (
     <span className="flex min-w-0 flex-1 gap-3.5">
-      <span className="relative block size-[76px] shrink-0 overflow-hidden rounded-lg bg-muted">
-        <Photo src={publicImageUrl("product-photos", c.cover_path)} alt="" sizes="76px" fallback={<Scene seed={c.slug} />} />
+      <span className="relative block h-[112px] w-[84px] shrink-0 overflow-hidden bg-muted">
+        <Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="84px" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
-        <span className="line-clamp-2 text-[15px] leading-snug font-semibold break-keep">{c.title}</span>
+        <span className="line-clamp-2 text-[18px] leading-snug font-bold tracking-[-0.03em] break-keep">{c.title}</span>
         <span className="mt-0.5 truncate text-sm text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
         <span className="mt-0.5 text-sm"><strong>{formatPrice(c.starting_price)}</strong>{c.price_type === "consult" && " · 유료 상담"}{c.rating_avg != null && <span className="text-muted-foreground"> · ★ {c.rating_avg} ({c.review_count})</span>}</span>
       </span>
@@ -55,15 +54,15 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
   });
 
   return (
-    <div className="mt-12" data-testid="plan-result">
-      <h2>추천 구성</h2>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+    <div className="mt-20" data-testid="plan-result">
+      <h2 className="text-[clamp(32px,9vw,52px)]!">이렇게 모여요</h2>
+      <ul className="-mx-4 mt-6 grid sm:mx-0 sm:grid-cols-3">
         {combos.map((c) => (
           <li key={c.key}>
             <button type="button" onClick={() => { setSlugs(c.slugs); setOptions({}); }} aria-pressed={isCombo(c)} data-testid="plan-combo" data-key={c.key} data-total={c.total}
-              className={cn("flex h-full w-full flex-col items-start rounded-xl border-[1.5px] bg-white p-4 text-left", isCombo(c) ? "border-[#1b2636]" : "border-border hover:border-[#1b2636]/50")}>
+              className={cn("flex h-full w-full flex-col items-start px-4 py-6 text-left sm:p-6", isCombo(c) ? "bg-[#1b2636] text-white [--muted-foreground:#d5dae2] [--destructive:#ffc9bd]" : "bg-[#eef0f3] hover:bg-[#dfe3e8]")}>
               <span className="text-[15px] font-semibold">{c.title}</span>
-              <span className="mt-1 text-xl font-bold">{formatPrice(c.total)}</span>
+              <span className="mt-1 text-[36px] leading-tight font-extrabold tracking-[-0.05em] tabular-nums">{formatPrice(c.total)}</span>
               <Budget total={c.total} budget={input.budget} />
               <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.reason}</span>
               <span className="mt-2 text-sm">{c.slugs.map((s) => bySlug.get(s)?.provider_name).join(" · ")}</span>
@@ -74,12 +73,12 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
 
       <h2 className="mt-12">담은 상품</h2>
       <p className="mt-1 text-sm text-muted-foreground">분야마다 다른 상품으로 바꾸거나 옵션을 더할 수 있어요.</p>
-      <ul className="mt-4 flex flex-col gap-3" data-testid="plan-selected">
+      <ul className="mt-6 flex flex-col gap-10" data-testid="plan-selected">
         {slugs.map((slug) => {
           const c = bySlug.get(slug)!;
           const others = candidates.filter((o) => o.slug !== slug && o.covers.some((x) => c.covers.includes(x)));
           return (
-            <li key={slug} className="rounded-xl border bg-white p-4" data-testid="plan-item" data-title={c.title}>
+            <li key={slug} data-testid="plan-item" data-title={c.title}>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-[#1b2636]">{label(c)}</span>
                 <span className="flex gap-4 text-sm">
@@ -103,7 +102,7 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
               {others.length > 0 && (
                 <details className="mt-3" data-testid="plan-swap">
                   <summary className="min-h-9 cursor-pointer text-sm font-semibold underline underline-offset-4">다른 상품 {others.length}개 보기</summary>
-                  <ul className="mt-2 divide-y divide-border">
+                  <ul className="mt-2 ">
                     {others.map((o) => (
                       <li key={o.slug} className="flex items-center gap-3 py-3">
                         <Row c={o} />
@@ -119,7 +118,7 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
         {input.categories.filter((c) => !covered.has(c) && !missing.includes(c)).map((cat) => (
           <li key={cat} className="rounded-xl border border-dashed p-4" data-testid="plan-empty-slot">
             <p className="text-sm font-semibold">{categoryNames[cat]} <span className="font-normal text-muted-foreground">비어 있어요</span></p>
-            <ul className="mt-1 divide-y divide-border">
+            <ul className="mt-1 ">
               {candidates.filter((o) => o.covers.includes(cat)).slice(0, 4).map((o) => (
                 <li key={o.slug} className="flex items-center gap-3 py-3"><Row c={o} /><Button type="button" size="sm" variant="outline" onClick={() => setSlugs((s) => replaceInSelection(s, o, candidates))}>담기</Button></li>
               ))}
@@ -128,9 +127,9 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
         ))}
       </ul>
 
-      <section className="mt-6 rounded-xl border border-[#1b2636] bg-white p-5" data-testid="plan-summary">
+      <section className="mt-14 border pt-6" data-testid="plan-summary">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <p><span className="block text-sm text-muted-foreground">예상 금액 ({slugs.length}개 상품)</span><strong className="text-2xl" data-testid="plan-total">{formatPrice(total)}</strong></p>
+          <p><span className="block text-sm text-muted-foreground">예상 금액 ({slugs.length}개 상품)</span><strong className="text-[44px] leading-tight font-extrabold tracking-[-0.055em] tabular-nums" data-testid="plan-total">{formatPrice(total)}</strong></p>
           <Budget total={total} budget={input.budget} />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">전문가가 등록한 가격과 고른 옵션을 더한 금액이에요. 거리나 진행 시간에 따라 상담으로 달라질 수 있어요.</p>

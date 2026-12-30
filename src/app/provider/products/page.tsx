@@ -29,7 +29,7 @@ export default async function ProviderProductsPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-products-page">
-        <h1 className="font-display">내 상품</h1>
+        <h1>내 상품</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           상품을 만들어 심사를 요청하면 운영팀이 확인해요. 승인된 상품만 고객에게 보여요.
         </p>
@@ -49,11 +49,11 @@ export default async function ProviderProductsPage() {
         {products.length === 0 ? (
           <p className="mt-10 text-sm text-muted-foreground" data-testid="provider-products-empty">아직 만든 상품이 없어요.</p>
         ) : (
-          <ul className="mt-8 flex flex-col gap-3" data-testid="provider-products-list">
+          <ul className="mt-12 flex flex-col gap-10" data-testid="provider-products-list">
             {products.map((p) => (
-              <li key={p.product_id} className="border p-4" data-testid="provider-product-item" data-product-status={p.status}>
+              <li key={p.product_id} data-testid="provider-product-item" data-product-status={p.status}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/provider/products/${p.product_id}`} className="font-semibold underline underline-offset-4">
+                  <Link href={`/provider/products/${p.product_id}`} className="w-full text-[22px] leading-tight font-bold tracking-[-0.035em] break-keep underline-offset-4 hover:underline">
                     {p.published_title || p.open_title || "(제목 없음)"}
                   </Link>
                   <StatusPill tone={p.is_public ? "ok" : "muted"}>{p.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[p.status]}</StatusPill>

@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/forms/field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { groupByMonth } from "@/lib/products/schedule";
 
 import { requestReservationAction } from "./actions";
 
@@ -23,14 +24,28 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
       <input type="hidden" name="slug" value={slug} />
       <fieldset>
         <legend className="text-sm font-semibold">날짜를 골라 주세요</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {days.slice(0, 60).map((d) => (
-            <label key={d} className="cursor-pointer border px-3 py-2 text-sm rounded-lg has-[:checked]:border-[#1b2636] has-[:checked]:bg-[#1b2636] has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1b2636]" data-testid="reservation-day" data-day={d}>
-              <input type="radio" name="day" value={d} required className="sr-only" />
-              {label(d)}
-            </label>
-          ))}
-        </div>
+        {groupByMonth(days.slice(0, 60)).map((g) => {
+          const [y, m] = [Number(g.month.slice(0, 4)), Number(g.month.slice(5))];
+          const open = new Set(g.days);
+          return (
+            <div key={g.month} className="mt-5">
+              <p className="text-[22px] font-extrabold tracking-[-0.04em]">{y}년 {m}월</p>
+              <div aria-hidden className="mt-3 grid grid-cols-7 text-center text-[13px] text-muted-foreground">{WEEKDAY.map((w) => <span key={w}>{w}</span>)}</div>
+              <div className="mt-1 grid grid-cols-7">
+                {Array.from({ length: new Date(Date.UTC(y, m - 1, 1)).getUTCDay() }, (_, i) => <span key={`b${i}`} />)}
+                {Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => {
+                  const d = `${g.month}-${String(i + 1).padStart(2, "0")}`;
+                  return open.has(d) ? (
+                    <label key={d} className="flex aspect-square cursor-pointer items-center justify-center text-[18px] font-bold tabular-nums hover:bg-[#f3e8dc] has-[:checked]:bg-[#1b2636] has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1b2636] has-[:focus-visible]:ring-offset-2" data-testid="reservation-day" data-day={d}>
+                      <input type="radio" name="day" value={d} required aria-label={label(d)} className="sr-only" />
+                      <span aria-hidden>{i + 1}</span>
+                    </label>
+                  ) : <span key={d} aria-hidden className="flex aspect-square items-center justify-center text-[15px] text-[#a9b0bb] tabular-nums">{i + 1}</span>;
+                })}
+              </div>
+            </div>
+          );
+        })}
       </fieldset>
       {options.length > 0 && (
         <fieldset>
@@ -50,7 +65,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
         <label htmlFor="reservation-note" className="text-sm font-semibold">전문가에게 전할 내용 (선택)</label>
         <textarea id="reservation-note" name="note" rows={4} maxLength={1000} placeholder="행사 장소, 인원, 원하는 분위기 등을 적어 주세요" className="mt-2 w-full border border-border bg-card p-3 text-sm" />
       </div>
-      <div className="flex items-end justify-between border-t border-border pt-4"><span className="text-sm">{picked.length > 0 ? `옵션 ${picked.length}개 포함` : "합계"}</span><strong className="text-xl" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong></div>
+      <div className="flex items-end justify-between pt-2"><span className="text-sm">{picked.length > 0 ? `옵션 ${picked.length}개 포함` : "합계"}</span><strong className="text-[30px] leading-none font-extrabold tracking-[-0.04em] tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong></div>
       <p className="text-sm leading-relaxed text-muted-foreground">
         {payNow ? "다음 화면에서 금액을 확인하고 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 전문가가 수락하면 확정되고, 최종 금액은 전문가와 확인해요."} <a href="#cancellation" className="underline underline-offset-4">취소·변경 정책</a>을 확인해 주세요. 연락처는 보내지 않아요.
       </p>

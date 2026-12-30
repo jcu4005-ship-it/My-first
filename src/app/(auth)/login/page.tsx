@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = safeNextPath((await searchParams).next, "");
   return (
     <section>
-      <h1 className="font-display text-3xl font-bold">로그인</h1>
+      <h1 className="text-3xl font-bold">로그인</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         처음이신가요?{" "}
         <Link href="/signup" className="underline underline-offset-4">

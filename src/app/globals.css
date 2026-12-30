@@ -287,45 +287,41 @@
   }
 }
 
-/* ── 화면 규칙 (대표 시안 2026-12-30): 짙은 네이비 · 밝은 아이보리 · 살구 베이지, 큰 사진 ──
- * 고딕 본문 + 절제된 명조 제목, 평평한 면과 가는 선, 적당히 둥근 모서리(12px).
- * 사진 위에 글자를 얹을 때만 어두운 덮개를 쓴다. 쓰지 않는 것: 그라데이션 장식, 유리 효과, 그림자, 움직이는 장식. */
-:root { --border: #e6ddd5; --foreground: #242424; --ink: #242424; }
-html, body { background: #f8f4f1; }
+/* ── 화면 규칙 (대표 지시 2026-12-30, 에디토리얼 커머스) ──
+ * 흰 지면 + 네이비·살구 색 면. 크고 굵은 고딕 제목, 인용·소개에만 명조, 전문가 이름은 세로쓰기.
+ * 상자·알약·둥근 모서리·그림자·그라데이션·유리 효과를 쓰지 않는다. 위계는 크기와 여백으로 만든다.
+ * 운영자 화면(main[data-admin])은 표가 많아 기존 상자를 유지한다. */
+:root { --cream: #ffffff; --border: #d9dde3; --foreground: #1b2636; --ink: #1b2636; }
+html, body { background: #fff; }
 body { background-image: none; }
-.theme-blue { --foreground: #242424; --border: #e6ddd5; font-size: 16px; line-height: 1.6; }
+.theme-blue { --background: #fff; --cream: #fff; --foreground: #1b2636; --muted: #eef0f3; --muted-foreground: #596273; --secondary: #eef0f3; --linen: #eef0f3; --notice: #f3e8dc; --border: #d9dde3; --card: #fff; background-color: #fff; font-size: 16px; line-height: 1.6; }
 .theme-blue .text-xs { font-size: 13px; }
 .theme-blue .text-sm { font-size: 15px; }
-.theme-blue :is(h1, h2, h3) { color: #242424; letter-spacing: -0.02em; }
-.theme-blue h1 { font-family: var(--font-display-serif), var(--font-pretendard), serif; font-weight: 500; }
-.theme-blue main :is(h2, h3) { font-family: var(--font-pretendard), sans-serif; font-weight: 600; } /* 명조는 큰 제목(h1)에만 */
-.theme-blue main h1 { font-size: clamp(1.75rem, 5.4vw, 2.5rem); line-height: 1.3; }
-.theme-blue main h2 { font-size: clamp(1.25rem, 3.4vw, 1.5rem); line-height: 1.4; }
-.theme-blue main h3 { font-size: 1.1rem; }
-/* 테두리 있는 상자 = 흰 면 + 가는 선 */
-.theme-blue main :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: #fff; border-color: var(--border); border-radius: 14px; }
-.theme-blue main :is(div, section, li, article, form, details, fieldset)[class~="border"] :is(div, section, li, article, form, details)[class~="border"] { background: #faf8f3; }
-.theme-blue main :is(p, div, section)[class*="bg-notice"] { border-radius: 12px; }
-.theme-blue main span[class~="border"]:not(.pill) { border-radius: 999px; }
-.theme-blue input:not([type=checkbox]):not([type=radio]), .theme-blue textarea, .theme-blue select { border-radius: 12px; border-color: #d3c6bb; background: #fff; }
-.theme-blue :is(input, textarea, select):focus-visible { border-color: #1b2636; outline: 2px solid #1b2636; outline-offset: 1px; }
+.theme-blue .font-serif-kr { font-family: var(--font-display-serif), serif; font-weight: 400; letter-spacing: -0.02em; }
+.theme-blue main :is(h1, h2, h3) { font-family: var(--font-pretendard), sans-serif; color: inherit; }
+.theme-blue main h1 { font-size: clamp(2.375rem, 10.5vw, 4rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.055em; }
+.theme-blue main h2 { font-size: clamp(1.375rem, 5.6vw, 1.75rem); line-height: 1.3; font-weight: 700; letter-spacing: -0.04em; }
+.theme-blue main h3 { font-size: 1.125rem; font-weight: 700; }
+.theme-blue main[data-admin] h1 { font-size: 1.75rem; letter-spacing: -0.03em; }
+.theme-blue main[data-admin] h2 { font-size: 1.125rem; letter-spacing: -0.02em; }
+.theme-blue :is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) { border-radius: 0; }
+/* 운영자 화면의 상자 */
+.theme-blue main[data-admin] :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: #fff; border-color: var(--border); }
+.theme-blue main[data-admin] :is(input:not([type=checkbox]):not([type=radio]), textarea, select) { border-color: #aab2bf; background: #fff; }
+/* 고객·전문가 화면: 상자를 걷어 내고 굵은 윗선 하나로 묶음을 나타낸다 */
+.theme-blue main:not([data-admin]) :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: transparent; border: 0; border-top: 2px solid #1b2636; padding-inline: 0; }
+.theme-blue main:not([data-admin]) :is(div, section, li, article, form, details, fieldset)[class~="border"] :is(div, section, li, article, form, details, fieldset)[class~="border"] { border-top: 1px solid var(--border); }
+.theme-blue main:not([data-admin]) .border-dashed { border-top-style: solid; text-align: left; }
+/* 입력칸: 밑줄 */
+.theme-blue main:not([data-admin]) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select) { border: 0; border-bottom: 1.5px solid #1b2636; border-radius: 0; padding-inline: 0; background-color: transparent; }
+.theme-blue main:not([data-admin]) textarea { border: 1.5px solid #1b2636; border-radius: 0; background: transparent; }
+.theme-blue main :is(input, textarea, select):focus-visible { outline: 2px solid #1b2636; outline-offset: 2px; }
 .theme-blue input:is([type=checkbox], [type=radio]) { accent-color: #1b2636; }
-[data-tabbar] a[aria-current="page"] { color: #1b2636; }
-/* 짙은 네이비 면 위에서는 글자를 밝게 */
-.theme-blue main [data-dark] :is(h1, h2, h3) { color: #fff; }
-footer.site-footer { background: #141c28; color: #e9e4d8; --foreground: #e9e4d8; --muted-foreground: #cdc4b4; --border: rgba(239, 230, 216, .2); }
+/* 짙은 네이비 면 */
+.theme-blue main [data-dark] { --muted-foreground: #d5dae2; }
+footer.site-footer { background: #1b2636; color: #eef0f3; --foreground: #eef0f3; --muted-foreground: #cbd1da; --border: rgba(255, 255, 255, .18); }
 footer.site-footer a:hover { color: #fff; }
 footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
-/* 사진이 아직 없는 자리: 장식 없이 단색 면 */
-.scene { background: var(--sc); color: var(--sc-ink); }
-.sc-navy { --sc: #2a3648; --sc-ink: #e9dfcf; }
-.sc-beige { --sc: #d8c8b5; --sc-ink: #1b2636; }
-.sc-sand { --sc: #e8dfd0; --sc-ink: #1b2636; }
-.sc-slate { --sc: #4a5768; --sc-ink: #f2eadd; }
-
-/* 사진 위에 얹는 머리글(홈): 글자와 버튼을 흰색으로 */
-.theme-blue header[data-overlay] { --foreground: #fff; --muted-foreground: #fff; --brand-green: #fff; --forest: #fff; --primary: #fff; --primary-foreground: #1b2636; --secondary: rgba(20, 28, 40, .55); --secondary-foreground: #fff; --linen: rgba(255, 255, 255, .16); --border: rgba(255, 255, 255, .5); color: #fff; }
-.theme-blue header[data-overlay] [data-testid="header-mate-apply"] { background: rgba(20, 28, 40, .55); border-color: rgba(255, 255, 255, .5); color: #fff; }
-/* 상세 화면: 사진 위로 올라오는 본문 */
-.detail-sheet { position: relative; z-index: 1; margin-top: -24px; border-radius: 24px 24px 0 0; background: #f8f4f1; }
-@media (width >= 64rem) { .detail-sheet { margin-top: 0; border-radius: 0; } }
+/* 상세 화면: 사진 아래쪽을 덮고 올라오는 제목 판 */
+.plate { position: relative; z-index: 1; width: calc(100% - 44px); margin-top: -76px; background: #fff; padding: 26px 20px 0 16px; }
+@media (width >= 64rem) { .plate { width: min(760px, 62%); margin-top: -140px; padding: 44px 48px 0 24px; } }

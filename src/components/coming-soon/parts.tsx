@@ -31,7 +31,7 @@ export function ComingSoonFooter() {
     <footer className="mt-20 border-t border-border bg-linen/60" data-testid="coming-soon-footer">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-2">
-          <p className="font-display text-xl font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
+          <p className="text-xl font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{brand.description}</p>
         </div>
         <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-sm font-semibold" data-testid="footer-policy-links">

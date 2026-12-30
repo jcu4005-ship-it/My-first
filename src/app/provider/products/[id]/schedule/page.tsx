@@ -35,7 +35,7 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-schedule-page">
         <Link href={`/provider/products/${id}`} className="text-sm text-muted-foreground">← 상품 관리</Link>
-        <h1 className="mt-4 font-display">예약 가능 날짜</h1>
+        <h1 className="mt-4">예약 가능 날짜</h1>
         <p className="mt-2 text-sm text-muted-foreground">{product.published_title || product.open_title || "새 상품"}</p>
         <p className="mt-4 text-sm leading-relaxed">
           예약을 받을 수 있는 날을 <b>열림</b>으로 표시해요. 표시하지 않은 날과 <b>닫힘</b>인 날은 고객에게 보이지 않아요.

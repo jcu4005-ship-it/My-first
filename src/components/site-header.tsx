@@ -23,9 +23,7 @@ async function AccountNav() {
         <Link href="/login" className="px-2 py-2 font-semibold text-foreground hover:text-forest">
           로그인
         </Link>
-        <Button asChild size="sm" variant="secondary" className="sm:hidden" data-testid="header-mate-apply">
-          <Link href="/provider/apply">전문가 입점</Link>
-        </Button>
+        <Link href="/provider/apply" className="px-2 py-2 font-semibold sm:hidden" data-testid="header-mate-apply">전문가 입점</Link>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
         </Button>
@@ -92,8 +90,8 @@ function MainNavLinks({ items }: { items: NavItem[] }) {
           href={n.href}
           className={
             n.highlight
-              ? "rounded-full bg-primary px-4 py-1.5 text-[13.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              : "text-[13.5px] font-medium tracking-[0.02em] text-foreground/75 transition-colors hover:text-foreground"
+              ? "text-[15px] font-bold underline decoration-2 underline-offset-[6px]"
+              : "text-[15px] font-medium text-foreground hover:underline hover:decoration-2 hover:underline-offset-[6px]"
           }
         >
           {n.label}
@@ -110,14 +108,13 @@ function MainNav() {
 /**
  * 사이트 머리글: 이름 + 큰 메뉴 4개(PC) + 검색·알림 아이콘.
  * 휴대폰에서는 위쪽 메뉴 대신 아래 탭 막대(홈·탐색·메이트·예약·마이)를 씁니다.
- * overlay: 큰 사진 위에 투명하게 얹음 (홈). 부모가 relative 여야 한다.
  * tabBar=false: 아래쪽에 자체 고정 버튼이 있는 화면(프로그램 상세)에서 탭 막대를 숨김.
  */
-export function SiteHeader({ tabBar = true, masthead = false, overlay = false }: { tabBar?: boolean; masthead?: boolean; overlay?: boolean }) {
+export function SiteHeader({ tabBar = true, masthead = false }: { tabBar?: boolean; masthead?: boolean }) {
   if (isComingSoon()) return <ComingSoonHeader />; // 임시 공개 모드: 열려 있지 않은 화면으로 가는 메뉴·로그인 없이
   return (
     <>
-      <header data-overlay={overlay || undefined} className={overlay ? "absolute inset-x-0 top-0 z-30" : `sticky top-0 z-30 bg-background ${masthead ? "" : "border-b border-border/70"}`}>
+      <header className="sticky top-0 z-30 bg-background">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-6 whitespace-nowrap">
             <Link href="/" className="flex items-center text-brand" aria-label={`${displayName()} 홈`} data-testid="site-logo">

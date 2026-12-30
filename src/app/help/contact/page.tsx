@@ -20,7 +20,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/help/con
       <SiteHeader />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
         <Link href="/help" className="text-sm text-muted-foreground hover:text-foreground">← 고객센터</Link>
-        <h1 className="mt-3 font-display text-2xl font-bold sm:text-3xl">1:1 문의</h1>
+        <h1 className="mt-3 text-2xl font-bold sm:text-3xl">1:1 문의</h1>
         <p className="mt-2 text-sm text-muted-foreground">운영팀이 확인한 뒤 답변하고, 답변이 오면 알림으로 알려 드려요.</p>
         <div className="mt-6 rounded-xl bg-card p-5 sm:p-6">
           <ContactForm defaultCategory={isSupportCategory(sp.category) ? sp.category : undefined} defaultSubject={subject} />

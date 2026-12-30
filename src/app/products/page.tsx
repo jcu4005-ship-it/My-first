@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { cn } from "@/lib/utils";
-import { ProductCard } from "@/components/products/product-card";
+import { TextTabs } from "@/components/layout/text-tabs";
+import { ProductSpread } from "@/components/products/product-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
@@ -17,13 +17,6 @@ export const metadata: Metadata = {
   description: "사업자 확인을 마친 전문가의 행사 상품을 한곳에서 비교해 보세요.",
   robots: { index: false },
 };
-
-function chipClass(isActive: boolean) {
-  return cn(
-    "inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
-    isActive ? "border-[#1b2636] bg-[#1b2636] font-semibold text-white" : "border-border bg-white text-foreground/80 hover:border-foreground/40",
-  );
-}
 
 type Search = { category?: string; event?: string; region?: string; q?: string; sort?: string; page?: string; min?: string; max?: string; day?: string; rating?: string };
 const SORTS: { key: ProductSort; label: string }[] = [
@@ -69,34 +62,24 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     <>
       <SiteHeader />
       <main className="flex-1" data-testid="products-page">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
-          <h1 className="font-display">행사 상품</h1>
-          <p className="mt-1 text-sm text-muted-foreground">사업자 확인을 마친 전문가의 상품이에요. 가격과 예약할 수 있는 날짜를 확인하고 골라 보세요.</p>
-          <Link href="/plan" className="mt-3 inline-flex h-11 items-center rounded-full border border-foreground/30 px-4 text-sm font-semibold" data-testid="plan-link">예산에 맞춰 여러 상품 구성하기</Link>
+        <div className="mx-auto w-full max-w-6xl px-4 pt-7 sm:px-6 sm:pt-14">
+          <h1>행사 상품</h1>
+          <p className="mt-3 max-w-md font-serif-kr text-[16px] leading-[1.75] break-keep">가격과 예약할 수 있는 날짜가 정해져 있어요. 보고, 비교하고, 바로 예약하세요.</p>
+          <Link href="/plan" className="mt-2 inline-flex min-h-11 items-center text-[16px] font-bold underline decoration-2 underline-offset-[6px]" data-testid="plan-link">예산에 맞춰 여러 상품 구성하기</Link>
         </div>
 
-        <div className="mx-auto mt-4 w-full max-w-6xl px-4 sm:px-6"><div className="flex flex-col gap-3" data-testid="product-filters">
-          <form action="/products" method="get" className="flex items-center gap-2" data-testid="product-search-form" role="search">
+        <div className="mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6"><div className="flex flex-col gap-2" data-testid="product-filters">
+          <form action="/products" method="get" className="mb-3 flex max-w-xl items-end gap-4" data-testid="product-search-form" role="search">
             {category && <input type="hidden" name="category" value={category} />}
             {eventType && <input type="hidden" name="event" value={eventType} />}
             {(["region", "min", "max", "day", "rating", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
-            <input type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder="상품명·사업자 이름 검색" aria-label="상품 검색" className="h-12 w-full max-w-md rounded-full border border-border bg-white px-5 text-[15px]" data-testid="product-search-input" />
-            <button type="submit" className="h-12 rounded-full bg-[#1b2636] px-6 text-sm font-semibold text-white">검색</button>
+            <input type="search" name="q" defaultValue={q ?? ""} maxLength={40} placeholder="상품명·사업자 이름 검색" aria-label="상품 검색" className="h-13 w-full min-w-0 text-[18px] placeholder:text-[#6b7280]" data-testid="product-search-input" />
+            <button type="submit" className="h-13 shrink-0 text-[17px] font-bold">검색</button>
           </form>
-          <nav aria-label="분야" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-            <Link href={href(base, { category: undefined })} className={chipClass(!category)} aria-current={!category ? "page" : undefined}>전체 분야</Link>
-            {categories.map((c) => (
-              <Link key={c.slug} href={href(base, { category: c.slug })} className={chipClass(category === c.slug)} aria-current={category === c.slug ? "page" : undefined}>{c.name}</Link>
-            ))}
-          </nav>
-          <nav aria-label="행사 유형" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-            <Link href={href(base, { event: undefined })} className={chipClass(!eventType)} aria-current={!eventType ? "page" : undefined}>전체 행사</Link>
-            {eventTypes.map((t) => (
-              <Link key={t.slug} href={href(base, { event: t.slug })} className={chipClass(eventType === t.slug)} aria-current={eventType === t.slug ? "page" : undefined}>{t.name}</Link>
-            ))}
-          </nav>
-          <details className="rounded-xl border p-4" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
-            <summary className="cursor-pointer text-[15px] font-semibold">지역·날짜·가격·평점{detailCount > 0 ? ` (${detailCount}개 적용)` : ""}</summary>
+          <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...categories.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
+          <TextTabs label="행사 유형" size="sm" items={[{ key: "all", href: href(base, { event: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug }), name: t.name, active: eventType === t.slug }))]} />
+          <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
+            <summary className="min-h-11 cursor-pointer content-center text-[15px] font-bold">지역·날짜·가격·평점{detailCount > 0 ? ` (${detailCount}개 적용)` : ""}</summary>
             <form action="/products" method="get" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:items-end" data-testid="product-region-form">
               {(["category", "q", "event", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
               <div>
@@ -118,7 +101,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <label htmlFor="filter-rating" className="text-sm">평점</label>
                 <select id="filter-rating" name="rating" defaultValue={rating ?? ""} className="mt-1 h-11 w-full border px-3 text-sm"><option value="">전체</option><option value="3">3점 이상</option><option value="4">4점 이상</option><option value="4.5">4.5점 이상</option></select>
               </div>
-              <button type="submit" className="h-11 self-end rounded-full bg-[#1b2636] px-6 text-sm font-semibold text-white">적용</button>
+              <button type="submit" className="h-11 self-end bg-[#1b2636] px-6 text-sm font-semibold text-white">적용</button>
             </form>
           </details>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -132,12 +115,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         </div>
         </div>
 
-        <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-20 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-10 sm:px-6 sm:pt-16">
           {items.length > 0 ? (
             <>
-              <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4" data-testid="product-list">
-                {items.map((p) => <li key={p.slug}><ProductCard product={p} /></li>)}
-              </ul>
+              <ProductSpread products={items} testId="product-list" />
               {(hasMore || page > 1) && (
                 <nav aria-label="쪽 이동" className="mt-10 flex justify-center gap-4 text-sm">
                   {page > 1 && <Link href={href(base, { page: page > 2 ? String(page - 1) : undefined })} className="underline underline-offset-4">이전</Link>}

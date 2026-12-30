@@ -19,20 +19,20 @@ export default async function FavoritesPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="favorites-page">
         <Link href="/me" className="text-sm text-muted-foreground">← 마이페이지</Link>
-        <h1 className="mt-4 font-display">관심 상품</h1>
+        <h1 className="mt-4">관심 상품</h1>
         {items.length === 0 ? (
           <div className="mt-8 border border-dashed p-8 text-center" data-testid="favorites-empty">
             <p className="font-semibold">저장한 상품이 없어요</p>
             <Button asChild variant="outline" className="mt-4"><Link href="/products">행사 상품 보기</Link></Button>
           </div>
         ) : (
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mt-10 flex flex-col gap-8">
             {items.map((f) => (
               <li key={f.slug}>
-                <Link href={`/products/${f.slug}`} className="block border p-4 hover:border-foreground" data-testid="favorite-item">
-                  <span className="font-semibold">{f.title}</span>
+                <Link href={`/products/${f.slug}`} className="group block" data-testid="favorite-item">
+                  <span className="text-[23px] leading-[1.3] font-bold tracking-[-0.035em] break-keep group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{f.title}</span>
                   <span className="mt-1 block text-sm text-muted-foreground">{f.provider_name} · {f.summary}</span>
-                  {f.starting_price != null && <span className="mt-1 block text-sm">{formatPrice(f.starting_price)}부터</span>}
+                  {f.starting_price != null && <span className="mt-1.5 block text-[16px] font-semibold">{formatPrice(f.starting_price)}부터</span>}
                 </Link>
               </li>
             ))}

@@ -14,7 +14,7 @@ export default async function WithdrawPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-        <h1 className="font-display text-3xl font-bold">회원 탈퇴</h1>
+        <h1 className="text-3xl font-bold">회원 탈퇴</h1>
         <section className="mt-6 flex flex-col gap-3 rounded-xl border p-5 text-sm leading-relaxed">
           <p className="font-semibold">탈퇴하면 이렇게 처리돼요</p>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">

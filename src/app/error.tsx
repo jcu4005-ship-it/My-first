@@ -19,7 +19,7 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-20" data-testid="error-page">
       <p className="cap text-[12px] font-semibold text-brand">Something went wrong</p>
-      <h1 className="font-display mt-3 text-[30px] leading-[1.3] font-light break-keep sm:text-[40px]">잠시 문제가 생겼어요.</h1>
+      <h1 className="mt-3 text-[30px] leading-[1.3] font-light break-keep sm:text-[40px]">잠시 문제가 생겼어요.</h1>
       <p className="mt-5 leading-relaxed text-muted-foreground">
         화면을 불러오다가 오류가 났어요. 입력하신 내용은 저장되지 않았을 수 있어요. 잠시 뒤에 다시 시도해 주세요.
       </p>

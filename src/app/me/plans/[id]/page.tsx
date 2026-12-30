@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import { bookPlanAction, closePlanAction } from "@/app/plan/actions";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { Photo } from "@/components/media/photo";
-import { Scene } from "@/components/media/scene";
+import { Cover } from "@/components/media/cover";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
@@ -37,7 +36,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="plan-detail" data-status={p.status}>
         <Link href="/me/plans" className="text-sm text-muted-foreground">← 내 행사 구성</Link>
-        <div className="mt-4 flex flex-wrap items-center gap-3"><h1 className="font-display">{p.event_type_name} 구성</h1><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></div>
+        <div className="mt-4 flex flex-wrap items-center gap-3"><h1>{p.event_type_name} 구성</h1><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></div>
         {sp.saved === "1" && p.status === "open" && <p className="mt-5 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="plan-saved">구성을 저장했어요. 아직 예약된 것은 아니에요. 아래에서 확인하고 예약해 주세요.</p>}
 
         <dl className="mt-6 grid grid-cols-[5rem_1fr] gap-y-2 text-[15px]">
@@ -49,13 +48,13 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
           {p.note && <><dt className="text-muted-foreground">요청사항</dt><dd className="whitespace-pre-line">{p.note}</dd></>}
         </dl>
 
-        <ul className="mt-8 divide-y divide-border border-y border-border">
+        <ul className="mt-8 flex flex-col gap-8">
           {p.items.map((i) => (
-            <li key={i.slug} className="flex gap-3.5 py-4" data-testid="plan-detail-item">
-              <Link href={`/products/${i.slug}`} aria-label={`${i.title} 상세 보기`} className="relative block size-[84px] shrink-0 overflow-hidden rounded-lg bg-muted"><Photo src={publicImageUrl("product-photos", i.cover_path)} alt="" sizes="84px" fallback={<Scene seed={i.slug} />} /></Link>
+            <li key={i.slug} className="flex items-end gap-4" data-testid="plan-detail-item">
+              <Link href={`/products/${i.slug}`} aria-label={`${i.title} 상세 보기`} className="relative block h-[144px] w-[112px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" word={i.provider_name} seed={i.slug} sizes="112px" /></Link>
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-muted-foreground">{i.category_name}</p>
-                <p className="font-semibold break-keep"><Link href={`/products/${i.slug}`} className="underline-offset-4 hover:underline">{i.title}</Link></p>
+                <p className="text-[19px] leading-snug font-bold tracking-[-0.03em] break-keep"><Link href={`/products/${i.slug}`} className="underline-offset-4 hover:underline">{i.title}</Link></p>
                 <p className="text-sm text-muted-foreground">{i.provider_name}{i.options.length > 0 ? ` · 옵션 ${i.options.join(", ")}` : ""}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm"><strong className="text-[15px]">{formatPrice(i.price)}</strong>
                   {p.status === "open" && <StatusPill tone={i.open ? "ok" : "warn"}>{i.open ? "날짜 예약 가능" : "예약 마감"}</StatusPill>}
@@ -65,8 +64,8 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
-          <p><span className="block text-sm text-muted-foreground">예상 금액</span><strong className="text-2xl" data-testid="plan-detail-total">{formatPrice(total)}</strong></p>
+        <div className="mt-10 flex flex-wrap items-end justify-between gap-2">
+          <p><span className="block text-sm text-muted-foreground">예상 금액</span><strong className="text-[44px] leading-tight font-extrabold tracking-[-0.055em] tabular-nums" data-testid="plan-detail-total">{formatPrice(total)}</strong></p>
           {note && <p className={note.over ? "text-sm font-semibold text-destructive" : "text-sm text-muted-foreground"}>{note.text}</p>}
         </div>
 

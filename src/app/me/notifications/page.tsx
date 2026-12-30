@@ -29,7 +29,7 @@ export default async function NotificationsPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6">
         <div className="flex items-end justify-between gap-4">
-          <h1 className="text-[30px] font-display font-bold tracking-[-0.02em] sm:text-[38px]">알림</h1>
+          <h1 className="text-[30px] font-bold tracking-[-0.02em] sm:text-[38px]">알림</h1>
           {unread > 0 && <ActionForm action={async () => { "use server"; return markAllReadAction(); }} hidden={{}} label="모두 읽음" variant="ghost" />}
         </div>
         {items.length === 0 ? (

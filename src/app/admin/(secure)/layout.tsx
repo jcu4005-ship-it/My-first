@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-8 lg:flex-row lg:gap-8">
         <AdminNav groups={GROUPS} />
-        <main className="min-w-0 flex-1 pt-4 pb-16 lg:pt-8">{children}</main>
+        <main data-admin className="min-w-0 flex-1 pt-4 pb-16 lg:pt-8">{children}</main>
       </div>
     </div>
   );
