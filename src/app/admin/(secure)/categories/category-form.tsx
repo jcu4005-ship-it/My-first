@@ -27,7 +27,7 @@ export function CategoryForm({ kind, row, parent, parents, hasChildren }: { kind
       <SelectField name="status" label="공개 상태" defaultValue={row?.status ?? "coming_soon"} options={(["open", "coming_soon", "hidden"] as const).map((s) => ({ value: s, label: CATEGORY_STATUS_LABEL[s] }))} />
       <Field name="sortOrder" label="보이는 순서" type="number" defaultValue={row?.sort_order ?? 100} hint="작은 숫자가 먼저 보여요." />
       <SelectField name="icon" label="아이콘" defaultValue={row?.icon ?? ""} options={[{ value: "", label: "기본" }, ...Object.entries(CATEGORY_ICONS).map(([value, [, label]]) => ({ value, label }))]} />
-      {row ? <ImageUploadField bucket="category-images" userId={`${kind}/${row.slug}`} initialPath={row.image_path} name="imagePath" label="사진 (선택)" filePrefix="cover" testIdPrefix="category-image" aspect="aspect-square w-24" hint="정사각형으로 보여요. 저장을 눌러야 반영돼요." /> : <p className="text-xs text-muted-foreground">사진은 추가한 뒤 &lsquo;고치기&rsquo;에서 올릴 수 있어요.</p>}
+      {row ? <ImageUploadField bucket="category-images" userId={`${kind}/${row.slug}`} initialPath={row.image_path} name="imagePath" label="사진 (선택)" filePrefix="cover" testIdPrefix="category-image" aspect="aspect-square w-24" hint={kind === "event" ? "첫 화면에서 행사 이름을 누르면 크게 보여요. 세로로 긴 사진이 좋아요. 저장을 눌러야 반영돼요." : "행사 화면에서 직군을 누르면 크게 보여요. 저장을 눌러야 반영돼요."} /> : <p className="text-xs text-muted-foreground">사진은 추가한 뒤 &lsquo;고치기&rsquo;에서 올릴 수 있어요.</p>}
       <div><Button type="submit" size="sm" disabled={pending}>{pending ? "처리 중…" : "저장"}</Button></div>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>

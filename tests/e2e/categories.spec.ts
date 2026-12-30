@@ -34,6 +34,13 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   const last = await events.nth(5).boundingBox();
   expect(last!.y + last!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 
+  // 이름을 누르면 그 행사 사진으로 바뀌기만 하고, 화살표를 눌러야 들어간다
+  await page.waitForLoadState("networkidle");
+  for (const slug of ["corporate", "wedding"]) {
+    await page.locator(`[data-testid=home-event][data-slug="${slug}"]`).getByRole("button").click();
+    await expect(page.locator(`[data-testid=home-events] [data-scene="${slug}"]`)).toHaveClass(/soft-in/);
+  }
+  await expect(page).toHaveURL(/\/$/);
   await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").click();
   await expect(page).toHaveURL(/\/events\/wedding$/);
   const names = await page.getByTestId("event-service").allInnerTexts();
