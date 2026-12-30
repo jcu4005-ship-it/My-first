@@ -59,13 +59,13 @@ export default async function ProviderReservationsPage() {
             <p className="mt-2 text-sm text-muted-foreground">공개 중인 상품에 예약 가능한 날짜를 열어 두면 고객이 요청할 수 있어요.</p>
           </div>
         ) : (
-          <ul className="mt-12 flex flex-col gap-16">
+          <ul className="mt-8 flex flex-col gap-4">
             {items.map((r) => (
-              <li key={r.id} className="flex items-start gap-3" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
+              <li key={r.id} className="flex items-start gap-4 rounded-2xl bg-white p-4" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
                 <DayMark day={r.event_day} />
                 <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[20px] leading-tight font-bold tracking-[-0.03em] break-keep">{r.product_title}</span>
+                  <span className="text-[17px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span>
                   <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
                 </div>
                 {packageSizes.has(r.id) && <p className="mt-2 text-xs text-muted-foreground" data-testid="package-badge">행사 구성 예약의 일부예요 (고객이 {packageSizes.get(r.id)}개 상품을 함께 예약했어요)</p>}

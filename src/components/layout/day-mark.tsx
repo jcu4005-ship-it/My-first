@@ -4,10 +4,10 @@ import { formatDate } from "@/lib/format";
 export function DayMark({ day }: { day: string }) {
   const wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(`${day}T00:00:00Z`).getUTCDay()];
   return (
-    <span className="block w-[72px] shrink-0 sm:w-[96px]">
+    <span className="block w-[68px] shrink-0 rounded-xl bg-[#ecd3c9] py-3 text-center text-[#1c1512]">
       <span className="sr-only">행사일 {formatDate(day)}</span>
-      <span aria-hidden className="block text-[52px] leading-[0.86] font-extrabold tracking-[-0.06em] tabular-nums sm:text-[72px]">{Number(day.slice(8, 10))}</span>
-      <span aria-hidden className="mt-2 block text-[14px] font-semibold">{Number(day.slice(5, 7))}월 {wd}요일</span>
+      <span aria-hidden className="block en text-[36px] leading-none! font-semibold tracking-[-0.035em] tabular-nums">{Number(day.slice(8, 10))}</span>
+      <span aria-hidden className="mt-1 block text-[12px] font-medium">{Number(day.slice(5, 7))}월 ({wd})</span>
     </span>
   );
 }

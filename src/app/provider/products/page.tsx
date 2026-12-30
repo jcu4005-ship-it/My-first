@@ -49,11 +49,11 @@ export default async function ProviderProductsPage() {
         {products.length === 0 ? (
           <p className="mt-10 text-sm text-muted-foreground" data-testid="provider-products-empty">아직 만든 상품이 없어요.</p>
         ) : (
-          <ul className="mt-12 flex flex-col gap-10" data-testid="provider-products-list">
+          <ul className="mt-8 flex flex-col gap-4" data-testid="provider-products-list">
             {products.map((p) => (
-              <li key={p.product_id} data-testid="provider-product-item" data-product-status={p.status}>
+              <li key={p.product_id} className="rounded-2xl bg-white p-5" data-testid="provider-product-item" data-product-status={p.status}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/provider/products/${p.product_id}`} className="w-full text-[22px] leading-tight font-bold tracking-[-0.035em] break-keep underline-offset-4 hover:underline">
+                  <Link href={`/provider/products/${p.product_id}`} className="w-full text-[17px] leading-snug font-semibold tracking-[-0.035em] break-keep underline-offset-4 hover:underline">
                     {p.published_title || p.open_title || "(제목 없음)"}
                   </Link>
                   <StatusPill tone={p.is_public ? "ok" : "muted"}>{p.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[p.status]}</StatusPill>

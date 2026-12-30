@@ -25,8 +25,8 @@ const displaySerif = Noto_Serif_KR({
 
 // 영문 작은 라벨·숫자 (고급 매거진 느낌)
 const dmSans = DM_Sans({ variable: "--font-dm", weight: ["400", "500", "600"], subsets: ["latin"], display: "swap", preload: false });
-// 영문 이탤릭 포인트
-const instrument = Instrument_Serif({ variable: "--font-instrument", weight: "400", style: ["italic"], subsets: ["latin"], display: "swap", preload: false });
+// 영문 큰 문장 (시안의 가는 세리프)
+const instrument = Instrument_Serif({ variable: "--font-instrument", weight: "400", style: ["normal", "italic"], subsets: ["latin"], display: "swap", preload: false });
 
 // 카운트다운·시각 숫자 (자리수가 흔들리지 않는 고정폭)
 const plexMono = IBM_Plex_Mono({

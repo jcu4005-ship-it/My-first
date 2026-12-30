@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, CalendarCheck, ChevronRight, Heart, MessageCircle, Sparkles } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
-import { LogoSymbol } from "@/components/brand/logo";
 import { Blue } from "@/components/layout/blue";
 import { DayMark } from "@/components/layout/day-mark";
+import { SectionHead } from "@/components/layout/section-head";
 import { SiteHeader } from "@/components/site-header";
+import { mood } from "@/config/mood";
 import { requireMember } from "@/lib/auth/guards";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { kstToday } from "@/lib/products/schedule";
 import { getMyPayments, getMyReservations, RESERVATION_STATUS_LABEL, type ReservationPayment } from "@/lib/products/reservations";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -36,8 +38,6 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   const upcoming = reservations
     .filter((r) => (r.status === "requested" || r.status === "accepted") && r.event_day >= today)
     .sort((a, b) => a.event_day.localeCompare(b.event_day));
-  const next = upcoming[0];
-  const left = next ? Math.round((Date.parse(`${next.event_day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) : 0;
   const joined = profile?.created_at ? new Date(profile.created_at) : null;
   // 한국 시간 기준 "2026.11" (서버가 UTC여도 월 경계에서 어긋나지 않게)
   const joinedLabel = (d: Date) => {
@@ -46,75 +46,71 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   };
 
   const tiles: { href: string; label: string; sub: string; dot?: boolean }[] = [
-    { href: "/me/reservations", label: "내 예약", sub: `${upcoming.length}건` },
-    { href: "/me/plans", label: "내 행사 구성", sub: "저장한 구성" },
     { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", dot: Boolean(unread) },
-    { href: "/me/favorites", label: "저장한 상품", sub: "관심 상품" },
     seller
       ? { href: "/provider", label: "전문가 공간", sub: "상품·예약 관리" }
       : { href: "/provider/apply", label: "전문가 입점", sub: "입점 신청하기" },
     ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면" }] : []),
   ];
 
+  const quick = [
+    { href: "/me/reservations", label: "예약내역", icon: CalendarCheck },
+    { href: "/me/favorites", label: "관심상품", icon: Heart },
+    { href: "/me/plans", label: "행사 구성", icon: Sparkles },
+    { href: "/me/support", label: "문의하기", icon: MessageCircle },
+  ];
+
   return (
-    <div className="flex flex-col gap-12">
-      {/* 1. 다음 행사까지 남은 날 */}
-      <section data-dark className="relative -mx-4 -mt-6 overflow-hidden bg-[#1b2636] px-4 pt-8 pb-9 text-white sm:-mx-6 sm:-mt-10 sm:px-6 sm:pt-12" data-testid="me-upcoming">
-        <LogoSymbol className="absolute -right-16 -bottom-20 w-64 text-white opacity-[0.07]" />
-        <div className="relative flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="truncate text-[20px]! leading-snug! font-bold! tracking-[-0.03em]!" data-testid="me-nickname">{profile?.nickname}</h1>
-            <p className="truncate text-[13px] text-[#d5dae2]">{member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}{joined && ` · 가입 ${joinedLabel(joined)}`}</p>
-            {member.email && <p className="truncate text-[13px] text-[#d5dae2]" data-testid="me-email">로그인 이메일 · {member.email}</p>}
-          </div>
-          <a href="#my-info" className="shrink-0 py-1 text-[14px] font-semibold underline underline-offset-4">프로필 수정</a>
-        </div>
-        {next ? (
-          <Link href="/me/reservations" className="relative mt-12 block" data-testid="me-next">
-            <span className="block text-[15px]">{RESERVATION_STATUS_LABEL[next.status]}, {formatDate(next.event_day)}</span>
-            <span className="mt-1 block text-[clamp(84px,27vw,132px)] leading-[0.92] font-extrabold tracking-[-0.075em] tabular-nums">{left === 0 ? "오늘" : <>{left}<span className="ml-2 text-[0.36em] tracking-[-0.04em]">일 남음</span></>}</span>
-            <span className="mt-4 block text-[20px] leading-snug font-bold tracking-[-0.03em] break-keep">{next.product_title}</span>
-            <span className="block text-[15px] text-[#d5dae2]">{next.provider_name}{payments.get(next.id)?.amount != null ? `, ${formatPrice(payments.get(next.id)!.amount!)}` : ""}</span>
-          </Link>
-        ) : (
-          <div className="relative mt-12">
-            <p className="text-[clamp(32px,9.4vw,48px)] leading-[1.18] font-extrabold tracking-[-0.055em] break-keep">아직 예약이 없어요</p>
-            <Link href="/products" className="mt-4 inline-flex min-h-11 items-center text-[16px] font-bold text-[#e9d7c5] underline decoration-2 underline-offset-[6px]">전문가 둘러보기</Link>
-          </div>
-        )}
+    <div className="flex flex-col gap-9">
+      <section className="relative">
+        <span aria-hidden className="absolute -top-16 -right-24 size-[210px] rounded-full bg-[#4a403b] opacity-60" />
+        <span aria-hidden className="absolute -top-6 -right-24 size-[170px] rounded-full bg-[#6b5e58] opacity-50" />
+        <h1 className="relative text-[27px]!">안녕하세요,<br /><span className="break-all" data-testid="me-nickname">{profile?.nickname}</span><span className="font-normal">님</span></h1>
+        <p className="relative mt-2 text-[13px] text-muted-foreground">{member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}{joined && ` · 가입 ${joinedLabel(joined)}`}</p>
+        {member.email && <p className="relative truncate text-[13px] text-muted-foreground" data-testid="me-email">로그인 이메일 · {member.email}</p>}
+        <Link href="/me/reservations" className="relative mt-7 flex h-[156px] overflow-hidden rounded-2xl bg-card" data-testid="me-upcoming">
+          <span className="relative z-10 flex flex-1 flex-col p-5"><span className="text-[15px]">예정된 예약</span><span className="mt-1 text-[26px] font-semibold">{upcoming.length}<span className="ml-0.5 text-[16px]">건</span></span><span className="mt-auto inline-flex items-center gap-1.5 text-[14px]">더보기 <ArrowRight aria-hidden className="size-4" strokeWidth={1.6} /></span></span>
+          <span className="relative w-[56%]"><Image src={mood("pair")} alt="" fill sizes="300px" className="object-cover object-[50%_18%]" /><span aria-hidden className="absolute inset-0 bg-linear-to-r from-[#2c231f] to-transparent to-50%" /></span>
+        </Link>
+        <nav aria-label="바로가기" className="mt-3.5 grid grid-cols-4 gap-2.5">
+          {quick.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className="flex h-[96px] flex-col items-center justify-center gap-2.5 rounded-2xl bg-card text-[13px] hover:bg-[#3a2d27]"><Icon aria-hidden className="size-[22px]" strokeWidth={1.6} />{label}</Link>)}
+        </nav>
       </section>
       {member.status !== "active" && (
-        <p className="-mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+        <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
           이용이 제한된 계정입니다. 운영팀에 문의해 주세요.
         </p>
       )}
 
-      {/* 2. 그다음 일정 */}
-      {upcoming.length > 1 && (
-        <section>
-          <h2>그다음 일정</h2>
-          <ul className="mt-5 flex flex-col gap-7">
-            {upcoming.slice(1, 4).map((r) => (
-              <li key={r.id}>
-                <Link href="/me/reservations" className="group flex items-start gap-3">
-                  <DayMark day={r.event_day} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[18px] leading-snug font-bold tracking-[-0.03em] break-keep group-hover:underline group-hover:underline-offset-4">{r.product_title}</span>
-                    <span className="mt-0.5 block text-[14px] text-muted-foreground">{r.provider_name}, {RESERVATION_STATUS_LABEL[r.status]}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+      <section>
+        <SectionHead title="다가오는 일정" href={upcoming.length > 0 ? "/me/reservations" : undefined} srMore="예약 더보기" />
+        {upcoming.length === 0 ? (
+          <p className="mt-3 rounded-2xl bg-card p-5 text-[15px] text-muted-foreground">아직 예약이 없어요. <Link href="/providers" className="font-medium text-foreground underline underline-offset-4">전문가 둘러보기</Link></p>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-3">
+            {upcoming.slice(0, 3).map((r) => {
+              const left = Math.round((Date.parse(`${r.event_day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+              return (
+                <li key={r.id}>
+                  <Link href="/me/reservations" className="flex items-center gap-4 rounded-2xl bg-card p-4">
+                    <DayMark day={r.event_day} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] text-[#ecd3c9]">{left === 0 ? "오늘" : `${left}일 남음`} · {RESERVATION_STATUS_LABEL[r.status]}</span>
+                      <span className="mt-0.5 block text-[16px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span>
+                      <span className="mt-0.5 block text-[14px] text-muted-foreground">{r.provider_name}{payments.get(r.id)?.amount != null ? ` · ${formatPrice(payments.get(r.id)!.amount!)}` : ""}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
-      {/* 3. 바로가기: 큰 글자 차례 */}
-      <nav aria-label="바로가기" className="flex flex-col">
+      <nav aria-label="내 메뉴" className="rounded-2xl bg-card px-5 py-2">
         {tiles.map(({ href, label, sub, dot }) => (
-          <Link key={href} href={href} className="group flex min-h-[60px] items-baseline justify-between gap-4 py-2">
-            <span className="text-[27px] font-extrabold tracking-[-0.05em] group-hover:underline group-hover:decoration-[3px] group-hover:underline-offset-[6px]">{label}</span>
-            <span className={dot ? "text-[15px] font-bold" : "text-[15px] text-muted-foreground"}>{sub}</span>
+          <Link key={href} href={href} className="flex min-h-[56px] items-center gap-3 text-[16px]">
+            <span className="flex-1 font-medium">{label}</span><span className={dot ? "text-[14px] font-semibold text-[#ecd3c9]" : "text-[14px] text-muted-foreground"}>{sub}</span><ChevronRight aria-hidden className="size-4 text-muted-foreground" />
           </Link>
         ))}
       </nav>
@@ -122,9 +118,9 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       {/* 6. 내 정보 (눌러서 펼치기) */}
       <section id="my-info" className="scroll-mt-20">
         <h2>내 정보</h2>
-        <div className="mt-3">
+        <div className="mt-3 rounded-2xl bg-card px-5 py-2">
           <details className="group py-1">
-            <summary className="flex cursor-pointer list-none items-center justify-between min-h-12 text-[16px] font-semibold">
+            <summary className="flex cursor-pointer list-none items-center justify-between min-h-12 text-[16px] font-medium">
               공개 프로필 (닉네임·소개)
               <ChevronRight aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
@@ -133,7 +129,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
             </div>
           </details>
           <details className="group py-1">
-            <summary className="flex cursor-pointer list-none items-center justify-between min-h-12 text-[16px] font-semibold">
+            <summary className="flex cursor-pointer list-none items-center justify-between min-h-12 text-[16px] font-medium">
               비공개 정보 (휴대폰·출생 연도)
               <ChevronRight aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
             </summary>
@@ -163,9 +159,9 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
 export default async function Page() {
   const member = await requireMember("/me");
   return (
-    <Blue>
+    <Blue className="dark-page">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-xl flex-1 overflow-x-clip px-5 pt-5 pb-28">
         <MyPage member={member} />
       </main>
     </Blue>

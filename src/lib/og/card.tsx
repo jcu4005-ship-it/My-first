@@ -118,7 +118,7 @@ export async function ogCard(input: OgCardInput): Promise<ImageResponse> {
   );
 }
 
-const NAVY = "#1b2636";
+const NAVY = "#1c1512";
 const NAVY_SOFT = "#23497A";
 
 /** 사이트 기본 공유 카드 (사진 없이 파란 배경 + 큰 문구) — 인스타 게시물과 같은 톤 */

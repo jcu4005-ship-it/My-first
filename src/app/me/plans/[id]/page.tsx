@@ -48,10 +48,10 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
           {p.note && <><dt className="text-muted-foreground">요청사항</dt><dd className="whitespace-pre-line">{p.note}</dd></>}
         </dl>
 
-        <ul className="mt-8 flex flex-col gap-8">
+        <ul className="mt-8 flex flex-col gap-3">
           {p.items.map((i) => (
-            <li key={i.slug} className="flex items-end gap-4" data-testid="plan-detail-item">
-              <Link href={`/products/${i.slug}`} aria-label={`${i.title} 상세 보기`} className="relative block h-[144px] w-[112px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" word={i.provider_name} seed={i.slug} sizes="112px" /></Link>
+            <li key={i.slug} className="flex items-center gap-4 rounded-2xl bg-white p-4" data-testid="plan-detail-item">
+              <Link href={`/products/${i.slug}`} aria-label={`${i.title} 상세 보기`} className="relative block h-[112px] w-[92px] shrink-0 overflow-hidden rounded-xl bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" word={i.provider_name} seed={i.slug} sizes="112px" /></Link>
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-muted-foreground">{i.category_name}</p>
                 <p className="text-[19px] leading-snug font-bold tracking-[-0.03em] break-keep"><Link href={`/products/${i.slug}`} className="underline-offset-4 hover:underline">{i.title}</Link></p>
@@ -65,7 +65,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
           ))}
         </ul>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-2">
-          <p><span className="block text-sm text-muted-foreground">예상 금액</span><strong className="text-[44px] leading-tight font-extrabold tracking-[-0.055em] tabular-nums" data-testid="plan-detail-total">{formatPrice(total)}</strong></p>
+          <p><span className="block text-sm text-muted-foreground">예상 금액</span><strong className="text-[32px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="plan-detail-total">{formatPrice(total)}</strong></p>
           {note && <p className={note.over ? "text-sm font-semibold text-destructive" : "text-sm text-muted-foreground"}>{note.text}</p>}
         </div>
 

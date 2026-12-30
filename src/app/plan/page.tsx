@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 
+import { mood } from "@/config/mood";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -22,8 +24,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** 고르는 말: 큰 글자를 눌러 켜고 끈다 (켜지면 네이비 굵은 글자 + 밑줄) */
-const word = "inline-flex min-h-11 cursor-pointer items-center tracking-[-0.04em] text-[#6b7280] font-medium decoration-[3px] underline-offset-[7px] hover:text-[#1b2636] has-[:checked]:font-extrabold has-[:checked]:text-[#1b2636] has-[:checked]:underline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1b2636]";
+const word = "inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-5 text-[15px] hover:bg-[#f3e6e0] has-[:checked]:bg-[#1c1512] has-[:checked]:font-medium has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1c1512]";
 
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const sp = await searchParams;
@@ -39,22 +40,28 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-testid="plan-page">
-        <h1>행사 맞춤 구성</h1>
-        <p className="mt-4 max-w-md font-serif-kr text-[17px] leading-[1.75] break-keep">필요한 서비스와 예산을 고르면, 그날 예약할 수 있는 전문가 상품으로 구성을 만들어 드려요. 마음에 드는 상품으로 바꿔 담을 수도 있어요.</p>
-
-        <form action="/plan" method="get" className="mt-12 flex flex-col gap-12" data-testid="plan-form">
+      <main className="flex-1" data-testid="plan-page">
+        <section className="relative overflow-hidden bg-[#f8f3f1]">
+          <Image src={mood("magnolia")} alt="" width={920} height={848} priority className="absolute top-0 right-0 h-full w-auto max-w-none object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)]" />
+          <div className="relative mx-auto max-w-5xl px-5 pt-10 pb-16 lg:px-6 lg:pt-20 lg:pb-24">
+            <p lang="en" className="en text-[clamp(46px,13vw,56px)] lg:text-[80px]">Discover<br />your own way.</p>
+            <h1 className="mt-6 text-[20px]!">행사 맞춤 구성</h1>
+            <p className="mt-1 max-w-[300px] text-[15px] leading-[1.7] break-keep lg:max-w-md">조건을 고르면 그날 예약할 수 있는 전문가로 구성을 만들어 드려요. 마음에 드는 사람으로 바꿀 수도 있어요.</p>
+          </div>
+        </section>
+        <div className="relative mx-auto -mt-7 w-full max-w-5xl rounded-t-[28px] bg-background px-5 pb-16 lg:mt-0 lg:px-6">
+        <form action="/plan" method="get" className="flex flex-col gap-9 pt-9" data-testid="plan-form">
           <fieldset>
-            <legend className="text-[15px] font-bold">어떤 행사인가요?</legend>
-            <div className="mt-1 flex flex-wrap gap-x-6 text-[clamp(26px,7.4vw,40px)] leading-[1.3]">
+            <legend className="text-[15px] font-semibold">어떤 행사인가요?</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
               {eventTypes.map((e) => (
                 <label key={e.slug} className={word}><input type="radio" name="event" value={e.slug} defaultChecked={(input.eventType || "wedding") === e.slug} className="sr-only" />{e.name}</label>
               ))}
             </div>
           </fieldset>
           <fieldset>
-            <legend className="text-[15px] font-bold">필요한 서비스 <span className="font-normal text-muted-foreground">(1~5개)</span></legend>
-            <div className="mt-1 flex flex-wrap gap-x-5 text-[clamp(21px,5.9vw,30px)]" data-testid="plan-categories">
+            <legend className="text-[15px] font-semibold">필요한 서비스 <span className="font-normal text-muted-foreground">(1~5개)</span></legend>
+            <div className="mt-3 flex flex-wrap gap-2" data-testid="plan-categories">
               {categories.map((c) => (
                 <label key={c.slug} className={word}><input type="checkbox" name="c" value={c.slug} defaultChecked={input.categories.includes(c.slug)} className="sr-only" />{c.name}</label>
               ))}
@@ -62,12 +69,12 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           </fieldset>
           <div className="grid gap-8 sm:grid-cols-3">
             <div>
-              <label htmlFor="plan-day" className="text-[15px] font-bold">행사 날짜</label>
-              <input id="plan-day" type="date" name="day" min={today} defaultValue={input.day} required className="mt-2 h-13 w-full border text-[20px] font-semibold" />
+              <label htmlFor="plan-day" className="text-[15px] font-semibold">행사 날짜</label>
+              <input id="plan-day" type="date" name="day" min={today} defaultValue={input.day} required className="mt-2 h-13 w-full border text-[16px]" />
             </div>
             <div>
-              <label htmlFor="plan-region" className="text-[15px] font-bold">지역</label>
-              <select id="plan-region" name="region" defaultValue={input.region} required className="mt-2 h-13 w-full border text-[20px] font-semibold">
+              <label htmlFor="plan-region" className="text-[15px] font-semibold">지역</label>
+              <select id="plan-region" name="region" defaultValue={input.region} required className="mt-2 h-13 w-full border text-[16px]">
                 <option value="">선택해 주세요</option>
                 {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
@@ -75,8 +82,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
             <BudgetField defaultValue={input.budget ? input.budget / 10_000 : ""} />
           </div>
           <fieldset>
-            <legend className="text-[15px] font-bold">원하는 분위기 <span className="font-normal text-muted-foreground">(선택)</span></legend>
-            <div className="mt-1 flex flex-wrap gap-x-5 text-[20px]">
+            <legend className="text-[15px] font-semibold">원하는 분위기 <span className="font-normal text-muted-foreground">(선택)</span></legend>
+            <div className="mt-3 flex flex-wrap gap-2">
               {PLAN_STYLES.map((s) => (
                 <label key={s} className={word}><input type="checkbox" name="style" value={s} defaultChecked={input.styles.includes(s)} className="sr-only" />{s}</label>
               ))}
@@ -94,6 +101,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         {ready && combos.length > 0 && (
           <PlanBuilder key={query} input={input} query={query} combos={combos} candidates={candidates} categoryNames={nameOf} missing={missing} loggedIn={member?.status === "active"} />
         )}
+        </div>
       </main>
       <SiteFooter />
     </>

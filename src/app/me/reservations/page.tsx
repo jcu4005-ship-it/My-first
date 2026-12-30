@@ -28,7 +28,7 @@ function PayAndChat({ id, status, payment, payNow, past }: { id: string; status:
   if (status !== "requested" && status !== "accepted") return null;
   return (
     <>
-      {payNow && !past && payment?.payment_status === "unpaid" && <Link href={`/me/reservations/${id}/pay`} className={`${linkClass} font-semibold text-[#1b2636]`} data-testid="pay-link">결제하기</Link>}
+      {payNow && !past && payment?.payment_status === "unpaid" && <Link href={`/me/reservations/${id}/pay`} className={`${linkClass} font-semibold text-[#1c1512]`} data-testid="pay-link">결제하기</Link>}
       <Link href={`/chat/${id}`} className={linkClass} data-testid="chat-link">대화하기</Link>
     </>
   );
@@ -87,9 +87,9 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
         {orders.length > 0 && (
           <section className="mt-8" data-testid="my-orders">
             <h2 className="font-semibold">행사 구성으로 예약</h2>
-            <ul className="mt-6 flex flex-col gap-14">
+            <ul className="mt-4 flex flex-col gap-4">
               {orders.map((o) => (
-                <li key={o.order_id} data-testid="my-order" data-status={o.status}>
+                <li key={o.order_id} className="rounded-2xl bg-white p-5" data-testid="my-order" data-status={o.status}>
                   <div className="flex items-start justify-between gap-2">
                     <DayMark day={o.event_day} />
                     <StatusPill tone={o.status === "confirmed" ? "ok" : o.status === "pending" ? "accent" : o.status === "partial" ? "warn" : "muted"}>{ORDER_STATUS_LABEL[o.status]}</StatusPill>
@@ -102,7 +102,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                   <ul className="mt-3 flex flex-col gap-2">
                     {o.items.map((i) => (
                       <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 pt-4 text-sm" data-testid="my-order-item" data-status={i.status}>
-                        <span><Link href={`/products/${i.product_slug}`} className="text-[18px] font-bold tracking-[-0.03em] underline-offset-4 hover:underline">{i.product_title}</Link> <span className="block text-muted-foreground">{i.provider_name}</span></span>
+                        <span><Link href={`/products/${i.product_slug}`} className="text-[16px] font-semibold tracking-[-0.03em] underline-offset-4 hover:underline">{i.product_title}</Link> <span className="block text-muted-foreground">{i.provider_name}</span></span>
                         <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
                         <span className="flex w-full flex-wrap gap-x-4"><PayAndChat id={i.reservation_id} status={i.status} payment={payments.get(i.reservation_id)} payNow={payNow} past={o.event_day < today} /></span>
                         <PaymentLine payment={payments.get(i.reservation_id)} />
@@ -125,13 +125,13 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
             <Button asChild variant="outline" className="mt-4"><Link href="/products">행사 상품 보기</Link></Button>
           </div>
         ) : (
-          <ul className="mt-12 flex flex-col gap-14" data-testid="my-reservation-list">
+          <ul className="mt-8 flex flex-col gap-4" data-testid="my-reservation-list">
             {items.map((r) => (
-              <li key={r.id} className="flex items-start gap-3" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+              <li key={r.id} className="flex items-start gap-4 rounded-2xl bg-white p-4" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
                 <DayMark day={r.event_day} />
                 <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/products/${r.product_slug}`} className="text-[20px] leading-tight font-bold tracking-[-0.03em] break-keep underline-offset-4 hover:underline">{r.product_title}</Link>
+                  <Link href={`/products/${r.product_slug}`} className="text-[17px] leading-snug font-semibold tracking-[-0.03em] break-keep underline-offset-4 hover:underline">{r.product_title}</Link>
                   <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{r.provider_name}</p>

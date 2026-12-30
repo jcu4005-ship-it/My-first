@@ -1,20 +1,17 @@
 # ROUNDI 디자인 원칙
 
-## 현재 기준: 에디토리얼 커머스 (2026-12-30, D-040) — 아래 옛 규칙보다 먼저 적용
-
-라운디는 검색 앱이 아니라 전문가의 개성과 작품을 발견하고 예약하는 곳이다. 화면은 잡지의 지면처럼 짠다.
+## 현재 기준: 대표 시안 (2026-12-30, D-041) — 아래 옛 규칙보다 먼저 적용
 
 | 항목 | 기준 |
 | --- | --- |
-| 색 | 흰 지면, 네이비 `#1B2636`(글자·버튼·색 면), 살구 `#E9D7C5`(색 면), 안개 회색 `#DFE3E8`(사진 자리) |
-| 글꼴 | 제목은 Pretendard 800, 좁은 자간, 휴대폰에서도 38px 이상. Noto Serif KR은 소개·인용에만 |
-| 위계 | 크기 차이와 여백으로 만든다. 화면마다 가장 큰 것은 하나: 홈=문장, 전문가=이름, 예약=날짜, 결제=금액, 마이=남은 날 |
-| 모서리·선 | 모두 각지게. 상자 대신 묶음 윗선(2px) 하나. 입력칸은 밑줄. 관리자 화면만 상자 유지 |
-| 사진 | 크게, 화면 끝까지. 4:5·3:4·1:1·5:4를 섞어 엇갈리게 놓는다. 실제 사진만 쓰고, 없으면 이름을 세로로 쓴 활자 표지(`Cover`) |
-| 메뉴 | 아이콘 나열 금지. 큰 글자로 잇는다(`TextTabs`, 홈 글자 색인) |
-| 금지 | 알약 버튼, 그림자, 그라데이션, 유리 효과, 같은 모양 상자 반복, 지어낸 숫자·후기 |
+| 색 | 아이보리 `#FCF7F4`, 블러시 `#F5EBE6`·`#ECD3C9`, 에스프레소 `#1C1512`. 밝은 화면과 어두운 화면이 번갈아 나온다 |
+| 어두운 화면 | 감싸는 요소에 `.dark-page` (마이, 전문가 상세). 머리글·탭·버튼 색이 함께 바뀐다 |
+| 글꼴 | 영문 큰 문장만 Instrument Serif (`.en`, `lang="en"`), 한글은 Pretendard 500~600. 영문 옆에는 항상 한글 설명 |
+| 모양 | 사진·카드 모서리 14~24px, 버튼·검색칸·고르는 말은 알약, 카드는 테두리 없이 흰색 |
+| 사진 | 전문가·상품 자리에는 실제 등록 사진만, 없으면 `Cover`. `/images/mood`는 분위기 연출 전용 |
+| 금지 | 지어낸 숫자·후기·쿠폰, 분위기 사진을 전문가 작품처럼 보이게 하기 |
 
-구현 위치: `src/app/globals.css`, `src/components/media/{cover,photo-story,detail-hero}.tsx`, `src/components/layout/{day-mark,text-tabs}.tsx`, `ProviderMosaic`, `ProductSpread`, `ProductProgram`.
+구현 위치: `src/app/globals.css`, `src/config/mood.tsx`, `src/components/layout/{category-rail,section-head,steps,text-tabs,day-mark}.tsx`, `src/components/media/{cover,detail-hero}.tsx`, `ProviderList`, `ProductList`.
 
 ---
 

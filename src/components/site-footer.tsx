@@ -27,7 +27,7 @@ export function SiteFooter() {
     <footer className="site-footer mt-24">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 sm:py-20">
         <div className="flex flex-col gap-2">
-          <p lang="en" className="font-serif-kr text-[clamp(32px,9.6vw,68px)] leading-[1.12] text-white">Life is more<br />interesting together</p>
+          <p lang="en" className="en text-[clamp(38px,11vw,72px)] text-white">Life is more<br />interesting together</p>
           <p className="mt-5 text-lg font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{brand.description}</p>
         </div>

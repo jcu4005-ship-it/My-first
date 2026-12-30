@@ -23,7 +23,7 @@ function Budget({ total, budget }: { total: number; budget: number | null }) {
 function Row({ c }: { c: PlanCandidate }) {
   return (
     <span className="flex min-w-0 flex-1 gap-3.5">
-      <span className="relative block h-[112px] w-[84px] shrink-0 overflow-hidden bg-muted">
+      <span className="relative block h-[104px] w-[84px] shrink-0 overflow-hidden rounded-xl bg-muted">
         <Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="84px" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
@@ -55,14 +55,14 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
 
   return (
     <div className="mt-20" data-testid="plan-result">
-      <h2 className="text-[clamp(32px,9vw,52px)]!">이렇게 모여요</h2>
-      <ul className="-mx-4 mt-6 grid sm:mx-0 sm:grid-cols-3">
+      <h2 className="text-[26px]!">이렇게 모여요</h2>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-3">
         {combos.map((c) => (
           <li key={c.key}>
             <button type="button" onClick={() => { setSlugs(c.slugs); setOptions({}); }} aria-pressed={isCombo(c)} data-testid="plan-combo" data-key={c.key} data-total={c.total}
-              className={cn("flex h-full w-full flex-col items-start px-4 py-6 text-left sm:p-6", isCombo(c) ? "bg-[#1b2636] text-white [--muted-foreground:#d5dae2] [--destructive:#ffc9bd]" : "bg-[#eef0f3] hover:bg-[#dfe3e8]")}>
+              className={cn("flex h-full w-full flex-col items-start rounded-2xl p-5 text-left", isCombo(c) ? "bg-[#1c1512] text-white [--muted-foreground:#d9cbc4] [--destructive:#ffc9bd]" : "bg-[#f3e6e0] hover:bg-[#ecd3c9]")}>
               <span className="text-[15px] font-semibold">{c.title}</span>
-              <span className="mt-1 text-[36px] leading-tight font-extrabold tracking-[-0.05em] tabular-nums">{formatPrice(c.total)}</span>
+              <span className="mt-1 text-[26px] leading-tight font-semibold tracking-[-0.035em] tabular-nums">{formatPrice(c.total)}</span>
               <Budget total={c.total} budget={input.budget} />
               <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.reason}</span>
               <span className="mt-2 text-sm">{c.slugs.map((s) => bySlug.get(s)?.provider_name).join(" · ")}</span>
@@ -73,14 +73,14 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
 
       <h2 className="mt-12">담은 상품</h2>
       <p className="mt-1 text-sm text-muted-foreground">분야마다 다른 상품으로 바꾸거나 옵션을 더할 수 있어요.</p>
-      <ul className="mt-6 flex flex-col gap-10" data-testid="plan-selected">
+      <ul className="mt-5 flex flex-col gap-3" data-testid="plan-selected">
         {slugs.map((slug) => {
           const c = bySlug.get(slug)!;
           const others = candidates.filter((o) => o.slug !== slug && o.covers.some((x) => c.covers.includes(x)));
           return (
-            <li key={slug} data-testid="plan-item" data-title={c.title}>
+            <li key={slug} className="rounded-2xl bg-white p-4" data-testid="plan-item" data-title={c.title}>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-semibold text-[#1b2636]">{label(c)}</span>
+                <span className="text-sm font-semibold text-[#1c1512]">{label(c)}</span>
                 <span className="flex gap-4 text-sm">
                   <Link href={`/products/${slug}`} target="_blank" className="inline-flex min-h-6 items-center underline underline-offset-4">상세·포트폴리오<span className="sr-only"> 새 창</span></Link>
                   {slugs.length > 1 && <button type="button" className="min-h-6 text-muted-foreground underline underline-offset-4" onClick={() => setSlugs((s) => s.filter((x) => x !== slug))}>빼기<span className="sr-only"> {c.title}</span></button>}
@@ -127,9 +127,9 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
         ))}
       </ul>
 
-      <section className="mt-14 border pt-6" data-testid="plan-summary">
+      <section className="mt-6 border p-5" data-testid="plan-summary">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <p><span className="block text-sm text-muted-foreground">예상 금액 ({slugs.length}개 상품)</span><strong className="text-[44px] leading-tight font-extrabold tracking-[-0.055em] tabular-nums" data-testid="plan-total">{formatPrice(total)}</strong></p>
+          <p><span className="block text-sm text-muted-foreground">예상 금액 ({slugs.length}개 상품)</span><strong className="text-[32px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="plan-total">{formatPrice(total)}</strong></p>
           <Budget total={total} budget={input.budget} />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">전문가가 등록한 가격과 고른 옵션을 더한 금액이에요. 거리나 진행 시간에 따라 상담으로 달라질 수 있어요.</p>

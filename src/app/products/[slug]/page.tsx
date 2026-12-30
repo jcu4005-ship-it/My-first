@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BadgeCheck, Check, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { DetailHero } from "@/components/media/detail-hero";
-import { PhotoStory } from "@/components/media/photo-story";
+import { NotchedPhoto, PhotoStrip } from "@/components/media/detail-hero";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentMember } from "@/lib/auth/session";
@@ -38,44 +38,38 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
     <>
       <SiteHeader tabBar={false} />
       <main className="flex-1" data-testid="product-detail">
-        <DetailHero src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} word={p.category_name} seed={slug} count={photos.length} back="/products" backLabel="행사 상품으로 돌아가기" />
-        <div className="mx-auto w-full max-w-6xl">
-        <div className="plate">
-          <p className="text-[15px]" data-testid="product-provider">
-            <Link href={`/providers/${p.provider.slug}`} className="font-bold underline decoration-2 underline-offset-[5px]" data-testid="provider-profile-link">{p.provider.name}</Link>
-            <span className="ml-3 text-sm text-muted-foreground" data-testid="product-verified">사업자 확인 완료</span>
-          </p>
-          <h1 className="mt-3 text-[clamp(32px,8.8vw,54px)]! leading-[1.16]! break-keep" data-testid="product-title">{p.title}</h1>
-        </div>
-        <div className="px-4 pt-6 sm:px-6">
-          <p className="max-w-2xl font-serif-kr text-[19px] leading-[1.75] break-keep sm:text-[23px]">{p.summary}</p>
-          <dl className="mt-7 grid grid-cols-[5.5rem_1fr] gap-y-2 text-[15px]">
-            <dt className="text-muted-foreground">분야</dt><dd className="font-semibold">{p.category_name}{p.event_type_name ? `, ${p.event_type_name}` : ""}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
-            {p.service_duration && <><dt className="text-muted-foreground">진행 시간</dt><dd className="font-semibold">{p.service_duration}</dd></>}
-            {p.regions.length > 0 && <><dt className="text-muted-foreground">활동 지역</dt><dd className="font-semibold">{p.regions.join(", ")}</dd></>}
-            {reviews && reviews.product.count > 0 && <><dt className="text-muted-foreground">후기</dt><dd className="font-semibold">★ {reviews.product.avg} ({reviews.product.count})</dd></>}
-          </dl>
-        </div>
-        </div>
-
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-2 pb-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14 lg:px-6 lg:pt-8">
           <div className="min-w-0">
-            {photos.length > 1 && <div id="photos" className="scroll-mt-20" data-testid="product-photos"><PhotoStory photos={photos.slice(1).map((f, i) => ({ url: f.url, alt: f.alt || `${p.title} 사진 ${i + 2}` }))} /></div>}
+            <NotchedPhoto src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} word={p.category_name} seed={slug} count={photos.length} back="/products" backLabel="행사 상품으로 돌아가기" />
+            <p className="mt-6 text-[14.5px]" data-testid="product-provider">
+              <Link href={`/providers/${p.provider.slug}`} className="font-medium underline underline-offset-4" data-testid="provider-profile-link">{p.provider.name}</Link>
+              <span className="ml-2 inline-flex items-center gap-1 text-muted-foreground" data-testid="product-verified"><BadgeCheck aria-hidden className="size-[18px] fill-[#2f6fd0] text-white" />사업자 확인 완료</span>
+            </p>
+            <h1 className="mt-1.5 break-keep" data-testid="product-title">{p.title}</h1>
+            <p className="mt-1.5 text-[16px] leading-[1.7] break-keep text-muted-foreground">{p.summary}</p>
+            {reviews && reviews.product.count > 0 && <p className="mt-3 flex items-center gap-1.5 text-[15px]"><Star aria-hidden className="size-[18px] fill-[#f0a92e] text-[#f0a92e]" />{reviews.product.avg} <span className="text-muted-foreground">(후기 {reviews.product.count}개)</span></p>}
+            <p className="mt-2 text-[22px] font-semibold tracking-[-0.03em] tabular-nums lg:hidden">{p.starting_price != null ? `${formatPrice(p.starting_price)}~` : "상담 후 결정"}</p>
+            {photos.length > 1 && <PhotoStrip testId="product-photos" className="-mx-5 mt-5 px-5 lg:mx-0 lg:px-0" photos={photos.slice(1).map((f, i) => ({ url: f.url, alt: f.alt || `${p.title} 사진 ${i + 2}` }))} />}
+            <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 rounded-2xl bg-[#f5ebe6] p-5 text-[15px]">
+              <dt className="text-muted-foreground">분야</dt><dd className="font-medium">{p.category_name}{p.event_type_name ? `, ${p.event_type_name}` : ""}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
+              {p.service_duration && <><dt className="text-muted-foreground">진행 시간</dt><dd className="font-medium">{p.service_duration}</dd></>}
+              {p.regions.length > 0 && <><dt className="text-muted-foreground">활동 지역</dt><dd className="font-medium">{p.regions.join(", ")}</dd></>}
+            </dl>
 
             {team.length > 0 && (
-              <section className="mt-14 first:mt-0" data-testid="product-team">
+              <section className="mt-11" data-testid="product-team">
                 <h2>함께하는 전문가</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{p.provider.name} 님이 대표로 예약과 일정을 맡아요.</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {team.map((t) => (
-                    <li key={t.slug}><Link href={`/providers/${t.slug}`} className="block py-2 underline-offset-4 hover:underline"><span className="text-[19px] font-bold">{t.name}</span><span className="ml-2 text-sm text-muted-foreground">{t.category_name}</span>{(t.role_note || t.headline) && <span className="mt-0.5 block text-sm text-muted-foreground">{t.role_note || t.headline}</span>}</Link></li>
+                    <li key={t.slug}><Link href={`/providers/${t.slug}`} className="block py-2 underline-offset-4 hover:underline"><span className="text-[17px] font-semibold">{t.name}</span><span className="ml-2 text-sm text-muted-foreground">{t.category_name}</span>{(t.role_note || t.headline) && <span className="mt-0.5 block text-sm text-muted-foreground">{t.role_note || t.headline}</span>}</Link></li>
                   ))}
                 </ul>
               </section>
             )}
 
             {p.options.length > 0 && (
-              <section className="mt-14 first:mt-0" data-testid="product-options">
+              <section className="mt-11" data-testid="product-options">
                 <h2>옵션</h2>
                 <ul className="mt-3 flex flex-col gap-3">
                   {p.options.map((o, i) => (
@@ -89,18 +83,18 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             )}
 
             {p.inclusions.length > 0 && (
-              <section className="mt-14 first:mt-0" data-testid="product-inclusions">
+              <section className="mt-11" data-testid="product-inclusions">
                 <h2>포함 내용</h2>
-                <ul className="mt-3 flex flex-col gap-1.5 text-[19px] leading-snug font-semibold tracking-[-0.02em]">{p.inclusions.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                <ul className="mt-3 flex flex-col gap-1.5 text-[16px]">{p.inclusions.map((x, i) => <li key={i} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0" />{x}</li>)}</ul>
               </section>
             )}
 
-            <section className="mt-14 first:mt-0">
+            <section className="mt-11">
               <h2>상품 소개</h2>
               <p className="mt-3 text-[16px] leading-[1.8] whitespace-pre-line">{p.description}</p>
             </section>
 
-            <section className="mt-14 first:mt-0" data-testid="product-reviews">
+            <section className="mt-11" data-testid="product-reviews">
               <h2>후기{reviews && reviews.product.count > 0 ? ` ${reviews.product.count}개 · 평균 ${reviews.product.avg}점` : ""}</h2>
               {!reviews || reviews.items.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">아직 후기가 없어요. 행사가 끝난 뒤 예약한 고객만 후기를 남길 수 있어요.</p>
@@ -117,7 +111,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
               )}
             </section>
 
-            <section className="mt-14 first:mt-0" id="cancellation" data-testid="product-cancellation">
+            <section className="mt-11" id="cancellation" data-testid="product-cancellation">
               <h2>취소·변경 정책</h2>
               <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{p.cancellation_policy}</p>
               <p className="mt-2 text-xs text-muted-foreground">전문가가 직접 적은 안내예요.</p>
@@ -139,7 +133,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             <div className="flex flex-col gap-5">
               <section className="border p-5" data-testid="product-price">
                 <p className="text-sm text-muted-foreground">{p.price_type === "consult" ? "상담 가격" : "기본 가격"}</p>
-                <p className="mt-1 text-[38px] leading-tight font-extrabold tracking-[-0.045em] tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "-"}</p>
+                <p className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.045em] tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "-"}</p>
                 {p.service_duration && <p className="mt-1 text-sm">진행 시간 {p.service_duration}</p>}
                 {p.price_note && <p className="mt-2 text-sm">{p.price_note}</p>}
                 {p.price_type === "consult" && <p className="mt-2 text-sm text-muted-foreground">행사 내용을 상담하는 상품이에요. 행사 진행 비용은 포함되지 않아요.</p>}
@@ -172,13 +166,13 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         </div>
       </main>
       {/* 휴대폰: 가격과 예약 요청 버튼을 화면 아래에 고정 */}
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-[#1b2636] pb-[env(safe-area-inset-bottom)] text-white lg:hidden" data-testid="product-sticky-cta">
-        <div className="mx-auto flex h-[72px] max-w-6xl items-stretch justify-between">
-          <p className="min-w-0 self-center pl-4 text-sm">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden" data-testid="product-sticky-cta">
+        <div className="mx-auto flex h-[78px] max-w-6xl items-center justify-between gap-4 px-5">
+          <p className="min-w-0 text-sm">
             <span className="block text-xs">{p.price_type === "consult" ? "상담 가격" : "기본 가격"}</span>
-            <span className="block truncate text-[21px] leading-tight font-extrabold tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정"}</span>
+            <span className="block truncate text-[19px] leading-tight font-semibold tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정"}</span>
           </p>
-          <a href="#reservation" className="flex shrink-0 items-center justify-center bg-[#e9d7c5] px-9 text-[17px] font-extrabold text-[#1b2636]">예약하기</a>
+          <a href="#reservation" className="flex h-[54px] w-[56%] shrink-0 items-center justify-center rounded-full bg-[#1c1512] text-[16px] font-semibold text-white">예약하기</a>
         </div>
       </div>
       <SiteFooter />

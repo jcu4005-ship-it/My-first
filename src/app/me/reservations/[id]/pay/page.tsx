@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { Steps } from "@/components/layout/steps";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
@@ -29,10 +30,11 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
     <>
       <SiteHeader tabBar={false} />
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:py-12" data-testid="pay-page">
-        <h1>결제 확인</h1>
+        <Steps now={3} labels={["날짜", "정보", "결제"]} />
+        <h1 className="mt-7">결제 확인</h1>
         <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제예요.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않아요.</p>
-        <section className="mt-10">
-          <p className="text-[23px] leading-tight font-bold tracking-[-0.035em] break-keep">{r.product_title}</p>
+        <section className="mt-5 border p-5">
+          <p className="text-[18px] leading-snug font-semibold tracking-[-0.035em] break-keep">{r.product_title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{r.provider_name} · {formatDate(r.event_day)}</p>
           <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
             {pay.amount === listed ? (
@@ -41,7 +43,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
                 {r.selected_options.map((o) => <div key={o.name} className="contents"><dt>{o.name}</dt><dd>{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</dd></div>)}
               </>
             ) : <><dt>합의한 최종 금액</dt><dd>{formatPrice(pay.amount ?? 0)}</dd></>}
-            <dt className="mt-5 self-end pb-2 font-bold">결제 금액</dt><dd className="mt-5 text-[42px] leading-tight font-extrabold tracking-[-0.055em] tabular-nums" data-testid="pay-amount">{formatPrice(pay.amount ?? 0)}</dd>
+            <dt className="mt-5 self-end pb-2 font-semibold">결제 금액</dt><dd className="mt-5 text-[28px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="pay-amount">{formatPrice(pay.amount ?? 0)}</dd>
           </dl>
         </section>
         <section className="mt-6">
