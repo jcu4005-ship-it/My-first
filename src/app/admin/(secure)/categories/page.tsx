@@ -4,10 +4,11 @@ import Link from "next/link";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTreeForAdmin, type AdminCategory } from "@/lib/categories/queries";
-import { CATEGORY_STATUS_LABEL } from "@/lib/categories/tree";
+import { CATEGORY_STATUS_LABEL, groupCategories, type CategoryNode } from "@/lib/categories/tree";
 import { cn } from "@/lib/utils";
 
 import { CategoryForm } from "./category-form";
+import { EventServicesForm } from "./event-services-form";
 
 export const metadata: Metadata = { title: "카테고리 관리" };
 export const instant = false;
@@ -40,7 +41,7 @@ export default async function AdminCategoriesPage({ searchParams }: PageProps<"/
     <div data-testid="admin-categories">
       <h1 className="mb-3 font-display text-3xl font-bold">카테고리 관리</h1>
       <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        행사와 직군은 따로 관리해요. &lsquo;준비 중&rsquo;은 고객에게 이름만 보이고 메이트는 미리 고를 수 있어요. &lsquo;숨김&rsquo;은 새로 고를 수 없어요. 어느 쪽이든 이미 등록한 메이트와 상품은 지워지지 않아요.
+        행사와 직군은 따로 관리해요. &lsquo;준비 중&rsquo;은 고객에게 이름만 보이고 메이트는 미리 고를 수 있어요. &lsquo;숨김&rsquo;은 새로 고를 수 없어요. 어느 쪽이든 이미 등록한 메이트와 상품은 지워지지 않아요. 행사마다 보여 줄 직군은 행사의 &lsquo;고치기&rsquo;에서 정해요. 새 직군을 추가하면 거기서 켜야 고객에게 보여요.
       </p>
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="카테고리 종류">
         {KINDS.map((k) => (
@@ -51,11 +52,16 @@ export default async function AdminCategoriesPage({ searchParams }: PageProps<"/
       </nav>
 
       {editing || sp.add ? (
+        <>
         <section className="max-w-lg border p-5" data-testid="category-editor">
           <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">{editing ? `${editing.name} 고치기` : `새 ${kind === "event" ? "행사" : "직군"} 추가`}</h2><Link href={back} className="text-sm underline underline-offset-4">목록으로</Link></div>
           <CategoryForm key={editing?.slug ?? `new-${sp.parent ?? ""}`} kind={kind} row={editing} parent={sp.parent}
             parents={tops.filter((t) => t.slug !== editing?.slug).map((t) => ({ slug: t.slug, name: t.name }))} hasChildren={rows.some((c) => c.parent_slug === editing?.slug)} />
         </section>
+        {kind === "event" && editing && (
+          <EventServicesForm key={editing.slug} event={editing.slug} name={editing.name} groups={groupCategories(tree.services as CategoryNode[], ["open", "coming_soon"], tree.event_services[editing.slug])} selected={tree.event_services[editing.slug] ?? []} />
+        )}
+        </>
       ) : (
         <ul className="divide-y border-y" data-testid="category-list">
           {tops.map((t) => (

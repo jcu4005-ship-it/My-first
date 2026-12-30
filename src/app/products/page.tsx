@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Search as SearchIcon } from "lucide-react";
 
+import { EventSwitch } from "@/components/layout/event-switch";
 import { TextTabs } from "@/components/layout/text-tabs";
 import { ProductList } from "@/components/products/product-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
-import { groupCategories, resolveService } from "@/lib/categories/tree";
+import { openEvents, resolveEvent, servicesForEvent } from "@/lib/categories/tree";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
 import { listPublicProducts, type ProductSort } from "@/lib/products/public-queries";
 
@@ -38,13 +39,12 @@ function href(base: Search, change: Partial<Search>) {
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const sp = (await searchParams) as Search;
-  const { services, events } = await getCategoryTree();
-  const categories = groupCategories(services, ["open"]);
-  const eventTypes = groupCategories(events, ["open"]).flatMap((g) => [g, ...g.children]);
-  const { current, group } = resolveService(services, sp.category);
-  const category = current?.slug;
-  const details = categories.find((c) => c.slug === group?.slug)?.children ?? [];
-  const eventType = eventTypes.some((t) => t.slug === sp.event) ? sp.event : undefined;
+  const tree = await getCategoryTree();
+  const event = resolveEvent(tree, sp.event);
+  const services = servicesForEvent(tree, event);
+  const eventTypes = openEvents(tree);
+  const category = services.find((s) => s.slug === sp.category)?.slug;
+  const eventType = event?.slug;
   const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
   const q = (typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "") || undefined;
   const sort = (SORTS.find((s) => s.key === sp.sort)?.key ?? "recent") as ProductSort;
@@ -61,13 +61,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000, minRating: rating ? Number(rating) : undefined,
   });
   const detailCount = [region, min ?? max, day, rating].filter((v) => v !== undefined).length;
-  const filtered = Boolean(category || eventType || region || q || min !== undefined || max !== undefined || day || rating);
+  const filtered = Boolean(category || (eventType && eventTypes.length > 1) || region || q || min !== undefined || max !== undefined || day || rating);
 
   return (
     <>
       <SiteHeader />
       <main className="flex-1" data-testid="products-page">
         <div className="mx-auto w-full max-w-6xl px-5 pt-8 lg:px-6 lg:pt-16">
+          {event && <EventSwitch name={event.name} />}
           <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!">행사 상품</h1>
           <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
         </div>
@@ -80,10 +81,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·메이트 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" data-testid="product-search-input" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
-          <Link href="/plan" className="mt-3 mb-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#1c1512] py-5 pr-5 pl-6 text-[15px] leading-[1.6] font-medium text-white" data-testid="plan-link"><span>예산에 맞춰<br />여러 상품 구성하기</span><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/70"><ArrowRight aria-hidden className="size-5" strokeWidth={1.5} /></span></Link>
-          <TextTabs label="행사 유형" testId="product-events" items={[{ key: "all", href: href(base, { event: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug }), name: t.name, active: eventType === t.slug }))]} />
-          <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...categories.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: group?.slug === c.slug }))]} />
-          {group && details.length > 0 && <TextTabs label={`${group.name} 세부 직군`} size="sm" testId="product-details" items={[{ key: "all", href: href(base, { category: group.slug }), name: "전체", active: category === group.slug }, ...details.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />}
+          <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="mt-3 mb-4 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-[#1c1512] py-5 pr-5 pl-6 text-[15px] leading-[1.6] font-medium text-white" data-testid="plan-link"><span>예산에 맞춰<br />여러 상품 구성하기</span><span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/70"><ArrowRight aria-hidden className="size-5" strokeWidth={1.5} /></span></Link>
+          {eventTypes.length > 1 && <TextTabs label="행사 유형" testId="product-events" items={[{ key: "all", href: href(base, { event: undefined, category: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug, category: undefined }), name: t.name, active: eventType === t.slug }))]} />}
+          <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...services.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
           <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
             <summary className="min-h-11 cursor-pointer content-center text-[15px] font-bold">지역·날짜·가격·평점{detailCount > 0 ? ` (${detailCount}개 적용)` : ""}</summary>
             <form action="/products" method="get" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:items-end" data-testid="product-region-form">
@@ -136,7 +136,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
             <div className="border border-dashed border-border px-6 py-16 text-center" data-testid="empty-state">
               <p className="text-xl font-bold">{filtered ? "조건에 맞는 상품이 없어요" : "아직 공개된 상품이 없어요"}</p>
               <p className="mt-3 text-sm text-muted-foreground">{filtered ? "조건을 바꾸거나 줄여서 다시 찾아보세요." : "곧 메이트들의 상품이 올라와요."}</p>
-              {filtered && <Link href="/products" className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">조건 지우기</Link>}
+              {filtered && <Link href={eventType ? `/products?event=${eventType}` : "/products"} className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">조건 지우기</Link>}
             </div>
           )}
         </div>

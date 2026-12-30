@@ -19,29 +19,46 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("고객: 행사 6개 중 웨딩만 열려 있고, 직군은 12개로 묶여 세부 직군까지 좁혀진다", async ({ browser }) => {
+test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필요한 직군만 보인다 (DJ 없음)", async ({ browser }) => {
   const page = await (await newContext(browser)).newPage();
   await page.goto("/");
   const events = page.getByTestId("home-event");
   await expect(events).toHaveCount(6);
   await expect(page.locator('[data-testid=home-event][data-status="open"]')).toHaveCount(1);
-  await expect(page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link")).toHaveAttribute("href", "/products?event=wedding");
+  await expect(page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link")).toHaveAttribute("href", "/events/wedding");
   const corporate = page.locator('[data-testid=home-event][data-slug="corporate"]');
   await expect(corporate).toContainText("준비 중");
   await expect(corporate.getByRole("link")).toHaveCount(0);
-  await expect(page.getByTestId("home-categories").getByRole("link")).toHaveCount(12);
+  // 첫 화면은 행사 고르기뿐이고, 스크롤 없이 6개가 모두 보인다
+  await expect(page.getByTestId("home-search")).toHaveCount(0);
+  const last = await events.nth(5).boundingBox();
+  expect(last!.y + last!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 
-  await page.goto("/providers?category=media");
-  await expect(page.getByTestId("providers-title")).toHaveText("사진·영상");
+  await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").click();
+  await expect(page).toHaveURL(/\/events\/wedding$/);
+  const names = await page.getByTestId("event-service").allInnerTexts();
+  expect(names).toHaveLength(12);
+  for (const n of ["웨딩홀", "사회자", "축가·연주", "사진작가", "헤어·메이크업", "꽃·장식"]) expect(names).toContain(n);
+  for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(names).not.toContain(n);
+  await page.getByTestId("event-switch").getByRole("link", { name: "행사 바꾸기" }).click();
+  await expect(page.getByTestId("home-title")).toBeVisible();
+  await page.goto("/events/party"); // 준비 중인 행사는 주소로도 들어갈 수 없다
+  await expect(page.getByTestId("home-title")).toBeVisible();
+
+  await page.goto("/providers?category=dj"); // 웨딩에 없는 직군은 주소로도 고를 수 없다
+  await expect(page.getByTestId("providers-title")).toHaveText("메이트 찾기");
+  await page.goto("/providers?event=wedding");
   await page.getByTestId("providers-category-photographer").click();
   await expect(page).toHaveURL(/category=photographer/);
   await expect(page.getByTestId("providers-title")).toHaveText("사진작가");
-  await expect(page.getByTestId("providers-category-media")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("providers-category-photographer")).toHaveAttribute("aria-current", "page");
   // 준비 중인 행사는 주소로도 고를 수 없다
   await page.goto("/products?event=corporate");
-  await expect(page.getByTestId("product-events").getByRole("link", { name: "전체 행사" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("event-switch")).toContainText("웨딩");
   await page.goto("/plan");
   await expect(page.getByTestId("plan-event-soon")).toHaveCount(5);
+  await expect(page.getByTestId("plan-categories")).toContainText("사회자");
+  await expect(page.getByTestId("plan-categories")).not.toContainText("DJ");
 });
 
 test("메이트: 활동 행사를 고치고, 승인받은 직군 안에서 상품을 만들어 여러 직군·행사를 고른다", async ({ browser }) => {
@@ -77,6 +94,10 @@ test("메이트: 활동 행사를 고치고, 승인받은 직군 안에서 상�
   await page.reload();
   await expect(services.getByRole("checkbox", { name: /사회자/ })).toBeChecked();
   await expect(page.getByTestId("product-event-checks").getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await expect(page.getByTestId("product-event-mismatch")).toHaveCount(0); // 사회자를 함께 골라 웨딩에도 보인다
+  await services.getByRole("checkbox", { name: /사회자/ }).uncheck();
+  await page.getByTestId("product-save").click();
+  await expect(page.getByTestId("product-event-mismatch")).toContainText("웨딩에서 보여 주지 않는 직군"); // DJ만 있으면 웨딩에서는 안 보인다고 알려 준다
 });
 
 test("관리자: 행사를 열고 닫고, 세부 직군을 추가하고, 메이트의 직군을 고친다", async ({ browser }) => {
@@ -101,6 +122,20 @@ test("관리자: 행사를 열고 닫고, 세부 직군을 추가하고, 메이�
   };
   try {
     await status("열림");
+    // 행사에 보여 줄 직군을 끄고 켜면 고객 화면이 바로 바뀐다
+    const toggle = async (on: boolean) => {
+      await page.goto("/admin/categories?kind=event&edit=brand");
+      await page.waitForLoadState("networkidle");
+      const form = page.getByTestId("event-services-form");
+      await form.getByRole("checkbox", { name: "인플루언서" }).setChecked(on, { force: true });
+      await form.getByRole("button", { name: "직군 저장" }).click();
+      await expect(form.getByTestId("form-success")).toContainText("보여 줘요");
+      await guest.goto("/events/brand");
+      await expect(guest.getByTestId("event-service").filter({ hasText: "인플루언서" })).toHaveCount(on ? 1 : 0);
+      await expect(guest.getByTestId("event-service").filter({ hasText: "모델" })).toHaveCount(1);
+    };
+    await toggle(false);
+    await toggle(true);
   } finally {
     await status("준비 중");
   }

@@ -17,7 +17,7 @@ export function ProviderCategoriesForm({ userId, primaryName, linked, services, 
       <form {...formProps} className="mt-4 flex flex-col gap-5" data-testid="provider-categories-form">
         <input type="hidden" name="userId" value={userId} />
         <p className="text-sm text-muted-foreground">대표 직군은 {primaryName}예요. 체크를 풀어도 남아요. 저장하면 메이트에게 알림이 가고 기록이 남아요.</p>
-        <ServiceChecks groups={services} selected={linked.services} />
+        <ServiceChecks services={services.flatMap((g) => g.children)} selected={linked.services} />
         <EventChecks groups={events} selected={linked.events} legend="활동 행사" />
         <div><Button type="submit" size="sm" variant="outline" disabled={pending}>{pending ? "처리 중…" : "직군·행사 저장"}</Button></div>
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />

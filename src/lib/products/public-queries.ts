@@ -171,7 +171,7 @@ export type PublicProviderCard = {
 };
 const PROVIDERS_PER_PAGE = 24;
 /** 입점 확인된 메이트 목록 (분야·지역으로 거름). 한 쪽 24명, 다음 쪽이 있으면 hasMore */
-export async function listPublicProviders(filter: { category?: string; region?: string; page?: number }): Promise<{ items: PublicProviderCard[]; hasMore: boolean }> {
+export async function listPublicProviders(filter: { category?: string; eventType?: string; region?: string; page?: number }): Promise<{ items: PublicProviderCard[]; hasMore: boolean }> {
   const supabase = await createSupabaseServerClient();
   const page = Math.max(1, filter.page ?? 1);
   const { data } = await supabase.rpc("public_list_providers", {
@@ -179,6 +179,7 @@ export async function listPublicProviders(filter: { category?: string; region?: 
     p_region: filter.region ?? null,
     p_limit: PROVIDERS_PER_PAGE + 1,
     p_offset: (page - 1) * PROVIDERS_PER_PAGE,
+    p_event_type: filter.eventType ?? null,
   } as never);
   const all = ((data ?? []) as PublicProviderCard[]);
   return { items: all.slice(0, PROVIDERS_PER_PAGE), hasMore: all.length > PROVIDERS_PER_PAGE };

@@ -54,7 +54,7 @@ select throws_ok($$ update public.provider_categories set parent_slug = 'media' 
 select throws_ok($$ delete from public.provider_categories where slug = 'etc' $$, null, null, '직군은 지울 수 없다');
 select throws_ok($$ delete from public.event_types where slug = 'other' $$, null, null, '행사는 지울 수 없다');
 select pg_temp.login_anon();
-select is(jsonb_array_length(public.public_category_tree() -> 'services') > 50, true, '비로그인도 분류표를 읽는다');
+select is(jsonb_array_length(public.public_category_tree() -> 'services') >= 41, true, '비로그인도 분류표를 읽는다');
 select is((select count(*)::int from jsonb_array_elements(public.public_category_tree() -> 'services') s where s ->> 'status' = 'hidden'), 0, '아무도 쓰지 않는 숨긴 직군은 알려 주지 않는다');
 select throws_ok($$ select * from public.provider_services $$, '42501', null, '비로그인은 메이트 직군 표를 직접 볼 수 없다');
 select throws_ok($$ select * from public.provider_event_types $$, '42501', null, '비로그인은 활동 행사 표를 직접 볼 수 없다');
@@ -97,8 +97,8 @@ select is((public.admin_provider_categories(:'n') -> 'services')::text, '["photo
 select is((public.admin_provider_categories(:'n') -> 'events')::text, '["brand", "wedding"]', '승인하면 고른 행사가 모두 연결된다');
 
 -- 4. 관리자가 메이트 분류 고치기 -----------------------------------------------------------------
-select lives_ok(format($$ select public.admin_set_provider_categories(%L, '{announcer,dj}', '{wedding,corporate}') $$, :'a'), '관리자는 메이트의 직군과 행사를 고친다');
-select is((public.admin_provider_categories(:'a') -> 'services')::text, '["announcer", "dj", "emcee"]', '대표 직군은 빼도 남는다');
+select lives_ok(format($$ select public.admin_set_provider_categories(%L, '{performer,dj}', '{wedding,corporate}') $$, :'a'), '관리자는 메이트의 직군과 행사를 고친다');
+select is((public.admin_provider_categories(:'a') -> 'services')::text, '["dj", "emcee", "performer"]', '대표 직군은 빼도 남는다');
 select throws_ok(format($$ select public.admin_set_provider_categories(%L, '{media}', '{wedding}') $$, :'a'), '22023', null, '상위 직군은 연결할 수 없다');
 select pg_temp.logout();
 select is((select count(*)::int from public.audit_logs where action = 'provider.categories' and target_id = :'a'::uuid), 1, '고친 기록이 남는다');

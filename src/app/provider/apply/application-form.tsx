@@ -42,7 +42,7 @@ export function ProviderApplicationForm({
         <div data-testid="application-services">
           <p className="text-sm font-medium">함께 제공하는 직군 (선택)</p>
           <p className="mt-1.5 mb-3 text-xs text-muted-foreground">대표 직군 말고도 직접 제공하는 일이 있으면 골라 주세요. 모두 합쳐 10개까지예요.</p>
-          <ServiceChecks groups={services} selected={splitSlugs(v.services)} />
+          <ServiceChecks services={services.flatMap((g) => g.children)} selected={splitSlugs(v.services)} />
           {e.services && <p className="mt-2 text-xs text-destructive" role="alert">{e.services}</p>}
         </div>
         {docs.length > 0 && <ul className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="application-extra-docs">{docs.map((d) => <li key={d}>{d}</li>)}</ul>}

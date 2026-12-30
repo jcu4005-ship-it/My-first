@@ -26,21 +26,11 @@ export function EventChecks({ groups, selected, legend, hint, error, testId }: {
   );
 }
 
-/** 직군 고르기: 상위 직군 12개를 접어 두고, 펼치면 세부 직군 (여러 개). 고른 것이 있는 직군은 펼쳐 둔다 */
-export function ServiceChecks({ groups, selected, name = "services", openFirst = 0, testId }: { groups: CategoryGroup[]; selected: string[]; name?: string; openFirst?: number; testId?: string }) {
+/** 직군 고르기: 접거나 펼치지 않고 한눈에 (여러 개) */
+export function ServiceChecks({ services, selected, name = "services", testId }: { services: CategoryNode[]; selected: string[]; name?: string; testId?: string }) {
   return (
-    <div className="divide-y divide-border border-y border-border" data-testid={testId}>
-      {groups.filter((g) => g.children.length > 0).map((g, i) => (
-        <details key={g.slug} open={i < openFirst || g.children.some((c) => selected.includes(c.slug)) || undefined} data-testid={`service-group-${g.slug}`}>
-          <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-[15px] font-medium">
-            <span aria-hidden className="text-muted-foreground">▾</span><span className="shrink-0 whitespace-nowrap">{g.name}</span>
-            <span className="min-w-0 truncate text-[13px] font-normal text-muted-foreground">{g.children.map((c) => c.name).join(", ")}</span>
-          </summary>
-          <div className="flex flex-wrap gap-2 pt-1 pb-4">
-            {g.children.map((c) => <Check key={c.slug} name={name} node={c} checked={selected.includes(c.slug)} />)}
-          </div>
-        </details>
-      ))}
+    <div className="flex flex-wrap gap-2" data-testid={testId}>
+      {services.map((c) => <Check key={c.slug} name={name} node={c} checked={selected.includes(c.slug)} />)}
     </div>
   );
 }

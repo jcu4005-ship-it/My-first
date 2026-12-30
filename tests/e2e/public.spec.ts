@@ -4,8 +4,8 @@ import { requireTestEnv } from "../support/env";
 
 test.beforeAll(requireTestEnv);
 
-test("홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 주고 프로그램이 이어 보이며, 머리글 로고 O는 의자다", async ({ page }) => {
-  await page.goto("/");
+test("행사 홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 알려 주고 프로그램이 이어 보이며, 머리글 로고 O는 의자다", async ({ page }) => {
+  await page.goto("/events/wedding");
   // 대표 문구(2026-12 대표 확정)가 있고, 예전 첫 화면 문구는 그대로 없어야 함: 첫 화면(스크롤 전 영역)에 보이는 모든 글자를 모아 확인 (바닥글의 소개 문장은 첫 화면이 아님)
   const topTexts = await page.evaluate(() => {
     const out: string[] = [];
@@ -142,7 +142,7 @@ test("로고 규칙(대표 지시): 머리글의 ROUNDI 글자 O는 시그니처
 test("320px 폰: 주요 공개 화면에 가로 넘침이 없다", async ({ browser }) => {
   const ctx = await newContext(browser, { viewport: { width: 320, height: 700 } });
   const page = await ctx.newPage();
-  for (const path of ["/", "/products", "/plan", "/provider/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
+  for (const path of ["/", "/events/wedding", "/products", "/plan", "/provider/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
@@ -156,7 +156,7 @@ test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async
   // 홈의 프로그램 슬라이더가 2초마다 서서히 바뀌어, 바뀌는 중간 순간의 반투명 글자가 "대비 부족"으로 잘못 잡힘 → 모션 줄이기(슬라이더 정지)로 안정적으로 검사
   const ctx = await newContext(browser, { viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  for (const path of ["/", "/products", "/plan", "/provider/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
+  for (const path of ["/", "/events/wedding", "/products", "/plan", "/provider/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     await page.evaluate(axeSrc);
     const violations = await page.evaluate(async () => {
