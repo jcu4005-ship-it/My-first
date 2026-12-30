@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 
 import { FormMessage } from "@/components/forms/field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 import { DAY_STATE_LABEL, monthGrid } from "@/lib/products/schedule";
 
 import { setProductDaysAction } from "./actions";
@@ -30,32 +29,25 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} data-testid="schedule-form">
       <input type="hidden" name="productId" value={productId} />
-      {weekends.length > 0 && <button type="button" onClick={pickWeekends} className="mb-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4" data-testid="schedule-weekends">이 달 주말 모두 고르기</button>}
-      <table className="w-full table-fixed border-collapse text-center text-sm" aria-label={`${month} 달력`}>
+      {weekends.length > 0 && <button type="button" onClick={pickWeekends} className="m-note flex min-h-11 items-center" data-testid="schedule-weekends">이 달 주말 모두 고르기</button>}
+      <table className="w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-1 text-center" aria-label={`${month} 달력`}>
         <thead>
-          <tr>{WEEKDAYS.map((w) => <th key={w} scope="col" className="pb-2 text-xs font-normal text-muted-foreground">{w}</th>)}</tr>
+          <tr>{WEEKDAYS.map((w) => <th key={w} scope="col" className="m-note pb-1.5">{w}</th>)}</tr>
         </thead>
         <tbody>
           {weeks.map((week, i) => (
             <tr key={i}>
               {week.map((d, j) => {
                 if (!d) return <td key={j} />;
-                const disabled = d < today || d > last;
                 const s = states[d];
                 const count = booked[d] ?? 0;
-                const label = count >= capacity ? "마감" : count > 0 ? `확정 ${count}` : s ? DAY_STATE_LABEL[s] : "";
+                const label = count >= capacity ? "마감" : count > 0 ? `확정 ${count}` : "";
                 return (
-                  <td key={d} className="p-0.5">
-                    <label
-                      className={`flex h-14 flex-col items-center justify-center border text-[13px] has-[:checked]:border-[3px] has-[:checked]:border-foreground has-[:checked]:[font-weight:500] ${disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"} ${s === "open" && count < capacity ? "border-foreground" : "border-border"}`}
-                      data-testid="schedule-day"
-                      data-day={d}
-                      data-state={s ?? "none"}
-                      data-booked={count}
-                    >
-                      <input type="checkbox" name="days" value={d} disabled={disabled} className="sr-only" aria-label={`${Number(d.slice(8))}일${label ? ` ${label}` : ""}`} />
+                  <td key={d} className="p-0">
+                    <label className="m-day" data-tone={count > 0 ? "ok" : s === "open" ? "open" : undefined} data-testid="schedule-day" data-day={d} data-state={s ?? "none"} data-booked={count}>
+                      <input type="checkbox" name="days" value={d} disabled={d < today || d > last} className="sr-only" aria-label={`${Number(d.slice(8))}일 ${label || (s ? DAY_STATE_LABEL[s] : "표시 없음")}`} />
                       <span>{Number(d.slice(8))}</span>
-                      <span className="text-[11px] text-muted-foreground">{label || "\u00a0"}</span>
+                      {label && <small>{label}</small>}
                     </label>
                   </td>
                 );
@@ -64,11 +56,12 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
           ))}
         </tbody>
       </table>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button type="submit" name="state" value="open" disabled={pending} data-testid="schedule-open">선택한 날 열기</Button>
-        <Button type="submit" name="state" value="closed" variant="outline" disabled={pending} data-testid="schedule-close">선택한 날 닫기</Button>
-        <Button type="submit" name="state" value="clear" variant="ghost" disabled={pending} data-testid="schedule-clear">표시 지우기</Button>
+      <ul className="m-note mt-3 flex gap-4" aria-label="달력 색 설명">{([["예약 받는 날", "#e3e0db"], ["확정·마감", "#9cc7b1"]] as const).map(([t, c]) => <li key={t} className="flex items-center gap-1.5"><span aria-hidden className="size-3" style={{ background: c }} />{t}</li>)}</ul>
+      <div className="mt-6 flex gap-2">
+        <button type="submit" name="state" value="open" disabled={pending} className="m-btn flex-1 basis-0" data-testid="schedule-open">예약 받기</button>
+        <button type="submit" name="state" value="closed" disabled={pending} className="m-btn m-line flex-1 basis-0" data-testid="schedule-close">받지 않기</button>
       </div>
+      <button type="submit" name="state" value="clear" disabled={pending} className="m-body mx-auto mt-1 flex min-h-11 items-center text-muted-foreground" data-testid="schedule-clear">표시 지우기</button>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>
   );

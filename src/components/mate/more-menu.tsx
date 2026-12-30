@@ -21,7 +21,7 @@ export function MoreMenu({ items }: { items: MoreItem[] }) {
   }, [open]);
   const cls = "flex min-h-12 w-full items-center px-4 text-left text-[16px] hover:bg-muted";
   return (
-    <div ref={box} className="relative -mr-2.5 shrink-0">
+    <div ref={box} className="relative -my-1 -mr-2.5 shrink-0">
       <button type="button" aria-label="더보기" aria-expanded={open} onClick={() => setOpen(!open)} className="flex size-11 items-center justify-center" data-testid="more-menu"><Dots /></button>
       {open && (
         <ul className="absolute top-full right-2.5 z-20 w-56 border border-[#b9b5ae] bg-background py-1" data-testid="more-list">

@@ -413,3 +413,25 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 /* 사진 위 글자가 읽히도록 아래로 갈수록 어두운 막 */
 .look .mate-photo { left: -7.7% !important; width: 115.4% !important; max-width: none; object-position: 50% 24.2%; }
 .look .mate-veil { background: linear-gradient(rgba(90, 74, 66, .41) 5%, rgba(112, 98, 82, .29) 25%, rgba(86, 75, 61, .36) 45%, rgba(67, 58, 47, .465) 55%, rgba(56, 49, 39, .57) 65%, rgba(47, 41, 32, .64) 75%, rgba(36, 32, 25, .69) 85%, rgba(25, 21, 17, .74) 95%); }
+/* 메이트 센터의 나머지 화면: 공통 부품(제목·버튼·입력칸·상태)을 같은 기준 값으로 */
+.theme-blue.look.mate-ui main h1:not(.m-h1, .m-hero) { font: 600 26px/36px var(--font-sans); letter-spacing: -0.02em; }
+.theme-blue.look.mate-ui main :is(h2, form > fieldset > legend):not(.m-h2, .m-date) { color: var(--ink-1); font: 600 18px/27px var(--font-sans); letter-spacing: -0.02em; }
+.theme-blue.look.mate-ui main .serif { font-family: var(--font-sans); }
+.theme-blue.look.mate-ui main :is(.text-sm, .text-xs):not([class*="m-"]) { font-size: 14px; line-height: 21px; }
+.theme-blue.look.mate-ui main :is([data-slot="label"], fieldset fieldset > legend, legend.text-sm) { font: 500 14px/21px var(--font-sans); letter-spacing: -0.01em; color: var(--ink-1); }
+.theme-blue.look.mate-ui main :is([data-slot="button"], label:has(> input[type="file"])):not(.m-btn) { display: flex; width: 100%; height: 52px; padding: 0 12px; align-items: center; justify-content: center; border: 1px solid #b9b5ae; background: #fff; color: var(--ink-1); font-size: 16px; font-weight: 500; }
+.theme-blue.look.mate-ui main [data-slot="button"][class*="bg-foreground text-background"]:not(.m-btn) { border: 0; background: var(--ink-1); color: #fff; font-weight: 600; }
+.theme-blue.look.mate-ui main [data-slot="button"][class*="hover:bg-muted"]:not(.m-btn) { width: auto; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 14px; }
+.theme-blue.look.mate-ui main button.underline { display: inline-flex; min-height: 44px; align-items: center; }
+.theme-blue.look.mate-ui.mate-ui main :is(input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), select, textarea) { min-height: 52px; padding: 0 14px; border: 1px solid #b9b5ae; background: #fff; font-size: 16px; line-height: 24px; }
+.theme-blue.look.mate-ui.mate-ui.mate-ui.mate-ui main textarea { padding-block: 13px; }
+.theme-blue.look.mate-ui.mate-ui.mate-ui main :is(input, select, textarea):focus-visible { border-color: var(--ink-1); outline: 1px solid var(--ink-1); }
+.theme-blue.look.mate-ui.mate-ui.mate-ui main :is(input, select, textarea)[aria-invalid="true"] { border-color: #a3322a; }
+.look.mate-ui input[type="checkbox"] { accent-color: var(--ink-1); }
+.theme-blue.look.mate-ui [data-testid="status-pill"] { padding: 3px 8px; border: 0; font-size: 14px; line-height: 21px; font-weight: 600; background: #f4f3f1; color: var(--ink-2); }
+.theme-blue.look.mate-ui [data-testid="status-pill"]:is([data-tone="accent"], [data-tone="warn"]) { background: #fbf0dc; color: #865300; }
+.theme-blue.look.mate-ui [data-testid="status-pill"][data-tone="ok"] { background: #e5f0ea; color: #1e5a40; }
+/* 한 화면 안의 묶음: 상자 대신 얇은 선으로 나눈다 */
+.look.mate-ui .m-sec { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--rule); scroll-margin-top: 64px; }
+.look.mate-ui .m-groups > fieldset > legend { float: left; width: 100%; }
+.look.mate-ui .m-groups > fieldset + fieldset { padding-top: 28px; border-top: 1px solid var(--rule); }

@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { SiteFooter } from "@/components/site-footer";
-import { MateHeader } from "@/components/mate/mate-header";
+import { MatePage } from "@/components/mate/mate-page";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getMyProducts } from "@/lib/products/queries";
@@ -15,7 +14,7 @@ import { getMyBusinessStatus, getMyProviderProfile } from "@/lib/providers/queri
 
 import { createProductAction } from "./actions";
 
-export const metadata: Metadata = { title: "내 상품" };
+export const metadata: Metadata = { title: "상품" };
 export const instant = false;
 
 /** 사업자 상품 목록: 공개 중인 내용과 수정·심사 중인 내용을 따로 보여 준다 */
@@ -28,11 +27,9 @@ export default async function ProviderProductsPage() {
   const canSell = business?.can_sell === true && profile.status === "approved";
 
   return (
-    <>
-      <MateHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-products-page">
-        <h1>내 상품</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
+    <MatePage testId="provider-products-page" className="px-5 pt-[11px]">
+        <h1 className="m-h1">상품</h1>
+        <p className="m-body mt-2 text-muted-foreground">
           상품을 만들어 심사를 요청하면 운영팀이 확인해요. 승인된 상품만 고객에게 보여요.
         </p>
 
@@ -45,32 +42,30 @@ export default async function ProviderProductsPage() {
         )}
 
         {canSell && (
-          <ActionForm action={createProductAction} hidden={services.length > 1 ? {} : { category: profile.category_slug }} choice={services.length > 1 ? { name: "category", label: "대표 직군", options: services } : undefined} label="새 상품 만들기" variant="default" size="default" testId="product-create-form" className="mt-6" />
+          <ActionForm action={createProductAction} hidden={services.length > 1 ? {} : { category: profile.category_slug }} choice={services.length > 1 ? { name: "category", label: "대표 직군", options: services } : undefined} label="새 상품 만들기" variant="default" testId="product-create-form" className="mt-5" buttonClassName="m-btn" />
         )}
 
         {products.length === 0 ? (
-          <p className="mt-10 text-sm text-muted-foreground" data-testid="provider-products-empty">아직 만든 상품이 없어요.</p>
+          <p className="m-body mt-8 border-t border-border pt-7 text-muted-foreground" data-testid="provider-products-empty">아직 만든 상품이 없습니다.</p>
         ) : (
-          <ul className="mt-8 flex flex-col gap-4" data-testid="provider-products-list">
+          <ul className="mt-8" data-testid="provider-products-list">
             {products.map((p) => (
-              <li key={p.product_id} className="border-t pt-5" data-testid="provider-product-item" data-product-status={p.status}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/provider/products/${p.product_id}`} className="flex min-h-11 w-full items-center text-[17px] leading-snug tracking-[-0.035em] break-keep underline-offset-4 hover:underline">
-                    {p.published_title || p.open_title || "(제목 없음)"}
-                  </Link>
-                  <StatusPill tone={p.is_public ? "ok" : "muted"}>{p.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[p.status]}</StatusPill>
+              <li key={p.product_id} className="border-t border-border pt-7 pb-8" data-testid="provider-product-item" data-product-status={p.status}>
+                <div className="flex flex-wrap gap-2">
+                  {(p.is_public || p.status !== "active" || !p.open_status) && <StatusPill tone={p.is_public ? "ok" : "muted"}>{p.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[p.status]}</StatusPill>}
                   {p.open_status && <StatusPill tone={p.open_status === "revision_requested" ? "warn" : "accent"}>{p.published_version_id ? "수정본 " : ""}{VERSION_STATUS_LABEL[p.open_status]}</StatusPill>}
                 </div>
-                {p.published_price != null && <p className="mt-2 text-sm text-muted-foreground">공개 중인 기본 가격 {formatPrice(p.published_price)}</p>}
-                {p.open_status === "revision_requested" && p.open_review_note && (
-                  <p className="mt-2 bg-notice px-3 py-2 text-sm text-notice-foreground">운영팀 요청: {p.open_review_note}</p>
-                )}
+                <h2 className="m-date mt-3.5 break-keep">{p.published_title || p.open_title || "(제목 없음)"}</h2>
+                {p.published_price != null && <p className="m-body mt-1">기본 가격 <span className="m-strong">{formatPrice(p.published_price)}</span></p>}
+                {p.open_status === "revision_requested" && p.open_review_note && <p className="m-note mt-3 bg-notice px-4 py-3">운영팀 요청: {p.open_review_note}</p>}
+                <div className="mt-5 flex gap-2">
+                  <Link href={`/provider/products/${p.product_id}`} className="m-btn m-line flex-1 basis-0">상품 관리</Link>
+                  <Link href={`/provider/products/${p.product_id}/schedule`} className="m-btn m-line flex-1 basis-0">날짜 관리</Link>
+                </div>
               </li>
             ))}
           </ul>
         )}
-      </main>
-      <SiteFooter />
-    </>
+    </MatePage>
   );
 }

@@ -48,13 +48,13 @@ export function WorkPhotoUpload({ userId, room }: { userId: string; room: number
   return (
     <div className="mt-4">
       {room > 0 ? (
-        <label className={`flex min-h-[54px] items-center justify-center border border-foreground text-[16px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${busy ? "opacity-60" : "cursor-pointer"}`}>
+        <label className={`m-btn has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 ${busy ? "opacity-60" : "cursor-pointer"}`}>
           {busy ? "올리는 중…" : "작업 사진 올리기"}
           <input type="file" accept={IMAGE_TYPES.join(",")} multiple className="sr-only" onChange={onFiles} disabled={busy} data-testid="work-photo-input" />
         </label>
-      ) : <p className="text-[15px] text-muted-foreground">작품을 40개까지 올렸어요. 더 올리려면 지금 있는 작품을 지워 주세요.</p>}
-      <p className="mt-2 text-[13px] text-muted-foreground">직접 작업한 사진만 올려 주세요. 사진 속 분들의 동의도 필요해요.</p>
-      {note && <p role={note.bad ? "alert" : "status"} className={`mt-2 text-[14px] ${note.bad ? "text-destructive" : ""}`} data-testid="work-photo-note">{note.text}</p>}
+      ) : <p className="m-body text-muted-foreground">작품을 40개까지 올렸어요. 더 올리려면 지금 있는 작품을 지워 주세요.</p>}
+      <p className="m-note mt-2">직접 작업한 사진만 올려 주세요. 사진 속 분들의 동의도 필요해요.</p>
+      {note && <p role={note.bad ? "alert" : "status"} className={`mt-2 text-sm ${note.bad ? "text-destructive" : ""}`} data-testid="work-photo-note">{note.text}</p>}
     </div>
   );
 }

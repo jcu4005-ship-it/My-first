@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { SiteFooter } from "@/components/site-footer";
-import { MateHeader } from "@/components/mate/mate-header";
+import { MatePage } from "@/components/mate/mate-page";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/format";
 import { getProviderReviews } from "@/lib/products/reservations";
@@ -17,21 +16,19 @@ export default async function ProviderReviewsPage() {
   await requireActiveMember("/provider/reviews");
   const items = await getProviderReviews();
   return (
-    <>
-      <MateHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-reviews-page">
+    <MatePage testId="provider-reviews-page" className="px-5 pt-[11px]">
         <h1>받은 후기</h1>
         {items.length === 0 ? (
-          <div className="mt-8 border border-dashed p-8 text-center" data-testid="provider-reviews-empty">
-            <p className="font-semibold">아직 받은 후기가 없어요</p>
+          <div className="m-sec" data-testid="provider-reviews-empty">
+            <p className="m-body">아직 받은 후기가 없어요</p>
             <p className="mt-2 text-sm text-muted-foreground">확정된 예약의 행사일이 지나면 고객이 후기를 남길 수 있어요.</p>
           </div>
         ) : (
           <ul className="mt-8 flex flex-col gap-3">
             {items.map((r) => (
-              <li key={r.review_id} className="border p-4" data-testid="provider-review" data-hidden={r.is_hidden}>
+              <li key={r.review_id} className="border-t border-border pt-6 pb-4" data-testid="provider-review" data-hidden={r.is_hidden}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">{r.product_title}</span>
+                  <h2>{r.product_title}</h2>
                   <span className="text-sm">별점 {r.rating}점 {r.is_hidden && <StatusPill tone="muted">운영팀이 숨김</StatusPill>}</span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{r.author} · {formatDateTime(r.created_at)}</p>
@@ -45,8 +42,6 @@ export default async function ProviderReviewsPage() {
             ))}
           </ul>
         )}
-      </main>
-      <SiteFooter />
-    </>
+    </MatePage>
   );
 }

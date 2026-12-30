@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { SiteFooter } from "@/components/site-footer";
-import { MateHeader } from "@/components/mate/mate-header";
-import { Button } from "@/components/ui/button";
+import { BackLink } from "@/components/mate/back-link";
+import { MatePage } from "@/components/mate/mate-page";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { getMyApplicationBusiness, getMyBusinessStatus, getMyProviderApplication, getMyProviderProfile } from "@/lib/providers/queries";
@@ -32,13 +30,12 @@ export default async function ProviderBusinessPage() {
   const canEdit = profile.status === "approved" && (!change || change.status === "revision_requested");
 
   return (
-    <>
-      <MateHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-business-page">
-        <h1>사업자 정보</h1>
+    <MatePage testId="provider-business-page" className="px-5 pt-[11px]">
+        <BackLink href="/provider/profile" label="내 소개" />
+        <h1 className="mt-1">사업자 정보</h1>
         {current ? (
-          <section className="mt-8 border p-5" data-testid="provider-business-current">
-            <p className="font-semibold">사업자 확인 완료 (운영팀 수동 확인)</p>
+          <section className="m-sec" data-testid="provider-business-current">
+            <h2>사업자 확인 완료 (운영팀 수동 확인)</h2>
             <dl className="mt-3 grid gap-1 text-sm text-muted-foreground">
               <div>유형: {BUSINESS_TYPE_LABEL[current.business_type]}</div>
               <div>상호: {current.legal_name}</div>
@@ -52,7 +49,7 @@ export default async function ProviderBusinessPage() {
         )}
 
         {change && (
-          <section className="mt-6 border p-5" data-testid="provider-business-change-status" data-status={change.status}>
+          <section className="m-sec" data-testid="provider-business-change-status" data-status={change.status}>
             {change.status === "revision_requested" ? (
               <p className="bg-notice px-4 py-3 text-sm text-notice-foreground">
                 <strong>운영팀 수정 요청:</strong> {change.review_note}
@@ -68,9 +65,7 @@ export default async function ProviderBusinessPage() {
             <BusinessChangeForm userId={member.id} defaults={defaults} />
           </div>
         ) : null}
-        <Button asChild variant="outline" className="mt-8"><Link href="/provider">메이트 홈으로</Link></Button>
-      </main>
-      <SiteFooter />
-    </>
+        
+    </MatePage>
   );
 }

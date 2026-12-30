@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 
 import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
-import { SiteFooter } from "@/components/site-footer";
-import { MateHeader } from "@/components/mate/mate-header";
+import { MatePage } from "@/components/mate/mate-page";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { RESPONSE_LABEL, RESPONSE_TONE, getProviderEventInvites } from "@/lib/plans/queries";
 
@@ -16,20 +15,18 @@ export default async function ProviderEventsPage() {
   await requireActiveMember("/provider/events");
   const items = await getProviderEventInvites();
   return (
-    <>
-      <MateHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-events-page">
+    <MatePage testId="provider-events-page" className="px-5 pt-[11px]">
         <h1>참여할 수 있는 행사</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">고객이 조건을 보고 참여 여부를 물어본 행사예요. 가격은 등록한 상품 가격이 기준이고, 여기서 답해도 예약이 확정되지는 않아요. 고객이 예약하면 따로 알려 드려요.</p>
+        <p className="mt-2 text-sm text-muted-foreground">고객이 조건을 보고 참여 여부를 물어본 행사예요. 가격은 등록한 상품 가격이 기준이고, 여기서 답해도 예약이 확정되지는 않아요. 고객이 예약하면 따로 알려 드려요.</p>
         {items.length === 0 ? (
-          <div className="mt-8 border border-dashed p-8 text-center" data-testid="provider-events-empty">
-            <p className="font-semibold">아직 들어온 행사가 없어요</p>
+          <div className="m-sec" data-testid="provider-events-empty">
+            <p className="m-body">아직 들어온 행사가 없어요</p>
             <p className="mt-2 text-sm text-muted-foreground">상품에 예약 가능한 날짜를 열어 두면 조건이 맞는 행사를 알려 드려요.</p>
           </div>
         ) : (
           <ul className="mt-8 flex flex-col gap-4">
             {items.map((i) => (
-              <li key={i.id} className="border-t pt-5" data-testid="provider-event" data-response={i.response}>
+              <li key={i.id} className="border-t border-border pt-7 pb-4" data-testid="provider-event" data-response={i.response}>
                 <div className="flex items-start gap-4"><DayMark day={i.event_day} /><div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-2">
                   <h2>{i.event_type_name}</h2>
                   <StatusPill tone={RESPONSE_TONE[i.response]}>{RESPONSE_LABEL[i.response]}</StatusPill>
@@ -47,8 +44,6 @@ export default async function ProviderEventsPage() {
             ))}
           </ul>
         )}
-      </main>
-      <SiteFooter />
-    </>
+    </MatePage>
   );
 }

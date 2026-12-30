@@ -51,6 +51,9 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   const mate = await seedProvider("matecenter", "photographer", `센터사진 ${tag}`, day, 900_000);
   // 두 번째 상품: 날짜를 한 번에 여는지 확인용
   const [{ id: second }] = await dbQuery<{ id: string }>("insert into public.products (provider_id, category_slug) values ($1, 'photographer') returning id", [mate.id]);
+  const [{ id: secondVersion }] = await dbQuery<{ id: string }>(
+    `insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, cancellation_policy)
+     select $1, 1, '두 번째 상품', summary, description, event_type_slug, regions, starting_price, cancellation_policy from public.product_versions where product_id = $2 returning id`, [second, mate.productId]);
   const p = await loginPage(browser, mate.email);
 
   await p.goto("/provider");
@@ -114,6 +117,12 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   // 전체 일정: 한 상품만 열린 날은 '일부', 열기를 누르면 두 상품 모두 열린다
   await p.goto(`/provider/schedule?month=${day.slice(0, 7)}`);
   const cell = p.locator(`[data-testid=schedule-day][data-day="${day}"]`);
+  await expect(cell).toHaveAttribute("data-tone", "open");
+  await expect(cell).not.toContainText("일부"); // 작성 중인 상품은 비교하지 않는다
+  await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() where id = $1", [secondVersion]);
+  await dbQuery("update public.product_versions set status = 'approved', reviewed_at = now() where id = $1", [secondVersion]);
+  await dbQuery("update public.products set published_version_id = $2 where id = $1", [second, secondVersion]);
+  await p.reload();
   await expect(cell).toContainText("일부");
   await cell.click();
   await p.getByTestId("schedule-open").click();

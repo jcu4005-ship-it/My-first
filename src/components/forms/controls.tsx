@@ -77,7 +77,7 @@ export function StatusPill({ children, tone = "muted" }: { children: React.React
     warn: "border-[#9a3a14] text-[#9a3a14]",
   };
   return (
-    <span className={cn("inline-flex items-center border px-2 py-0.5 text-xs", tones[tone])} data-testid="status-pill">
+    <span className={cn("inline-flex items-center border px-2 py-0.5 text-xs", tones[tone])} data-tone={tone} data-testid="status-pill">
       {children}
     </span>
   );

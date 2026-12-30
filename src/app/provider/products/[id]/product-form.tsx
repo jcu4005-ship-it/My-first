@@ -54,13 +54,13 @@ export function ProductForm({
     setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, [key]: value } : o)));
 
   return (
-    <form {...formProps} className="flex flex-col gap-8" noValidate data-testid="product-form">
+    <form {...formProps} className="m-groups flex flex-col gap-7" noValidate data-testid="product-form">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="versionId" value={versionId} />
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
 
       <fieldset className="flex flex-col gap-5">
-        <legend className="mb-2 text-base font-semibold">기본 정보</legend>
+        <legend >기본 정보</legend>
         <Field name="title" label="상품명" defaultValue={defaults.title} error={e.title} maxLength={PRODUCT_LIMITS.title} placeholder="예: 따뜻한 웨딩 사회 (하객 눈높이 진행)" />
         <Field name="summary" label="한 줄 소개" defaultValue={defaults.summary} error={e.summary} maxLength={PRODUCT_LIMITS.summary} hint="목록에 보여요. 5자 이상" />
         <EventChecks groups={events} selected={defaults.events} legend="어떤 행사에 맞는 상품인가요? (여러 개 선택)" hint="준비 중인 행사는 문을 열면 고객에게 보여요." error={e.events} testId="product-event-checks" />
@@ -81,7 +81,7 @@ export function ProductForm({
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
-        <legend className="mb-2 text-base font-semibold">가격과 포함 내용</legend>
+        <legend >가격과 포함 내용</legend>
         <SelectField name="priceType" label="상품 유형" defaultValue={defaults.priceType} error={e.priceType} options={[{ value: "fixed", label: "정해진 가격 상품" }, { value: "consult", label: "유료 상담 상품 (행사 가격을 정하기 어려울 때)" }]} />
         <Field name="serviceDuration" label="진행 시간 (선택)" defaultValue={defaults.serviceDuration} error={e.serviceDuration} maxLength={PRODUCT_LIMITS.serviceDuration} placeholder="예: 예식 1회, 약 2시간" />
         <Field name="startingPrice" label="기본 가격 (원)" defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint="고객이 이 가격에 옵션을 더해 예약해요. 상담 상품이면 상담 비용을 적어 주세요." />
@@ -90,15 +90,15 @@ export function ProductForm({
       </fieldset>
 
       <fieldset className="flex flex-col gap-4" data-testid="product-options">
-        <legend className="mb-2 text-base font-semibold">옵션 (선택, 최대 {PRODUCT_LIMITS.options}개)</legend>
+        <legend >옵션 (선택, 최대 {PRODUCT_LIMITS.options}개)</legend>
         {options.map((o, i) => (
-          <div key={i} className="grid gap-3 border p-4 sm:grid-cols-[1fr_9rem]" data-testid="product-option-row">
+          <div key={i} className="grid gap-3 border-t pt-4 sm:grid-cols-[1fr_9rem]" data-testid="product-option-row">
             <Field name={`optionName_${i}`} label={`옵션 ${i + 1} 이름`} value={o.name} onChange={(ev) => setOption(i, "name", ev.target.value)} error={e[`optionName_${i}`]} maxLength={PRODUCT_LIMITS.optionName} />
             <Field name={`optionPrice_${i}`} label="추가 금액 (원)" value={o.price} onChange={(ev) => setOption(i, "price", ev.target.value)} error={e[`optionPrice_${i}`]} inputMode="numeric" />
             <div className="sm:col-span-2">
               <Field name={`optionDescription_${i}`} label="설명 (선택)" value={o.description} onChange={(ev) => setOption(i, "description", ev.target.value)} error={e[`optionDescription_${i}`]} maxLength={PRODUCT_LIMITS.optionDescription} />
             </div>
-            <button type="button" className="self-start text-left text-xs text-muted-foreground underline underline-offset-4 sm:col-span-2" onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}>
+            <button type="button" className="self-start text-left text-sm text-muted-foreground underline underline-offset-4 sm:col-span-2" onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}>
               옵션 빼기
             </button>
           </div>
@@ -111,20 +111,20 @@ export function ProductForm({
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
-        <legend className="mb-2 text-base font-semibold">사진</legend>
+        <legend >사진</legend>
         <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
-        <legend className="mb-2 text-base font-semibold">정책 안내</legend>
+        <legend >정책 안내</legend>
         <TextareaField name="cancellationPolicy" label="취소·변경 정책" defaultValue={defaults.cancellationPolicy} error={e.cancellationPolicy} rows={4} maxLength={PRODUCT_LIMITS.cancellationPolicy} hint="예: 행사 7일 전까지 무료 취소, 이후 협의. 10자 이상" />
       </fieldset>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" name="intent" value="save" variant="outline" size="lg" disabled={pending} data-testid="product-save">
+      <div className="flex gap-2">
+        <Button type="submit" name="intent" value="save" className="flex-1 basis-0" variant="outline" size="lg" disabled={pending} data-testid="product-save">
           {pending ? "처리 중…" : "임시 저장"}
         </Button>
-        <Button type="submit" name="intent" value="submit" size="lg" disabled={pending} data-testid="product-submit">
+        <Button type="submit" name="intent" value="submit" className="flex-1 basis-0" size="lg" disabled={pending} data-testid="product-submit">
           {pending ? "처리 중…" : "심사 요청"}
         </Button>
       </div>
