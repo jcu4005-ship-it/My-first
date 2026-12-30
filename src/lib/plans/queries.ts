@@ -3,10 +3,20 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import type { PlanCandidate } from "./compose";
-import type { PlanInput } from "./input";
+import { PLAN_MAX_CATEGORIES, type PlanInput } from "./input";
 
 /** 조건(날짜·지역·행사 종류·분야)에 맞는 공개 상품. 실제 등록된 상품만 돌아온다 */
 export async function listPlanCandidates(i: PlanInput): Promise<PlanCandidate[]> {
+  // 한 번에 5개 직군까지 조회할 수 있어 나눠 부르고, 여러 직군을 맡는 상품은 합친다
+  if (i.categories.length > PLAN_MAX_CATEGORIES) {
+    const parts = Array.from({ length: Math.ceil(i.categories.length / PLAN_MAX_CATEGORIES) }, (_, n) => i.categories.slice(n * PLAN_MAX_CATEGORIES, (n + 1) * PLAN_MAX_CATEGORIES));
+    const merged = new Map<string, PlanCandidate>();
+    for (const c of (await Promise.all(parts.map((categories) => listPlanCandidates({ ...i, categories })))).flat()) {
+      const had = merged.get(c.slug);
+      merged.set(c.slug, had ? { ...had, covers: [...new Set([...had.covers, ...c.covers])] } : c);
+    }
+    return [...merged.values()];
+  }
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("public_plan_candidates", { p_event_type: i.eventType, p_day: i.day, p_region: i.region, p_categories: i.categories, p_styles: i.styles });
   if (error) throw new Error(`구성 후보 조회 실패: ${error.message}`);

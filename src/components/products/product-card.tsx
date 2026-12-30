@@ -15,7 +15,7 @@ export function ProductList({ products, testId, rail = false }: { products: Publ
       {products.map((p) => (
         <li key={p.slug} className={rail ? "w-[80vw] max-w-[340px] lg:w-auto lg:max-w-none" : "min-w-0"}>
           <Link href={`/products/${p.slug}`} className="group block" data-testid="product-card" data-title={p.title}>
-            <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-[#ecdfd9]">
+            <span className="relative block aspect-[4/3] overflow-hidden cover-box rounded-2xl bg-[#ecdfd9]">
               <Cover src={publicImageUrl("product-photos", p.cover_path)} alt={`${p.title} 대표 사진`} word={p.category_name} seed={p.slug} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 92vw" />
             </span>
             <span className="mt-3 block text-[13px] text-muted-foreground">{p.provider_name} · {p.category_name}</span>

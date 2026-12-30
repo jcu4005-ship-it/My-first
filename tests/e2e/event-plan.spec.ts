@@ -53,36 +53,63 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   const si = await seedProvider("plansi", "singer", `구성축가 ${tag}`, day, 300_000);
   const mc2 = await seedProvider("planmc2", "emcee", `구성사회B ${tag}`, day, 600_000);
   const cust = await createMember("plancust");
-  const path = `/plan?event=wedding&day=${day}&region=${encodeURIComponent("제주")}&c=emcee&c=photographer&c=singer&budget=200`;
+  const path = `/plan?event=wedding&day=${day}&region=${encodeURIComponent("제주")}&c=emcee&c=photographer&c=singer&budget=185`;
 
   // 비로그인: 구성은 볼 수 있고, 저장은 로그인이 필요하다
   const anon = await (await newContext(browser)).newPage();
   await anon.goto("/packages"); // 예전 주소는 새 화면으로
   await expect(anon).toHaveURL(/\/plan$/);
   await anon.goto(path);
-  const saver = anon.locator('[data-testid=plan-combo][data-total="1800000"]');
-  await expect(saver).toHaveCount(1);
-  await expect(saver).toContainText("예산에서 200,000원 남아요");
+  await expect(anon.getByTestId("plan-title")).toHaveText("185만원 구성안");
+  await expect(anon.getByTestId("plan-total")).toHaveText("1,800,000원");
+  await expect(anon.getByTestId("plan-left")).toHaveText("잔여 5만원");
+  // 예산을 바꾸면 구성과 합계가 바로 바뀐다. 직군을 빼면 합계에서도 빠진다
+  await anon.waitForLoadState("networkidle");
+  await anon.getByTestId("plan-budget").fill("200");
+  await expect(anon.getByTestId("plan-total")).toHaveText("1,900,000원");
+  await anon.getByTestId("plan-range").fill("180");
+  await expect(anon.getByTestId("plan-total")).toHaveText("1,800,000원");
+  await anon.locator("[data-testid=plan-categories] [data-slug=singer]").click();
+  await expect(anon.getByTestId("plan-total")).toHaveText("1,600,000원");
+  await anon.locator("[data-testid=plan-categories] [data-slug=singer]").click();
+  await anon.getByTestId("plan-unsure").click();
+  await expect(anon.getByTestId("plan-left")).toHaveCount(0);
+  await expect(anon).toHaveURL(/budget=none/); // 새로고침해도 고른 값이 남는다
   await expect(anon.getByTestId("plan-login")).toBeVisible();
   await expect(anon.getByTestId("plan-save-form")).toHaveCount(0);
   // 아무도 열지 않은 날짜: 지어내지 않고 없다고 알린다
   await anon.goto(path.replace(day, addDays(kstToday(), 364)));
   await expect(anon.getByTestId("plan-missing")).toBeVisible();
-  await expect(anon.getByTestId("plan-result")).toHaveCount(0);
+  await expect(anon.getByTestId("plan-item")).toHaveCount(0);
+  await expect(anon.getByTestId("plan-empty-slot")).toHaveCount(3);
+  await expect(anon.getByTestId("plan-total")).toHaveCount(0);
+  // 날짜와 지역을 먼저 받는다
+  await anon.goto("/plan");
+  await anon.locator("#plan-day").fill(day);
+  await anon.locator("#plan-region").selectOption("제주");
+  await anon.getByTestId("plan-submit").click();
+  await expect(anon.getByTestId("plan-title")).toHaveText("500만원 구성안");
+  await expect(anon.locator("[data-testid=plan-categories] [aria-pressed=true]")).toHaveCount(5);
+  await anon.locator("[data-testid=plan-categories] [data-slug=wedding_hall]").click(); // 6개째는 고를 수 없다
+  await expect(anon.locator("[data-testid=plan-categories] [aria-pressed=true]")).toHaveCount(5);
 
   // 고객: 사회자를 바꾸고 옵션을 더하면 합계와 남는 예산이 바로 바뀐다
   const c = await loginPage(browser, cust.email);
   await c.goto(path);
   await c.waitForLoadState("networkidle");
-  await c.locator('[data-testid=plan-combo][data-total="1800000"]').click();
   const item = c.locator(`[data-testid=plan-item][data-title="구성사회 ${tag}"]`);
-  await item.getByTestId("plan-swap").locator("summary").click();
+  await item.getByTestId("plan-swap").click();
   await item.getByTestId("plan-swap-button").click();
   const swapped = c.locator(`[data-testid=plan-item][data-title="구성사회B ${tag}"]`);
   await expect(swapped).toHaveCount(1);
   await expect(c.getByTestId("plan-total")).toHaveText("1,900,000원");
+  await expect(c.getByTestId("plan-left")).toHaveText("초과 5만원");
   await swapped.getByLabel("사전 미팅 추가").check();
   await expect(c.getByTestId("plan-total")).toHaveText("1,950,000원");
+  await c.getByTestId("plan-budget").fill("150"); // 직접 고른 메이트는 예산을 바꿔도 그대로
+  await expect(swapped).toHaveCount(1);
+  await expect(c.getByTestId("plan-total")).toHaveText("1,950,000원");
+  await c.getByTestId("plan-more").locator("summary").click();
   await c.locator("#plan-venue").fill("비밀장소 웨딩홀 3층");
   await c.locator("#plan-note").fill("야외 결혼식이에요");
   await c.getByLabel(/참여 가능한지 물어보기/).check();
@@ -174,7 +201,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("product-team")).toContainText(`구성축가 ${tag} 메이트`);
   // 팀 상품은 두 분야를 함께 채운다
   await anon.goto(path);
-  await expect(anon.locator('[data-testid=plan-combo][data-total="1500000"]')).toHaveCount(1);
+  await expect(anon.locator("[data-testid=plan-item]").filter({ hasText: "사회자 + 축가·연주" })).toHaveCount(1);
 });
 
 test("상품 목록 필터: 가격·날짜로 실제로 걸러진다", async ({ browser }) => {

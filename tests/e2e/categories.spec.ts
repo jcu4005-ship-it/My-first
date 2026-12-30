@@ -40,6 +40,11 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   expect(names).toHaveLength(12);
   for (const n of ["웨딩홀", "사회자", "축가·연주", "사진작가", "헤어·메이크업", "꽃·장식"]) expect(names).toContain(n);
   for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(names).not.toContain(n);
+  // 직군을 누르면 큰 사진과 이름이 바뀌고, 그 직군의 메이트로 갈 수 있다
+  await page.getByTestId("event-service").filter({ hasText: "사회자" }).click();
+  await expect(page.getByTestId("scene-name")).toHaveText("사회자");
+  await expect(page.getByTestId("scene-link")).toHaveAttribute("href", "/providers?event=wedding&category=emcee");
+  await page.goto("/events/wedding");
   await page.getByTestId("event-switch").getByRole("link", { name: "행사 바꾸기" }).click();
   await expect(page.getByTestId("home-title")).toBeVisible();
   await page.goto("/events/party"); // 준비 중인 행사는 주소로도 들어갈 수 없다
@@ -55,8 +60,7 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   // 준비 중인 행사는 주소로도 고를 수 없다
   await page.goto("/products?event=corporate");
   await expect(page.getByTestId("event-switch")).toContainText("웨딩");
-  await page.goto("/plan");
-  await expect(page.getByTestId("plan-event-soon")).toHaveCount(5);
+  await page.goto(`/plan?day=${new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)}&region=${encodeURIComponent("제주")}`);
   await expect(page.getByTestId("plan-categories")).toContainText("사회자");
   await expect(page.getByTestId("plan-categories")).not.toContainText("DJ");
 });

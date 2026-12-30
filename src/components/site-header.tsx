@@ -13,17 +13,17 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MobileTabBar } from "./mobile-tab-bar";
 
 const iconButton =
-  "relative inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-linen";
+  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-linen";
 
 async function AccountNav() {
   const member = await getCurrentMember().catch(() => null);
   if (!member) {
     return (
       <nav className="flex items-center gap-2 text-sm" aria-label="계정">
-        <Link href="/login" className="px-2 py-2 font-semibold text-foreground hover:text-forest">
+        <Link href="/login" className="inline-flex min-h-11 items-center px-2 font-semibold text-foreground hover:text-forest">
           로그인
         </Link>
-        <Link href="/provider/apply" className="px-2 py-2 font-semibold sm:hidden" data-testid="header-mate-apply">메이트 입점</Link>
+        <Link href="/provider/apply" className="inline-flex min-h-11 items-center px-2 font-semibold sm:hidden" data-testid="header-mate-apply">메이트 입점</Link>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
         </Button>
@@ -73,7 +73,7 @@ async function UnreadBadge({ userId }: { userId: string }) {
 
 const NAV: NavItem[] = [
   { href: "/providers", label: "메이트 찾기" },
-  { href: "/plan", label: "행사 맞춤 구성" },
+  { href: "/plan", label: "예산으로 구성" },
   { href: "/products", label: "행사 상품" },
   { href: "/help", label: "고객센터" },
   { href: "/provider/apply", label: "메이트 입점", highlight: true },
@@ -118,7 +118,7 @@ export function SiteHeader({ tabBar = true, masthead = false, overlay = false }:
       <header data-overlay={overlay === true || undefined} className={overlay ? "absolute inset-x-0 top-0 z-30" : "sticky top-0 z-30 bg-background"}>
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-6 whitespace-nowrap">
-            <Link href="/" className="flex items-center text-foreground" aria-label={`${displayName()} 홈`} data-testid="site-logo">
+            <Link href="/" className="flex min-h-11 items-center text-foreground" aria-label={`${displayName()} 홈`} data-testid="site-logo">
               {/* 메인은 아래에 큰 제호가 있으므로 심볼만 */}
               {masthead ? <LogoSymbol className="w-6" /> : <LogoInline />}
             </Link>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetNote, composePlans, replaceInSelection, selectionTotal, type PlanCandidate } from "@/lib/plans/compose";
+import { budgetNote, buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
 import { parsePlanInput } from "@/lib/plans/input";
 
 const c = (slug: string, covers: string[], price: number, extra: Partial<PlanCandidate> = {}): PlanCandidate => ({
@@ -9,55 +9,60 @@ const c = (slug: string, covers: string[], price: number, extra: Partial<PlanCan
 });
 const NEED = ["emcee", "photo", "singer"];
 
-describe("행사 맞춤 구성 계산", () => {
-  it("지시서 예시: 50 + 100 + 30 = 180만원, 예산 200만원이면 20만원이 남는다", () => {
-    const { combos, missing } = composePlans([c("mc", ["emcee"], 500_000), c("ph", ["photo"], 1_000_000), c("si", ["singer"], 300_000)], NEED, 2_000_000);
-    expect(missing).toEqual([]);
-    expect(combos).toHaveLength(1);
-    expect(combos[0]).toMatchObject({ total: 1_800_000, remaining: 200_000 });
-    expect(budgetNote(combos[0].total, 2_000_000)?.text).toBe("예산에서 200,000원 남아요");
+const pick = (pool: PlanCandidate[], need: string[], budget: number | null) => pickPlan(buildPlanTable(pool, need), budget);
+
+describe("예산 구성 계산", () => {
+  it("50 + 100 + 30 = 180만원, 예산 200만원", () => {
+    const pool = [c("mc", ["emcee"], 500_000), c("ph", ["photo"], 1_000_000), c("si", ["singer"], 300_000)];
+    expect(buildPlanTable(pool, NEED).missing).toEqual([]);
+    expect(pick(pool, NEED, 2_000_000)).toMatchObject({ total: 1_800_000, over: false });
+    expect(budgetNote(1_800_000, 2_000_000)?.text).toBe("예산에서 200,000원 남아요");
+    expect([shortWon(200_000), shortWon(12_345)]).toEqual(["20만원", "12,345원"]);
   });
 
-  it("가장 싼 구성만이 아니라 잘 맞는 구성과 예산을 넉넉히 쓰는 구성을 함께 보여 준다", () => {
-    const pool = [c("cheap", ["emcee"], 100_000), c("fit", ["emcee"], 300_000, { style_hits: 2 }), c("premium", ["emcee"], 450_000)];
-    const { combos } = composePlans(pool, ["emcee"], 500_000);
-    expect(combos.map((x) => [x.key, x.slugs[0]])).toEqual([["best", "fit"], ["saver", "cheap"], ["rich", "premium"]]);
+  it("후기·어울림이 먼저이고, 같으면 예산을 넘지 않는 가장 가까운 구성을 고른다", () => {
+    const pool = [c("cheap", ["emcee"], 100_000), c("mid", ["emcee"], 300_000), c("top", ["emcee"], 450_000)];
+    expect([200_000, 300_000, 500_000].map((b) => pick(pool, ["emcee"], b)?.slugs[0])).toEqual(["cheap", "mid", "top"]);
+    expect(pick([...pool, c("loved", ["emcee"], 200_000, { rating_avg: 4.9, review_count: 3 })], ["emcee"], 500_000)?.slugs).toEqual(["loved"]);
+    expect(pick(pool, ["emcee"], null)?.slugs).toEqual(["cheap"]);
   });
 
-  it("예산을 넘는 상품은 추천에서 빠지고, 모두 넘으면 가장 낮은 구성을 넘은 금액과 함께 보여 준다", () => {
-    const pool = [c("a", ["emcee"], 700_000), c("b", ["emcee"], 900_000)];
-    expect(composePlans(pool, ["emcee"], 800_000).combos.every((x) => x.total <= 800_000)).toBe(true);
-    const over = composePlans(pool, ["emcee"], 500_000).combos;
-    expect(over).toHaveLength(1);
-    expect(over[0]).toMatchObject({ key: "over", total: 700_000, remaining: -200_000 });
+  it("모두 예산을 넘으면 가장 낮은 금액을 고르고 넘었다고 알린다", () => {
+    expect(pick([c("a", ["emcee"], 700_000), c("b", ["emcee"], 900_000)], ["emcee"], 500_000)).toEqual({ slugs: ["a"], total: 700_000, over: true });
   });
 
   it("팀 상품은 여러 분야를 한 번에 채우고, 같은 분야를 두 번 넣지 않는다", () => {
     const pool = [c("team", ["emcee", "singer"], 600_000), c("mc", ["emcee"], 500_000), c("si", ["singer"], 300_000), c("ph", ["photo"], 1_000_000)];
-    const { combos } = composePlans(pool, NEED, null);
-    expect([...combos.find((x) => x.key === "saver" || x.key === "best")!.slugs].sort()).toEqual(["ph", "team"]);
-    for (const x of combos) {
+    expect([...pick(pool, NEED, null)!.slugs].sort()).toEqual(["ph", "team"]);
+    for (const x of buildPlanTable(pool, NEED).rows) {
       const covers = x.slugs.flatMap((s) => pool.find((p) => p.slug === s)!.covers);
       expect(new Set(covers).size).toBe(covers.length);
     }
   });
 
   it("상품이 없는 분야는 지어내지 않고 없다고 알린다", () => {
-    expect(composePlans([c("mc", ["emcee"], 1)], NEED, null)).toMatchObject({ missing: ["photo", "singer"], combos: [{ slugs: ["mc"] }] });
-    expect(composePlans([], NEED, 100)).toEqual({ combos: [], missing: NEED });
+    const t = buildPlanTable([c("mc", ["emcee"], 1)], NEED);
+    expect(t.missing).toEqual(["photo", "singer"]);
+    expect(pickPlan(t, null)?.slugs).toEqual(["mc"]);
+    expect(pick([], NEED, 100)).toBeNull();
   });
 
-  it("후보가 많아도 금방 끝난다", () => {
+  it("후보가 많아도 예산을 밀 때마다 바로 고른다", () => {
     const cats = ["a", "b", "c", "d", "e"];
     const pool = cats.flatMap((k) => Array.from({ length: 20 }, (_, i) => c(`${k}${i}`, [k], 100_000 + i)));
-    const t = Date.now();
-    expect(composePlans(pool, cats, null).combos[0].slugs).toHaveLength(5);
-    expect(Date.now() - t).toBeLessThan(2_000);
+    const table = buildPlanTable(pool, cats);
+    expect(pickPlan(table, null)?.slugs).toHaveLength(5);
+    const t = performance.now();
+    for (let i = 0; i < 20; i++) pickPlan(table, 500_000 + i);
+    expect((performance.now() - t) / 20).toBeLessThan(50);
   });
 
-  it("상품을 바꾸면 같은 분야 상품만 빠지고, 옵션을 더한 합계가 맞다", () => {
+  it("직접 고른 메이트는 그대로 두고 나머지 직군만 후보로 남긴다. 옵션을 더한 합계가 맞다", () => {
     const pool = [c("team", ["emcee", "singer"], 600_000), c("mc", ["emcee"], 500_000, { options: [{ name: "리허설", extra_price: 50_000 }] }), c("si", ["singer"], 300_000), c("ph", ["photo"], 1_000_000)];
-    expect(replaceInSelection(["mc", "si", "ph"], pool[0], pool)).toEqual(["ph", "team"]);
+    const a = splitByPins(pool, NEED, ["team"]);
+    expect([a.pinned.map((x) => x.slug), a.need, a.pool.map((x) => x.slug)]).toEqual([["team"], ["photo"], ["ph"]]);
+    // 직군에서 뺀 분야는 맡지 않는 것으로 본다
+    expect(splitByPins(pool, ["emcee"], []).pool.map((x) => [x.slug, x.covers])).toEqual([["team", ["emcee"]], ["mc", ["emcee"]]]);
     expect(selectionTotal([{ slug: "mc", options: ["리허설", "없는 옵션"] }, { slug: "ph", options: [] }], pool)).toBe(1_550_000);
   });
 });

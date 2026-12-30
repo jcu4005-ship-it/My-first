@@ -326,3 +326,49 @@ header[data-overlay] { --foreground: #fff; --background: #1c1512; --muted-foregr
 footer.site-footer { background: #1c1512; color: #f5ebe6; --foreground: #f5ebe6; --muted-foreground: #cdbfb8; --border: rgba(255, 255, 255, .16); }
 footer.site-footer a:hover { color: #fff; }
 footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
+
+/* ── 화보 스타일 (.look) — 2026-12 대표 지시 "움직이는 웨딩 화보" ──
+ * 홈(/, /events/..)과 예산 화면(/plan)에만 먼저 입힌다. 승인되면 이 값을 전체 기본값으로 옮긴다.
+ * 색 네 가지, 직각 모서리, 얇은 명조 제목 + Pretendard 400. 굵기 500(.w5)은 한 화면에 한 곳.
+ * 검은 면은 마지막 예약 버튼(.final)에만. 그림자·유리 효과 없음. 사진 위 글자 자리의 어두운 막만 예외. */
+.theme-blue.look {
+  --paper: #f7f5f0; --ink-1: #1f1c19; --ink-2: #6b655e; --rule: #ddd8cf;
+  --background: var(--paper); --cream: var(--paper); --card: var(--paper); --field: transparent; --foreground: var(--ink-1); --ink: var(--ink-1); --muted: #efebe3; --muted-foreground: var(--ink-2);
+  --secondary: #efebe3; --linen: #efebe3; --notice: #efebe3; --notice-foreground: var(--ink-1); --border: var(--rule); --brand-green: var(--ink-1); --navy: var(--ink-1); --forest: var(--ink-1); --ring: var(--ink-1);
+  background-color: var(--paper); color: var(--ink-1); font-weight: 400;
+}
+.look :is(h1, h2, h3, strong, b, legend, label, [class*="font-"]), .theme-blue.look main :is(h1, h2, h3) { font-weight: 400; }
+.theme-blue.look main :is(h1, h2, .serif), .look .serif { font-family: var(--font-display-serif), var(--font-pretendard), serif; font-weight: 300; letter-spacing: -0.04em; }
+.theme-blue.look main h2 { font-size: 1.375rem; line-height: 1.5; }
+.theme-blue.look .w5 { font-weight: 500; }
+.look [class*="rounded"] { border-radius: 0; }
+.look .cover-field { background-color: #e6e0d5; color: var(--ink-1); }
+.look .cover-box { background-color: #e6e0d5; }
+.look [class*="#2f6fd0"] { fill: var(--ink-1); }
+.look [class*="#f0a92e"] { fill: var(--ink-1); color: var(--ink-1); }
+@media (width < 64rem) { .theme-blue.look { margin-bottom: calc(-4rem - env(safe-area-inset-bottom)); padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } } /* 아래 메뉴 뒤까지 같은 바탕 */
+/* 버튼: 테두리 선 하나. 마지막 예약 버튼만 검은 면 */
+.look [data-slot="button"] { background: transparent; color: var(--foreground); border: 1px solid currentColor; border-radius: 0; font-weight: 400; transition: background-color .4s ease, color .4s ease; }
+.look [data-slot="button"].final { background: var(--ink-1); color: var(--paper); border-color: var(--ink-1); }
+.theme-blue.look main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { border: 0; border-bottom: 1px solid #8f887e; border-radius: 0; background-color: transparent; padding-inline: 0; font-weight: 400; }
+/* 머리글·바닥글·아래 메뉴 */
+.look header[data-overlay] { --foreground: #fff; --brand-green: #fff; }
+@media (width >= 64rem) { .look header[data-overlay] { --foreground: var(--ink-1); --brand-green: var(--ink-1); color: var(--ink-1); } }
+.look footer.site-footer { background: var(--paper); color: var(--ink-1); border-top: 1px solid var(--rule); --foreground: var(--ink-1); --muted-foreground: var(--ink-2); --border: var(--rule); }
+.look footer.site-footer :is(a:hover, .text-forest, .text-brand) { color: var(--ink-1); }
+.look footer.site-footer nav a { display: inline-flex; min-height: 44px; align-items: center; }
+/* 예산 선: 1px 선 + 세로 손잡이. 누르는 자리는 44px */
+.theme-blue.look main input.line-range[type="range"] { appearance: none; display: block; height: 44px; width: calc(100% + 44px); margin-inline: -22px; border: 0 !important; cursor: pointer; touch-action: pan-y;
+  background: linear-gradient(var(--ink-1), var(--ink-1)) 22px 50% / calc((100% - 44px) * var(--at, 0)) 1px no-repeat, linear-gradient(#b9b2a7, #b9b2a7) 22px 50% / calc(100% - 44px) 1px no-repeat; }
+.look .line-range::-webkit-slider-runnable-track { height: 44px; background: transparent; }
+.look .line-range::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; border: 0; background: linear-gradient(var(--ink-1), var(--ink-1)) 50% 50% / 3px 26px no-repeat; }
+.look .line-range::-moz-range-track { height: 44px; background: transparent; }
+.look .line-range::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: 0; background: linear-gradient(var(--ink-1), var(--ink-1)) 50% 50% / 3px 26px no-repeat; }
+.look [data-unset="true"] .line-range { opacity: .45; }
+/* 움직임: 0.5초로 서서히. '동작 줄이기'를 켜면 위의 공통 규칙이 모두 멈춘다 */
+@keyframes look-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes look-drift { from { transform: scale(1.05); } to { transform: none; } }
+.look main { animation: look-in .5s ease-out; }
+.look .soft-in { animation: look-in .5s ease-out both; }
+.look .drift { animation: look-drift 9s cubic-bezier(.2, .6, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .look :is(main, .soft-in, .drift) { animation: none; } }

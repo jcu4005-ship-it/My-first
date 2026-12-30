@@ -24,10 +24,10 @@ test("행사 홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 �
   for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
-  const first = page.getByTestId("home-search"); // 행사 상품 입구 버튼이 첫 화면 안에 보임
+  const first = page.getByTestId("event-service").first(); // 직군 목록이 첫 화면 안에서 시작함
   await expect(first).toBeVisible();
   const box = await first.boundingBox();
-  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.7); // 첫 화면 안에서 입구 버튼이 보임
+  expect(box!.y).toBeLessThan((page.viewportSize()?.height ?? 720) * 0.8);
 });
 
 test("개인정보 처리방침: 바닥글·가입 화면에서 연결, 초안 표시, 보호 장치 안내", async ({ page }) => {

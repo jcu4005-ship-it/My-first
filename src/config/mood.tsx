@@ -14,6 +14,19 @@ const CATEGORY: Record<string, string> = {
 };
 export const categoryImage = (slug: string, uploaded?: string | null) => publicImageUrl("category-images", uploaded) ?? mood(CATEGORY[slug] ?? "c-etc");
 
+/** 직군 → 홈에서 크게 보여 줄 연출 사진. 어둡고 따뜻한 톤으로 맞춘다. [파일, 보이는 위치, 확대, 밝은 사진이면 낮출 밝기] */
+export type Scene = { src: string; at: string; zoom?: number; dim?: number };
+const SCENE: Record<string, [string, string, number?, number?]> = {
+  wedding_hall: ["banquet", "50% 38%"], planner: ["vase", "50% 60%", 1, 0.5], wedding_dress: ["dress", "30% 50%"], makeup: ["bride", "50% 14%"], photographer: ["veil", "50% 28%"], videographer: ["aisle", "72% 70%", 1, 0.5],
+  emcee: ["table", "50% 46%"], singer: ["banquet", "50% 22%", 1.7], florist: ["florals", "80% 62%", 1.35], return_gift: ["magnolia", "80% 50%", 1, 0.45], jewelry: ["bride", "45% 30%", 1.9], dessert: ["table", "0% 58%", 1.8],
+};
+export function sceneOf(slug: string, uploaded?: string | null): Scene {
+  const own = publicImageUrl("category-images", uploaded);
+  if (own) return { src: own, at: "50% 50%" };
+  const [name, at, zoom, dim] = SCENE[slug] ?? ["florals", "60% 60%"];
+  return { src: mood(name), at, zoom, dim };
+}
+
 /** 관리자가 고를 수 있는 아이콘 */
 export const CATEGORY_ICONS = {
   heart: [Heart, "하트"], briefcase: [BriefcaseBusiness, "서류 가방"], cake: [Cake, "케이크"], party: [PartyPopper, "파티"], megaphone: [Megaphone, "확성기"], compass: [Compass, "나침반"],
