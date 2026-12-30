@@ -29,7 +29,7 @@ select throws_ok($$ select * from public.reservation_quotes $$, '42501', null, '
 select throws_ok(format($$ select public.provider_propose_quote(%L, 500000) $$, :'r1'), '42501', null, '비로그인은 제안할 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'d');
-select throws_ok(format($$ select public.provider_propose_quote(%L, 500000) $$, :'r1'), 'P0002', null, '다른 사업자는 제안할 수 없다');
+select throws_ok(format($$ select public.provider_propose_quote(%L, 500000) $$, :'r1'), 'P0002', null, '다른 메이트는 제안할 수 없다');
 select pg_temp.logout();
 
 select pg_temp.login_as(:'c');
@@ -43,7 +43,7 @@ select throws_ok(format($$ select public.provider_propose_quote(%L, 10) $$, :'r1
 select set_config('t.q1', public.provider_propose_quote(:'r1'::uuid, 450000, '옵션 포함 금액입니다')::text, false);
 select throws_ok(format($$ select public.provider_propose_quote(%L, 460000) $$, :'r1'), '22023', null, '대기 중인 제안이 있으면 새 제안 불가');
 select is((select count(*)::int from public.provider_reservation_quotes()), 1, '사업자 목록에 보인다');
-select lives_ok(format($$ select public.provider_withdraw_quote(%L) $$, current_setting('t.q1')), '사업자가 제안을 철회할 수 있다');
+select lives_ok(format($$ select public.provider_withdraw_quote(%L) $$, current_setting('t.q1')), '메이트가 제안을 철회할 수 있다');
 select is((select count(*)::int from public.provider_reservation_quotes()), 0, '철회한 제안은 목록에서 빠진다');
 select set_config('t.q2', public.provider_propose_quote(:'r1'::uuid, 460000, '조정했습니다')::text, false);
 select pg_temp.logout();

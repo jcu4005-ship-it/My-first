@@ -13,8 +13,8 @@ import { getProviderCategories } from "@/lib/providers/queries";
 
 export const instant = false;
 export const metadata: Metadata = {
-  title: "전문가 찾기",
-  description: "사회자·사진작가·축가 가수·플래너 등 사업자 확인을 마친 전문가 프로필을 한눈에 보세요.",
+  title: "메이트 찾기",
+  description: "사회자·사진작가·축가 가수·플래너 등 사업자 확인을 마친 메이트 프로필을 한눈에 보세요.",
   robots: { index: false },
 };
 
@@ -44,10 +44,10 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
         <div className="relative overflow-hidden pt-8 lg:pt-16">
           <span aria-hidden className="absolute -top-[150px] -right-[110px] size-[300px] rounded-full bg-[radial-gradient(circle_at_40%_70%,#f3cfc7,#ecd5e2_60%,#e6dcea)] lg:right-[4%] lg:size-[460px]" />
           <div className="relative mx-auto max-w-6xl px-5 lg:px-6">
-            <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!" data-testid="providers-title">{current ? current.name : "전문가 찾기"}</h1>
-            <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">{current?.description || "사업자 확인을 마친 전문가를 작업 사진으로 만나 보세요."}</p>
+            <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!" data-testid="providers-title">{current ? current.name : "메이트 찾기"}</h1>
+            <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">{current?.description || "사업자 확인을 마친 메이트를 작업 사진으로 만나 보세요."}</p>
             <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center rounded-full border border-[#cbbab2] bg-white pr-2 pl-5">
-              <input type="search" name="q" maxLength={40} placeholder="어떤 서비스를 찾으시나요?" aria-label="상품·전문가 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" />
+              <input type="search" name="q" maxLength={40} placeholder="어떤 서비스를 찾으시나요?" aria-label="상품·메이트 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-[#6f625c]" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
           </div>
@@ -69,7 +69,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
           </form>
           {items.length === 0 ? (
             <div className="border p-8" data-testid="providers-empty">
-              <p className="font-semibold">조건에 맞는 전문가가 아직 없어요</p>
+              <p className="font-semibold">조건에 맞는 메이트가 아직 없어요</p>
               <p className="mt-2 text-sm text-muted-foreground">분야나 지역을 바꿔 보시거나, 행사 조건으로 등록된 상품을 찾아보세요.</p>
               <Link href="/plan" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">행사 맞춤 구성 해보기</Link>
             </div>

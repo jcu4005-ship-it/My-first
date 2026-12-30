@@ -8,13 +8,13 @@ import { brand } from "@/config/brand";
 
 export const metadata: Metadata = {
   title: "곧 문을 엽니다",
-  description: "라운디가 곧 문을 엽니다. 지금은 첫 전문가를 만나고 있어요.",
+  description: "라운디가 곧 문을 엽니다. 지금은 첫 메이트를 만나고 있어요.",
   robots: { index: false, follow: false }, // 정식 오픈 전에는 검색에 올리지 않음
 };
 
 const DOES = [
-  { name: "발견", body: "결혼식·기업행사·이벤트에 맞는 전문가를 한곳에서 찾아요." },
-  { name: "기획", body: "사업자 확인을 마친 전문가의 상품을 비교하고 예약을 요청해요." },
+  { name: "발견", body: "결혼식·기업행사·이벤트에 맞는 메이트를 한곳에서 찾아요." },
+  { name: "기획", body: "사업자 확인을 마친 메이트의 상품을 비교하고 예약을 요청해요." },
   { name: "연결", body: "예약 요청과 일정 확인은 정식 오픈 후 라운디 안에서 이뤄져요." },
 ];
 
@@ -39,16 +39,16 @@ export default function ComingSoonPage() {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="coming-soon-cta">
             {applyOpen ? (
               <Button asChild size="lg">
-                <Link href="/provider/apply">전문가 입점 신청</Link>
+                <Link href="/provider/apply">메이트 입점 신청</Link>
               </Button>
             ) : email ? (
               <Button asChild size="lg">
-                <a href={`mailto:${email}`}>전문가 문의하기</a>
+                <a href={`mailto:${email}`}>메이트 문의하기</a>
               </Button>
             ) : null}
             <Link href="/terms" className="text-[15px] font-semibold underline underline-offset-4">이용약관 보기</Link>
           </div>
-          {!applyOpen && email && <p className="mt-3 text-sm text-muted-foreground">전문가 입점은 이메일로 문의해 주세요. {email}</p>}
+          {!applyOpen && email && <p className="mt-3 text-sm text-muted-foreground">메이트 입점은 이메일로 문의해 주세요. {email}</p>}
         </section>
 
         <section className="mt-20" aria-labelledby="does-title">

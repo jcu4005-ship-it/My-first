@@ -63,7 +63,7 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   const day2 = addDays(kstToday(), 15);
   await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open'), ($1, $3, 'open')", [productId, day, day2]);
 
-  // 1) 비로그인 고객: 홈 → 상품 목록 → 검색 → 상세 → 사업자 프로필
+  // 1) 비로그인 고객: 홈 → 상품 목록 → 검색 → 상세 → 메이트 프로필
   const anon = await (await newContext(browser)).newPage();
   await anon.goto("/");
   await shot(anon, "01-home");

@@ -23,7 +23,7 @@ async function AccountNav() {
         <Link href="/login" className="px-2 py-2 font-semibold text-foreground hover:text-forest">
           로그인
         </Link>
-        <Link href="/provider/apply" className="px-2 py-2 font-semibold sm:hidden" data-testid="header-mate-apply">전문가 입점</Link>
+        <Link href="/provider/apply" className="px-2 py-2 font-semibold sm:hidden" data-testid="header-mate-apply">메이트 입점</Link>
         <Button asChild size="sm" className="hidden sm:inline-flex">
           <Link href="/signup">가입하기</Link>
         </Button>
@@ -39,7 +39,7 @@ async function AccountNav() {
         </Link>
       )}
       <Link href="/provider" className={link} data-testid="nav-provider">
-        전문가 공간
+        메이트 공간
       </Link>
       <Link href="/me/reservations" className={link}>
         내 예약
@@ -72,11 +72,11 @@ async function UnreadBadge({ userId }: { userId: string }) {
 }
 
 const NAV: NavItem[] = [
-  { href: "/providers", label: "전문가 찾기" },
+  { href: "/providers", label: "메이트 찾기" },
   { href: "/plan", label: "행사 맞춤 구성" },
   { href: "/products", label: "행사 상품" },
   { href: "/help", label: "고객센터" },
-  { href: "/provider/apply", label: "전문가 입점", highlight: true },
+  { href: "/provider/apply", label: "메이트 입점", highlight: true },
 ];
 
 type NavItem = { href: string; label: string; highlight?: boolean };

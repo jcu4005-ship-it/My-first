@@ -122,7 +122,7 @@ export async function listReviewsForAdmin(hidden: boolean | null): Promise<Admin
 
 export type ChangeKind = "cancel" | "reschedule";
 export const CHANGE_KIND_LABEL: Record<ChangeKind, string> = { cancel: "취소 요청", reschedule: "날짜 변경 요청" };
-export const CHANGE_STATUS_LABEL = { pending: "전문가 확인 중", approved: "승인됨", rejected: "거절됨", withdrawn: "철회함" } as const;
+export const CHANGE_STATUS_LABEL = { pending: "메이트 확인 중", approved: "승인됨", rejected: "거절됨", withdrawn: "철회함" } as const;
 
 export type MyChange = {
   request_id: string;
@@ -196,7 +196,7 @@ export type PaymentStatus = "unpaid" | "approved" | "refund_required" | "refunde
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = { unpaid: "결제 전", approved: "테스트 결제 완료", refund_required: "환불 검토 중", refunded: "테스트 환불 완료" };
 export type ReservationPayment = { reservation_id: string; amount: number | null; payment_status: PaymentStatus; mode: string | null; paid_amount: number | null; refunded_amount: number | null; paid_at: string | null };
 
-/** 내가 고객이거나 전문가인 예약의 금액·결제 상태 (금액은 DB가 계산) */
+/** 내가 고객이거나 메이트인 예약의 금액·결제 상태 (금액은 DB가 계산) */
 export async function getMyPayments(): Promise<Map<string, ReservationPayment>> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("my_reservation_payments");

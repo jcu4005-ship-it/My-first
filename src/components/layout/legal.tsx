@@ -17,7 +17,7 @@ export function LegalSection({ no, title, children, id }: { no: number; title: s
 export function DraftNote({ testId }: { testId: string }) {
   return (
     <p className="mt-4 bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid={testId}>
-      <b>초안 · 법률 검토 전</b>이에요. 정식 오픈 전에 전문가 검토를 거쳐 확정하고, 바뀌면 시행일 전에 미리 알려 드려요. 지금은 테스트 결제만 운영 중이며 실제 청구는 없어요.
+      <b>초안 · 법률 검토 전</b>이에요. 정식 오픈 전에 메이트 검토를 거쳐 확정하고, 바뀌면 시행일 전에 미리 알려 드려요. 지금은 테스트 결제만 운영 중이며 실제 청구는 없어요.
     </p>
   );
 }

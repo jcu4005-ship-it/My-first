@@ -20,7 +20,7 @@ import { PlanBuilder } from "./plan-builder";
 export const instant = false;
 export const metadata: Metadata = {
   title: "행사 맞춤 구성",
-  description: "예산과 날짜, 필요한 서비스를 고르면 등록된 전문가 상품으로 구성을 만들어 드려요.",
+  description: "예산과 날짜, 필요한 서비스를 고르면 등록된 메이트 상품으로 구성을 만들어 드려요.",
   robots: { index: false },
 };
 
@@ -45,7 +45,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           <Image src={mood("magnolia")} alt="" width={920} height={848} priority className="absolute top-0 right-0 h-full w-auto max-w-none object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)]" />
           <div className="relative mx-auto max-w-5xl px-5 pt-10 pb-16 lg:px-6 lg:pt-20 lg:pb-24">
             <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!">행사 맞춤 구성</h1>
-            <p className="mt-2 max-w-[300px] text-[15px] leading-[1.7] break-keep lg:max-w-md">조건을 고르면 그날 예약할 수 있는 전문가로 구성을 만들어 드려요. 마음에 드는 사람으로 바꿀 수도 있어요.</p>
+            <p className="mt-2 max-w-[300px] text-[15px] leading-[1.7] break-keep lg:max-w-md">조건을 고르면 그날 예약할 수 있는 메이트로 구성을 만들어 드려요. 마음에 드는 사람으로 바꿀 수도 있어요.</p>
           </div>
         </section>
         <div className="relative mx-auto -mt-7 w-full max-w-5xl rounded-t-[28px] bg-background px-5 pb-16 lg:mt-0 lg:px-6">

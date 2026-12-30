@@ -15,14 +15,14 @@ select results_eq(
   $$ select table_name::text collate "C" as t, privilege_type::text collate "C" as p from information_schema.role_table_grants
      where grantee = 'anon' and table_schema = 'public' order by 1,2 $$,
   $$ values ('provider_categories' collate "C", 'SELECT' collate "C") $$,
-  'anon 테이블 단위 권한은 전문가 분야 조회뿐이다 (나머지는 열 단위)'
+  'anon 테이블 단위 권한은 메이트 분야 조회뿐이다 (나머지는 열 단위)'
 );
 select results_eq(
   $$ select table_name::text collate "C" as t, privilege_type::text collate "C" as p from information_schema.column_privileges
      where grantee = 'anon' and table_schema = 'public' group by 1,2 order by 1,2 $$,
   $$ values ('app_settings' collate "C",'SELECT' collate "C"), ('profiles','SELECT'),
             ('provider_categories','SELECT'), ('provider_portfolio_items','SELECT'), ('provider_profiles','SELECT') $$,
-  'anon 열 권한은 공개 정보(서비스 설정·프로필·웨딩 전문가) 조회뿐이다'
+  'anon 열 권한은 공개 정보(서비스 설정·프로필·웨딩 메이트) 조회뿐이다'
 );
 
 -- 로그인 회원(authenticated) 테이블 단위 권한: 조회만, 추가·수정·삭제 없음

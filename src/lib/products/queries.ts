@@ -141,6 +141,20 @@ export async function getProductVersionForAdmin(versionId: string): Promise<Admi
 export type ProductDay = { day: string; state: "open" | "closed" };
 
 /** 내 상품의 가용일 (오늘~1년, 기간 지정 가능) */
+/** 내 하루 예약 가능 수 */
+export async function getMyBookingCapacity(): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_booking_capacity");
+  return typeof data === "number" ? data : 1;
+}
+
+/** 날짜별 확정 예약 수 (내 모든 상품과 참여 중인 팀 상품 합계) */
+export async function getMyBookedDays(from: string, to: string): Promise<Record<string, number>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_booked_days", { p_from: from, p_to: to });
+  return Object.fromEntries(((data ?? []) as { day: string; booked: number }[]).map((d) => [d.day, d.booked]));
+}
+
 export async function getMyProductDays(productId: string, from?: string, to?: string): Promise<ProductDay[]> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("my_product_days", { p_product_id: productId, p_from: from ?? null, p_to: to ?? null });

@@ -77,11 +77,11 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         <StatusPill>{PRODUCT_STATUS_LABEL[d.product_status]}</StatusPill>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        사업자: {d.provider?.name ?? "-"} · 버전 {d.version_no}{d.submitted_at ? ` · 요청 ${formatDateTime(d.submitted_at)}` : ""}
+        메이트: {d.provider?.name ?? "-"} · 버전 {d.version_no}{d.submitted_at ? ` · 요청 ${formatDateTime(d.submitted_at)}` : ""}
       </p>
       {d.provider && !d.provider.can_sell && (
         <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-provider-cannot-sell">
-          이 사업자는 지금 판매할 수 없는 상태예요(사업자 확인 전이거나 변경 심사 중). 이 상태에서는 승인할 수 없어요.
+          이 메이트는 지금 판매할 수 없는 상태예요(사업자 확인 전이거나 변경 심사 중). 이 상태에서는 승인할 수 없어요.
         </p>
       )}
       {d.review_note && <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {d.review_note}</p>}
@@ -114,9 +114,9 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
           <p className="font-semibold">심사</p>
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "approve" }} label="승인" variant="default" testId="product-approve" />
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "request_revision" }} label="수정 요청"
-            note={{ name: "note", placeholder: "수정 요청 내용 (2자 이상, 사업자에게 보여요)" }} testId="product-request-revision" />
+            note={{ name: "note", placeholder: "수정 요청 내용 (2자 이상, 메이트에게 보여요)" }} testId="product-request-revision" />
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "reject" }} label="반려"
-            note={{ name: "note", placeholder: "반려 사유 (2자 이상, 사업자에게 보여요)" }} testId="product-reject" />
+            note={{ name: "note", placeholder: "반려 사유 (2자 이상, 메이트에게 보여요)" }} testId="product-reject" />
         </section>
       )}
 
@@ -124,7 +124,7 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         <section className="mt-8 flex flex-col gap-3 border p-5" data-testid="product-suspension">
           <p className="font-semibold">판매 중지</p>
           <p className="text-xs text-muted-foreground">
-            {d.product_status === "suspended" ? "지금 판매가 중지된 상품이에요. 풀면 다시 공개돼요." : "중지하면 고객에게 바로 보이지 않아요. 사유는 사업자에게 알림으로 가요."}
+            {d.product_status === "suspended" ? "지금 판매가 중지된 상품이에요. 풀면 다시 공개돼요." : "중지하면 고객에게 바로 보이지 않아요. 사유는 메이트에게 알림으로 가요."}
           </p>
           <ActionForm action={setProductSuspensionAction} hidden={{ productId: d.product_id, versionId: d.version_id, suspend: d.product_status === "suspended" ? "0" : "1" }}
             label={d.product_status === "suspended" ? "판매 중지 풀기" : "판매 중지"} note={{ name: "note", placeholder: "사유 (2자 이상, 기록돼요)" }} testId="product-suspension-form" />

@@ -1,4 +1,4 @@
--- 행사 맞춤 구성: 후보 조건, 저장 검증, 전문가 참여 여부(가격 제안 금지·개인정보 비공개), 예약 연결
+-- 행사 맞춤 구성: 후보 조건, 저장 검증, 메이트 참여 여부(가격 제안 금지·개인정보 비공개), 예약 연결
 -- 대상 테이블: public.event_plans, public.event_plan_invites
 begin;
 \ir _helpers.psql
@@ -49,7 +49,7 @@ select is(jsonb_array_length(public.public_plan_candidates('wedding', :'day', '�
 select is(jsonb_array_length(public.public_plan_candidates('wedding', :'day', '부산', '{emcee,singer}')), 1, '지역이 다르면 빠진다');
 select is(public.public_plan_candidates('wedding', :'day'::date + 30, '서울', '{emcee,singer}'), '[]'::jsonb, '열리지 않은 날짜면 후보가 없다');
 select is(public.public_plan_candidates('corporate', :'day', '서울', '{emcee,singer}'), '[]'::jsonb, '행사 종류가 다르면 후보가 없다');
-select is((public.public_plan_candidates('wedding', :'day', '서울', '{emcee}', '{감성}') -> 0 ->> 'style_hits')::int, 1, '분위기가 맞는 전문가를 표시한다');
+select is((public.public_plan_candidates('wedding', :'day', '서울', '{emcee}', '{감성}') -> 0 ->> 'style_hits')::int, 1, '분위기가 맞는 메이트를 표시한다');
 select is((public.public_plan_candidates('wedding', :'day', '서울', '{emcee}', '{%%}') -> 0 ->> 'style_hits')::int, 0, '와일드카드 글자는 글자 그대로 찾는다');
 select throws_ok(format($$ select public.customer_save_event_plan('wedding', %L, '서울', '{emcee}', '[]') $$, :'day'), '42501', null, '비로그인은 저장할 수 없다');
 select pg_temp.logout();
@@ -62,9 +62,9 @@ select throws_ok(format($$ select public.customer_save_event_plan('wedding', %L,
 select set_config('t.p', public.customer_save_event_plan('wedding', :'day', '서울', '{emcee,singer}',
   jsonb_build_array(jsonb_build_object('slug', :'sa', 'options', '["연장"]'::jsonb), jsonb_build_object('slug', :'sb')), 2000000, '비밀예식장 3층', '{감성}', '차분하게 부탁드려요', true)::text, false);
 select is((public.my_event_plans() -> 0 -> 'items' -> 0 ->> 'price')::int, 350000, '구성 가격은 등록 가격 + 옵션이다');
-select is(jsonb_array_length(public.my_event_plans() -> 0 -> 'responses'), 2, '조건에 맞는 전문가 모두에게 물어본다');
+select is(jsonb_array_length(public.my_event_plans() -> 0 -> 'responses'), 2, '조건에 맞는 메이트 모두에게 물어본다');
 select pg_temp.logout();
-select is((select count(*)::int from public.notifications where kind = 'event_plan.invited'), 2, '전문가에게 알림이 간다');
+select is((select count(*)::int from public.notifications where kind = 'event_plan.invited'), 2, '메이트에게 알림이 간다');
 
 select pg_temp.login_as(:'d');
 select is(public.my_event_plans(), '[]'::jsonb, '다른 고객은 볼 수 없다');
@@ -73,21 +73,21 @@ select throws_ok($$ select * from public.admin_list_event_plans() $$, '42501', n
 select pg_temp.logout();
 
 select pg_temp.login_as(:'a');
-select is((select count(*)::int from public.provider_event_invites()), 1, '전문가는 자기에게 온 행사만 본다');
-select ok(not ((select to_jsonb(x)::text from public.provider_event_invites() x) ~ '비밀예식장|xxCustC|2000000'), '고객 이름·상세 장소·예산은 전문가에게 보이지 않는다');
-select throws_ok($$ select public.provider_respond_event_invite((select id from public.provider_event_invites()), 'available', '25만원에 해드려요') $$, '22023', null, '전문가는 가격을 제안할 수 없다');
+select is((select count(*)::int from public.provider_event_invites()), 1, '메이트는 자기에게 온 행사만 본다');
+select ok(not ((select to_jsonb(x)::text from public.provider_event_invites() x) ~ '비밀예식장|xxCustC|2000000'), '고객 이름·상세 장소·예산은 메이트에게 보이지 않는다');
+select throws_ok($$ select public.provider_respond_event_invite((select id from public.provider_event_invites()), 'available', '25만원에 해드려요') $$, '22023', null, '메이트는 가격을 제안할 수 없다');
 select throws_ok($$ select public.provider_respond_event_invite((select id from public.provider_event_invites()), 'consult', '') $$, '22023', null, '추가 상담은 이유가 필요하다');
 select lives_ok($$ select public.provider_respond_event_invite((select id from public.provider_event_invites()), 'available', '참여할 수 있어요') $$, '참여 가능을 답할 수 있다');
 select set_config('t.inv', (select id from public.provider_event_invites())::text, false);
 select pg_temp.logout();
 select is((select count(*)::int from public.product_reservations), 0, '참여 가능 답변만으로는 예약이 생기지 않는다');
 select pg_temp.login_as(:'b');
-select throws_ok(format($$ select public.provider_respond_event_invite(%L, 'available') $$, current_setting('t.inv')), 'P0002', null, '다른 전문가의 행사에는 답할 수 없다');
+select throws_ok(format($$ select public.provider_respond_event_invite(%L, 'available') $$, current_setting('t.inv')), 'P0002', null, '다른 메이트의 행사에는 답할 수 없다');
 select pg_temp.logout();
 
 select pg_temp.login_as(:'c');
 select lives_ok(format($$ select public.customer_book_event_plan(%L) $$, current_setting('t.p')), '구성을 예약한다');
-select is((select jsonb_array_length(items) from public.my_orders()), 2, '전문가별 개별 예약이 하나의 주문으로 묶인다');
+select is((select jsonb_array_length(items) from public.my_orders()), 2, '메이트별 개별 예약이 하나의 주문으로 묶인다');
 select is(public.my_event_plans() -> 0 ->> 'status', 'booked', '구성은 예약됨이 된다');
 select throws_ok(format($$ select public.customer_book_event_plan(%L) $$, current_setting('t.p')), '22023', null, '두 번 예약할 수 없다');
 select pg_temp.logout();

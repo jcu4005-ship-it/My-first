@@ -76,11 +76,10 @@ export async function listQuotesForAdmin(): Promise<Map<string, { amount: number
   return new Map(((data ?? []) as { reservation_id: string; amount: number; status: string }[]).map((q) => [q.reservation_id, { amount: q.amount, status: q.status }]));
 }
 
-export type ConsistencyIssue = { kind: "accepted_day_open" | "accepted_day_missing" | "double_accepted" | "stale_requested"; reservation_id: string; product_title: string; event_day: string };
+export type ConsistencyIssue = { kind: "accepted_day_missing" | "double_accepted" | "stale_requested"; reservation_id: string; product_title: string; event_day: string };
 export const CONSISTENCY_LABEL: Record<ConsistencyIssue["kind"], string> = {
-  accepted_day_open: "확정인데 날짜가 열려 있어요",
   accepted_day_missing: "확정인데 일정 정보가 없어요",
-  double_accepted: "같은 날 확정이 2건이에요",
+  double_accepted: "하루 예약 가능 수보다 확정이 많아요",
   stale_requested: "행사일이 지났는데 응답 대기예요",
 };
 export async function listConsistencyIssues(): Promise<ConsistencyIssue[]> {

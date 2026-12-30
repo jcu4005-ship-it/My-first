@@ -164,7 +164,7 @@ export type PublicProviderCard = {
   avg: number | null;
 };
 const PROVIDERS_PER_PAGE = 24;
-/** 입점 확인된 전문가 목록 (분야·지역으로 거름). 한 쪽 24명, 다음 쪽이 있으면 hasMore */
+/** 입점 확인된 메이트 목록 (분야·지역으로 거름). 한 쪽 24명, 다음 쪽이 있으면 hasMore */
 export async function listPublicProviders(filter: { category?: string; region?: string; page?: number }): Promise<{ items: PublicProviderCard[]; hasMore: boolean }> {
   const supabase = await createSupabaseServerClient();
   const page = Math.max(1, filter.page ?? 1);

@@ -148,14 +148,14 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
 
         {product.status !== "suspended" && (
           <section className="mt-8 border p-5" data-testid="product-team-manage">
-            <p className="font-semibold">함께하는 전문가 (팀 상품)</p>
-            <p className="mt-2 text-sm text-muted-foreground">다른 전문가를 초대해 한 상품으로 함께 판매해요. 상대가 수락해야 고객에게 보여요. 예약과 일정은 내가 대표로 관리해요.</p>
+            <p className="font-semibold">함께하는 메이트 (팀 상품)</p>
+            <p className="mt-2 text-sm text-muted-foreground">다른 메이트를 초대해 한 상품으로 함께 판매해요. 상대가 수락해야 고객에게 보여요. 예약과 일정은 내가 대표로 관리해요.</p>
             {team.length > 0 && (
               <ul className="mt-4 divide-y divide-border">
                 {team.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-3" data-testid="product-team-member" data-status={t.status}>
                     <span className="text-sm"><Link href={`/providers/${t.slug}`} className="font-semibold underline-offset-4 hover:underline">{t.name}</Link> · {t.category_name}{t.role_note ? ` · ${t.role_note}` : ""} <span className="text-muted-foreground">({TEAM_STATUS_LABEL[t.status]})</span></span>
-                    <ActionForm action={removeTeamMemberAction} hidden={{ id: t.id, productId: id }} label="빼기" confirmText="이 전문가를 팀에서 뺄까요?" testId="team-remove-form" />
+                    <ActionForm action={removeTeamMemberAction} hidden={{ id: t.id, productId: id }} label="빼기" confirmText="이 메이트를 팀에서 뺄까요?" testId="team-remove-form" />
                   </li>
                 ))}
               </ul>

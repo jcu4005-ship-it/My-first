@@ -23,7 +23,7 @@ select pg_temp.login_anon();
 select is((select count(*)::int from public.public_search_products(null)), 2, '검색어 없이 공개 상품만 나온다');
 select is((select slug from public.public_search_products('야외')), 's-1', '상품명으로 찾는다');
 select is((select slug from public.public_search_products('따뜻')), 's-1', '한 줄 소개로 찾는다');
-select is((select count(*)::int from public.public_search_products('하늘')), 2, '사업자 이름으로 찾는다');
+select is((select count(*)::int from public.public_search_products('하늘')), 2, '메이트 이름으로 찾는다');
 select is((select count(*)::int from public.public_search_products('심사 전')), 0, '비공개 상품은 검색되지 않는다');
 select is((select slug from public.public_search_products('100%')), 's-2', '% 문자는 글자로 취급한다');
 select is((select count(*)::int from public.public_search_products('%')), 1, '% 한 글자는 와일드카드가 아니다');

@@ -1,4 +1,4 @@
--- 활동 중지된 사업자는 예약을 확정할 수 없다 (예약 보호 트리거)
+-- 활동 중지된 메이트는 예약을 확정할 수 없다 (예약 보호 트리거)
 -- 대상 테이블: public.product_reservations (기본 규칙은 44번 시험에서 검증)
 begin;
 \ir _helpers.psql
@@ -23,10 +23,10 @@ insert into public.product_reservations (product_id, version_id, provider_id, cu
 select id::text as r1 from public.product_reservations where event_day = :'today'::date + 10 \gset
 select id::text as r2 from public.product_reservations where event_day = :'today'::date + 11 \gset
 
-select lives_ok(format($$ update public.product_reservations set status = 'declined' where id = %L $$, :'r2'), '정상 사업자는 거절할 수 있다');
+select lives_ok(format($$ update public.product_reservations set status = 'declined' where id = %L $$, :'r2'), '정상 메이트는 거절할 수 있다');
 update public.provider_profiles set status = 'suspended' where user_id = :'a';
-select throws_ok(format($$ update public.product_reservations set status = 'accepted' where id = %L $$, :'r1'), '22023', '활동이 중지된 사업자는 예약을 확정할 수 없어요', '중지된 사업자는 확정할 수 없다');
-select lives_ok(format($$ update public.product_reservations set status = 'declined' where id = %L $$, :'r1'), '중지된 사업자의 요청도 거절/정리는 할 수 있다');
+select throws_ok(format($$ update public.product_reservations set status = 'accepted' where id = %L $$, :'r1'), '22023', '활동이 중지된 메이트는 예약을 확정할 수 없어요', '중지된 메이트는 확정할 수 없다');
+select lives_ok(format($$ update public.product_reservations set status = 'declined' where id = %L $$, :'r1'), '중지된 메이트의 요청도 거절/정리는 할 수 있다');
 update public.provider_profiles set status = 'approved' where user_id = :'a';
 select is((select status from public.product_reservations where id = :'r1'::uuid), 'declined', '이미 거절된 요청의 상태가 유지된다');
 

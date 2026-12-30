@@ -127,8 +127,8 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   // DB: 확정은 1건, d1 날짜는 닫힘
   const acc = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where product_id = $1 and status = 'accepted'", [productId]);
   expect(acc[0].n).toBe("1");
-  const [{ state }] = await dbQuery<{ state: string }>("select state from public.product_availability where product_id = $1 and day = $2", [productId, d1]);
-  expect(state).toBe("closed");
+  const [{ open }] = await dbQuery<{ open: boolean }>("select private.product_day_open($1, $2) as open", [productId, d1]);
+  expect(open).toBe(false); // 고객은 더 신청할 수 없다
 
   // 고객이 결과를 본다
   await cust1.goto("/me/reservations");

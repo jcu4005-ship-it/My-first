@@ -132,7 +132,7 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
           <p><span className="block text-sm text-muted-foreground">예상 금액 ({slugs.length}개 상품)</span><strong className="text-[32px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="plan-total">{formatPrice(total)}</strong></p>
           <Budget total={total} budget={input.budget} />
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">전문가가 등록한 가격과 고른 옵션을 더한 금액이에요. 거리나 진행 시간에 따라 상담으로 달라질 수 있어요.</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">메이트가 등록한 가격과 고른 옵션을 더한 금액이에요. 거리나 진행 시간에 따라 상담으로 달라질 수 있어요.</p>
         {loggedIn ? (
           <form {...formProps} className="mt-5 flex flex-col gap-4" data-testid="plan-save-form">
             <input type="hidden" name="items" value={JSON.stringify(selection)} />
@@ -145,7 +145,7 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
             <div>
               <label htmlFor="plan-venue" className="text-sm font-semibold">행사 장소 (선택)</label>
               <input id="plan-venue" name="venue" maxLength={100} placeholder="예: 마포구 ○○웨딩홀 3층" className="mt-2 h-12 w-full border px-3 text-[15px]" />
-              <p className="mt-1 text-sm text-muted-foreground">예약을 신청한 전문가에게만 보여요.</p>
+              <p className="mt-1 text-sm text-muted-foreground">예약을 신청한 메이트에게만 보여요.</p>
             </div>
             <div>
               <label htmlFor="plan-note" className="text-sm font-semibold">요청사항 (선택)</label>
@@ -154,7 +154,7 @@ export function PlanBuilder({ input, query, combos, candidates, categoryNames, m
             </div>
             <label className="flex items-start gap-2.5 text-sm leading-relaxed">
               <input type="checkbox" name="ask" value="1" className="mt-1 size-4 shrink-0" />
-              <span><strong className="font-semibold">조건에 맞는 전문가에게 참여 가능한지 물어보기</strong><br />날짜, 지역, 필요한 서비스, 분위기, 요청사항만 전해요. 이름, 예산, 상세 장소는 보이지 않아요.</span>
+              <span><strong className="font-semibold">조건에 맞는 메이트에게 참여 가능한지 물어보기</strong><br />날짜, 지역, 필요한 서비스, 분위기, 요청사항만 전해요. 이름, 예산, 상세 장소는 보이지 않아요.</span>
             </label>
             <div><Button type="submit" size="lg" disabled={pending} className="w-full" data-testid="plan-save">{pending ? "저장 중…" : "이 구성 저장하기"}</Button></div>
             <p className="text-sm text-muted-foreground">저장만으로는 예약되지 않아요. 다음 화면에서 확인하고 예약해요.</p>

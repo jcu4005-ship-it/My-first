@@ -48,9 +48,9 @@ select lives_ok(format($$ select public.send_reservation_message(%L, '안녕하�
 select throws_ok(format($$ select public.send_reservation_message(%L, '   ') $$, current_setting('t.r')), '22023', null, '빈 메시지는 보낼 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select is(public.reservation_chat(current_setting('t.r')::uuid) -> 'messages' -> 0 ->> 'body', '안녕하세요', '전문가가 읽는다');
+select is(public.reservation_chat(current_setting('t.r')::uuid) -> 'messages' -> 0 ->> 'body', '안녕하세요', '메이트가 읽는다');
 select is((public.reservation_chat(current_setting('t.r')::uuid) -> 'messages' -> 0 ->> 'mine')::boolean, false, '상대 메시지로 표시된다');
-select lives_ok(format($$ select public.send_reservation_message(%L, '반갑습니다') $$, current_setting('t.r')), '전문가가 답한다');
+select lives_ok(format($$ select public.send_reservation_message(%L, '반갑습니다') $$, current_setting('t.r')), '메이트가 답한다');
 select pg_temp.logout();
 select pg_temp.login_as(:'d');
 select is(public.reservation_chat(current_setting('t.r')::uuid), null, '제3자는 읽을 수 없다');

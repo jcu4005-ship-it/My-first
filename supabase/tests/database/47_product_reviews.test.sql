@@ -1,4 +1,4 @@
--- 상품 후기·신뢰도: 확정+행사일 지난 예약만, 예약당 1개, 본인만, 수정·삭제 금지, 사업자 답글, 운영 숨김, 공개 요약
+-- 상품 후기·신뢰도: 확정+행사일 지난 예약만, 예약당 1개, 본인만, 수정·삭제 금지, 메이트 답글, 운영 숨김, 공개 요약
 -- 대상 테이블: public.product_reviews
 begin;
 \ir _helpers.psql
@@ -67,26 +67,26 @@ select throws_ok(format($$ select public.customer_write_product_review(%L, 4, '�
 select is((select count(*)::int from public.my_reviewable_reservations()), 1, '쓴 예약은 후기 대상에서 빠진다');
 select set_config('t.v2', public.customer_write_product_review(:'r2'::uuid, 3, '보통이었어요, 시간 약속이 아쉬웠어요')::text, false);
 select pg_temp.logout();
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'review.created'), 2, '사업자에게 후기 알림이 간다');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'review.created'), 2, '메이트에게 후기 알림이 간다');
 
 -- 3. 공개 요약 ----------------------------------------------------------------------------------
 select pg_temp.login_anon();
 select is((public.public_get_product_reviews(:'sa') -> 'product' ->> 'count')::int, 2, '공개 후기는 2개다');
 select is((public.public_get_product_reviews(:'sa') -> 'product' ->> 'avg')::numeric, 4.0, '평균 별점은 4.0이다');
-select is((public.public_get_product_reviews(:'sa') -> 'provider' ->> 'completed')::int, 3, '사업자의 진행 실적은 확정+지난 예약 3건이다');
+select is((public.public_get_product_reviews(:'sa') -> 'provider' ->> 'completed')::int, 3, '메이트의 진행 실적은 확정+지난 예약 3건이다');
 select is(public.public_get_product_reviews(:'sa') -> 'items' -> 0 ->> 'author', 'r***', '작성자는 첫 글자만 보인다');
 select is(public.public_get_product_reviews(:'sa') -> 'items' -> 0 ? 'customer_id', false, '작성자 식별자는 공개되지 않는다');
 select pg_temp.logout();
 
 -- 4. 사업자: 받은 후기와 답글 ----------------------------------------------------------------------------
 select pg_temp.login_as(:'b');
-select is((select count(*)::int from public.provider_product_reviews()), 0, '다른 사업자는 후기가 보이지 않는다');
-select throws_ok(format($$ select public.provider_reply_product_review(%L, '감사합니다') $$, current_setting('t.v1')), 'P0002', null, '다른 사업자는 답글을 달 수 없다');
+select is((select count(*)::int from public.provider_product_reviews()), 0, '다른 메이트는 후기가 보이지 않는다');
+select throws_ok(format($$ select public.provider_reply_product_review(%L, '감사합니다') $$, current_setting('t.v1')), 'P0002', null, '다른 메이트는 답글을 달 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select is((select count(*)::int from public.provider_product_reviews()), 2, '사업자는 받은 후기 2개를 본다');
+select is((select count(*)::int from public.provider_product_reviews()), 2, '메이트는 받은 후기 2개를 본다');
 select throws_ok(format($$ select public.provider_reply_product_review(%L, '네') $$, current_setting('t.v1')), '22023', null, '답글이 2자 미만이면 거부한다');
-select lives_ok(format($$ select public.provider_reply_product_review(%L, '감사합니다, 또 뵙겠습니다') $$, current_setting('t.v1')), '사업자가 답글을 달 수 있다');
+select lives_ok(format($$ select public.provider_reply_product_review(%L, '감사합니다, 또 뵙겠습니다') $$, current_setting('t.v1')), '메이트가 답글을 달 수 있다');
 select pg_temp.logout();
 select pg_temp.login_anon();
 select is((select count(*)::int from jsonb_array_elements(public.public_get_product_reviews(:'sa') -> 'items') e where e ->> 'reply' = '감사합니다, 또 뵙겠습니다'), 1, '답글이 공개 후기에 함께 보인다');

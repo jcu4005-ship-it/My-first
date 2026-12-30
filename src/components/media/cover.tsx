@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const FIELDS = ["bg-[#ecd3c9] text-[#1c1512]", "bg-[#e6dad3] text-[#1c1512]", "bg-[#3a2d27] text-[#ecd3c9]", "bg-[#d8c6bc] text-[#1c1512]"] as const;
 
-/** 글자로 색 면을 고정해서 고른다 (같은 전문가는 늘 같은 색) */
+/** 글자로 색 면을 고정해서 고른다 (같은 메이트는 늘 같은 색) */
 function field(seed: string) {
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

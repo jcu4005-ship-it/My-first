@@ -21,7 +21,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("후기: 행사일이 지난 확정 예약만 작성 → 상품 페이지에 표시 → 사업자 답글 → 관리자 숨김", async ({ browser }) => {
+test("후기: 행사일이 지난 확정 예약만 작성 → 상품 페이지에 표시 → 메이트 답글 → 관리자 숨김", async ({ browser }) => {
   const tag = String(Date.now() % 100000);
   const title = `후기시험 ${tag}`;
   const provider = await createMember("revprov");

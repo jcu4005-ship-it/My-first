@@ -53,7 +53,7 @@ export async function getProviderCategories(): Promise<ProviderCategory[]> {
     .from("provider_categories")
     .select("slug, name, description")
     .order("sort_order", { ascending: true });
-  if (error) throw new Error(`전문가 분야 조회 실패: ${error.message}`);
+  if (error) throw new Error(`메이트 분야 조회 실패: ${error.message}`);
   return (data ?? []) as ProviderCategory[];
 }
 

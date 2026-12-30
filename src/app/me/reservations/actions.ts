@@ -56,7 +56,7 @@ export async function withdrawChangeAction(_prev: FormState, formData: FormData)
   return { status: "success", message: "요청을 철회했어요." };
 }
 
-/** 사업자가 제안한 최종 금액 수락/거절 */
+/** 메이트가 제안한 최종 금액 수락/거절 */
 export async function respondQuoteAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };

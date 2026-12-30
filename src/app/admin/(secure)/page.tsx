@@ -54,7 +54,7 @@ export default async function Page() {
         <>
           <h2 className="mt-10 text-sm font-semibold text-muted-foreground">전체 현황</h2>
           <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="admin-overview">
-            {[["회원", `${o.members}명`], ["활동 중인 전문가", `${o.providers}명`], ["응답 대기 예약", `${o.reservations_open}건`], ["확정 예약", `${o.reservations_confirmed}건`], ["취소된 예약", `${o.reservations_cancelled}건`], ["확정 거래 금액", won(o.agreed_total)], ["테스트 결제 금액", won(o.test_paid_total)], ["플랫폼 수익", "추후 사업 결정 필요"]].map(([k, v]) => (
+            {[["회원", `${o.members}명`], ["활동 중인 메이트", `${o.providers}명`], ["응답 대기 예약", `${o.reservations_open}건`], ["확정 예약", `${o.reservations_confirmed}건`], ["취소된 예약", `${o.reservations_cancelled}건`], ["확정 거래 금액", won(o.agreed_total)], ["테스트 결제 금액", won(o.test_paid_total)], ["플랫폼 수익", "추후 사업 결정 필요"]].map(([k, v]) => (
               <div key={k} className="rounded-xl border p-4"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="mt-1 text-lg font-bold tabular-nums">{v}</dd></div>
             ))}
           </dl>

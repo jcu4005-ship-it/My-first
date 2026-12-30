@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
 import type { PublicProviderCard } from "@/lib/products/public-queries";
 import { publicImageUrl } from "@/lib/storage/images";
 
-/** 전문가 목록. rail: 옆으로 넘기는 큰 사진 줄, 아니면 두 줄 격자 */
+/** 메이트 목록. rail: 옆으로 넘기는 큰 사진 줄, 아니면 두 줄 격자 */
 export function ProviderList({ providers, testId, rail = false }: { providers: PublicProviderCard[]; testId?: string; rail?: boolean }) {
   return (
     <ul className={rail ? "rail gap-4 px-5 lg:grid lg:grid-cols-4 lg:gap-6 lg:px-6" : "grid grid-cols-2 gap-x-3.5 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"} data-testid={testId}>

@@ -38,7 +38,7 @@ export default async function ProviderProductsPage() {
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-products-blocked">
             {business?.change_pending
               ? "사업자 정보 변경을 심사 중이라 새 상품 만들기와 심사 요청이 멈춰 있어요. 이미 공개된 상품은 그대로 보여요."
-              : "사업자 확인이 끝난 전문가만 상품을 만들 수 있어요."}
+              : "사업자 확인이 끝난 메이트만 상품을 만들 수 있어요."}
           </p>
         )}
 
@@ -67,7 +67,7 @@ export default async function ProviderProductsPage() {
             ))}
           </ul>
         )}
-        <Button asChild variant="outline" className="mt-8"><Link href="/provider">전문가 공간으로</Link></Button>
+        <Button asChild variant="outline" className="mt-8"><Link href="/provider">메이트 공간으로</Link></Button>
       </main>
       <SiteFooter />
     </>

@@ -1,7 +1,7 @@
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { isValidIsoDay } from "@/lib/products/schedule";
 
-/** 분위기 낱말: 전문가의 스타일 태그·소개 글에서 이 낱말을 찾는다 */
+/** 분위기 낱말: 메이트의 스타일 태그·소개 글에서 이 낱말을 찾는다 */
 export const PLAN_STYLES = ["감성", "세련", "차분", "유쾌", "따뜻", "클래식", "자연", "격식"] as const;
 export const PLAN_MAX_CATEGORIES = 5;
 

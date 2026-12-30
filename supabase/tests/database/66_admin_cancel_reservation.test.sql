@@ -18,7 +18,7 @@ select (now() at time zone 'Asia/Seoul')::date as today \gset
 insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at) values
  (:'pa', :'va', :'a', :'c', :'today'::date + 10, '운영 취소 상품', 'accepted', now()),
  (:'pa', :'va', :'a', :'c', :'today'::date - 2, '지난 예약', 'accepted', now());
-insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 10, 'closed');
+insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 10, 'open');
 select id::text as r1 from public.product_reservations where product_title = '운영 취소 상품' \gset
 select id::text as r2 from public.product_reservations where product_title = '지난 예약' \gset
 
@@ -31,7 +31,7 @@ select throws_ok($$ select public.admin_cancel_reservation('$$ || :'r2' || $$'::
 select lives_ok($$ select public.admin_cancel_reservation('$$ || :'r1' || $$'::uuid, '사업자 활동 중지로 취소') $$, '관리자는 취소할 수 있다');
 select pg_temp.logout();
 select is((select status from public.product_reservations where id = :'r1'::uuid), 'cancelled', '예약이 취소된다');
-select is((select state from public.product_availability where product_id = :'pa'::uuid and day = :'today'::date + 10), 'open', '날짜가 다시 열린다');
+select is(private.product_day_open(:'pa'::uuid, :'today'::date + 10), true, '날짜가 다시 열린다');
 select is((select count(*)::int from public.notifications where kind = 'reservation.admin_cancelled' and user_id in (:'a', :'c')), 2, '양쪽에 알림이 간다');
 select is((select count(*)::int from public.audit_logs where action = 'reservation.admin_cancel' and target_id = :'r1'::uuid), 1, '감사 기록이 남는다');
 

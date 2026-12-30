@@ -42,14 +42,14 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await dbQuery("update public.products set published_version_id = $2 where id = $1", [productId, versionId]);
   const day = addDays(kstToday(), 20);
   const newDay = addDays(kstToday(), 25);
-  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'closed'), ($1, $3, 'open')", [productId, day, newDay]);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open'), ($1, $3, 'open')", [productId, day, newDay]);
   const [{ id: resId }] = await dbQuery<{ id: string }>(
     `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
      values ($1, $2, $3, $4, $5, $6, 'accepted', now()) returning id`, [productId, versionId, provider.id, customer.id, day, title]);
 
   const cust = await loginPage(browser, customer.email);
   const prov = await loginPage(browser, provider.email);
-  const dayState = async (d: string) => (await dbQuery<{ state: string }>("select state from public.product_availability where product_id = $1 and day = $2", [productId, d]))[0]?.state;
+  const dayState = async (d: string) => (await dbQuery<{ open: boolean }>("select private.product_day_open($1, $2) as open", [productId, d]))[0].open ? "open" : "closed"; // 고객이 신청할 수 있는지
 
   // 0) 최종 금액 제안 → 고객 수락 (결제 없이 기록만)
   await prov.goto("/provider/reservations");
@@ -118,7 +118,7 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
 
   // 4) 사업자 직접 취소: 새 확정 예약을 만들어 사유와 함께 취소 → 고객에게 사유가 보이고 날짜가 열린다
   const day2 = addDays(kstToday(), 30);
-  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'closed')", [productId, day2]);
+  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, day2]);
   const [{ id: res2 }] = await dbQuery<{ id: string }>(
     `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
      values ($1, $2, $3, $4, $5, $6, 'accepted', now()) returning id`, [productId, versionId, provider.id, customer.id, day2, title]);

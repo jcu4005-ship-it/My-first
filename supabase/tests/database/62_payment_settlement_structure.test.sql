@@ -48,7 +48,7 @@ select is((select fee_amount from public.provider_my_payment_plans()), 45000, '�
 select is((select provider_payout from public.provider_my_payment_plans()), 405005, '지급 예정액 = 총액 - 수수료');
 select pg_temp.logout();
 select pg_temp.login_as(:'d');
-select is((select count(*)::int from public.provider_my_payment_plans()), 0, '다른 사업자에게는 보이지 않는다');
+select is((select count(*)::int from public.provider_my_payment_plans()), 0, '다른 메이트에게는 보이지 않는다');
 select pg_temp.logout();
 
 -- 운영: 수수료 변경은 이후 합의 건에만 적용, 기존 계획 금액은 그대로

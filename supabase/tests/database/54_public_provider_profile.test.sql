@@ -24,11 +24,11 @@ update public.products set published_version_id = :'v1'::uuid where id = :'p1'::
 insert into public.provider_portfolio_items (provider_id, kind, url, title) values (:'a', 'case', 'https://example.com/a', '사례');
 
 select pg_temp.login_anon();
-select is(public.public_get_provider('pub-a') ->> 'name', '박사회', '비로그인도 입점 확인된 사업자 프로필을 본다');
+select is(public.public_get_provider('pub-a') ->> 'name', '박사회', '비로그인도 입점 확인된 메이트 프로필을 본다');
 select is(jsonb_array_length(public.public_get_provider('pub-a') -> 'products'), 1, '공개된 상품만 목록에 나온다');
 select is(public.public_get_provider('pub-a') -> 'products' -> 0 ->> 'title', '공개 상품', '심사 전 상품은 숨겨진다');
 select is(jsonb_array_length(public.public_get_provider('pub-a') -> 'portfolio'), 1, '포트폴리오가 보인다');
-select is(public.public_get_provider('pub-b'), null, '입점 확인 전 사업자는 보이지 않는다');
+select is(public.public_get_provider('pub-b'), null, '입점 확인 전 메이트는 보이지 않는다');
 select is(public.public_get_provider('없는-주소'), null, '없는 주소는 null');
 select is(public.public_get_provider('a b; drop'), null, '허용되지 않는 형식은 null');
 select ok(not (public.public_get_provider('pub-a')::text ~ '1000000009|biz\.pdf|legal_name|business_number'), '사업자번호·서류 경로는 포함되지 않는다');

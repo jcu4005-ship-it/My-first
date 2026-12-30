@@ -58,7 +58,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
 
             {team.length > 0 && (
               <section className="mt-11" data-testid="product-team">
-                <h2>함께하는 전문가</h2>
+                <h2>함께하는 메이트</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{p.provider.name} 님이 대표로 예약과 일정을 맡아요.</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {team.map((t) => (
@@ -104,7 +104,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                     <li key={i} className="border p-4 text-sm" data-testid="product-review">
                       <p className="font-semibold">{r.rating}점 <span className="ml-2 font-normal text-muted-foreground">{r.author}</span></p>
                       <p className="mt-2 whitespace-pre-line leading-relaxed">{r.body}</p>
-                      {r.reply && <p className="mt-3 border-l-2 pl-3 text-muted-foreground" data-testid="product-review-reply">사업자 답글: {r.reply}</p>}
+                      {r.reply && <p className="mt-3 border-l-2 pl-3 text-muted-foreground" data-testid="product-review-reply">메이트 답글: {r.reply}</p>}
                     </li>
                   ))}
                 </ul>
@@ -114,7 +114,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             <section className="mt-11" id="cancellation" data-testid="product-cancellation">
               <h2>취소·변경 정책</h2>
               <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{p.cancellation_policy}</p>
-              <p className="mt-2 text-xs text-muted-foreground">전문가가 직접 적은 안내예요.</p>
+              <p className="mt-2 text-xs text-muted-foreground">메이트가 직접 적은 안내예요.</p>
             </section>
 
             <section className="mt-8 border p-5" data-testid="product-provider-card">
@@ -125,7 +125,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                   진행한 예약 {reviews.provider.completed}건{reviews.provider.avg != null ? ` · 후기 평균 ${reviews.provider.avg}점 (${reviews.provider.review_count}개)` : ""}
                 </p>
               )}
-              <p className="mt-3 text-xs text-muted-foreground">운영팀이 사업자등록 정보를 확인한 전문가예요.</p>
+              <p className="mt-3 text-xs text-muted-foreground">운영팀이 사업자등록 정보를 확인한 메이트예요.</p>
             </section>
           </div>
 
@@ -142,7 +142,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
               <section id="reservation" className="scroll-mt-24 rounded-xl border p-5" data-testid="product-open-days">
                       <h2>예약 가능한 날짜</h2>
                 {openDays.length === 0 ? (
-                        <p className="mt-3 text-sm text-muted-foreground">아직 사업자가 정한 날짜가 없어요. 날짜는 상담으로 맞춰요.</p>
+                        <p className="mt-3 text-sm text-muted-foreground">아직 메이트가 정한 날짜가 없어요. 날짜는 상담으로 맞춰요.</p>
                 ) : member && member.status === "active" ? (
                   <ReservationForm slug={slug} days={openDays} basePrice={p.starting_price ?? 0} payNow={payNow} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
                 ) : (

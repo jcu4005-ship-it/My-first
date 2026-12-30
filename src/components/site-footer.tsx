@@ -6,10 +6,10 @@ import { brand, displayName } from "@/config/brand";
 import { isComingSoon } from "@/lib/site-mode";
 
 const LINKS = [
-  { href: "/providers", label: "전문가 찾기" },
+  { href: "/providers", label: "메이트 찾기" },
   { href: "/plan", label: "행사 맞춤 구성" },
   { href: "/products", label: "행사 상품" },
-  { href: "/provider/apply", label: "전문가 입점" },
+  { href: "/provider/apply", label: "메이트 입점" },
   { href: "/signup", label: "회원가입" },
   { href: "/help", label: "고객센터" },
 ];
@@ -46,7 +46,7 @@ export function SiteFooter() {
         </nav>
         <BusinessInfoBlock compact testId="footer-business-info" hideEmpty={["intermediaryNotice"]} />
         <p className="border-t border-border pt-5 text-[13px] leading-relaxed text-muted-foreground">
-          {brand.name}은 웨딩·행사 전문가와 고객을 이어 주는 중개 플랫폼이며, 계약의 당사자는 고객과 전문가입니다.
+          {brand.name}은 웨딩·행사 메이트와 고객을 이어 주는 중개 플랫폼이며, 계약의 당사자는 고객과 메이트입니다.
         </p>
       </div>
     </footer>

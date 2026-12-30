@@ -17,7 +17,7 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<"/providers/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = await getPublicProvider(slug);
-  return { title: p ? p.name : "전문가" };
+  return { title: p ? p.name : "메이트" };
 }
 
 export default async function ProviderPublicPage({ params }: PageProps<"/providers/[slug]">) {
@@ -39,7 +39,7 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           <div className="relative aspect-[1/1.08] overflow-hidden bg-[#2c231f] lg:aspect-[4/5] lg:max-h-[640px] lg:rounded-2xl" data-testid="detail-hero">
             <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} word={p.name} seed={p.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-[#1c1512] to-transparent lg:hidden" />
-            <Link href="/providers" aria-label="전문가 찾기로 돌아가기" className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-[#1c1512]/60 text-white"><ArrowLeft aria-hidden className="size-5" /></Link>
+            <Link href="/providers" aria-label="메이트 찾기로 돌아가기" className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-[#1c1512]/60 text-white"><ArrowLeft aria-hidden className="size-5" /></Link>
           </div>
           <div className="relative -mt-14 px-5 lg:mt-0 lg:px-0 lg:pb-4">
             <section data-testid="provider-public-trust">

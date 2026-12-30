@@ -25,7 +25,7 @@ select lives_ok($$ select public.set_reservation_contact('$$ || :'r1' || $$'::uu
 select is((select theirs from public.my_reservation_contacts()), null, '상대가 남기기 전에는 상대 연락처가 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select is((select theirs from public.my_reservation_contacts()), '010-1234-5678', '사업자는 확정 예약의 고객 연락처를 본다');
+select is((select theirs from public.my_reservation_contacts()), '010-1234-5678', '메이트는 확정 예약의 고객 연락처를 본다');
 select lives_ok($$ select public.set_reservation_contact('$$ || :'r1' || $$'::uuid, 'pro@example.com') $$, '사업자도 남긴다');
 select pg_temp.logout();
 select pg_temp.login_as(:'c');

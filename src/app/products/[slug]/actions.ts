@@ -26,7 +26,7 @@ export async function requestReservationAction(_prev: FormState, formData: FormD
   const { data: id, error } = await supabase.rpc("customer_request_reservation", { p_slug: slug, p_day: day, p_option_names: options, p_note: note });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/reservations");
-  // 결제가 켜진 환경이면 결제 확인 화면으로, 꺼져 있으면(운영 기본값) 전문가 수락을 기다리는 방식 그대로
+  // 결제가 켜진 환경이면 결제 확인 화면으로, 꺼져 있으면(운영 기본값) 메이트 수락을 기다리는 방식 그대로
   if (typeof id === "string" && (await testPaymentsEnabled())) redirect(`/me/reservations/${id}/pay`);
   redirect("/me/reservations?requested=1");
 }

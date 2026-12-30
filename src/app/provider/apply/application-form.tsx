@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 import { providerApplicationAction } from "./actions";
 
-/** 전문가 입점 지원서: 임시 저장 / 제출 (같은 폼, 버튼으로 구분) */
+/** 메이트 입점 지원서: 임시 저장 / 제출 (같은 폼, 버튼으로 구분) */
 export function ProviderApplicationForm({
   defaults,
   categories,

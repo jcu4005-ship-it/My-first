@@ -21,7 +21,7 @@ update public.product_reservations set status = 'requested' where false;
 
 select is(private.send_event_reminders(), 1, '내일 확정 예약 1건만 알린다');
 select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'reservation.reminder'), 1, '고객에게 1건');
-select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.reminder'), 1, '사업자에게 1건');
+select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.reminder'), 1, '메이트에게 1건');
 select is(private.send_event_reminders(), 0, '다시 실행해도 중복 발송하지 않는다');
 select is((select count(*)::int from public.notifications where kind = 'reservation.reminder'), 2, '알림 총수가 늘지 않는다');
 select is((select count(*)::int from public.reservation_reminders), 1, '발송 기록이 남는다');

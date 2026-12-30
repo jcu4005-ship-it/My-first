@@ -70,7 +70,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
         <h1 className="mt-4">내 예약</h1>
         {sp.requested === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
-            예약을 요청했어요. 전문가가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
+            예약을 요청했어요. 메이트가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
           </p>
         )}
         {sp.paid === "1" && (
@@ -81,7 +81,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
         )}
         {sp.ordered === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
-            전문가마다 예약을 따로 만들었어요. 아래에서 진행 상황을 확인해 주세요. 아직 결제된 금액은 없어요.
+            메이트마다 예약을 따로 만들었어요. 아래에서 진행 상황을 확인해 주세요. 아직 결제된 금액은 없어요.
           </p>
         )}
         {orders.length > 0 && (
@@ -96,7 +96,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                   </div>
                   {o.status === "partial" && (
                     <p className="mt-2 bg-notice px-3 py-2 text-sm text-notice-foreground" data-testid="order-partial-notice">
-                      일부 전문가가 거절했어요. 확정된 예약은 그대로 유지돼요. 빠진 분야는 행사 맞춤 구성에서 다시 골라 예약해 주세요.
+                      일부 메이트가 거절했어요. 확정된 예약은 그대로 유지돼요. 빠진 분야는 행사 맞춤 구성에서 다시 골라 예약해 주세요.
                     </p>
                   )}
                   <ul className="mt-3 flex flex-col gap-2">
@@ -109,7 +109,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                         {i.status === "accepted" && <Link href={`/me/reservations/${i.reservation_id}/change`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="change-link">취소·변경 요청</Link>}
                         {i.status === "accepted" && <Link href={`/me/disputes/new?reservation=${i.reservation_id}`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
                         {canReview.has(i.reservation_id) && <Link href={`/me/reservations/${i.reservation_id}/review`} className="text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
-                        {i.provider_note && <span className="w-full text-muted-foreground">전문가 메모: {i.provider_note}</span>}
+                        {i.provider_note && <span className="w-full text-muted-foreground">메이트 메모: {i.provider_note}</span>}
                       </li>
                     ))}
                   </ul>
@@ -142,7 +142,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                 <PaymentLine payment={payments.get(r.id)} />
                 <div className="mt-2 flex flex-wrap gap-x-4"><PayAndChat id={r.id} status={r.status} payment={payments.get(r.id)} payNow={payNow} past={r.event_day < today} /></div>
                 {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm">내 요청: {r.customer_note}</p>}
-                {r.provider_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="my-reservation-provider-note">전문가 메모: {r.provider_note}</p>}
+                {r.provider_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="my-reservation-provider-note">메이트 메모: {r.provider_note}</p>}
                 {r.status === "requested" && (
                   <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소" confirmText="요청을 취소할까요?" testId="reservation-cancel-form" className="mt-3" />
                 )}
@@ -161,7 +161,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                     {!payNow && <p className="mt-1 text-xs text-muted-foreground">결제 기능은 아직 열리지 않았어요. 합의한 금액은 기록으로만 남아요.</p>}
                   </div>
                 )}
-                {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="전문가" />}
+                {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="메이트" />}
                 {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={r.event_day < today} />}
                 </div>
               </li>

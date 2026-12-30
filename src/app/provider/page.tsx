@@ -12,21 +12,24 @@ import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { formatDateTime } from "@/lib/format";
 import { getProviderEventInvites } from "@/lib/plans/queries";
+import { getMyBookingCapacity } from "@/lib/products/queries";
 import { getMyPayments, getProviderReservations } from "@/lib/products/reservations";
 import { getMyTeamInvites } from "@/lib/products/teams";
 import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
 
-export const metadata: Metadata = { title: "전문가 공간" };
+import { CapacityForm } from "./capacity-form";
+
+export const metadata: Metadata = { title: "메이트 공간" };
 export const instant = false;
 
-/** 전문가 공간: 판매 현황, 할 일, 입점 상태와 공개 프로필 */
+/** 메이트 공간: 판매 현황, 할 일, 입점 상태와 공개 프로필 */
 export default async function ProviderHomePage() {
   const member = await requireActiveMember("/provider");
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
   const [categories, portfolio, business] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id), getMyBusinessStatus()]);
   const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
-  const [allRes, payments, invites, teamInvites] = await Promise.all([getProviderReservations(), getMyPayments().catch(() => new Map()), getProviderEventInvites().catch(() => []), getMyTeamInvites()]);
+  const [allRes, payments, invites, teamInvites, capacity] = await Promise.all([getProviderReservations(), getMyPayments().catch(() => new Map()), getProviderEventInvites().catch(() => []), getMyTeamInvites(), getMyBookingCapacity()]);
   const confirmed = allRes.filter((r) => r.status === "accepted");
   const amount = confirmed.reduce((n, r) => n + (payments.get(r.id)?.amount ?? 0), 0); // 확정 예약의 등록·합의 금액 합계 (입금액이 아님)
   const eventWaiting = invites.filter((i) => i.response === "pending" && i.plan_status === "open").length;
@@ -40,7 +43,7 @@ export default async function ProviderHomePage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-5 pb-10 sm:px-8 sm:pt-10" data-testid="provider-home">
-        <p className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#dfe9fa] px-3 text-[13px] font-medium text-[#1f56ab]"><BadgeCheck aria-hidden className="size-4" />전문가 모드</p>
+        <p className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#dfe9fa] px-3 text-[13px] font-medium text-[#1f56ab]"><BadgeCheck aria-hidden className="size-4" />메이트 모드</p>
         <h1 className="mt-4 text-[27px]!">안녕하세요,<br />{profile.display_name}님!</h1>
         <p className="mt-1 text-[14px] text-muted-foreground">{category}{todo > 0 ? ` · 답변을 기다리는 일 ${todo}건` : ""}</p>
         {profile.status === "suspended" && (
@@ -56,7 +59,7 @@ export default async function ProviderHomePage() {
           </dl>
         </section>
         <p className="mt-2 text-[13px] text-muted-foreground">등록·합의한 금액의 합계예요. 수수료와 정산 방식은 아직 정해지지 않았어요.</p>
-        <nav aria-label="전문가 메뉴" className="mt-7 grid grid-cols-4 gap-2">
+        <nav aria-label="메이트 메뉴" className="mt-7 grid grid-cols-4 gap-2">
           {([["/provider/products", "상품 관리", 0, CirclePlus], ["/provider/reservations", "예약 관리", waiting, CalendarCheck], ["/provider/events", "행사 요청", eventWaiting, Sparkles], ["/provider/team", "팀 상품", teamWaiting, Users]] as const).map(([href, label, n, Icon]) => (
             <Link key={href} href={href} className="group text-center text-[13px] font-medium"><span className="relative mx-auto mb-2 flex size-16 items-center justify-center rounded-[24px] bg-[#f1e4de] group-hover:bg-[#ecd3c9]"><Icon aria-hidden className="size-6" strokeWidth={1.6} />{n > 0 && <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-[#a8452f] px-1 text-[12px] leading-5 text-white">{n}<span className="sr-only">건 답변 필요</span></span>}</span>{label}</Link>
           ))}
@@ -69,7 +72,14 @@ export default async function ProviderHomePage() {
             </ul>
           )}
         </section>
-        <section className="mt-10 border p-5" data-testid="provider-profile-summary">
+        <section id="capacity" className="mt-10 scroll-mt-20 border p-5" data-testid="provider-capacity">
+          <p className="text-[17px] font-semibold tracking-[-0.03em]">하루 예약 가능 수</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            내 모든 상품과 참여 중인 팀 상품을 합쳐 하루에 확정할 수 있는 예약 수예요. 혼자 활동하면 1건으로 두고, 여러 팀이나 인력을 운영할 때만 늘려 주세요.
+          </p>
+          {profile.status === "suspended" ? <p className="mt-3 text-sm">하루 {capacity}건</p> : <CapacityForm capacity={capacity} />}
+        </section>
+        <section className="mt-3 border p-5" data-testid="provider-profile-summary">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[17px] font-semibold tracking-[-0.03em]">{profile.display_name}</p>
             <span className="text-xs text-muted-foreground">{category} · {VERIFICATION_LABEL[profile.verification_level] ?? profile.verification_level}</span>

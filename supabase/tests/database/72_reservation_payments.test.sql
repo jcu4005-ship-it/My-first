@@ -63,15 +63,15 @@ select is((select status from public.my_reservations()), 'accepted', '결제하�
 select throws_ok(format($$ select public.customer_test_pay_reservation(%L) $$, current_setting('t.r')), '22023', '이미 결제한 예약이에요', '두 번 결제할 수 없다');
 select pg_temp.logout();
 select is((select status from public.product_reservations where id = current_setting('t.r2')::uuid), 'declined', '같은 날 다른 요청은 마감된다');
-select is((select state from public.product_availability a join public.products p on p.id = a.product_id where p.slug = :'sa' and a.day = :'day'), 'closed', '날짜가 닫혀 이중 예약을 막는다');
+select is((select private.product_day_open(p.id, :'day') from public.products p where p.slug = :'sa'), false, '날짜가 마감되어 이중 예약을 막는다');
 select pg_temp.login_as(:'d');
 select throws_ok(format($$ select public.customer_test_pay_reservation(%L) $$, current_setting('t.r2')), '22023', null, '마감된 요청은 결제할 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
 select throws_ok(format($$ select public.provider_propose_quote(%L, 900000, '') $$, current_setting('t.r')), '22023', null, '결제한 예약은 금액을 바꿀 수 없다');
-select is((select paid_amount from public.my_reservation_payments() where payment_status = 'approved'), 350000, '전문가도 자기 예약의 결제 상태를 본다');
-select lives_ok(format($$ select public.provider_cancel_reservation(%L, '개인 사정으로 취소합니다') $$, current_setting('t.r')), '전문가가 취소한다');
-select throws_ok($$ select * from public.admin_list_payments() $$, '42501', null, '전문가는 관리자 거래 목록을 볼 수 없다');
+select is((select paid_amount from public.my_reservation_payments() where payment_status = 'approved'), 350000, '메이트도 자기 예약의 결제 상태를 본다');
+select lives_ok(format($$ select public.provider_cancel_reservation(%L, '개인 사정으로 취소합니다') $$, current_setting('t.r')), '메이트가 취소한다');
+select throws_ok($$ select * from public.admin_list_payments() $$, '42501', null, '메이트는 관리자 거래 목록을 볼 수 없다');
 select pg_temp.logout();
 select is((select status from public.reservation_payments), 'refund_required', '취소되면 환불 검토 필요가 된다');
 select set_config('t.pay', (select id from public.reservation_payments)::text, false);
@@ -80,7 +80,7 @@ select throws_ok(format($$ select public.admin_record_test_refund(%L, 100, '사�
 select pg_temp.logout();
 select pg_temp.login_as(:'e', 'aal2');
 select throws_ok(format($$ select public.admin_record_test_refund(%L, 350001, '초과 환불') $$, current_setting('t.pay')), '22023', null, '결제 금액보다 많이 환불할 수 없다');
-select lives_ok(format($$ select public.admin_record_test_refund(%L, 350000, '전문가 사정') $$, current_setting('t.pay')), '환불을 기록한다');
+select lives_ok(format($$ select public.admin_record_test_refund(%L, 350000, '메이트 사정') $$, current_setting('t.pay')), '환불을 기록한다');
 select is((select jsonb_array_length(history) from public.admin_list_payments()), 3, '결제·취소·환불 이력이 모두 남는다');
 select ok((public.admin_business_overview() ->> 'providers')::int >= 2, '관리자 현황을 본다');
 select pg_temp.logout();

@@ -9,7 +9,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** 받은 예약 요청 수락·거절. 본인 요청인지, 날짜가 열려 있는지, 같은 날 중복 확정은 DB가 확인 */
+/** 받은 예약 요청 수락·거절. 본인 요청인지, 날짜가 열려 있는지, 하루 예약 가능 수를 넘지 않는지는 DB가 확인 */
 export async function respondReservationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
@@ -23,7 +23,7 @@ export async function respondReservationAction(_prev: FormState, formData: FormD
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider/reservations");
   revalidatePath("/provider/products");
-  return { status: "success", message: action === "accept" ? "예약을 확정했어요. 같은 날 다른 요청은 자동으로 거절돼요." : "요청을 거절했어요." };
+  return { status: "success", message: action === "accept" ? "예약을 확정했어요. 하루 예약 가능 수가 다 차면 그날 남은 요청은 자동으로 거절돼요." : "요청을 거절했어요." };
 }
 
 /** 고객의 취소·날짜 변경 요청 승인/거절 (날짜 열림/닫힘 처리와 알림은 DB가 한다) */
@@ -69,7 +69,7 @@ export async function withdrawQuoteAction(_prev: FormState, formData: FormData):
   return { status: "success", message: "제안을 철회했어요." };
 }
 
-/** 확정 예약을 사업자가 직접 취소 (사유 필수, 고객·운영팀 알림은 DB가 처리). 환불은 처리하지 않는다 */
+/** 확정 예약을 메이트가 직접 취소 (사유 필수, 고객·운영팀 알림은 DB가 처리). 환불은 처리하지 않는다 */
 export async function cancelByProviderAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };

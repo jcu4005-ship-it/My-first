@@ -5,9 +5,23 @@ import { requireTestEnv } from "../support/env";
 import { createMember, dbQuery } from "../support/fixtures";
 
 /**
- * 동시성: 같은 날짜에 대기 중인 여러 요청을 사업자가 동시에 수락해도 확정은 1건뿐이어야 한다.
+ * 동시성: 같은 날짜에 대기 중인 여러 요청을 메이트가 동시에 수락해도 확정은 1건뿐이어야 한다.
  * 실제 Supabase(PostgREST) 연결로 병렬 호출한다.
  */
+async function seedProduct(providerId: string, title: string, days: string[]) {
+  const [{ id: productId, slug }] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, 'emcee') returning id, slug", [providerId]);
+  const [{ id: versionId }] = await dbQuery<{ id: string }>(
+    `insert into public.product_versions (product_id, version_no, title, summary, description, regions, starting_price, cancellation_policy)
+     values ($1, 1, $2, '한 줄 소개입니다', '상세 설명은 스무 자 이상으로 충분히 길게 적습니다.', '{서울}', 100000, '행사 7일 전까지 취소 가능') returning id`,
+    [productId, title],
+  );
+  await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() where id = $1", [versionId]);
+  await dbQuery("update public.product_versions set status = 'approved', reviewed_at = now() where id = $1", [versionId]);
+  await dbQuery("update public.products set published_version_id = $2 where id = $1", [productId, versionId]);
+  for (const day of days) await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, day]);
+  return { productId, slug };
+}
+
 async function seed() {
   const provider = await createMember("ccprov");
   const number = String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999));
@@ -17,17 +31,8 @@ async function seed() {
      values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
     [provider.id, number, `${provider.id}/biz.pdf`],
   );
-  const [{ id: productId, slug }] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, 'emcee') returning id, slug", [provider.id]);
-  const [{ id: versionId }] = await dbQuery<{ id: string }>(
-    `insert into public.product_versions (product_id, version_no, title, summary, description, regions, starting_price, cancellation_policy)
-     values ($1, 1, '동시성 상품', '한 줄 소개입니다', '상세 설명은 스무 자 이상으로 충분히 길게 적습니다.', '{서울}', 100000, '행사 7일 전까지 취소 가능') returning id`,
-    [productId],
-  );
-  await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() where id = $1", [versionId]);
-  await dbQuery("update public.product_versions set status = 'approved', reviewed_at = now() where id = $1", [versionId]);
-  await dbQuery("update public.products set published_version_id = $2 where id = $1", [productId, versionId]);
   const day = addDays(kstToday(), 10);
-  await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, day]);
+  const { productId, slug } = await seedProduct(provider.id, "동시성 상품", [day]);
   return { provider, productId, slug, day };
 }
 
@@ -53,8 +58,8 @@ describe("예약 동시성", () => {
     const byStatus = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)]));
     expect(byStatus.accepted).toBe(1);
     expect(byStatus.declined).toBe(4); // 나머지는 자동 거절
-    const [{ state }] = await dbQuery<{ state: string }>("select state from public.product_availability where product_id = $1 and day = $2", [productId, day]);
-    expect(state).toBe("closed");
+    const { data: open } = await customers[0].client.rpc("public_product_open_days", { p_slug: slug });
+    expect(open as string[]).not.toContain(day); // 고객에게는 마감으로 보인다
   });
 
   it("같은 고객이 같은 날짜를 동시에 여러 번 요청해도 대기 요청은 1건이다", async () => {
@@ -93,5 +98,44 @@ describe("예약 동시성", () => {
     expect(results.filter((r) => !r.error)).toHaveLength(1);
     const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where product_id = $1 and status = 'accepted' and event_day = $2", [productId, newDay]);
     expect(Number(n)).toBe(1);
+  });
+
+  it("한 메이트의 서로 다른 상품 4개를 같은 날 동시에 수락해도 확정은 1건이다", async () => {
+    const { provider, slug, day } = await seed();
+    const slugs = [slug];
+    for (const n of [2, 3, 4]) slugs.push((await seedProduct(provider.id, `동시성 상품 ${n}`, [day])).slug);
+    const customers = await Promise.all(slugs.map((_, n) => createMember(`ccmulti${n}`)));
+    const ids = await Promise.all(customers.map(async (c, n) => {
+      const { data, error } = await c.client.rpc("customer_request_reservation", { p_slug: slugs[n], p_day: day, p_option_names: [], p_note: "" });
+      expect(error).toBeNull();
+      return data as string;
+    }));
+    const results = await Promise.all(ids.map((id) => provider.client.rpc("provider_respond_reservation", { p_id: id, p_action: "accept", p_note: "" })));
+    expect(results.filter((r) => !r.error)).toHaveLength(1);
+    const rows = await dbQuery<{ status: string; n: string }>("select status, count(*)::text as n from public.product_reservations where provider_id = $1 group by status", [provider.id]);
+    expect(Object.fromEntries(rows.map((r) => [r.status, Number(r.n)]))).toEqual({ accepted: 1, declined: 3 });
+  });
+
+  it("하루 2건으로 정한 메이트는 동시에 5건을 수락해도 정확히 2건만 확정된다", async () => {
+    const { provider, productId, slug, day } = await seed();
+    const { error: capError } = await provider.client.rpc("provider_set_booking_capacity", { p_capacity: 2 });
+    expect(capError).toBeNull();
+    const customers = await Promise.all([1, 2, 3, 4, 5].map((n) => createMember(`cccap${n}`)));
+    const ids = await Promise.all(customers.map(async (c) => (await c.client.rpc("customer_request_reservation", { p_slug: slug, p_day: day, p_option_names: [], p_note: "" })).data as string));
+    const results = await Promise.all(ids.map((id) => provider.client.rpc("provider_respond_reservation", { p_id: id, p_action: "accept", p_note: "" })));
+    expect(results.filter((r) => !r.error)).toHaveLength(2);
+    const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where product_id = $1 and status = 'accepted'", [productId]);
+    expect(Number(n)).toBe(2);
+  });
+
+  it("DB에 확정 상태를 직접 동시에 넣어도 한도를 넘지 못한다", async () => {
+    const { provider, productId, day } = await seed();
+    const other = await seedProduct(provider.id, "동시성 상품 B", [day]);
+    const customer = await createMember("ccdirect");
+    const insert = (id: string) => dbQuery(
+      `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
+       select p.id, p.published_version_id, p.provider_id, $2, $3, '직접', 'accepted', now() from public.products p where p.id = $1`, [id, customer.id, day]);
+    const results = await Promise.allSettled([productId, other.productId, productId, other.productId].map(insert));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
   });
 });

@@ -19,12 +19,12 @@ export default async function AdminCategoriesPage() {
   return (
     <div data-testid="admin-categories">
       <h1 className="mb-3 font-display text-3xl font-bold">분야 관리</h1>
-      <p className="mb-6 text-sm text-muted-foreground">고객 화면과 입점 신청에 보이는 분야예요. 숨기면 새로 고를 수 없고, 이미 등록된 전문가와 상품은 지워지지 않아요.</p>
+      <p className="mb-6 text-sm text-muted-foreground">고객 화면과 입점 신청에 보이는 분야예요. 숨기면 새로 고를 수 없고, 이미 등록된 메이트와 상품은 지워지지 않아요.</p>
       <ul className="flex flex-col gap-2">
         {rows.map((c) => (
           <li key={c.slug} data-testid="admin-category" data-slug={c.slug}>
             <details className="border p-4">
-              <summary className="cursor-pointer text-sm"><span className="font-semibold">{c.name}</span> <span className="text-muted-foreground">· 전문가 {c.provider_count}명 · 상품 {c.product_count}개{c.is_active ? "" : " · 숨김"}</span></summary>
+              <summary className="cursor-pointer text-sm"><span className="font-semibold">{c.name}</span> <span className="text-muted-foreground">· 메이트 {c.provider_count}명 · 상품 {c.product_count}개{c.is_active ? "" : " · 숨김"}</span></summary>
               <CategoryForm row={c} />
             </details>
           </li>

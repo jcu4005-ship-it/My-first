@@ -65,13 +65,13 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
         </fieldset>
       )}
       <div>
-        <label htmlFor="reservation-note" className="text-sm font-semibold">전문가에게 전할 내용 (선택)</label>
+        <label htmlFor="reservation-note" className="text-sm font-semibold">메이트에게 전할 내용 (선택)</label>
         <textarea id="reservation-note" name="note" rows={4} maxLength={1000} placeholder="행사 장소, 인원, 원하는 분위기 등을 적어 주세요" className="mt-2 w-full py-3 text-sm" />
       </div>
       {day && <p className="text-[15px]"><span className="block text-[13px] text-muted-foreground">선택한 날짜</span><strong className="font-semibold">{label(day)}</strong></p>}
       <div className="flex items-end justify-between pt-2"><span className="text-sm">{picked.length > 0 ? `옵션 ${picked.length}개 포함` : "합계"}</span><strong className="text-[24px] leading-none font-semibold tracking-[-0.04em] tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong></div>
       <p className="text-sm leading-relaxed text-muted-foreground">
-        {payNow ? "다음 화면에서 금액을 확인하고 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 전문가가 수락하면 확정되고, 최종 금액은 전문가와 확인해요."} <a href="#cancellation" className="underline underline-offset-4">취소·변경 정책</a>을 확인해 주세요. 연락처는 보내지 않아요.
+        {payNow ? "다음 화면에서 금액을 확인하고 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인해요."} <a href="#cancellation" className="underline underline-offset-4">취소·변경 정책</a>을 확인해 주세요. 연락처는 보내지 않아요.
       </p>
       <div className="flex flex-col gap-3">
         <Button type="submit" size="lg" disabled={pending} className="w-full" data-testid="reservation-submit">{pending ? "처리 중…" : payNow ? "예약하고 결제하기" : "예약 신청하기"}</Button>

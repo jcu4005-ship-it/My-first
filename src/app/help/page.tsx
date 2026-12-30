@@ -16,16 +16,16 @@ const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
     group: "예약",
     items: [
-      { q: "예약 요청을 보내면 바로 확정되나요?", a: <>아니에요. 전문가가 날짜와 조건을 확인하고 수락하면 확정돼요. 수락 전에는 <Link href="/me/reservations" className="underline underline-offset-4">내 예약</Link>에서 직접 취소할 수 있어요.</> },
-      { q: "결제는 어떻게 하나요?", a: "지금은 플랫폼 안에서 결제하지 않아요. 최종 금액은 전문가와 합의하고, 수락된 뒤 서로 연락처를 주고받아요." },
-      { q: "로그인 없이 볼 수 있나요?", a: "전문가와 상품은 로그인 없이 둘러볼 수 있어요. 예약 요청과 후기는 가입한 뒤에 할 수 있어요." },
+      { q: "예약 요청을 보내면 바로 확정되나요?", a: <>아니에요. 메이트가 날짜와 조건을 확인하고 수락하면 확정돼요. 수락 전에는 <Link href="/me/reservations" className="underline underline-offset-4">내 예약</Link>에서 직접 취소할 수 있어요.</> },
+      { q: "결제는 어떻게 하나요?", a: "지금은 플랫폼 안에서 결제하지 않아요. 최종 금액은 메이트와 합의하고, 수락된 뒤 서로 연락처를 주고받아요." },
+      { q: "로그인 없이 볼 수 있나요?", a: "메이트와 상품은 로그인 없이 둘러볼 수 있어요. 예약 요청과 후기는 가입한 뒤에 할 수 있어요." },
     ],
   },
   {
     group: "취소·변경",
     items: [
-      { q: "예약을 취소하거나 날짜를 바꾸고 싶어요.", a: <>수락된 예약은 <Link href="/me/reservations" className="underline underline-offset-4">내 예약</Link>에서 취소·날짜 변경을 요청하면 전문가가 확인해요. 상품마다 적힌 &lsquo;취소·변경 정책&rsquo;도 함께 확인해 주세요.</> },
-      { q: "전문가가 예약을 취소하면요?", a: "사유와 함께 알림으로 알려 드려요. 따로 신청하지 않아도 돼요." },
+      { q: "예약을 취소하거나 날짜를 바꾸고 싶어요.", a: <>수락된 예약은 <Link href="/me/reservations" className="underline underline-offset-4">내 예약</Link>에서 취소·날짜 변경을 요청하면 메이트가 확인해요. 상품마다 적힌 &lsquo;취소·변경 정책&rsquo;도 함께 확인해 주세요.</> },
+      { q: "메이트가 예약을 취소하면요?", a: "사유와 함께 알림으로 알려 드려요. 따로 신청하지 않아도 돼요." },
     ],
   },
   {
@@ -36,9 +36,9 @@ const FAQ: { group: string; items: { q: string; a: React.ReactNode }[] }[] = [
     ],
   },
   {
-    group: "전문가",
+    group: "메이트",
     items: [
-      { q: "전문가로 입점하고 싶어요.", a: <><Link href="/provider/apply" className="underline underline-offset-4">입점 신청</Link>에서 사업자 정보와 포트폴리오를 보내 주세요. 운영팀이 사업자등록 정보를 확인한 뒤 결과를 알려 드려요.</> },
+      { q: "메이트로 입점하고 싶어요.", a: <><Link href="/provider/apply" className="underline underline-offset-4">입점 신청</Link>에서 사업자 정보와 포트폴리오를 보내 주세요. 운영팀이 사업자등록 정보를 확인한 뒤 결과를 알려 드려요.</> },
     ],
   },
   {
