@@ -65,7 +65,6 @@ export default async function ProviderBusinessPage() {
             <BusinessChangeForm userId={member.id} defaults={defaults} />
           </div>
         ) : null}
-        
     </MatePage>
   );
 }
