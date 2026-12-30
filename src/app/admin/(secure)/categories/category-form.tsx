@@ -1,23 +1,34 @@
 "use client";
 
+import { SelectField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
+import { ImageUploadField } from "@/components/forms/image-upload-field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
+import { CATEGORY_ICONS } from "@/config/mood";
+import type { AdminCategory } from "@/lib/categories/queries";
+import { CATEGORY_STATUS_LABEL } from "@/lib/categories/tree";
 
 import { saveCategoryAction } from "./actions";
-import type { CategoryRow } from "./page";
 
-export function CategoryForm({ row }: { row?: CategoryRow }) {
+export function CategoryForm({ kind, row, parent, parents, hasChildren }: { kind: "event" | "service"; row?: AdminCategory; parent?: string; parents: { slug: string; name: string }[]; hasChildren: boolean }) {
   const [state, formProps, pending] = useDirectFormAction(saveCategoryAction);
-  const p = row?.slug ?? "new";
   return (
-    <form {...formProps} className="mt-4 flex max-w-lg flex-col gap-4" data-testid="category-form">
-      {row ? <input type="hidden" name="slug" value={row.slug} /> : <Field idPrefix={p} name="slug" label="주소용 영문 이름" placeholder="예: catering" hint="영문 소문자와 밑줄(_)만. 나중에 바꿀 수 없어요." />}
-      <Field idPrefix={p} name="name" label="분야 이름" defaultValue={row?.name} />
-      <Field idPrefix={p} name="description" label="설명" defaultValue={row?.description} />
-      <Field idPrefix={p} name="sortOrder" label="보이는 순서" type="number" defaultValue={row?.sort_order ?? 100} />
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" value="1" defaultChecked={row?.is_active ?? true} className="size-4" /> 고객에게 보이기</label>
-      <div><Button type="submit" size="sm" disabled={pending}>저장</Button></div>
+    <form {...formProps} className="mt-5 flex flex-col gap-5" data-testid="category-form">
+      <input type="hidden" name="kind" value={kind} />
+      {row ? <input type="hidden" name="slug" value={row.slug} /> : <><input type="hidden" name="isNew" value="1" /><Field name="slug" label="주소용 영문 이름" placeholder="예: private_chef" hint="영문 소문자와 밑줄(_)만. 나중에 바꿀 수 없어요." /></>}
+      {hasChildren ? <input type="hidden" name="parent" value="" /> : (
+        <SelectField name="parent" label="상위 카테고리" defaultValue={row ? row.parent_slug ?? "" : parent ?? ""} options={[{ value: "", label: "없음 (가장 위 카테고리)" }, ...parents.map((p) => ({ value: p.slug, label: p.name }))]} />
+      )}
+      <Field name="name" label="이름" defaultValue={row?.name} maxLength={20} />
+      <Field name="nameEn" label="영문 이름 (선택)" defaultValue={row?.name_en} maxLength={40} />
+      <Field name="description" label="설명 (선택)" defaultValue={row?.description} maxLength={80} />
+      {kind === "service" && <Field name="extraDocs" label="입점 때 추가로 확인할 서류 안내 (선택)" defaultValue={row?.extra_docs} maxLength={100} hint="적으면 이 직군을 고른 지원자에게 보여요." />}
+      <SelectField name="status" label="공개 상태" defaultValue={row?.status ?? "coming_soon"} options={(["open", "coming_soon", "hidden"] as const).map((s) => ({ value: s, label: CATEGORY_STATUS_LABEL[s] }))} />
+      <Field name="sortOrder" label="보이는 순서" type="number" defaultValue={row?.sort_order ?? 100} hint="작은 숫자가 먼저 보여요." />
+      <SelectField name="icon" label="아이콘" defaultValue={row?.icon ?? ""} options={[{ value: "", label: "기본" }, ...Object.entries(CATEGORY_ICONS).map(([value, [, label]]) => ({ value, label }))]} />
+      {row ? <ImageUploadField bucket="category-images" userId={`${kind}/${row.slug}`} initialPath={row.image_path} name="imagePath" label="사진 (선택)" filePrefix="cover" testIdPrefix="category-image" aspect="aspect-square w-24" hint="정사각형으로 보여요. 저장을 눌러야 반영돼요." /> : <p className="text-xs text-muted-foreground">사진은 추가한 뒤 &lsquo;고치기&rsquo;에서 올릴 수 있어요.</p>}
+      <div><Button type="submit" size="sm" disabled={pending}>{pending ? "처리 중…" : "저장"}</Button></div>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>
   );

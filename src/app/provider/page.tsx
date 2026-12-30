@@ -15,8 +15,11 @@ import { getProviderEventInvites } from "@/lib/plans/queries";
 import { getMyBookingCapacity } from "@/lib/products/queries";
 import { getMyPayments, getProviderReservations } from "@/lib/products/reservations";
 import { getMyTeamInvites } from "@/lib/products/teams";
-import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, getProviderCategories, listMyPortfolio } from "@/lib/providers/queries";
+import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
+import { groupCategories, nameOf } from "@/lib/categories/tree";
+import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, listMyPortfolio } from "@/lib/providers/queries";
 
+import { EventTypesForm } from "./event-types-form";
 import { CapacityForm } from "./capacity-form";
 
 export const metadata: Metadata = { title: "메이트 공간" };
@@ -27,8 +30,8 @@ export default async function ProviderHomePage() {
   const member = await requireActiveMember("/provider");
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
-  const [categories, portfolio, business] = await Promise.all([getProviderCategories(), listMyPortfolio(member.id), getMyBusinessStatus()]);
-  const category = categories.find((c) => c.slug === profile.category_slug)?.name ?? profile.category_slug;
+  const [tree, portfolio, business, mine] = await Promise.all([getCategoryTree(), listMyPortfolio(member.id), getMyBusinessStatus(), getMyProviderCategories()]);
+  const category = nameOf(tree.services, profile.category_slug);
   const [allRes, payments, invites, teamInvites, capacity] = await Promise.all([getProviderReservations(), getMyPayments().catch(() => new Map()), getProviderEventInvites().catch(() => []), getMyTeamInvites(), getMyBookingCapacity()]);
   const confirmed = allRes.filter((r) => r.status === "accepted");
   const amount = confirmed.reduce((n, r) => n + (payments.get(r.id)?.amount ?? 0), 0); // 확정 예약의 등록·합의 금액 합계 (입금액이 아님)
@@ -78,6 +81,12 @@ export default async function ProviderHomePage() {
             내 모든 상품과 참여 중인 팀 상품을 합쳐 하루에 확정할 수 있는 예약 수예요. 혼자 활동하면 1건으로 두고, 여러 팀이나 인력을 운영할 때만 늘려 주세요.
           </p>
           {profile.status === "suspended" ? <p className="mt-3 text-sm">하루 {capacity}건</p> : <CapacityForm capacity={capacity} />}
+        </section>
+        <section className="mt-3 border p-5" data-testid="provider-categories">
+          <p className="text-[17px] font-semibold tracking-[-0.03em]">내 직군과 활동 행사</p>
+          <p className="mt-2 text-sm">{[profile.category_slug, ...(mine?.services ?? []).filter((s) => s !== profile.category_slug)].map((s) => nameOf(tree.services, s)).join(", ")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">직군을 더하거나 빼려면 <Link href="/me/support" className="underline underline-offset-4">1:1 문의</Link>로 알려 주세요. 필요한 서류를 확인한 뒤 바꿔 드려요.</p>
+          {profile.status === "approved" && <EventTypesForm groups={groupCategories(tree.events, ["open", "coming_soon"], mine?.events)} selected={mine?.events ?? []} />}
         </section>
         <section className="mt-3 border p-5" data-testid="provider-profile-summary">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -13,6 +13,8 @@ export type PublicProductCard = {
   category_name: string;
   event_type_slug: string | null;
   event_type_name: string | null;
+  services: { slug: string; name: string }[];
+  events: { slug: string; name: string }[];
   regions: string[];
   starting_price: number | null;
   cover_path: string | null;
@@ -34,6 +36,8 @@ export type PublicProductDetail = {
   category_name: string;
   event_type_slug: string | null;
   event_type_name: string | null;
+  services: { slug: string; name: string }[];
+  events: { slug: string; name: string }[];
   regions: string[];
   starting_price: number | null;
   price_note: string;
@@ -124,6 +128,8 @@ export type PublicProvider = {
   style_tags: string[];
   verification_level: string;
   category_name: string | null;
+  services: string[];
+  events: string[];
   member_since: string;
   trust: { completed: number; review_count: number; avg: number | null };
   portfolio: { kind: string; url: string; title: string; caption: string }[];

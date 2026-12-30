@@ -20,7 +20,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-type Cat = "emcee" | "singer" | "photo_video";
+type Cat = "emcee" | "singer" | "photographer";
 async function seedProvider(prefix: string, category: Cat, title: string, day: string, price: number) {
   const provider = await createMember(prefix);
   const number = String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999));
@@ -49,11 +49,11 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   const day = addDays(kstToday(), 80 + (Date.now() % 200));
   const tag = String(Date.now() % 100000);
   const mc = await seedProvider("planmc", "emcee", `구성사회 ${tag}`, day, 500_000);
-  await seedProvider("planph", "photo_video", `구성사진 ${tag}`, day, 1_000_000);
+  await seedProvider("planph", "photographer", `구성사진 ${tag}`, day, 1_000_000);
   const si = await seedProvider("plansi", "singer", `구성축가 ${tag}`, day, 300_000);
   const mc2 = await seedProvider("planmc2", "emcee", `구성사회B ${tag}`, day, 600_000);
   const cust = await createMember("plancust");
-  const path = `/plan?event=wedding&day=${day}&region=${encodeURIComponent("제주")}&c=emcee&c=photo_video&c=singer&budget=200`;
+  const path = `/plan?event=wedding&day=${day}&region=${encodeURIComponent("제주")}&c=emcee&c=photographer&c=singer&budget=200`;
 
   // 비로그인: 구성은 볼 수 있고, 저장은 로그인이 필요하다
   const anon = await (await newContext(browser)).newPage();

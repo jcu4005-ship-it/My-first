@@ -3,9 +3,10 @@ import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { nameOf } from "@/lib/categories/tree";
 import { formatYmd } from "@/lib/format";
 import { VERSION_STATUS_LABEL, listProductReviewsForAdmin, type VersionStatus } from "@/lib/products/queries";
-import { getProviderCategories } from "@/lib/providers/queries";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "상품 심사" };
@@ -22,8 +23,8 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   await requireAdmin("/admin/products");
   const sp = (await searchParams) as { tab?: string };
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "submitted";
-  const [rows, categories] = await Promise.all([listProductReviewsForAdmin(), getProviderCategories()]);
-  const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
+  const [rows, tree] = await Promise.all([listProductReviewsForAdmin(), getCategoryTree()]);
+  const catName = (slug: string) => nameOf(tree.services, slug);
   const shown = rows.filter((r) => r.status === tab);
 
   return (

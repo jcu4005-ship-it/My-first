@@ -6,9 +6,8 @@ import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDateTime, formatPrice } from "@/lib/format";
-import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, listEventTypes, type ProductVersionDetail } from "@/lib/products/queries";
+import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, type ProductVersionDetail } from "@/lib/products/queries";
 import { TEAM_STATUS_LABEL, getProductTeam } from "@/lib/products/teams";
-import { getProviderCategories } from "@/lib/providers/queries";
 import { publicImageUrl } from "@/lib/storage/images";
 import { cn } from "@/lib/utils";
 
@@ -17,15 +16,13 @@ import { reviewProductVersionAction, setProductSuspensionAction } from "../actio
 export const metadata: Metadata = { title: "상품 심사 상세" };
 export const instant = false;
 
-type Names = { category: (s: string) => string; event: (s: string | null) => string };
-
 /** 비교용으로 항목을 글로 풀어 낸다 (같은 글이면 "바뀌지 않음") */
-function rowsOf(d: ProductVersionDetail, n: Names): [string, string][] {
+function rowsOf(d: ProductVersionDetail): [string, string][] {
   return [
     ["상품명", d.title],
-    ["분야", n.category(d.category_slug)],
+    ["직군", d.services.map((s) => s.name).join(", ")],
     ["한 줄 소개", d.summary],
-    ["행사 유형", n.event(d.event_type_slug)],
+    ["행사", d.events.map((e) => e.name).join(", ")],
     ["활동 지역", d.regions.join(", ")],
     ["상품 유형", d.price_type === "consult" ? "유료 상담 상품" : "정해진 가격 상품"],
     ["진행 시간", d.service_duration],
@@ -58,15 +55,11 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
   await requireAdmin(`/admin/products/${id}`);
   const d = await getProductVersionForAdmin(id);
   if (!d) notFound();
-  const [categories, eventTypes, team] = await Promise.all([getProviderCategories(), listEventTypes(), getProductTeam(d.product_id)]);
-  const names: Names = {
-    category: (s) => categories.find((c) => c.slug === s)?.name ?? s,
-    event: (s) => (s ? eventTypes.find((t) => t.slug === s)?.name ?? s : ""),
-  };
+  const team = await getProductTeam(d.product_id);
   const pending = d.status === "submitted";
   const cur = d.current_published;
-  const rows = rowsOf(d, names);
-  const curRows = cur ? new Map(rowsOf(cur, names)) : null;
+  const rows = rowsOf(d);
+  const curRows = cur ? new Map(rowsOf(cur)) : null;
 
   return (
     <div className="max-w-3xl" data-testid="product-review-detail" data-status={d.status} data-product-status={d.product_status}>

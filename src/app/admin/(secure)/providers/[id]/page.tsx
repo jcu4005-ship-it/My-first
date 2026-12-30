@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
+import { getCategoryTree, getProviderCategoriesForAdmin } from "@/lib/categories/queries";
+import { groupCategories, nameOf } from "@/lib/categories/tree";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -15,12 +17,12 @@ import {
   getAdminProviderBusiness,
   listVerificationEvents,
   getProviderApplicationForAdmin,
-  getProviderCategories,
   listProviderApplicationHistory,
   listProvidersForAdmin,
 } from "@/lib/providers/queries";
 
 import { revealBusinessNumberAction, reviewProviderApplicationAction, setProviderActiveAction, setProviderVerificationAction } from "../actions";
+import { ProviderCategoriesForm } from "./categories-form";
 import { BusinessCheckForm } from "./business-check-form";
 
 export const metadata: Metadata = { title: "입점 지원서 상세" };
@@ -39,15 +41,20 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
   await requireAdmin(`/admin/providers/${id}`);
   const app = await getProviderApplicationForAdmin(id);
   if (!app) notFound();
-  const [history, categories, providers, business, events, verified] = await Promise.all([
-    listProviderApplicationHistory(app.id), getProviderCategories(), listProvidersForAdmin(), getAdminApplicationBusiness(app.id),
+  const [history, tree, providers, business, events, verified] = await Promise.all([
+    listProviderApplicationHistory(app.id), getCategoryTree(), listProvidersForAdmin(), getAdminApplicationBusiness(app.id),
     listVerificationEvents(app.applicant_id), getAdminProviderBusiness(app.applicant_id),
   ]);
   const open = app.status === "submitted" || app.status === "reviewing";
   const provider = app.status === "approved" ? providers.find((p) => p.user_id === app.applicant_id) : undefined;
 
+  const linked = provider ? await getProviderCategoriesForAdmin(provider.user_id) : null;
+
   const rows: [string, string | null][] = [
-    ["지원 분야", categories.find((c) => c.slug === app.category_slug)?.name ?? null],
+    ["지원 분야 (대표)", nameOf(tree.services, app.category_slug) || null],
+    ["함께 하는 직군", app.service_slugs.filter((s) => s !== app.category_slug).map((s) => nameOf(tree.services, s)).join(", ")],
+    ["추가로 확인할 서류", [...new Set(tree.services.filter((c) => (c.slug === app.category_slug || app.service_slugs.includes(c.slug)) && c.extra_docs).map((c) => c.extra_docs))].join("\n")],
+    ["활동 행사", app.event_slugs.map((s) => nameOf(tree.events, s)).join(", ")],
     ["활동 이름", app.display_name],
     ["한 줄 소개", app.headline],
     ["자기소개", app.bio],
@@ -140,6 +147,10 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
             현재 검증 수준: <strong>{VERIFICATION_LABEL[provider.verification_level]}</strong> · 상태: {provider.status === "approved" ? "활동 중" : "활동 중지"}
           </p>
           <p className="text-xs text-muted-foreground">검증 수준은 실제로 확인한 만큼만 올리고, 확인한 내용을 사유에 적어 주세요. 서로 다른 인증으로 표현하지 않아요.</p>
+          {linked && (
+            <ProviderCategoriesForm userId={provider.user_id} primaryName={nameOf(tree.services, linked.primary)} linked={linked}
+              services={groupCategories(tree.services, ["open", "coming_soon"], linked.services)} events={groupCategories(tree.events, ["open", "coming_soon"], linked.events)} />
+          )}
           <div className="flex flex-col gap-3">
             {(["listed", "documents", "portfolio"] as const).map((level) => (
               <ActionForm key={level} action={setProviderVerificationAction} hidden={{ userId: provider.user_id, level }} label={`${VERIFICATION_LABEL[level]}로 설정`}

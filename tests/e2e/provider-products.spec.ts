@@ -46,7 +46,7 @@ test("사업자 상품: 만들기 → 임시 저장 → 사진 → 심사 요청
   await page.locator("#title").fill("따뜻한 웨딩 사회");
   await page.locator("#summary").fill("하객 눈높이에 맞춘 진행");
   await page.locator("#description").fill("결혼식 사회 8년 경력의 사회자가 식 전체 흐름을 책임집니다. 사전 미팅 1회 포함.");
-  await page.locator("#eventType").selectOption("wedding");
+  await page.getByTestId("product-event-checks").getByText("웨딩", { exact: true }).click();
   await page.locator("#regions").fill("서울, 경기");
   await page.locator("#startingPrice").fill("300000");
   await page.locator("#inclusions").fill("사전 미팅 1회\n큐시트 작성");

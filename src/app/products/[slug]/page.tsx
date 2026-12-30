@@ -51,7 +51,8 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             <p className="mt-2 text-[22px] font-semibold tracking-[-0.03em] tabular-nums lg:hidden">{p.starting_price != null ? `${formatPrice(p.starting_price)}~` : "상담 후 결정"}</p>
             {photos.length > 1 && <PhotoStrip testId="product-photos" className="-mx-5 mt-5 px-5 lg:mx-0 lg:px-0" photos={photos.slice(1).map((f, i) => ({ url: f.url, alt: f.alt || `${p.title} 사진 ${i + 2}` }))} />}
             <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 rounded-2xl bg-[#f5ebe6] p-5 text-[15px]">
-              <dt className="text-muted-foreground">분야</dt><dd className="font-medium">{p.category_name}{p.event_type_name ? `, ${p.event_type_name}` : ""}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
+              <dt className="text-muted-foreground">분야</dt><dd className="font-medium">{p.services.map((s) => s.name).join(", ") || p.category_name}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
+              {p.events.length > 0 && <><dt className="text-muted-foreground">행사</dt><dd className="font-medium">{p.events.map((x) => x.name).join(", ")}</dd></>}
               {p.service_duration && <><dt className="text-muted-foreground">진행 시간</dt><dd className="font-medium">{p.service_duration}</dd></>}
               {p.regions.length > 0 && <><dt className="text-muted-foreground">활동 지역</dt><dd className="font-medium">{p.regions.join(", ")}</dd></>}
             </dl>

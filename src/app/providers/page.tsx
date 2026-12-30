@@ -4,12 +4,14 @@ import { Search as SearchIcon } from "lucide-react";
 
 import { CategoryRail } from "@/components/layout/category-rail";
 import { SectionHead } from "@/components/layout/section-head";
+import { TextTabs } from "@/components/layout/text-tabs";
 import { ProviderList } from "@/components/providers/provider-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+import { getCategoryTree } from "@/lib/categories/queries";
+import { groupCategories, resolveService } from "@/lib/categories/tree";
 import { listPublicProviders } from "@/lib/products/public-queries";
-import { getProviderCategories } from "@/lib/providers/queries";
 
 export const instant = false;
 export const metadata: Metadata = {
@@ -29,13 +31,15 @@ function href(base: Search, change: Partial<Search>) {
 
 export default async function ProvidersPage({ searchParams }: PageProps<"/providers">) {
   const sp = (await searchParams) as Search;
-  const categories = await getProviderCategories();
-  const category = categories.some((c) => c.slug === sp.category) ? sp.category : undefined;
+  const { services } = await getCategoryTree();
+  const categories = groupCategories(services, ["open"]);
+  const { current, group } = resolveService(services, sp.category);
+  const category = current?.slug;
+  const details = categories.find((c) => c.slug === group?.slug)?.children ?? [];
   const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
   const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
   const base: Search = { category, region };
   const { items, hasMore } = await listPublicProviders({ category, region, page });
-  const current = categories.find((c) => c.slug === category);
 
   return (
     <>
@@ -53,7 +57,10 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
           </div>
           <nav className="mx-auto mt-10 max-w-6xl" aria-label="분야">
             <div className="mb-3 px-5 lg:px-6"><SectionHead title="분야" href={category ? href(base, { category: undefined, page: undefined }) : undefined} more="전체 보기" /></div>
-            <div className="py-1"><CategoryRail testId="providers-categories" items={categories.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: c.slug, page: undefined }), active: category === c.slug, testId: `providers-category-${c.slug}` }))} /></div>
+            <div className="py-1"><CategoryRail testId="providers-categories" items={categories.map((c) => ({ slug: c.slug, name: c.name, image: c.image_path, href: href(base, { category: c.slug, page: undefined }), active: group?.slug === c.slug, testId: `providers-category-${c.slug}` }))} /></div>
+            {group && details.length > 0 && (
+              <div className="mt-4 px-5 lg:px-6"><TextTabs label={`${group.name} 세부 직군`} testId="providers-details" items={[{ key: "all", href: href(base, { category: group.slug, page: undefined }), name: "전체", active: category === group.slug }, ...details.map((c) => ({ key: c.slug, href: href(base, { category: c.slug, page: undefined }), name: c.name, active: category === c.slug, testId: `providers-category-${c.slug}` }))]} /></div>
+            )}
           </nav>
         </div>
 

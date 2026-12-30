@@ -8,6 +8,7 @@ export function SelectField({
   name,
   label,
   options,
+  groups = [],
   defaultValue,
   error,
   className,
@@ -16,6 +17,8 @@ export function SelectField({
   name: string;
   label: string;
   options: { value: string; label: string }[];
+  /** 묶음별 선택지 (options 뒤에 이어서 보인다) */
+  groups?: { label: string; options: { value: string; label: string }[] }[];
   defaultValue?: string;
   error?: string;
   className?: string;
@@ -37,6 +40,11 @@ export function SelectField({
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
+        ))}
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </optgroup>
         ))}
       </select>
       {error && <p className="text-xs text-destructive" role="alert">{error}</p>}
