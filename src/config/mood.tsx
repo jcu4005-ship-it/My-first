@@ -9,13 +9,18 @@ export const mood = (name: string) => `/images/mood/${name}.webp`;
 const HOME_PHOTO: Record<string, [string, string?]> = {
   wedding_hall: ["c-direction"], photographer: ["aisle", "100% 50%"], wedding_dress: ["c-photo"], makeup: ["bride", "50% 11.8%"], emcee: ["c-mc"], singer: ["c-singer"], florist: ["c-flower"], videographer: ["veil", "50% 34.8%"], planner: ["c-planner"],
 };
-/** 관리자가 올린 직군 사진이 있으면 그것을 먼저 쓴다 */
-export function homeServicePhoto(slug: string, uploaded?: string | null): { src: string; at?: string } | null {
+/** 첫 화면의 행사 사진 (분위기 연출용). 행사별 전용 사진이 준비되면 관리자 화면에서 올린다 */
+const EVENT_PHOTO: Record<string, [string, string?]> = { wedding: ["aisle", "100% 85%"], corporate: ["banquet", "50% 48%"], celebration: ["vase", "50% 30%"], party: ["table", "50% 14%"], brand: ["florals", "50% 62%"], experience: ["garden", "0% 50%"] };
+
+/** 관리자가 올린 사진이 있으면 그것을 먼저 쓴다 */
+const photoOf = (table: Record<string, [string, string?]>) => (slug: string, uploaded?: string | null): { src: string; at?: string } | null => {
   const own = publicImageUrl("category-images", uploaded);
   if (own) return { src: own };
-  const p = HOME_PHOTO[slug];
+  const p = table[slug];
   return p ? { src: mood(p[0]), at: p[1] } : null;
-}
+};
+export const homeServicePhoto = photoOf(HOME_PHOTO);
+export const homeEventPhoto = photoOf(EVENT_PHOTO);
 
 /** 홈에서 먼저 보여 줄 직군 순서 (기준 견본). 나머지는 관리자가 정한 순서 그대로 뒤에 붙는다 */
 const HOME_ORDER: Record<string, string[]> = { wedding: ["wedding_hall", "photographer", "wedding_dress", "makeup", "emcee", "singer", "florist", "videographer", "planner"] };

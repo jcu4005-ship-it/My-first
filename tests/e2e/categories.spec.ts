@@ -22,7 +22,22 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
 test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필요한 직군만 보인다 (DJ 없음)", async ({ browser }) => {
   const page = await (await newContext(browser)).newPage();
   await page.goto("/");
-  // 첫 화면은 열려 있는 웨딩의 직군을 바로 보여 주고, "웨딩"을 누르면 행사 6개가 아래에서 올라온다 (D-055)
+  // 첫 화면은 행사 고르기: 6개가 스크롤 없이 모두 보이고, 열린 웨딩만 사진과 이름 전체가 눌린다 (D-055)
+  const tiles = page.getByTestId("home-event");
+  await page.setViewportSize({ width: 390, height: 664 }); // 아이폰 사파리에서 주소창이 보일 때의 크기
+  await expect(page.getByTestId("home-title")).toHaveText("어떤 행사를 준비하세요?");
+  await expect(tiles).toHaveCount(6);
+  const bar = (await page.locator("[data-tabbar]").boundingBox())!;
+  const lastTile = (await tiles.nth(5).boundingBox())!;
+  const banner = (await page.getByTestId("environment-banner").boundingBox())?.height ?? 0; // 시험 환경에만 있는 띠
+  expect(lastTile.y + lastTile.height - banner).toBeLessThanOrEqual(bar.y);
+  await expect(page.locator('[data-testid=home-event][data-slug="corporate"]')).toContainText("준비 중");
+  await expect(page.locator('[data-testid=home-event][data-status="coming_soon"]').locator("a, button")).toHaveCount(0);
+  await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").click();
+  await expect(page).toHaveURL(/\/events\/wedding$/);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.reload();
+  // 행사 홈에서는 "웨딩"을 누르면 행사 6개가 아래에서 올라온다
   await expect(page.getByTestId("home-title")).toHaveText("누구를 찾으세요?");
   await expect(page.getByTestId("event-switch")).toHaveText("웨딩");
   const events = page.getByTestId("home-event");
@@ -54,7 +69,7 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=emcee$/);
   await expect(page.getByTestId("providers-title")).toHaveText("사회자");
   await page.goto("/events/party"); // 준비 중인 행사는 주소로도 들어갈 수 없다
-  await expect(page.getByTestId("event-switch")).toHaveText("웨딩");
+  await expect(page.getByTestId("home-title").filter({ visible: true })).toHaveText("어떤 행사를 준비하세요?");
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/providers?category=dj"); // 웨딩에 없는 직군은 주소로도 고를 수 없다

@@ -17,7 +17,7 @@ import { servicesForEvent, type CategoryNode, type CategoryTree } from "@/lib/ca
 import { listPublicProducts, listPublicProviders } from "@/lib/products/public-queries";
 
 /*
- * 고객 홈 (첫 화면 / 와 /events/.. 가 함께 쓴다). 기준: docs/design/home (2026-12-31 대표 지시).
+ * 행사 홈 (/events/..). 기준: docs/design/home (2026-12-31 대표 지시).
  * 숫자·후기·메이트 사진은 실제 데이터만. 없으면 구역을 숨긴다. 직군 사진은 분위기 연출용이다.
  */
 export async function EventHome({ tree, event }: { tree: CategoryTree; event: CategoryNode }) {

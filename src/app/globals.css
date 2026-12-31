@@ -495,6 +495,13 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .tile-name { margin-bottom: 0; padding: 4px; }
 .look .tile:active img { filter: brightness(.75); }
 .look .tile:active :is(.tile-all, .tile-name) { background: #cfc9be; }
+/* 첫 화면 행사 고르기: 사진 높이를 화면에 맞춰 여섯 개가 스크롤 없이 모두 보이게 한다 */
+.look .events { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 10px; }
+.look .events .tile-box { height: clamp(84px, calc((100svh - 366px) / 3), 170px); aspect-ratio: auto; }
+@media (width >= 64rem) { .look .events { grid-template-columns: repeat(3, 1fr); gap: 28px 20px; } .look .events .tile-box { height: 230px; } }
+.look .tile[data-off] img { opacity: .45; }
+.look .tile[data-off]:active img { filter: none; }
+.look .soon { position: absolute; top: 8px; left: 8px; padding: 1px 8px; background: #fff; font-size: 14px; }
 .theme-blue.look .budget { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-top: 20px; padding: 16px 20px; background: #161514; color: #fff; font-size: 16px; line-height: 1.55; text-align: left; }
 .look .budget b { display: block; font-size: 18px; font-weight: 600; }
 .look .budget b + span { font-size: 14px; }
