@@ -25,7 +25,7 @@ export async function listPlanCandidates(i: PlanInput): Promise<PlanCandidate[]>
 
 export type PlanResponse = "pending" | "available" | "unavailable" | "consult";
 export const RESPONSE_LABEL: Record<PlanResponse, string> = { pending: "답변 대기", available: "참여 가능", unavailable: "참여 불가", consult: "추가 상담 필요" };
-export const RESPONSE_TONE = { pending: "muted", available: "ok", unavailable: "muted", consult: "warn" } as const;
+export const RESPONSE_TONE = { pending: "warn", available: "ok", unavailable: "muted", consult: "warn" } as const;
 export type PlanStatus = "open" | "booked" | "closed";
 export const PLAN_STATUS_LABEL: Record<PlanStatus, string> = { open: "구성 중", booked: "예약 신청함", closed: "닫음" };
 

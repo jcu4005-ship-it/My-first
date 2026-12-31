@@ -35,7 +35,7 @@ export function BusinessCheckForm({ applicationId, saved }: { applicationId: str
         </label>
       ))}
       <Input name="note" placeholder="확인 메모 (선택, 내부 기록)" aria-label="확인 메모" />
-      <Button type="submit" variant="outline" size="sm" disabled={pending} className="self-start" data-testid="business-check-save">
+      <Button type="submit" variant="outline" disabled={pending} className="self-start" data-testid="business-check-save">
         {pending ? "저장 중…" : "확인 결과 저장"}
       </Button>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />

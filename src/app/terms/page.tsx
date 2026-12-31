@@ -50,7 +50,7 @@ export default function TermsPage() {
         </LegalSection>
 
         <LegalSection no={5} title="회원가입과 탈퇴">
-          <p>만 14세 이상이면 가입할 수 있어요. 가입할 때 이용약관과 개인정보 수집·이용에 동의해야 해요. 이벤트·혜택 정보 수신은 선택이에요. 회원은 언제든 마이페이지에서 탈퇴할 수 있고, 탈퇴하면 진행 중인 예약 요청은 정리되며 취소·환불은 <Link href="/refund" className="underline underline-offset-4">취소·환불 정책</Link>을 따라요.</p>
+          <p>만 14세 이상이면 가입할 수 있어요. 가입할 때 이용약관과 개인정보 수집·이용에 동의해야 해요. 이벤트·혜택 정보 수신은 선택이에요. 회원은 언제든 마이페이지에서 탈퇴할 수 있고, 탈퇴하면 진행 중인 예약 요청은 정리되며 취소·환불은 <Link href="/refund" className="py-3 font-medium text-[#161514] underline underline-offset-4">취소·환불 정책</Link>을 따라요.</p>
           <p>다른 사람의 정보를 쓰거나, 아래 금지 행위를 하면 이용을 제한할 수 있어요.</p>
           <ReviewNote doc="terms">만 14세 미만 가입을 막는 방식(현재는 &quot;만 14세 이상입니다&quot; 체크)이 충분한지 확인이 필요해요.</ReviewNote>
         </LegalSection>
@@ -62,7 +62,7 @@ export default function TermsPage() {
         </LegalSection>
 
         <LegalSection no={7} title="취소와 환불">
-          <p>취소·환불은 <Link href="/refund" className="underline underline-offset-4">취소·환불 정책</Link>을 따르고, <b>고객이 취소할 때</b>와 <b>메이트 사정으로 취소될 때</b>를 구분해요.</p>
+          <p>취소·환불은 <Link href="/refund" className="py-3 font-medium text-[#161514] underline underline-offset-4">취소·환불 정책</Link>을 따르고, <b>고객이 취소할 때</b>와 <b>메이트 사정으로 취소될 때</b>를 구분해요.</p>
           <ul className="flex list-disc flex-col gap-1.5 pl-5">
             <li><b>고객 취소</b>: 수락 전에는 언제든 취소할 수 있고, 수락 뒤에는 상품에 적힌 취소·변경 정책을 따라요.</li>
             <li><b>메이트 사정으로 취소</b>: 사유와 함께 알림으로 안내하고, 이미 받은 금액이 있으면 전액 돌려줘야 해요.</li>
@@ -89,14 +89,14 @@ export default function TermsPage() {
         </LegalSection>
 
         <LegalSection no={12} title="분쟁 해결">
-          <p>분쟁은 먼저 <Link href="/help/contact" className="underline underline-offset-4">고객센터</Link>에서 협의해요. 해결되지 않으면 관련 법령에 따라요.</p>
+          <p>분쟁은 먼저 고객센터에서 협의해요. 해결되지 않으면 관련 법령에 따라요.</p>
           <ReviewNote doc="terms">관할 법원, 소비자 분쟁 해결 기준과 분쟁 조정 기관 안내 문구는 법률 검토로 확정합니다.</ReviewNote>
         </LegalSection>
 
         <LegalSection no={13} title="사업자 정보">
           <BusinessInfoBlock />
           <p className="mt-1 text-[13px] text-muted-foreground">
-            개인정보 처리 내용은 <Link href="/privacy" className="underline underline-offset-4">개인정보 처리방침</Link>에서 확인할 수 있어요.
+            개인정보 처리 내용은 <Link href="/privacy" className="py-3 font-medium text-[#161514] underline underline-offset-4">개인정보 처리방침</Link>에서 확인할 수 있어요.
           </p>
         </LegalSection>
       </main>

@@ -48,7 +48,7 @@ test("열려 있지 않은 화면은 소개 페이지로 돌아가고, 약관·�
 test("운영 DB 연결 여부에 따라 메이트 입점 신청이 열리거나 이메일 문의로 안내된다", async ({ page }) => {
   await page.goto("/");
   if (hasDb) {
-    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "메이트 입점 신청" })).toHaveAttribute("href", "/provider/apply");
+    await expect(page.getByTestId("coming-soon-cta").getByRole("link", { name: "입점 신청하기" })).toHaveAttribute("href", "/provider/apply");
     await page.goto("/provider/apply");
     await expect(page).toHaveURL(/\/login\?next=/); // 로그인 후 신청
     await page.goto("/login");

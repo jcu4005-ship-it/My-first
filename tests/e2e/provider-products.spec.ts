@@ -35,7 +35,7 @@ test("사업자 상품: 만들기 → 임시 저장 → 사진 → 심사 요청
   const page = await loginPage(browser, member.email);
   await page.goto("/provider/products");
   await expect(page.getByTestId("provider-products-empty")).toBeVisible();
-  await page.getByRole("button", { name: "새 상품 만들기" }).click();
+  await page.getByRole("button", { name: "상품 만들기" }).click();
   await page.waitForURL(/\/provider\/products\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId("product-form")).toBeVisible();
 

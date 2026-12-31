@@ -94,12 +94,12 @@ export function ImageUploadField({
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <label className="inline-flex h-10 cursor-pointer items-center rounded-[2px] border border-current/40 px-4 text-sm hover:border-current">
-            {busy ? "올리는 중…" : url ? "사진 바꾸기" : "사진 올리기"}
+          <label className="btn self-start" aria-busy={busy}>
+            {busy ? "올리는 중…" : url ? "사진 바꾸기" : "사진 추가하기"}
             <input type="file" accept={IMAGE_TYPES.join(",")} className="sr-only" onChange={onFile} disabled={busy} data-testid={`${testIdPrefix}-input`} />
           </label>
           {url && (
-            <button type="button" className="self-start text-xs text-muted-foreground underline underline-offset-4" onClick={() => setPath("")}>
+            <button type="button" className="btn btn-red self-start" onClick={() => setPath("")}>
               사진 빼기
             </button>
           )}

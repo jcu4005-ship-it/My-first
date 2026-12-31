@@ -1,161 +1,103 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BadgeCheck, CalendarCheck, CirclePlus, Sparkles, Users } from "lucide-react";
+import { Check } from "lucide-react";
 
-import { DayMark } from "@/components/layout/day-mark";
-import { SectionHead } from "@/components/layout/section-head";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
+import { MatePage } from "@/components/mate/mate-page";
+import { Go } from "@/components/ui/go";
+import { mood } from "@/config/mood";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
-import { formatDateTime } from "@/lib/format";
+import { formatMonthDay, formatPrice } from "@/lib/format";
 import { getProviderEventInvites } from "@/lib/plans/queries";
-import { getMyBookingCapacity } from "@/lib/products/queries";
-import { getMyPayments, getProviderReservations } from "@/lib/products/reservations";
+import { getMyProductDays, getMyProducts } from "@/lib/products/queries";
+import { CHANGE_KIND_LABEL, getMyPayments, getProviderChanges, getProviderReservations } from "@/lib/products/reservations";
+import { kstToday } from "@/lib/products/schedule";
 import { getMyTeamInvites } from "@/lib/products/teams";
-import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
-import { groupCategories, nameOf } from "@/lib/categories/tree";
-import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, listMyPortfolio } from "@/lib/providers/queries";
+import { getMyBusinessStatus, getMyProviderProfile, listMyPortfolio } from "@/lib/providers/queries";
+import { workPhotoPath } from "@/lib/storage/images";
 
-import { EventTypesForm } from "./event-types-form";
-import { CapacityForm } from "./capacity-form";
-
-export const metadata: Metadata = { title: "메이트 공간" };
+export const metadata: Metadata = { title: "메이트 센터" };
 export const instant = false;
 
-/** 메이트 공간: 판매 현황, 할 일, 입점 상태와 공개 프로필 */
+/** 답을 기다리는 일 한 묶음: 제목과 건수, 가장 가까운 한 건, 확인 버튼 */
+function Todo({ title, n, unit = "대기", date, body, href, cta, main, testId }: { title: string; n: number; unit?: string; date?: string; body?: string; href: string; cta: string; /** 가장 먼저 할 일이면 검은 버튼 */ main: boolean; testId?: string }) {
+  return (
+    <section className="border-b border-border pt-7 pb-7">
+      <div className="flex items-start justify-between gap-3"><h2 className="m-h2">{title}</h2><span className="m-badge pt-[2.5px]! pb-[4.5px]!" data-tone="wait" data-testid={testId}>{n}건 {unit}</span></div>
+      {date && <p className="m-date mt-3.5">{date}</p>}
+      {body && <p className="m-body mt-[3px] break-keep">{body}</p>}
+      <Link href={href} className={`btn ${main ? "btn-1 " : ""}m-btn mt-[19px]`}>{cta}</Link>
+    </section>
+  );
+}
+
+/** 메이트 센터 홈: 다음 예약, 답변할 요청, 확정 거래 금액 */
 export default async function ProviderHomePage() {
   const member = await requireActiveMember("/provider");
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
-  const [tree, portfolio, business, mine] = await Promise.all([getCategoryTree(), listMyPortfolio(member.id), getMyBusinessStatus(), getMyProviderCategories()]);
-  const category = nameOf(tree.services, profile.category_slug);
-  const [allRes, payments, invites, teamInvites, capacity] = await Promise.all([getProviderReservations(), getMyPayments().catch(() => new Map()), getProviderEventInvites().catch(() => []), getMyTeamInvites(), getMyBookingCapacity()]);
+  const today = kstToday();
+  const [portfolio, business, products, allRes, changes, payments, invites, teamInvites] = await Promise.all([
+    listMyPortfolio(member.id), getMyBusinessStatus(), getMyProducts(), getProviderReservations(), getProviderChanges(), getMyPayments().catch(() => new Map()), getProviderEventInvites().catch(() => []), getMyTeamInvites(),
+  ]);
+  const live = products.filter((p) => p.is_public);
+  const opened = (await Promise.all(live.map((p) => getMyProductDays(p.product_id, today)))).some((d) => d.some((x) => x.state === "open"));
+  const byDay = <T extends { event_day: string }>(l: T[]) => l.toSorted((a, b) => a.event_day.localeCompare(b.event_day));
   const confirmed = allRes.filter((r) => r.status === "accepted");
   const amount = confirmed.reduce((n, r) => n + (payments.get(r.id)?.amount ?? 0), 0); // 확정 예약의 등록·합의 금액 합계 (입금액이 아님)
-  const eventWaiting = invites.filter((i) => i.response === "pending" && i.plan_status === "open").length;
-  const teamWaiting = teamInvites.filter((t) => t.status === "invited").length;
-  const waiting = allRes.filter((r) => r.status === "requested").length; // 응답을 기다리는 예약 요청
-  const todo = waiting + eventWaiting + teamWaiting;
-  const schedule = confirmed.filter((r) => !r.is_past).sort((a, b) => a.event_day.localeCompare(b.event_day));
-  const upcoming = schedule.length; // 다가오는 확정 예약
+  const next = byDay(confirmed.filter((r) => !r.is_past))[0];
+  const waiting = byDay(allRes.filter((r) => r.status === "requested" && !r.is_past));
+  const change = changes[0];
+  const events = invites.filter((i) => i.response === "pending" && i.plan_status === "open").length;
+  const teams = teamInvites.filter((t) => t.status === "invited").length;
+  const price = (id: string) => { const a = payments.get(id)?.amount; return a == null ? "" : `, ${formatPrice(a)}`; };
+  const steps = [
+    { href: "/provider/profile#work", label: "작업 사진 3장 이상 올리기", done: portfolio.filter((p) => workPhotoPath(p.url)).length >= 3 },
+    { href: "/provider/products", label: "상품 만들고 심사 받기", done: live.length > 0 },
+    { href: "/provider/schedule", label: "예약 받을 날짜 열기", done: opened },
+  ];
 
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-5 pb-10 sm:px-8 sm:pt-10" data-testid="provider-home">
-        <p className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground"><BadgeCheck aria-hidden className="size-4" />메이트 모드</p>
-        <h1 className="mt-4 text-[27px]!">안녕하세요,<br />{profile.display_name}님!</h1>
-        <p className="mt-1 text-[14px] text-muted-foreground">{category}{todo > 0 ? ` · 답변을 기다리는 일 ${todo}건` : ""}</p>
-        {profile.status === "suspended" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-suspended">
-            활동이 일시 중지된 상태예요. 자세한 내용은 알림이나 1:1 문의로 확인해 주세요.
-          </p>
-        )}
-        <section className="mt-6 border-y py-6" data-testid="provider-stats">
-          <p className="text-[15px]">확정 거래 금액</p>
-          <p className="serif mt-1 text-[36px] leading-tight tabular-nums">{amount.toLocaleString("ko-KR")}<span className="ml-0.5 text-[17px]">원</span></p>
-          <dl className="mt-5 flex gap-7 text-[14px]">
-            {[["확정 예약", `${confirmed.length}건`], ["취소", `${allRes.filter((r) => r.status === "cancelled").length}건`], ["정산", "추후 안내"]].map(([k, v]) => <div key={k}><dt className="text-[13px] text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>)}
-          </dl>
-        </section>
-        <p className="mt-2 text-[13px] text-muted-foreground">등록·합의한 금액의 합계예요. 수수료와 정산 방식은 아직 정해지지 않았어요.</p>
-        <nav aria-label="메이트 메뉴" className="mt-7 grid grid-cols-4 gap-2">
-          {([["/provider/products", "상품 관리", 0, CirclePlus], ["/provider/reservations", "예약 관리", waiting, CalendarCheck], ["/provider/events", "행사 요청", eventWaiting, Sparkles], ["/provider/team", "팀 상품", teamWaiting, Users]] as const).map(([href, label, n, Icon]) => (
-            <Link key={href} href={href} className="group text-center text-[13px] font-medium"><span className="relative mx-auto mb-1 flex size-12 items-center justify-center"><Icon aria-hidden className="size-6" strokeWidth={1.4} />{n > 0 && <span className="absolute -top-1 -right-1 min-w-5 bg-foreground px-1 text-[12px] leading-5 text-background">{n}<span className="sr-only">건 답변 필요</span></span>}</span>{label}</Link>
-          ))}
-        </nav>
-        <section className="mt-10">
-          <SectionHead title="다가오는 일정" href="/provider/reservations" srMore="예약 더보기" />
-          {schedule.length === 0 ? <p className="mt-2 text-[15px] text-muted-foreground">확정된 일정이 아직 없어요.</p> : (
-            <ul className="mt-2 flex flex-col">
-              {schedule.slice(0, 3).map((r) => <li key={r.id} className="flex items-center gap-4 border-t py-4"><DayMark day={r.event_day} /><span className="min-w-0"><span className="block text-[16px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span><span className="block text-[14px] text-muted-foreground">{r.customer_nickname} 고객님</span></span></li>)}
-            </ul>
-          )}
-        </section>
-        <section id="capacity" className="mt-10 scroll-mt-20 border p-5" data-testid="provider-capacity">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">하루 예약 가능 수</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            내 모든 상품과 참여 중인 팀 상품을 합쳐 하루에 확정할 수 있는 예약 수예요. 혼자 활동하면 1건으로 두고, 여러 팀이나 인력을 운영할 때만 늘려 주세요.
-          </p>
-          {profile.status === "suspended" ? <p className="mt-3 text-sm">하루 {capacity}건</p> : <CapacityForm capacity={capacity} />}
-        </section>
-        <section className="mt-3 border p-5" data-testid="provider-categories">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">내 직군과 활동 행사</p>
-          <p className="mt-2 text-sm">{[profile.category_slug, ...(mine?.services ?? []).filter((s) => s !== profile.category_slug)].map((s) => nameOf(tree.services, s)).join(", ")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">직군을 더하거나 빼려면 <Link href="/me/support" className="underline underline-offset-4">1:1 문의</Link>로 알려 주세요. 필요한 서류를 확인한 뒤 바꿔 드려요.</p>
-          {profile.status === "approved" && <EventTypesForm groups={groupCategories(tree.events, ["open", "coming_soon"], mine?.events)} selected={mine?.events ?? []} />}
-        </section>
-        <section className="mt-3 border p-5" data-testid="provider-profile-summary">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[17px] font-semibold tracking-[-0.03em]">{profile.display_name}</p>
-            <span className="text-xs text-muted-foreground">{category} · {VERIFICATION_LABEL[profile.verification_level] ?? profile.verification_level}</span>
-          </div>
-          {profile.headline && <p className="mt-2 text-sm">{profile.headline}</p>}
-          {profile.regions.length > 0 && <p className="mt-2 text-xs text-muted-foreground">활동 지역: {profile.regions.join(", ")}</p>}
-          {profile.bio && <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{profile.bio}</p>}
-        </section>
-
-        <section className="mt-3 border p-5" data-testid="provider-business-summary">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">사업자 확인</p>
-          {business ? (
-            <>
-              <p className="mt-2 text-sm">사업자 확인 완료 (운영팀 수동 확인) · {formatDateTime(business.verified_at)}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {BUSINESS_TYPE_LABEL[business.business_type]} · {business.legal_name} · {business.masked_number}
-              </p>
-              {business.change_pending ? (
-                <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-change-pending">
-                  사업자 정보 변경을 심사 중이에요. 결과가 나올 때까지 새 판매가 멈춰 있고, 이미 확정된 예약은 그대로예요.
-                </p>
-              ) : !business.can_sell ? (
-                <p className="mt-3 text-sm text-muted-foreground">지금은 판매할 수 없는 상태예요. 운영팀에 문의해 주세요.</p>
-              ) : null}
-              <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/business">사업자 정보 보기·변경 신청</Link></Button>
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-muted-foreground">사업자 확인 정보가 없어요. 운영팀에 문의해 주세요.</p>
-          )}
-        </section>
-
-        <section className="mt-3 border p-5">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">포트폴리오 {portfolio.length}개</p>
-          {portfolio.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">아직 등록된 작품이 없어요.</p>
-          ) : (
-            <ul className="mt-3 flex flex-col gap-2 text-sm" data-testid="provider-portfolio-list">
-              {portfolio.map((p) => (
-                <li key={p.id}>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">{p.title || p.url}</a>
+    <MatePage testId="provider-home">
+      <Link href={next ? `/provider/reservations?tab=confirmed#r-${next.id}` : "/provider/schedule"} className="card relative flex h-[300px] flex-col justify-end overflow-hidden bg-[#2f2822] px-5 pb-[21px] text-white" data-testid="mate-next">
+        <Image src={mood("florals")} alt="" fill priority sizes="(min-width: 640px) 740px, 450px" className="mate-photo object-cover" />
+        <span className="absolute inset-0 mate-veil" />
+        <span className="relative m-body w5">다음 예약</span>
+        <h1 className="relative m-hero mt-1.5 flex items-center gap-2">{next ? formatMonthDay(next.event_day) : "아직 없습니다"}<Go /></h1>
+        <span className="relative m-body mt-2 truncate">{next ? `${next.product_title}, ${next.customer_nickname}님` : "예약 받을 날짜를 열어 두면 요청이 들어옵니다."}</span>
+      </Link>
+      <div className="px-5">
+        {profile.status === "suspended" && <p className="m-note mt-7 bg-notice px-4 py-3" data-testid="provider-suspended">활동이 일시 중지된 상태입니다. 자세한 내용은 알림이나 1:1 문의로 확인해 주세요.</p>}
+        {business?.change_pending && <p className="m-note mt-7 bg-notice px-4 py-3">사업자 정보 변경을 심사 중이라 새 판매가 멈춰 있습니다. 확정된 예약은 그대로입니다.</p>}
+        {steps.some((s) => !s.done) && (
+          <section className="border-b border-border py-7" data-testid="mate-steps">
+            <h2 className="m-h2">예약 받을 준비</h2>
+            <ul className="mt-2">
+              {steps.map((s) => (
+                <li key={s.label} className="border-t border-border first:border-t-0">
+                  {s.done
+                    ? <p className="m-body flex min-h-[52px] items-center gap-3 text-muted-foreground" data-done="true"><Check role="img" aria-label="끝남" className="size-5" strokeWidth={1.75} />{s.label}</p>
+                    : <Link href={s.href} className="row" data-done="false">{s.label}<Go /></Link>}
                 </li>
               ))}
             </ul>
-          )}
+          </section>
+        )}
+        {waiting.length > 0 ? (
+          <Todo title="답변할 요청" n={waiting.length} testId="provider-waiting-count" date={formatMonthDay(waiting[0].event_day)} body={`${waiting[0].product_title}${price(waiting[0].id)}`} href="/provider/reservations?tab=requests" cta="요청 확인하기" main />
+        ) : (
+          <section className="border-b border-border py-7"><h2 className="m-h2">답변할 요청</h2><p className="m-body mt-2 text-muted-foreground">지금은 답변할 요청이 없습니다.</p></section>
+        )}
+        {change && <Todo title="취소·변경 요청" n={changes.length} date={formatMonthDay(change.event_day)} body={`${change.product_title}, ${CHANGE_KIND_LABEL[change.kind]}`} href="/provider/reservations?tab=requests" cta="변경 요청 확인하기" main={waiting.length === 0} />}
+        {events > 0 && <Todo title="행사 참여 요청" n={events} href="/provider/events" cta="참여 요청 확인하기" main={waiting.length + changes.length === 0} />}
+        {teams > 0 && <Todo title="팀 상품 초대" n={teams} href="/provider/team" cta="초대 확인하기" main={waiting.length + changes.length + events === 0} />}
+        <section className="pt-7" data-testid="provider-stats">
+          <h2 className="m-h2">확정 거래 금액</h2>
+          <p className="m-num mt-[11px]">{amount.toLocaleString("ko-KR")}원</p>
+          <p className="m-note mt-[5px]" data-testid="provider-upcoming-count">확정 예약 {confirmed.length}건의 합계이며, 입금액은 아닙니다.</p>
         </section>
-
-        <section className="mt-3 border p-5" data-testid="provider-products-summary">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">내 상품</p>
-          <p className="mt-2 text-sm text-muted-foreground">상품을 만들어 심사를 요청하면 운영팀이 확인하고, 승인된 상품이 고객에게 보여요.</p>
-          <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/products">상품 관리</Link></Button>
-        </section>
-
-        <section className="mt-3 border p-5" data-testid="provider-reservations-summary">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">받은 예약</p>
-          <p className="mt-2 text-sm text-muted-foreground">고객이 보낸 예약 요청을 수락하거나 거절해요. 예약 가능한 날짜는 상품 관리에서 정해요.</p>
-          {waiting > 0 && <p className="mt-2 text-sm font-semibold" data-testid="provider-waiting-count">응답을 기다리는 요청 {waiting}건</p>}
-          <p className="mt-1 text-sm text-muted-foreground" data-testid="provider-upcoming-count">다가오는 확정 예약 {upcoming}건</p>
-          <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/reservations">예약 요청 보기</Link></Button>
-        </section>
-        <section className="mt-3 border p-5" data-testid="provider-reviews-summary">
-          <p className="text-[17px] font-semibold tracking-[-0.03em]">받은 후기</p>
-          <p className="mt-2 text-sm text-muted-foreground">행사가 끝난 뒤 고객이 남긴 후기를 보고 답글을 달 수 있어요.</p>
-          <Button asChild variant="outline" size="sm" className="mt-3"><Link href="/provider/reviews">후기 보기</Link></Button>
-        </section>
-        <Button asChild variant="outline" className="mt-6"><Link href="/me">마이페이지로</Link></Button>
-      </main>
-      <SiteFooter />
-    </>
+      </div>
+    </MatePage>
   );
 }

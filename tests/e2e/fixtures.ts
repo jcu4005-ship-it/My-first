@@ -1,4 +1,4 @@
-import { test as base, expect, type Browser, type BrowserContext, type BrowserContextOptions } from "@playwright/test";
+import { test as base, expect, type Browser, type BrowserContext, type BrowserContextOptions, type Locator } from "@playwright/test";
 
 import { testEnv } from "../support/env";
 
@@ -28,3 +28,10 @@ export const test = base.extend({
 });
 
 export { expect };
+
+/** 예약이 여러 건이면 한 건만 펼쳐져 있다 (D-054). 접혀 있으면 눌러서 펼친다 */
+export async function unfold(item: Locator) {
+  const closed = item.locator("details.fold:not([open]) > summary");
+  if (await closed.count()) await closed.click();
+  await expect(item.locator("details.fold:not([open])")).toHaveCount(0);
+}

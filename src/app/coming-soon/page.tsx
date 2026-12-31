@@ -38,15 +38,15 @@ export default function ComingSoonPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="coming-soon-cta">
             {applyOpen ? (
-              <Button asChild size="lg">
-                <Link href="/provider/apply">메이트 입점 신청</Link>
+              <Button asChild>
+                <Link href="/provider/apply">입점 신청하기</Link>
               </Button>
             ) : email ? (
-              <Button asChild size="lg">
+              <Button asChild>
                 <a href={`mailto:${email}`}>메이트 문의하기</a>
               </Button>
             ) : null}
-            <Link href="/terms" className="inline-flex min-h-11 items-center text-[15px] underline underline-offset-4">이용약관 보기</Link>
+            <Link href="/terms" className="ulink">이용약관 보기</Link>
           </div>
           {!applyOpen && email && <p className="mt-3 text-sm text-muted-foreground">메이트 입점은 이메일로 문의해 주세요. {email}</p>}
         </section>

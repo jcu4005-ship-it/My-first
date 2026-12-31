@@ -6,7 +6,7 @@ export default function NotFound() {
       <p className="text-sm tracking-[0.2em] text-brand">404</p>
       <h1 className="mt-3 text-3xl">페이지를 찾을 수 없어요</h1>
       <p className="mt-4 text-muted-foreground">상품이 종료되었거나 주소가 바뀌었을 수 있습니다.</p>
-      <Link href="/products" className="mt-5 inline-flex min-h-11 items-center self-start text-sm underline underline-offset-4">
+      <Link href="/providers" className="btn btn-1 mt-6 self-start">
         메이트 둘러보기
       </Link>
     </main>

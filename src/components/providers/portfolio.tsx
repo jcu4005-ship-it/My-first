@@ -1,4 +1,5 @@
 import { Photo } from "@/components/media/photo";
+import { Go } from "@/components/ui/go";
 import { publicImageUrl } from "@/lib/storage/images";
 
 type Shot = { path: string; alt: string };
@@ -23,7 +24,7 @@ export function Portfolio({ name, photos, links }: { name: string; photos: Shot[
       {links.length > 0 && (
         <ul className="mt-3">
           {links.map((l, n) => (
-            <li key={n} className="border-t border-border py-1.5 first:border-t-0"><a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 max-w-full items-center text-[15px] underline underline-offset-4 [overflow-wrap:anywhere]">{l.title || l.url}</a>{l.caption && <span className="block pb-1.5 text-[14px] text-muted-foreground">{l.caption}</span>}</li>
+            <li key={n} className="border-t border-border py-1.5 first:border-t-0"><a href={l.url} target="_blank" rel="noopener noreferrer" className="row text-[16px] [overflow-wrap:anywhere]">{l.title || l.url}<Go /></a>{l.caption && <span className="block pb-1.5 text-[14px] text-muted-foreground">{l.caption}</span>}</li>
           ))}
         </ul>
       )}

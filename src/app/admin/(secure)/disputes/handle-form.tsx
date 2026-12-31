@@ -14,9 +14,9 @@ export function HandleForm({ id, current }: { id: string; current: string }) {
       <input type="hidden" name="id" value={id} />
       <Input name="note" placeholder="처리 메모 (2자 이상, 양쪽에게 보여요)" aria-label="처리 메모" />
       <div className="flex flex-wrap gap-2">
-        {current === "open" && <Button type="submit" name="status" value="in_review" variant="outline" size="sm" disabled={pending}>검토 중으로</Button>}
-        <Button type="submit" name="status" value="resolved" size="sm" disabled={pending} data-testid="dispute-resolve">해결</Button>
-        <Button type="submit" name="status" value="dismissed" variant="outline" size="sm" disabled={pending}>기각</Button>
+        {current === "open" && <Button type="submit" name="status" value="in_review" variant="outline" disabled={pending}>검토 중으로</Button>}
+        <Button type="submit" name="status" value="resolved" disabled={pending} data-testid="dispute-resolve">해결</Button>
+        <Button type="submit" name="status" value="dismissed" variant="outline" disabled={pending}>기각</Button>
       </div>
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>

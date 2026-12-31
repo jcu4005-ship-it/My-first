@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { Field, FormMessage } from "@/components/forms/field";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialFormState } from "@/lib/forms";
@@ -22,9 +22,7 @@ export function ProfileForm({ nickname, bio }: { nickname: string; bio: string |
         <Textarea id="bio" name="bio" maxLength={300} defaultValue={state.values?.bio ?? bio ?? ""} aria-invalid={e.bio ? true : undefined} />
         {e.bio && <p className="text-xs text-destructive">{e.bio}</p>}
       </div>
-      <Button type="submit" disabled={pending} className="self-start">
-        {pending ? "저장 중…" : "프로필 저장"}
-      </Button>
+      <SubmitButton pending={pending} label="프로필 저장하기" variant="outline" />
     </form>
   );
 }
@@ -51,9 +49,7 @@ export function PrivateForm({ phone, birthYear }: { phone: string | null; birthY
         defaultValue={state.values?.birthYear ?? (birthYear ? String(birthYear) : "")}
         error={e.birthYear}
       />
-      <Button type="submit" disabled={pending} variant="outline" className="self-start">
-        {pending ? "저장 중…" : "비공개 정보 저장"}
-      </Button>
+      <SubmitButton pending={pending} label="비공개 정보 저장하기" variant="outline" />
     </form>
   );
 }

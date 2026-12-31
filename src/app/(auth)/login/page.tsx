@@ -18,9 +18,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <section>
       <h1 className="text-3xl font-bold">로그인</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 text-[15px] text-muted-foreground">
         처음이신가요?{" "}
-        <Link href="/signup" className="underline underline-offset-4">
+        <Link href="/signup" className="ulink ml-1">
           회원가입
         </Link>
       </p>
@@ -36,8 +36,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <LoginForm />
         </Suspense>
       </div>
-      <p className="mt-6 text-sm">
-        <Link href="/forgot-password" className="text-muted-foreground underline underline-offset-4">
+      <p className="mt-4 text-[15px]">
+        <Link href="/forgot-password" className="ulink">
           비밀번호를 잊으셨나요?
         </Link>
       </p>

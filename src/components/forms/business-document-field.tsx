@@ -41,8 +41,8 @@ export function BusinessDocumentField({ userId, initialPath, error }: { userId: 
   return (
     <div className="flex flex-col gap-2" data-testid="business-document-field">
       <span className="text-sm font-medium">사업자등록증 파일</span>
-      <label className="inline-flex h-10 w-fit cursor-pointer items-center rounded-[2px] border border-current/40 px-4 text-sm hover:border-current">
-        {busy ? "올리는 중…" : path ? "다른 파일로 바꾸기" : "파일 올리기"}
+      <label className="btn self-start" aria-busy={busy}>
+        {busy ? "올리는 중…" : path ? "다른 파일로 바꾸기" : "사업자등록증 올리기"}
         <input type="file" accept={BUSINESS_DOC_TYPES.join(",")} className="sr-only" onChange={onFile} disabled={busy} data-testid="business-document-input" />
       </label>
       {path && (

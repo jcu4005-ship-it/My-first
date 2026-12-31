@@ -96,6 +96,7 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await cust.getByTestId("change-submit").click();
   await cust.waitForURL(/changed=1/);
   await prov.goto("/provider/reservations");
+  await prov.locator("summary", { hasText: "거절하기" }).click();
   await prov.getByTestId("change-reject-form").locator("input[name=note]").fill("이미 준비를 시작했어요");
   await prov.getByTestId("change-reject-form").getByRole("button", { name: "거절" }).click();
   await expect(prov.getByTestId("provider-change")).toHaveCount(0);
@@ -123,8 +124,10 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
     `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
      values ($1, $2, $3, $4, $5, $6, 'accepted', now()) returning id`, [productId, versionId, provider.id, customer.id, day2, title]);
   await prov.goto("/provider/reservations");
+  await prov.locator("summary", { hasText: "예약 취소하기" }).click();
   await prov.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("촬영 일정이 겹쳐 진행이 어렵습니다");
   await prov.getByTestId("provider-cancel-form").getByRole("button", { name: "예약 취소" }).click();
+  await prov.goto("/provider/reservations?tab=past");
   await expect(prov.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(2);
   expect(await dayState(day2)).toBe("open");
   const [{ status: st2 }] = await dbQuery<{ status: string }>("select status from public.product_reservations where id = $1", [res2]);

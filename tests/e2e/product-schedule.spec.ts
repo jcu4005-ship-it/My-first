@@ -61,9 +61,9 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   await page.goto(`/provider/products/${productId}/schedule?month=${month}`);
   await page.waitForLoadState("networkidle");
 
-  // 날짜 선택 없이 누르면 안내
-  await page.getByTestId("schedule-open").click();
-  await expect(page.getByTestId("schedule-form")).toContainText("날짜를 하나 이상 골라 주세요");
+  // 날짜를 고르기 전에는 누를 수 없고, 이유가 바로 아래에 보인다
+  for (const id of ["schedule-open", "schedule-close", "schedule-clear"]) await expect(page.getByTestId(id)).toBeDisabled();
+  await expect(page.getByTestId("schedule-form")).toContainText("날짜를 먼저 골라 주세요");
 
   // 두 날짜 열기
   await page.locator(day(d1)).click();
@@ -137,7 +137,7 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await expect(page.locator(day(dayValue))).toContainText("마감");
 
   // 여러 팀을 운영하는 메이트는 직접 늘린다
-  await page.goto("/provider");
+  await page.goto("/provider/profile");
   await page.waitForLoadState("networkidle");
   const form = page.getByTestId("capacity-form");
   await expect(form.getByLabel("하루 예약 가능 수")).toHaveValue("1");

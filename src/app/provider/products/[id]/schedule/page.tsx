@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { BackLink } from "@/components/layout/back-link";
+import { MatePage } from "@/components/mate/mate-page";
+import { MonthNav } from "@/components/mate/month-nav";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getMyBookedDays, getMyBookingCapacity, getMyProductDays, getMyProducts } from "@/lib/products/queries";
 import { HORIZON_DAYS, addDays, addMonths, clampMonth, kstToday } from "@/lib/products/schedule";
@@ -26,41 +27,25 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
   const monthEnd = addDays(`${addMonths(month, 1)}-01`, -1);
   const [days, booked, capacity] = await Promise.all([getMyProductDays(id, `${month}-01`, monthEnd), getMyBookedDays(`${month}-01`, monthEnd), getMyBookingCapacity()]);
   const states = Object.fromEntries(days.map((d) => [d.day, d.state])) as Record<string, "open" | "closed">;
-  const prev = addMonths(month, -1);
-  const next = addMonths(month, 1);
-  const [year, m] = month.split("-");
   const suspended = product.status === "suspended";
 
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-schedule-page">
-        <Link href={`/provider/products/${id}`} className="text-sm text-muted-foreground">← 상품 관리</Link>
-        <h1 className="mt-4">예약 가능 날짜</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{product.published_title || product.open_title || "새 상품"}</p>
-        <p className="mt-4 text-sm leading-relaxed">
-          예약을 받을 수 있는 날을 <b>열림</b>으로 표시해요. 표시하지 않은 날과 <b>닫힘</b>인 날은 고객에게 보이지 않아요.
-          공개 중인 상품만 고객에게 날짜가 보여요.
-        </p>
-        <p className="mt-3 text-sm leading-relaxed" data-testid="schedule-capacity">
-          지금은 하루 <b>{capacity}건</b>까지 확정할 수 있어요. 확정 예약이 다 찬 날은 모든 상품에서 자동으로 <b>마감</b>돼요.{" "}
-          <Link href="/provider#capacity" className="underline underline-offset-4">하루 예약 가능 수 바꾸기</Link>
-        </p>
+    <MatePage testId="provider-schedule-page" className="px-5 pt-[11px]">
+        <BackLink href={`/provider/products/${id}`} label="상품 관리" />
+        <h1 className="m-h1 mt-1">예약 가능 날짜</h1>
+        <p className="m-body break-keep">{product.published_title || product.open_title || "새 상품"}</p>
+        <p className="m-note mt-3">이 상품의 날짜만 따로 바꿔요. 받는 날로 표시한 날만, 공개 중인 상품일 때 고객에게 보여요.</p>
+        <p className="m-note mt-1" data-testid="schedule-capacity">지금은 하루 {capacity}건까지 확정할 수 있고, 다 찬 날은 모든 상품에서 자동으로 마감돼요.</p>
+        <Link href="/provider/profile#capacity" className="btn m-btn mt-3">하루 예약 수 바꾸기</Link>
 
         {suspended ? (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="schedule-suspended">운영팀이 판매를 중지한 상품이라 날짜를 바꿀 수 없어요.</p>
         ) : (
-          <section className="mt-8">
-            <nav className="mb-4 flex items-center justify-between" aria-label="달 이동">
-              {month > today.slice(0, 7) ? <Link href={`?month=${prev}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">← 이전 달</Link> : <span />}
-              <h2 className="text-lg font-semibold" data-testid="schedule-month">{year}년 {Number(m)}월</h2>
-              {month < addMonths(today.slice(0, 7), 12) ? <Link href={`?month=${next}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">다음 달 →</Link> : <span />}
-            </nav>
+          <section className="mt-7">
+            <MonthNav month={month} today={today} />
             <ScheduleForm productId={id} month={month} today={today} last={last} states={states} booked={booked} capacity={capacity} />
           </section>
         )}
-      </main>
-      <SiteFooter />
-    </>
+    </MatePage>
   );
 }

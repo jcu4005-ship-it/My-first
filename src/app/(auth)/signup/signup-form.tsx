@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 
 import { Field, FormMessage } from "@/components/forms/field";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { initialFormState } from "@/lib/forms";
 
 import { signUpAction } from "../actions";
@@ -12,19 +12,11 @@ import { signUpAction } from "../actions";
 export function Check({ name, label, required, error, href }: { name: string; label: string; required?: boolean; error?: string; href?: string }) {
   return (
     <div>
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name={name} className="mt-0.5 size-4 accent-[var(--foreground)]" aria-invalid={error ? true : undefined} />
-        <span>
-          <span className={required ? "font-medium" : "text-muted-foreground"}>{required ? "[필수]" : "[선택]"}</span>{" "}
-          {label}
-          {href && (
-            <>
-              {" "}
-              <Link href={href} target="_blank" className="text-xs text-muted-foreground underline underline-offset-4">보기</Link>
-            </>
-          )}
-        </span>
+      <label className="opt py-1.5 text-[15px]!">
+        <input type="checkbox" name={name} aria-invalid={error ? true : undefined} />
+        <span><span className="font-medium">{required ? "[필수]" : "[선택]"}</span> {label}</span>
       </label>
+      {href && <Link href={href} target="_blank" className="ulink ml-[30px] text-[14px]">{href === "/terms" ? "이용약관 보기" : "개인정보 처리방침 보기"}</Link>}
       {error && (
         <p className="mt-1 pl-7 text-xs text-destructive" role="alert">
           {error}
@@ -75,7 +67,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
       />
       <Field name="passwordConfirm" label="비밀번호 확인" type="password" autoComplete="new-password" required error={e.passwordConfirm} />
 
-      <fieldset className="mt-2 flex flex-col gap-3 rounded-xl border p-4">
+      <fieldset className="mt-2 flex flex-col gap-1 border-t border-border pt-5">
         <legend className="px-1 text-sm font-medium">약관 동의</legend>
         <p className="text-xs text-muted-foreground">
           현재 약관·개인정보 처리 문구는 출시 전 법률 검토를 거쳐 확정될 임시 문안입니다.
@@ -84,8 +76,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
           <p><strong className="text-foreground">수집 항목</strong> 이메일, 비밀번호(암호화), 닉네임</p>
           <p><strong className="text-foreground">이용 목적</strong> 회원 식별, 로그인, 프로그램 신청 관리, 알림</p>
           <p><strong className="text-foreground">보관 기간</strong> 탈퇴 시 즉시 삭제·익명화 (법령상 보관이 필요한 기록 제외)</p>
-          <p>동의를 거부할 수 있지만, 필수 항목에 동의하지 않으면 가입할 수 없어요.{" "}
-            <Link href="/privacy" target="_blank" className="underline underline-offset-4">개인정보 처리방침 전문</Link></p>
+          <p>동의를 거부할 수 있지만, 필수 항목에 동의하지 않으면 가입할 수 없어요.</p>
         </div>
         <Check name="agreeTerms" label="이용약관 동의" required error={e.agreeTerms} href="/terms" />
         <Check name="agreePrivacy" label="개인정보 수집·이용 동의" required error={e.agreePrivacy} href="/privacy" />
@@ -93,9 +84,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
         <Check name="agreeMarketing" label="이벤트·혜택 정보 수신 동의" />
       </fieldset>
 
-      <Button type="submit" size="lg" disabled={pending} className="mt-2">
-        {pending ? "처리 중…" : "가입하기"}
-      </Button>
+      <SubmitButton pending={pending} label="가입하기" className="mt-2" />
     </form>
   );
 }

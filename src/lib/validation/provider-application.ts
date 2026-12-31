@@ -129,3 +129,14 @@ export const providerVerificationSchema = z.object({
   level: z.enum(["listed", "documents", "portfolio"]),
   reason: z.string().trim().max(500),
 });
+
+/** 메이트 센터: 공개 소개 고치기 (입점 지원서와 같은 길이·형식) */
+export const mateProfileSchema = z.object({
+  headline: t(60, "한 줄 소개").refine((v) => v.length >= 5, "한 줄 소개를 5자 이상 입력해 주세요."),
+  bio: t(2000, "자기소개").refine((v) => v.length >= 20, "자기소개를 20자 이상 입력해 주세요."),
+  career: t(1500, "경력"),
+  regions: list(10),
+  styleTags: list(10),
+  instagram: insta,
+});
+export const workLinkSchema = z.object({ url: url.pipe(z.string().min(1, "링크 주소를 입력해 주세요.")), title: t(80, "링크 이름") });

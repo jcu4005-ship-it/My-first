@@ -10,7 +10,7 @@ const CATEGORY: Record<string, string> = {
   planning: "c-emcee", media: "c-studio", entertainment: "c-singer", styling: "c-flower", fnb: "table", talent: "veil", travel: "aisle", goods: "bloom", equipment: "c-sound", venue: "arch", dress: "dress", beauty: "bride",
   wedding_hall: "arch", planner: "c-planner", wedding_dress: "dress", makeup: "bride", photographer: "c-studio", videographer: "veil", emcee: "c-emcee", singer: "c-singer", florist: "c-flower", return_gift: "magnolia", jewelry: "bloom", dessert: "table",
   event_planner: "c-direction", event_staff: "c-mc", performance: "c-singer", performer: "c-performance", dj: "c-sound", catering: "banquet", bartender: "c-party", party_room: "florals", meeting_room: "arch", stay: "garden",
-  model: "pair", influencer: "couple", guide: "aisle", instructor: "vase", custom_goods: "bouquet", sound: "c-sound", stage: "c-performance",
+  model: "dress", influencer: "c-studio", guide: "aisle", instructor: "vase", custom_goods: "bouquet", sound: "c-sound", stage: "c-performance",
 };
 export const categoryImage = (slug: string, uploaded?: string | null) => publicImageUrl("category-images", uploaded) ?? mood(CATEGORY[slug] ?? "c-etc");
 

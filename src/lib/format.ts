@@ -70,3 +70,9 @@ export function ticketDate(iso: string) {
     time: `${hm.hour}:${hm.minute}`,
   };
 }
+
+/** "2027-05-22" → "5월 22일 토요일" */
+export function formatMonthDay(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return `${m}월 ${d}일 ${"일월화수목금토"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}요일`;
+}

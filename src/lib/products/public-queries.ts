@@ -1,5 +1,6 @@
 import "server-only";
 
+import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** fixed = 정해진 가격 상품, consult = 유료 상담 상품 */
@@ -140,7 +141,10 @@ export async function getPublicProvider(slug: string): Promise<PublicProvider | 
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("public_get_provider", { p_slug: slug });
-  return (data ?? null) as PublicProvider | null;
+  const p = (data ?? null) as PublicProvider | null;
+  if (!p) return null;
+  const own = p.portfolio.map((i) => ({ item: i, path: workPhotoPath(i.url) })); // 메이트가 올린 작업 사진을 상품 사진보다 먼저
+  return { ...p, portfolio: own.filter((o) => !o.path).map((o) => o.item), photos: [...own.flatMap((o) => (o.path ? [{ path: o.path, alt: o.item.title }] : [])), ...p.photos] };
 }
 
 export async function isFavorite(slug: string): Promise<boolean> {
@@ -181,6 +185,6 @@ export async function listPublicProviders(filter: { category?: string; eventType
     p_offset: (page - 1) * PROVIDERS_PER_PAGE,
     p_event_type: filter.eventType ?? null,
   } as never);
-  const all = ((data ?? []) as PublicProviderCard[]);
+  const all = ((data ?? []) as PublicProviderCard[]).map((c) => ({ ...c, cover: publicImageUrl("product-photos", workPhotoPath(c.cover)) }));
   return { items: all.slice(0, PROVIDERS_PER_PAGE), hasMore: all.length > PROVIDERS_PER_PAGE };
 }

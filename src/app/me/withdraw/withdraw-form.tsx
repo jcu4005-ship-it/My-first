@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { Field, FormMessage } from "@/components/forms/field";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { initialFormState } from "@/lib/forms";
 
 import { withdrawAction } from "./actions";
@@ -16,9 +16,7 @@ export function WithdrawForm() {
       <FormMessage message={state.message} />
       <Field name="password" label="비밀번호 확인" type="password" autoComplete="current-password" error={e.password} />
       <Field name="confirm" label="‘탈퇴합니다’를 입력해 주세요" error={e.confirm} />
-      <Button type="submit" variant="outline" size="lg" disabled={pending} className="border-destructive text-destructive">
-        {pending ? "처리 중…" : "회원 탈퇴"}
-      </Button>
+      <SubmitButton pending={pending} label="회원 탈퇴하기" busyLabel="탈퇴 처리 중…" variant="danger" />
     </form>
   );
 }

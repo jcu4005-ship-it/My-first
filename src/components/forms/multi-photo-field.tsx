@@ -94,19 +94,19 @@ export function MultiPhotoField({
                 onChange={(e) => setPhotos((prev) => prev.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))}
                 className="h-11 w-full min-w-0 rounded-xl border border-border bg-white px-2 text-xs"
               />
-              <div className="flex gap-3 text-xs text-muted-foreground">
+              <div className="flex flex-col gap-2">
                 {i > 0 && (
-                  <button type="button" className="underline underline-offset-4" onClick={() => move(i, i - 1)}>앞으로</button>
+                  <button type="button" className="btn" onClick={() => move(i, i - 1)}>앞으로 옮기기</button>
                 )}
-                <button type="button" className="underline underline-offset-4" onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))} data-testid="product-photo-remove">빼기</button>
+                <button type="button" className="btn btn-red" onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))} data-testid="product-photo-remove">사진 빼기</button>
               </div>
             </li>
           );
         })}
       </ul>
       {photos.length < max && (
-        <label className="inline-flex h-10 w-fit cursor-pointer items-center rounded-[2px] border border-current/40 px-4 text-sm hover:border-current">
-          {busy ? "올리는 중…" : "사진 올리기"}
+        <label className="btn self-start" aria-busy={busy}>
+          {busy ? "올리는 중…" : "사진 추가하기"}
           <input type="file" accept={IMAGE_TYPES.join(",")} multiple className="sr-only" onChange={onFiles} disabled={busy} data-testid="product-photos-input" />
         </label>
       )}

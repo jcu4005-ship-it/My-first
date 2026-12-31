@@ -2,8 +2,8 @@
 
 import { SelectField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SUPPORT_CATEGORIES } from "@/lib/support/types";
@@ -27,7 +27,7 @@ export function ContactForm({ defaultCategory, defaultSubject }: { defaultCatego
         {e.body && <p className="text-xs text-destructive" role="alert">{e.body}</p>}
         <p className="text-xs text-muted-foreground">비밀번호·카드 번호 같은 민감한 정보는 적지 마세요. 문의 내용은 본인과 운영팀만 볼 수 있어요.</p>
       </div>
-      <Button type="submit" size="lg" disabled={pending}>{pending ? "보내는 중…" : "문의 보내기"}</Button>
+      <SubmitButton pending={pending} label="문의 보내기" />
     </form>
   );
 }

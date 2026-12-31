@@ -6,11 +6,14 @@ import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
 import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
+import { BackLink } from "@/components/layout/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
+import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate, formatMonthDay, formatPrice } from "@/lib/format";
 import { kstToday } from "@/lib/products/schedule";
 import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyContacts, getMyOrders, getMyQuotes, QUOTE_STATUS_LABEL, getMyReservations, getMyReviewable, getMyPayments, testPaymentsEnabled, type ReservationPayment } from "@/lib/products/reservations";
 
@@ -21,30 +24,47 @@ export const instant = false;
 
 const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
 
-const linkClass = "inline-flex min-h-11 items-center text-sm underline underline-offset-4";
+/** 예약 한 건: 접히면 날짜와 이름만, 펼치면 전부. 할 수 있는 일은 아래에 버튼으로 모은다 */
+function Booking({ id, day, title, slug, provider, status, open, only, children }: { id: string; day: string; title: string; slug: string; provider: string; status: keyof typeof TONE; open: boolean; only: boolean; children: React.ReactNode }) {
+  const pill = <StatusPill tone={TONE[status]}>{RESERVATION_STATUS_LABEL[status]}</StatusPill>;
+  return (
+    <Fold id={`r-${id}`} open={open} only={only}
+      line={<><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[15px]">{title}</span></span>{pill}</>}
+      head={<span className="flex items-start gap-4"><DayMark day={day} /><span className="min-w-0 flex-1">{pill}<span className="mt-1.5 block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{title}</span><span className="mt-0.5 block text-[15px] text-muted-foreground">{provider}</span></span></span>}>
+      <div className="flex flex-col gap-3 pt-4 pb-7">
+        {children}
+        <Link href={`/products/${slug}`} className="row border-y border-border">상품 상세 보기<Go /></Link>
+      </div>
+    </Fold>
+  );
+}
 
-/** 결제하기·대화하기 (응답 대기·확정된 예약에서만) */
-function PayAndChat({ id, status, payment, payNow, past }: { id: string; status: string; payment?: ReservationPayment; payNow: boolean; past: boolean }) {
+/** 결제하기·대화하기 (응답 대기·확정된 예약에서만). quote: 답할 금액 제안이 있으면 그쪽이 가장 중요한 버튼이다 */
+function PayAndChat({ id, status, payment, payNow, past, quote = false }: { id: string; status: string; payment?: ReservationPayment; payNow: boolean; past: boolean; quote?: boolean }) {
   if (status !== "requested" && status !== "accepted") return null;
   return (
     <>
-      {payNow && !past && payment?.payment_status === "unpaid" && <Link href={`/me/reservations/${id}/pay`} className={`${linkClass} w5`} data-testid="pay-link">결제하기</Link>}
-      <Link href={`/chat/${id}`} className={linkClass} data-testid="chat-link">대화하기</Link>
+      {payNow && !past && payment?.payment_status === "unpaid" && <Link href={`/me/reservations/${id}/pay`} className={quote ? "btn w-full" : "btn btn-1 w-full"} data-testid="pay-link">결제하기</Link>}
+      <Link href={`/chat/${id}`} className="btn w-full" data-testid="chat-link">대화하기</Link>
     </>
   );
 }
 
+const ChangeLink = ({ id }: { id: string }) => <Link href={`/me/reservations/${id}/change`} className="btn btn-red w-full" data-testid="change-link">취소·변경 요청하기</Link>;
+const DisputeLink = ({ id }: { id: string }) => <Link href={`/me/disputes/new?reservation=${id}`} className="btn w-full" data-testid="dispute-link">문제 신고하기</Link>;
+const ReviewLink = ({ id }: { id: string }) => <Link href={`/me/reservations/${id}/review`} className="btn w-full" data-testid="write-review-link">후기 쓰기</Link>;
+
 function ChangeBlock({ reservationId, change, past }: { reservationId: string; change?: { request_id: string; kind: "cancel" | "reschedule"; new_day: string | null; status: keyof typeof CHANGE_STATUS_LABEL; response_note: string | null }; past: boolean }) {
   return (
-    <div className="mt-3" data-testid="change-block">
+    <div className="flex flex-col gap-3 empty:hidden" data-testid="change-block">
       {change && (
         <p className="text-sm" data-testid="change-status" data-status={change.status}>
           {CHANGE_KIND_LABEL[change.kind]}{change.new_day ? ` (${formatDate(change.new_day)}로)` : ""}: {CHANGE_STATUS_LABEL[change.status]}
           {change.response_note ? ` — ${change.response_note}` : ""}
         </p>
       )}
-      {change?.status === "pending" && <ActionForm action={withdrawChangeAction} hidden={{ id: change.request_id }} label="요청 철회" testId="change-withdraw-form" className="mt-2" />}
-      {change?.status !== "pending" && !past && <Link href={`/me/reservations/${reservationId}/change`} className="inline-block text-sm font-semibold underline underline-offset-4" data-testid="change-link">취소·변경 요청</Link>}
+      {change?.status === "pending" && <ActionForm action={withdrawChangeAction} hidden={{ id: change.request_id }} label="보낸 요청 취소하기" variant="danger" testId="change-withdraw-form" buttonClassName="w-full" />}
+      {change?.status !== "pending" && !past && <ChangeLink id={reservationId} />}
     </div>
   );
 }
@@ -60,14 +80,15 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
   const canReview = new Set(reviewable.map((r) => r.reservation_id));
   const inOrder = new Set(orders.flatMap((o) => o.items.map((i) => i.reservation_id)));
   const items = all.filter((r) => !inOrder.has(r.id)); // 패키지 주문에 속한 요청은 아래 주문 묶음에서 보여 준다
+  const only = items.length + orders.reduce((n, o) => n + o.items.length, 0) === 1;
+  const first = orders[0]?.items[0]?.reservation_id ?? items[0]?.id; // 맨 위 한 건만 펼친다
 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-reservations-page">
-        <Link href="/me" className="text-sm text-muted-foreground">← 마이페이지</Link>
-        <Link href="/me/disputes" className="ml-4 text-sm text-muted-foreground underline underline-offset-4" data-testid="my-disputes-link">신고 내역</Link>
-        <h1 className="mt-4">내 예약</h1>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-8" data-testid="my-reservations-page">
+        <BackLink href="/me" label="마이페이지" />
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><h1>내 예약</h1><Link href="/me/disputes" className="btn" data-testid="my-disputes-link">신고 내역 보기</Link></div>
         {sp.requested === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
             예약을 요청했어요. 메이트가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
@@ -91,7 +112,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
               {orders.map((o) => (
                 <li key={o.order_id} className="border-t pt-5" data-testid="my-order" data-status={o.status}>
                   <div className="flex items-start justify-between gap-2">
-                    <DayMark day={o.event_day} />
+                    <p className="text-[17px] font-semibold!">{formatDate(o.event_day)}</p>
                     <StatusPill tone={o.status === "confirmed" ? "ok" : o.status === "pending" ? "accent" : o.status === "partial" ? "warn" : "muted"}>{ORDER_STATUS_LABEL[o.status]}</StatusPill>
                   </div>
                   {o.status === "partial" && (
@@ -99,17 +120,16 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
                       일부 메이트가 거절했어요. 확정된 예약은 그대로 유지돼요. 빠진 분야는 행사 맞춤 구성에서 다시 골라 예약해 주세요.
                     </p>
                   )}
-                  <ul className="mt-3 flex flex-col gap-2">
+                  <ul className="mt-3 border-b border-border">
                     {o.items.map((i) => (
-                      <li key={i.reservation_id} className="flex flex-wrap items-center justify-between gap-2 pt-4 text-sm" data-testid="my-order-item" data-status={i.status}>
-                        <span><Link href={`/products/${i.product_slug}`} className="text-[16px] font-semibold tracking-[-0.03em] underline-offset-4 hover:underline">{i.product_title}</Link> <span className="block text-muted-foreground">{i.provider_name}</span></span>
-                        <StatusPill tone={i.status === "accepted" ? "ok" : i.status === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[i.status]}</StatusPill>
-                        <span className="flex w-full flex-wrap gap-x-4"><PayAndChat id={i.reservation_id} status={i.status} payment={payments.get(i.reservation_id)} payNow={payNow} past={o.event_day < today} /></span>
-                        <PaymentLine payment={payments.get(i.reservation_id)} />
-                        {i.status === "accepted" && <Link href={`/me/reservations/${i.reservation_id}/change`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="change-link">취소·변경 요청</Link>}
-                        {i.status === "accepted" && <Link href={`/me/disputes/new?reservation=${i.reservation_id}`} className="text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
-                        {canReview.has(i.reservation_id) && <Link href={`/me/reservations/${i.reservation_id}/review`} className="text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
-                        {i.provider_note && <span className="w-full text-muted-foreground">메이트 메모: {i.provider_note}</span>}
+                      <li key={i.reservation_id} className="border-t border-border" data-testid="my-order-item" data-status={i.status}>
+                        <Booking id={i.reservation_id} day={o.event_day} title={i.product_title} slug={i.product_slug} provider={i.provider_name} status={i.status} open={i.reservation_id === first} only={only}>
+                          <PaymentLine payment={payments.get(i.reservation_id)} />
+                          {i.provider_note && <p className="text-sm">메이트 메모: {i.provider_note}</p>}
+                          <PayAndChat id={i.reservation_id} status={i.status} payment={payments.get(i.reservation_id)} payNow={payNow} past={o.event_day < today} />
+                          {canReview.has(i.reservation_id) && <ReviewLink id={i.reservation_id} />}
+                          {i.status === "accepted" && <><ChangeLink id={i.reservation_id} /><DisputeLink id={i.reservation_id} /></>}
+                        </Booking>
                       </li>
                     ))}
                   </ul>
@@ -120,52 +140,47 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           </section>
         )}
         {items.length === 0 && orders.length > 0 ? null : items.length === 0 ? (
-          <div className="mt-8 border border-dashed p-8 text-center" data-testid="my-reservations-empty">
+          <div className="mt-8 border-t border-border py-8" data-testid="my-reservations-empty">
             <p className="font-semibold">아직 예약 요청이 없어요</p>
-            <Button asChild variant="outline" className="mt-4"><Link href="/products">행사 상품 보기</Link></Button>
+            <Button asChild variant="outline" className="mt-4"><Link href="/products">상품 전체 보기</Link></Button>
           </div>
         ) : (
-          <ul className="mt-8 flex flex-col gap-4" data-testid="my-reservation-list">
-            {items.map((r) => (
-              <li key={r.id} className="flex items-start gap-4 border-t pt-5" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
-                <DayMark day={r.event_day} />
-                <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/products/${r.product_slug}`} className="text-[17px] inline-flex min-h-11 items-center leading-snug tracking-[-0.03em] break-keep underline-offset-4 hover:underline">{r.product_title}</Link>
-                  <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">{r.provider_name}</p>
-                {r.selected_options.length > 0 && (
-                  <p className="mt-1 text-sm text-muted-foreground">옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>
-                )}
-                {payments.get(r.id)?.amount != null && <p className="mt-1 text-[15px] font-semibold" data-testid="my-reservation-amount">{formatPrice(payments.get(r.id)!.amount!)}</p>}
-                <PaymentLine payment={payments.get(r.id)} />
-                <div className="mt-2 flex flex-wrap gap-x-4"><PayAndChat id={r.id} status={r.status} payment={payments.get(r.id)} payNow={payNow} past={r.event_day < today} /></div>
-                {r.customer_note && <p className="mt-2 whitespace-pre-line text-sm">내 요청: {r.customer_note}</p>}
-                {r.provider_note && <p className="mt-2 whitespace-pre-line text-sm" data-testid="my-reservation-provider-note">메이트 메모: {r.provider_note}</p>}
-                {r.status === "requested" && (
-                  <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소" confirmText="요청을 취소할까요?" testId="reservation-cancel-form" className="mt-3" />
-                )}
-                {canReview.has(r.id) && <Link href={`/me/reservations/${r.id}/review`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4" data-testid="write-review-link">후기 쓰기</Link>}
-                {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-4" data-testid="dispute-link">문제 신고</Link>}
-                {r.status === "accepted" && quoteOf.get(r.id) && (
-                  <div className="mt-3 border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={quoteOf.get(r.id)!.status}>
-                    <p>최종 금액 {formatPrice(quoteOf.get(r.id)!.amount)} · {QUOTE_STATUS_LABEL[quoteOf.get(r.id)!.status]}</p>
-                    {quoteOf.get(r.id)!.note && <p className="mt-1 text-muted-foreground">{quoteOf.get(r.id)!.note}</p>}
-                    {quoteOf.get(r.id)!.status === "proposed" && (
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <ActionForm action={respondQuoteAction} hidden={{ id: quoteOf.get(r.id)!.quote_id, action: "accept" }} label="금액 수락" variant="default" testId="quote-accept-form" />
-                        <ActionForm action={respondQuoteAction} hidden={{ id: quoteOf.get(r.id)!.quote_id, action: "reject" }} label="거절" testId="quote-reject-form" />
+          <ul className="mt-6 border-b border-border" data-testid="my-reservation-list">
+            {items.map((r) => {
+              const q = quoteOf.get(r.id), pay = payments.get(r.id), past = r.event_day < today, asked = r.status === "accepted" && q?.status === "proposed";
+              return (
+                <li key={r.id} className="border-t border-border" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+                  <Booking id={r.id} day={r.event_day} title={r.product_title} slug={r.product_slug} provider={r.provider_name} status={r.status} open={r.id === first} only={only}>
+                    <div className="flex flex-col gap-1.5 text-[15px] empty:hidden">
+                      {r.selected_options.length > 0 && <p>옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>}
+                      {pay?.amount != null && <p className="text-[18px] font-semibold!" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
+                      <PaymentLine payment={pay} />
+                      {r.customer_note && <p className="whitespace-pre-line">내 요청: {r.customer_note}</p>}
+                      {r.provider_note && <p className="whitespace-pre-line" data-testid="my-reservation-provider-note">메이트 메모: {r.provider_note}</p>}
+                    </div>
+                    {r.status === "accepted" && q && (
+                      <div className="border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={q.status}>
+                        <p className="text-[16px]">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p>
+                        {q.note && <p className="mt-1 text-muted-foreground">{q.note}</p>}
+                        {asked && (
+                          <div className="mt-3 flex items-start gap-2">
+                            <ActionForm action={respondQuoteAction} hidden={{ id: q.quote_id, action: "accept" }} label="금액 수락하기" variant="default" testId="quote-accept-form" className="flex-1 basis-0" />
+                            <ActionForm action={respondQuoteAction} hidden={{ id: q.quote_id, action: "reject" }} label="금액 거절하기" variant="danger" testId="quote-reject-form" className="flex-1 basis-0" buttonClassName="min-h-[52px]! w-full" />
+                          </div>
+                        )}
+                        {!payNow && <p className="mt-2 text-xs text-muted-foreground">결제 기능은 아직 열리지 않았어요. 합의한 금액은 기록으로만 남아요.</p>}
                       </div>
                     )}
-                    {!payNow && <p className="mt-1 text-xs text-muted-foreground">결제 기능은 아직 열리지 않았어요. 합의한 금액은 기록으로만 남아요.</p>}
-                  </div>
-                )}
-                {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="메이트" />}
-                {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={r.event_day < today} />}
-                </div>
-              </li>
-            ))}
+                    <PayAndChat id={r.id} status={r.status} payment={pay} payNow={payNow} past={past} quote={asked} />
+                    {canReview.has(r.id) && <ReviewLink id={r.id} />}
+                    {r.status === "requested" && <ActionForm action={cancelReservationAction} hidden={{ id: r.id }} label="요청 취소하기" variant="danger" confirmText="요청을 취소할까요?" done="요청을 취소했습니다" testId="reservation-cancel-form" buttonClassName="w-full" />}
+                    {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="메이트" />}
+                    {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={past} />}
+                    {r.status === "accepted" && <DisputeLink id={r.id} />}
+                  </Booking>
+                </li>
+              );
+            })}
           </ul>
         )}
       </main>

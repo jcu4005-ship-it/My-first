@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { DraftNote, LegalMeta, LegalSection, ReviewNote } from "@/components/layout/legal";
 import { SiteFooter } from "@/components/site-footer";
@@ -43,13 +42,13 @@ export default function RefundPolicyPage() {
         <LegalSection no={4} title="플랫폼 밖 거래 주의">
           <p>
             메이트가 플랫폼 밖 계좌 송금을 서두르거나 개인 연락처로만 진행하자고 하면 응하지 마시고{" "}
-            <Link href="/help/contact" className="underline underline-offset-4">고객센터</Link>로 알려 주세요. 플랫폼 밖에서 낸 돈은 환불을 도와드리기 어려워요.
+            고객센터로 알려 주세요. 플랫폼 밖에서 낸 돈은 환불을 도와드리기 어려워요.
           </p>
         </LegalSection>
 
         <LegalSection no={5} title="문의">
           <p>
-            정책과 다르게 처리됐거나 불가피한 사정(질병·사고 등)이 있다면 <Link href="/help/contact" className="underline underline-offset-4">1:1 문의</Link>로 알려 주세요. 운영팀이 메이트와 함께 확인해요.
+            정책과 다르게 처리됐거나 불가피한 사정(질병·사고 등)이 있다면 1:1 문의로 알려 주세요. 운영팀이 메이트와 함께 확인해요.
           </p>
         </LegalSection>
       </main>

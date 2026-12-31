@@ -12,8 +12,8 @@ export function DetailPhoto({ src, alt, word, seed, count, back, backLabel }: { 
     <div className="relative -mx-5 aspect-[1/1.06] overflow-hidden bg-muted text-white lg:mx-0 lg:aspect-[4/3]" data-testid="detail-hero">
       <Cover src={src} alt={alt} word={word} seed={seed} priority sizes="(min-width: 1024px) 720px, 100vw" />
       <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />
-      <Link href={back} aria-label={backLabel} className="absolute top-2 left-3 flex size-11 items-center justify-center"><ArrowLeft aria-hidden className="size-6" /></Link>
-      {count > 1 && <a href="#photos" className="absolute top-2 right-5 flex h-11 items-center text-[14px]">사진 {count}장</a>}
+      <Link href={back} aria-label={backLabel} className="btn absolute top-3 left-3 size-11 p-0!"><ArrowLeft aria-hidden className="size-5" /></Link>
+      {count > 1 && <a href="#photos" className="btn absolute top-3 right-4 px-3! text-[15px]!">사진 {count}장 보기</a>}
     </div>
   );
 }

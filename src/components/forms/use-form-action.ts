@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import type { FormEvent } from "react";
 
 import { initialFormState, type FormState } from "@/lib/forms";
@@ -29,13 +29,15 @@ export function useFormAction(fn: (prev: FormState, formData: FormData) => Promi
  */
 export function useDirectFormAction(fn: (prev: FormState, formData: FormData) => Promise<FormState>) {
   const [state, action, pending] = useActionState<FormState, FormData>(fn, initialFormState);
+  const [by, setBy] = useState(""); // 버튼이 여러 개인 폼에서 누른 버튼
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     // 누른 버튼(name/value, 예: intent=save|submit)도 함께 보낸다
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
     const formData = new FormData(form, submitter);
+    setBy(submitter?.getAttribute("value") ?? "");
     startTransition(() => action(formData));
   };
-  return [state, { action, onSubmit }, pending] as const;
+  return [state, { action, onSubmit }, pending, by] as const;
 }

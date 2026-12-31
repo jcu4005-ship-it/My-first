@@ -56,7 +56,7 @@ export function LegalMeta({ doc }: { doc: LegalDocumentKey }) {
       </dl>
       {history.length > 0 && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-[13px] font-semibold">이전 버전 보기 ({history.length})</summary>
+          <summary className="btn">이전 버전 보기 ({history.length})</summary>
           <ul className="mt-2 flex flex-col gap-1.5 text-[13px] text-muted-foreground" data-testid="legal-history">
             {history.map((h) => (
               <li key={h.version}>

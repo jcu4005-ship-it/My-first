@@ -4,9 +4,11 @@ import { BadgeCheck, Check, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { DetailPhoto, PhotoStrip } from "@/components/media/detail-hero";
+import { StickyBar } from "@/components/layout/sticky-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentMember } from "@/lib/auth/session";
+import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
 import { getPublicOpenDays, getPublicProduct, getPublicReviews, isFavorite } from "@/lib/products/public-queries";
 import { testPaymentsEnabled } from "@/lib/products/reservations";
@@ -41,17 +43,17 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pb-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14 lg:px-6 lg:pt-8">
           <div className="min-w-0">
             <DetailPhoto src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} word={p.category_name} seed={slug} count={photos.length} back="/products" backLabel="행사 상품으로 돌아가기" />
-            <p className="mt-6 text-[14.5px]" data-testid="product-provider">
-              <Link href={`/providers/${p.provider.slug}`} className="font-medium underline underline-offset-4" data-testid="provider-profile-link">{p.provider.name}</Link>
-              <span className="ml-2 inline-flex items-center gap-1 text-muted-foreground" data-testid="product-verified"><BadgeCheck aria-hidden className="size-[18px] fill-[#2f6fd0] text-white" />사업자 확인 완료</span>
-            </p>
-            <h1 className="mt-1.5 break-keep" data-testid="product-title">{p.title}</h1>
+            <div className="mt-5 flex items-center justify-between gap-3" data-testid="product-provider">
+              <p className="min-w-0 text-[15px]"><span className="font-medium" data-testid="product-provider-name">{p.provider.name}</span><span className="mt-0.5 flex items-center gap-1 text-[14px] text-muted-foreground" data-testid="product-verified"><BadgeCheck aria-hidden className="size-[18px] fill-[#2f6fd0] text-white" />사업자 확인 완료</span></p>
+              <Link href={`/providers/${p.provider.slug}`} className="btn shrink-0 px-3!" data-testid="provider-profile-link">메이트 소개 보기</Link>
+            </div>
+            <h1 className="mt-4 break-keep" data-testid="product-title">{p.title}</h1>
             <p className="mt-1.5 text-[16px] leading-[1.7] break-keep text-muted-foreground">{p.summary}</p>
             {reviews && reviews.product.count > 0 && <p className="mt-3 flex items-center gap-1.5 text-[15px]"><Star aria-hidden className="size-[18px] fill-[#f0a92e] text-[#f0a92e]" />{reviews.product.avg} <span className="text-muted-foreground">(후기 {reviews.product.count}개)</span></p>}
             <p className="serif mt-2 text-[26px] tabular-nums lg:hidden">{p.starting_price != null ? `${formatPrice(p.starting_price)}~` : "상담 후 결정"}</p>
             {photos.length > 1 && <PhotoStrip testId="product-photos" className="-mx-5 mt-5 px-5 lg:mx-0 lg:px-0" photos={photos.slice(1).map((f, i) => ({ url: f.url, alt: f.alt || `${p.title} 사진 ${i + 2}` }))} />}
             <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 border-y py-5 text-[15px]">
-              <dt className="text-muted-foreground">분야</dt><dd className="font-medium">{p.services.map((s) => s.name).join(", ") || p.category_name}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
+              <dt className="text-muted-foreground">직군</dt><dd className="font-medium">{p.services.map((s) => s.name).join(", ") || p.category_name}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
               {p.events.length > 0 && <><dt className="text-muted-foreground">행사</dt><dd className="font-medium">{p.events.map((x) => x.name).join(", ")}</dd></>}
               {p.service_duration && <><dt className="text-muted-foreground">진행 시간</dt><dd className="font-medium">{p.service_duration}</dd></>}
               {p.regions.length > 0 && <><dt className="text-muted-foreground">활동 지역</dt><dd className="font-medium">{p.regions.join(", ")}</dd></>}
@@ -63,7 +65,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                 <p className="mt-1 text-sm text-muted-foreground">{p.provider.name} 님이 대표로 예약과 일정을 맡아요.</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {team.map((t) => (
-                    <li key={t.slug}><Link href={`/providers/${t.slug}`} className="block py-2 underline-offset-4 hover:underline"><span className="text-[17px] font-semibold">{t.name}</span><span className="ml-2 text-sm text-muted-foreground">{t.category_name}</span>{(t.role_note || t.headline) && <span className="mt-0.5 block text-sm text-muted-foreground">{t.role_note || t.headline}</span>}</Link></li>
+                    <li key={t.slug} className="border-t border-border"><Link href={`/providers/${t.slug}`} className="row py-2"><span className="min-w-0"><span className="text-[17px] font-semibold!">{t.name}</span><span className="ml-2 text-sm text-muted-foreground">{t.category_name}</span>{(t.role_note || t.headline) && <span className="mt-0.5 block text-sm text-muted-foreground">{t.role_note || t.headline}</span>}</span><Go /></Link></li>
                   ))}
                 </ul>
               </section>
@@ -102,7 +104,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
               ) : (
                 <ul className="mt-3 flex flex-col gap-3">
                   {reviews.items.map((r, i) => (
-                    <li key={i} className="border p-4 text-sm" data-testid="product-review">
+                    <li key={i} className="border-t border-border pt-5 text-sm" data-testid="product-review">
                       <p className="font-semibold">{r.rating}점 <span className="ml-2 font-normal text-muted-foreground">{r.author}</span></p>
                       <p className="mt-2 whitespace-pre-line leading-relaxed">{r.body}</p>
                       {r.reply && <p className="mt-3 border-l-2 pl-3 text-muted-foreground" data-testid="product-review-reply">메이트 답글: {r.reply}</p>}
@@ -118,21 +120,26 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
               <p className="mt-2 text-xs text-muted-foreground">메이트가 직접 적은 안내예요.</p>
             </section>
 
-            <section className="mt-8 border p-5" data-testid="product-provider-card">
-              <p className="font-semibold"><Link href={`/providers/${p.provider.slug}`} className="underline-offset-4 hover:underline">{p.provider.name}</Link> <span className="text-xs font-normal text-muted-foreground">프로필 보기</span></p>
-              {p.provider.headline && <p className="mt-1 text-sm text-muted-foreground">{p.provider.headline}</p>}
-              {reviews && (reviews.provider.completed > 0 || reviews.provider.review_count > 0) && (
-                <p className="mt-2 text-sm" data-testid="provider-trust">
-                  진행한 예약 {reviews.provider.completed}건{reviews.provider.avg != null ? ` · 후기 평균 ${reviews.provider.avg}점 (${reviews.provider.review_count}개)` : ""}
-                </p>
-              )}
+            <section className="mt-11" data-testid="product-provider-card" aria-label="메이트">
+              <Link href={`/providers/${p.provider.slug}`} className="row border-y border-border py-4">
+                <span className="min-w-0">
+                  <span className="block text-[17px] font-semibold!">{p.provider.name}</span>
+                  {p.provider.headline && <span className="mt-1 block text-sm text-muted-foreground">{p.provider.headline}</span>}
+                  {reviews && (reviews.provider.completed > 0 || reviews.provider.review_count > 0) && (
+                    <span className="mt-1.5 block text-sm" data-testid="provider-trust">
+                      진행한 예약 {reviews.provider.completed}건{reviews.provider.avg != null ? ` · 후기 평균 ${reviews.provider.avg}점 (${reviews.provider.review_count}개)` : ""}
+                    </span>
+                  )}
+                </span>
+                <Go />
+              </Link>
               <p className="mt-3 text-xs text-muted-foreground">운영팀이 사업자등록 정보를 확인한 메이트예요.</p>
             </section>
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="예약">
             <div className="flex flex-col gap-5">
-              <section className="border p-5" data-testid="product-price">
+              <section className="border-t border-border pt-5" data-testid="product-price">
                 <p className="text-sm text-muted-foreground">{p.price_type === "consult" ? "상담 가격" : "기본 가격"}</p>
                 <p className="serif mt-1 text-[30px] leading-tight tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "-"}</p>
                 {p.service_duration && <p className="mt-1 text-sm">진행 시간 {p.service_duration}</p>}
@@ -140,7 +147,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                 {p.price_type === "consult" && <p className="mt-2 text-sm text-muted-foreground">행사 내용을 상담하는 상품이에요. 행사 진행 비용은 포함되지 않아요.</p>}
               </section>
 
-              <section id="reservation" className="scroll-mt-24 rounded-xl border p-5" data-testid="product-open-days">
+              <section id="reservation" className="scroll-mt-20 border-t border-border pt-5" data-testid="product-open-days">
                       <h2>예약 가능한 날짜</h2>
                 {openDays.length === 0 ? (
                         <p className="mt-3 text-sm text-muted-foreground">아직 메이트가 정한 날짜가 없어요. 날짜는 상담으로 맞춰요.</p>
@@ -167,15 +174,13 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         </div>
       </main>
       {/* 휴대폰: 가격과 예약 요청 버튼을 화면 아래에 고정 */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden" data-testid="product-sticky-cta">
-        <div className="mx-auto flex h-[78px] max-w-6xl items-center justify-between gap-4 px-5">
-          <p className="min-w-0 text-sm">
-            <span className="block text-xs">{p.price_type === "consult" ? "상담 가격" : "기본 가격"}</span>
-            <span className="block serif truncate text-[22px] leading-tight tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정"}</span>
-          </p>
-          <a href="#reservation" className="flex h-[54px] w-[56%] shrink-0 items-center justify-center border border-foreground text-[16px]">예약하기</a>
-        </div>
-      </div>
+      <StickyBar target="reservation" testId="product-sticky-cta">
+        <p className="min-w-0 text-sm">
+          <span className="block text-xs">{p.price_type === "consult" ? "상담 가격" : "기본 가격"}</span>
+          <span className="block serif truncate text-[22px] leading-tight tabular-nums">{p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정"}</span>
+        </p>
+        <a href="#reservation" className="btn btn-1 w-[56%] shrink-0">예약하기</a>
+      </StickyBar>
       <SiteFooter />
       <div aria-hidden className="h-20 lg:hidden" />
     </>

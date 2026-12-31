@@ -276,7 +276,7 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(admin.getByTestId("provider-verification-current")).toContainText("서류 확인");
 
     // 5. 지원자: 메이트 공간에서 공개 프로필 요약 확인
-    await page.goto("/provider");
+    await page.goto("/provider/profile");
     await expect(page.getByTestId("provider-profile-summary")).toContainText(name);
     await expect(page.getByTestId("provider-profile-summary")).toContainText("서류 확인");
     await expect(page.getByTestId("provider-portfolio-list")).toContainText("포트폴리오");
@@ -297,12 +297,12 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await change.getByLabel("업태·종목").fill("서비스업 / 행사 진행");
     await change.getByTestId("business-document-input").setInputFiles(PDF);
     await expect(change.getByTestId("business-document-status")).toBeVisible({ timeout: 20_000 });
-    await change.getByRole("button", { name: "사업자 정보 변경 신청" }).click();
+    await change.getByRole("button", { name: "변경 신청하기" }).click();
     // 신청되면 화면이 "심사 중" 안내로 바뀌고 입력 폼은 사라진다 (심사 중에는 또 신청할 수 없다)
     await expect(page.getByTestId("provider-business-change-status")).toHaveAttribute("data-status", "submitted");
     await expect(page.getByTestId("provider-business-change-status")).toContainText("새 판매는 멈춰 있어요");
     await expect(page.getByTestId("business-change-form")).toHaveCount(0);
-    await page.goto("/provider");
+    await page.goto("/provider/profile");
     await expect(page.getByTestId("provider-change-pending")).toBeVisible();
   } finally {
     // 테스트용 관리자 권한은 남기지 않음

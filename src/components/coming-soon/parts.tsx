@@ -36,7 +36,7 @@ export function ComingSoonFooter() {
         </div>
         <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 border-t border-border pt-5 text-sm font-semibold" data-testid="footer-policy-links">
           {POLICY_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center hover:underline hover:underline-offset-4">
+            <Link key={l.href} href={l.href} className="ulink">
               {l.label}
             </Link>
           ))}
