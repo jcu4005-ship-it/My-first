@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { Steps } from "@/components/layout/steps";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -29,10 +29,10 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
   const listed = (r.starting_price ?? 0) + r.selected_options.reduce((n, o) => n + o.extra_price, 0);
   return (
     <>
-      <SiteHeader tabBar={false} />
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:py-12" data-testid="pay-page">
+      <SiteHeader tabBar={false} pcOnly />
+      <main className="mx-auto w-full max-w-lg flex-1 px-5 pb-16" data-testid="pay-page">
+        <AppBar back="/me/reservations" title="결제 확인" />
         <Steps now={3} labels={["날짜", "정보", "결제"]} />
-        <h1 className="mt-7">결제 확인</h1>
         <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제예요.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않아요.</p>
         <section className="mt-5 border-t border-border pt-5">
           <p className="text-[18px] leading-snug font-semibold tracking-[-0.035em] break-keep">{r.product_title}</p>
@@ -54,7 +54,6 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
         <PayForm id={id} />
         <Link href="/me/reservations?requested=1" className="btn mt-3 w-full" data-testid="pay-later">결제하지 않고 기다리기</Link>
       </main>
-      <SiteFooter />
     </>
   );
 }

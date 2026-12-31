@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { StatusPill } from "@/components/forms/controls";
-import { BackLink } from "@/components/layout/back-link";
 import { Blue } from "@/components/layout/blue";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
@@ -19,15 +19,14 @@ export default async function MySupportPage() {
   const tickets = await listMyTickets(member.id);
   return (
     <Blue>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
-        <BackLink href="/me" label="마이페이지" />
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pb-16">
+        <AppBar back="/me" title="내 문의" />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold sm:text-3xl">내 문의</h1>
-          <Link href="/help/contact" className="btn btn-1 w-auto">1:1 문의하기</Link>
+          <Link href="/help/contact" className="btn btn-1 w-full">1:1 문의하기</Link>
         </div>
         {tickets.length === 0 ? (
-          <div className="mt-6 border-t border-border py-8 text-sm text-muted-foreground" data-testid="empty-state">
+          <div className="pt-3 pb-8 text-sm text-muted-foreground" data-testid="empty-state">
             <p>아직 남긴 문의가 없어요.</p>
             <Link href="/help" className="btn mt-3">자주 묻는 질문 보기</Link>
           </div>

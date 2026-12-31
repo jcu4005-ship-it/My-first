@@ -330,14 +330,17 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
  * 색 네 가지, 직각 모서리, 얇은 명조 제목 + Pretendard 400. 굵기 500(.w5)은 한 화면에 한 곳.
  * 검은 면은 마지막 예약 버튼(.final)에만. 그림자·유리 효과 없음. 사진 위 글자 자리의 어두운 막만 예외. */
 .theme-blue.look {
-  --paper: #f7f5f0; --ink-1: #1f1c19; --ink-2: #6b655e; --rule: #ddd8cf;
-  --background: var(--paper); --cream: var(--paper); --card: var(--paper); --field: transparent; --foreground: var(--ink-1); --ink: var(--ink-1); --muted: #efebe3; --muted-foreground: var(--ink-2);
-  --secondary: #efebe3; --linen: #efebe3; --notice: #efebe3; --notice-foreground: var(--ink-1); --border: var(--rule); --brand-green: var(--ink-1); --navy: var(--ink-1); --forest: var(--ink-1); --ring: var(--ink-1);
-  background-color: var(--paper); color: var(--ink-1); font-weight: 400;
+  --paper: #fff; --ink-1: #161514; --ink-2: #5a5752; --rule: #e5e3df;
+  --background: var(--paper); --cream: var(--paper); --card: var(--paper); --field: transparent; --foreground: var(--ink-1); --ink: var(--ink-1); --muted: #f4f3f1; --muted-foreground: var(--ink-2);
+  --secondary: #f4f3f1; --linen: #f4f3f1; --notice: #f4f3f1; --notice-foreground: var(--ink-1); --border: var(--rule); --brand-green: var(--ink-1); --navy: var(--ink-1); --forest: var(--ink-1); --ring: var(--ink-1);
+  background-color: var(--paper); color: var(--ink-1); font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
 }
-.look :is(h1, h2, h3, strong, b, legend, label, [class*="font-"]), .theme-blue.look main :is(h1, h2, h3) { font-weight: 400; }
-.theme-blue.look main :is(h1, h2, .serif), .look .serif { font-family: var(--font-display-serif), var(--font-pretendard), serif; font-weight: 300; letter-spacing: -0.04em; }
-.theme-blue.look main h2 { font-size: 1.375rem; line-height: 1.5; }
+/* 2026-12-31 대표 지시로 모든 화면을 앱처럼: 흰 바탕, 제목은 Pretendard 600, 명조는 쓰지 않는다 (D-060) */
+.look :is(h1, h2, h3, strong, b, .serif), .theme-blue.look main :is(h1, h2, h3) { font-weight: 600; }
+.theme-blue.look main h1 { font: 600 26px/1.35 var(--font-sans); letter-spacing: -0.03em; }
+.theme-blue.look main h1.bar-title { font-size: 20px; line-height: 1.55; letter-spacing: -0.02em; }
+.theme-blue.look main h2 { font: 600 18px/1.55 var(--font-sans); letter-spacing: -0.02em; }
+.look .serif { font-family: var(--font-sans); letter-spacing: -0.03em; }
 .theme-blue.look .w5 { font-weight: 500; }
 .theme-blue.look main .bg-notice, .look [class*="rounded"] { border-radius: 0; }
 .look .cover-field { background-color: #e6e0d5; color: var(--ink-1); }
@@ -356,6 +359,9 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 @media (width >= 64rem) { .look [data-on-photo] header[data-overlay] { --foreground: #fff; --brand-green: #fff; color: #fff; } }
 .look footer.site-footer { background: var(--paper); color: var(--ink-1); border-top: 1px solid var(--rule); --foreground: var(--ink-1); --muted-foreground: var(--ink-2); --border: var(--rule); }
 .look footer.site-footer :is(a:hover, .text-forest, .text-brand) { color: var(--ink-1); }
+/* 고객 화면의 입력칸은 상자로: 어디를 눌러 적는지 바로 보이게 */
+.theme-blue.look.look.look main:not([data-admin]) :is(input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=search], .serif), select, textarea) { min-height: 52px; padding: 0 14px; border: 1px solid #77736d; background-color: #fff; font-size: 16px; }
+.theme-blue.look.look.look main:not([data-admin]) textarea:not(#_) { padding-block: 13px; }
 /* 예산 선: 1px 선 + 세로 손잡이. 누르는 자리는 44px */
 .theme-blue.look main input.line-range[type="range"] { appearance: none; display: block; height: 44px; width: calc(100% + 44px); margin-inline: -22px; border: 0 !important; cursor: pointer; touch-action: pan-y;
   background: linear-gradient(var(--ink-1), var(--ink-1)) 22px 50% / calc((100% - 44px) * var(--at, 0)) 1px no-repeat, linear-gradient(#b9b2a7, #b9b2a7) 22px 50% / calc(100% - 44px) 1px no-repeat; }
@@ -498,6 +504,17 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .tile-name { margin-bottom: 0; padding: 4px; }
 .look .tile:active img { filter: brightness(.75); }
 .look .tile:active :is(.tile-all, .tile-name) { background: #cfc9be; }
+/* 직군 고르기 (D-061): 옆으로 넘기는 줄, 고른 칸은 검은 테두리 + 체크 */
+.look .tile-rail { display: flex; gap: 10px; overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
+.look .tile-rail::-webkit-scrollbar { display: none; }
+.look .tile-rail > li { width: 88px; flex: none; }
+@media (width >= 64rem) { .look .tile-rail > li { width: 112px; } }
+.look .tile:is([aria-current], :has(input:checked)) .tile-box { outline: 3px solid var(--tap); }
+.theme-blue.look .tile-box > input[type="checkbox"]:checked { outline: 1.5px solid #fff; }
+.look .tile-on { position: absolute; top: 6px; left: 6px; display: grid; width: 22px; height: 22px; place-items: center; background: var(--tap); color: #fff; }
+.look .tile:has(input:disabled:not(:checked)) { color: #5a5752; cursor: not-allowed; }
+.look .tile:has(input:disabled:not(:checked)) .tile-box > :not(input) { opacity: .6; }
+.look .tile:has(input:focus-visible) { outline: 2px solid var(--tap); outline-offset: 2px; }
 /* 첫 화면 행사 고르기: 사진 높이를 화면에 맞춰 여섯 개가 스크롤 없이 모두 보이게 한다 */
 .look .events { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 10px; }
 .look .events .tile-box { height: clamp(84px, calc((100svh - 366px) / 3), 170px); aspect-ratio: auto; }
@@ -511,6 +528,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .budget:active { background: #5a5752; }
 /* 아래에서 올라오는 고르기 판 */
 .look dialog.sheet { width: 100%; max-width: 560px; max-height: none; margin: auto auto 0; padding: 0; border: 0; background: #fff; color: #161514; }
+.look dialog.sheet :is(.border-t, .border-b, .border-y) { border-color: #e5e3df; }
 .look dialog.sheet::backdrop { background: rgb(22 21 20 / .5); }
 .look dialog.sheet[open] { animation: sheet-up .2s ease-out; }
 .theme-blue.look dialog.sheet h2 { font: 600 18px/1.55 var(--font-sans); letter-spacing: -0.02em; }

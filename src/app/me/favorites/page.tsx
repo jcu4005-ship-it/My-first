@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
+import { AppBar } from "@/components/layout/app-bar";
 import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
@@ -19,14 +17,13 @@ export default async function FavoritesPage() {
   const halls = await getHallSlugs(items.map((f) => f.slug));
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="favorites-page">
-        <BackLink href="/me" label="마이페이지" />
-        <h1 className="mt-2">저장한 상품</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="favorites-page">
+        <AppBar back="/me" title="저장한 상품" />
         {items.length === 0 ? (
-          <div className="mt-8 border-t border-border py-8" data-testid="favorites-empty">
+          <div className="pt-3 pb-8" data-testid="favorites-empty">
             <p className="font-semibold">저장한 상품이 없어요</p>
-            <Button asChild variant="outline" className="mt-4"><Link href="/products">상품 전체 보기</Link></Button>
+            <Link href="/providers" className="btn btn-1 mt-5">메이트 찾기</Link>
           </div>
         ) : (
           <ul className="mt-7 border-b border-border">
@@ -46,7 +43,6 @@ export default async function FavoritesPage() {
         )}
         <p className="mt-6 text-xs text-muted-foreground">심사가 끝나 공개 중인 상품만 보여요. 판매가 중지된 상품은 목록에서 사라져요.</p>
       </main>
-      <SiteFooter />
     </>
   );
 }

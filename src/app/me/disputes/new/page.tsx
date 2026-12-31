@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
+import { AppBar } from "@/components/layout/app-bar";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate } from "@/lib/format";
@@ -30,14 +29,12 @@ export default async function NewDisputePage({ searchParams }: PageProps<"/me/di
 
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="new-dispute-page">
-        <BackLink href="/me/disputes" label="신고 내역" />
-        <h1 className="mt-2">예약 신고</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="new-dispute-page">
+        <AppBar back="/me/disputes" title="예약 신고" />
         <p className="mt-3 text-sm">{title} · 행사일 {formatDate(day)}</p>
         <DisputeForm reservationId={id} />
       </main>
-      <SiteFooter />
     </>
   );
 }

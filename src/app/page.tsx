@@ -14,7 +14,7 @@ export default async function Home() {
   const events = groupCategories(tree.events, ["open", "coming_soon"]);
   return (
     <Blue className="cust">
-      <SiteHeader simple />
+      <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5">
         <h1 className="pt-1 pb-[18px] leading-[44px]!" data-testid="home-title">어떤 행사를 준비하세요?</h1>
         {events.length > 0

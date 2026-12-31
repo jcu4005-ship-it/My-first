@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
+import { AppBar } from "@/components/layout/app-bar";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate } from "@/lib/format";
@@ -24,10 +23,9 @@ export default async function ChangePage({ params }: PageProps<"/me/reservations
   const days = (await getPublicOpenDays(r.product_slug)).filter((d) => d !== r.event_day);
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="change-page">
-        <BackLink href="/me/reservations" label="내 예약" />
-        <h1 className="mt-2">예약 취소·변경 요청</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="change-page">
+        <AppBar back="/me/reservations" title="예약 취소·변경 요청" />
         <p className="mt-3 text-sm">{r.product_title} · {r.provider_name} · 행사일 {formatDate(r.event_day)}</p>
         {pending ? (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있어요. 메이트의 확인을 기다리고 있어요.</p>
@@ -35,7 +33,6 @@ export default async function ChangePage({ params }: PageProps<"/me/reservations
           <ChangeForm reservationId={id} openDays={days} />
         )}
       </main>
-      <SiteFooter />
     </>
   );
 }

@@ -11,7 +11,6 @@ import { isComingSoon } from "@/lib/site-mode";
 const LINKS = [
   { href: "/providers", label: "메이트 찾기" },
   { href: "/plan", label: "예산으로 구성하기" },
-  { href: "/products", label: "상품 전체 보기" },
   { href: "/join", label: "입점 안내 보기" },
   { href: "/help", label: "고객센터" },
 ];
@@ -25,19 +24,19 @@ const POLICY_LINKS = [
 
 /** 회원가입은 로그인하지 않은 분에게만 보인다 */
 async function SignUpLink() {
-  return (await getCurrentMember().catch(() => null)) ? null : <Link href="/signup" className="ulink">회원가입</Link>;
+  return (await getCurrentMember().catch(() => null)) ? null : <span className="max-lg:hidden"><Link href="/signup" className="ulink">회원가입</Link></span>;
 }
 
 export function SiteFooter() {
   if (isComingSoon()) return <ComingSoonFooter />;
   return (
-    <footer className="site-footer mt-24">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 sm:py-20">
-        <div className="flex flex-col gap-2">
+    <footer className="site-footer mt-12 lg:mt-24">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-8 sm:px-6 lg:gap-6 lg:py-20">
+        <div className="hidden flex-col gap-2 lg:flex">
           <p className="text-lg font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{brand.description}</p>
         </div>
-        <nav aria-label="사이트 안내" className="grid border-b border-border sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-5 lg:gap-x-6">
+        <nav aria-label="사이트 안내" className="hidden border-b border-border lg:grid lg:grid-cols-4 lg:gap-x-6">
           {LINKS.map((l) => <Link key={l.href} href={l.href} className="row min-h-[50px]! border-t border-border text-[15px]">{l.label}<Go /></Link>)}
         </nav>
         <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 text-[15px]" data-testid="footer-policy-links">

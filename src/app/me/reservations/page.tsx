@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { ActionForm } from "@/components/forms/action-form";
 import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
 import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
 import { Fold } from "@/components/ui/fold";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
@@ -85,10 +83,9 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
 
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-8" data-testid="my-reservations-page">
-        <BackLink href="/me" label="마이페이지" />
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><h1>내 예약</h1><Link href="/me/disputes" className="btn" data-testid="my-disputes-link">신고 내역 보기</Link></div>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-reservations-page">
+        <AppBar back="/me" title="내 예약"><Link href="/me/disputes" className="btn px-3!" data-testid="my-disputes-link">신고 내역 보기</Link></AppBar>
         {sp.requested === "1" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
             예약을 요청했어요. 메이트가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
@@ -140,9 +137,9 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           </section>
         )}
         {items.length === 0 && orders.length > 0 ? null : items.length === 0 ? (
-          <div className="mt-8 border-t border-border py-8" data-testid="my-reservations-empty">
+          <div className="pt-3 pb-8" data-testid="my-reservations-empty">
             <p className="font-semibold">아직 예약 요청이 없어요</p>
-            <Button asChild variant="outline" className="mt-4"><Link href="/products">상품 전체 보기</Link></Button>
+            <Link href="/providers" className="btn btn-1 mt-5">메이트 찾기</Link>
           </div>
         ) : (
           <ul className="mt-6 border-b border-border" data-testid="my-reservation-list">
@@ -184,7 +181,6 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           </ul>
         )}
       </main>
-      <SiteFooter />
     </>
   );
 }

@@ -75,7 +75,6 @@ async function UnreadBadge({ userId }: { userId: string }) {
 const NAV: NavItem[] = [
   { href: "/providers", label: "메이트 찾기" },
   { href: "/plan", label: "예산으로 구성하기" },
-  { href: "/products", label: "상품 전체 보기" },
   { href: "/help", label: "고객센터" },
   { href: "/join", label: "입점 안내 보기" },
 ];
@@ -106,10 +105,10 @@ function MainNav() {
  * 사이트 머리글: 이름 + 큰 메뉴 4개(PC) + 검색·알림 아이콘.
  * 휴대폰에서는 위쪽 메뉴 대신 아래 탭 막대(홈·탐색·메이트·예약·마이)를 씁니다.
  * tabBar=false: 아래쪽에 자체 고정 버튼이 있는 화면(프로그램 상세)에서 탭 막대를 숨김.
- * simple: 휴대폰에서 로고와 검색만 둔다 (로그인·알림·입점은 마이에서). pcOnly: 휴대폰에서는 화면이 자기 제목 줄을 쓴다.
+ * simple(기본): 휴대폰에서 로고와 검색만 둔다 (로그인·알림·입점은 마이에서). pcOnly: 휴대폰에서는 화면이 자기 제목 줄을 쓴다.
  * overlay: 큰 사진 위에 투명하게 얹는다. "light" 는 밝은 사진 위라 글자를 어둡게 둔다. 부모가 relative 여야 한다.
  */
-export function SiteHeader({ tabBar = true, masthead = false, overlay = false, simple = false, pcOnly = false }: { tabBar?: boolean; masthead?: boolean; overlay?: boolean | "light"; simple?: boolean; pcOnly?: boolean }) {
+export function SiteHeader({ tabBar = true, masthead = false, overlay = false, simple = true, pcOnly = false }: { tabBar?: boolean; masthead?: boolean; overlay?: boolean | "light"; simple?: boolean; pcOnly?: boolean }) {
   if (isComingSoon()) return <ComingSoonHeader />; // 임시 공개 모드: 열려 있지 않은 화면으로 가는 메뉴·로그인 없이
   return (
     <>

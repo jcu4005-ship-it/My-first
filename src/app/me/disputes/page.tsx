@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { DISPUTE_CATEGORY_LABEL, DISPUTE_STATUS_LABEL, getMyDisputes } from "@/lib/products/disputes";
@@ -22,13 +21,12 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
   const items = await getMyDisputes();
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-disputes-page">
-        <BackLink href="/me/reservations" label="내 예약" />
-        <h1 className="mt-2">신고 내역</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-disputes-page">
+        <AppBar back="/me/reservations" title="신고 내역" />
         {sp.opened === "1" && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-opened">신고를 접수했어요. 상대방에게 알림이 가고, 운영팀이 확인해요.</p>}
         {items.length === 0 ? (
-          <div className="mt-8 border-t border-border py-8" data-testid="my-disputes-empty"><p className="font-semibold">접수된 신고가 없어요</p></div>
+          <div className="pt-3 pb-8" data-testid="my-disputes-empty"><p className="font-semibold">접수된 신고가 없어요</p></div>
         ) : (
           <ul className="mt-8 flex flex-col gap-3">
             {items.map((d) => (
@@ -50,7 +48,6 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
           </ul>
         )}
       </main>
-      <SiteFooter />
     </>
   );
 }

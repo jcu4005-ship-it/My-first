@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { bookPlanAction, closePlanAction } from "@/app/plan/actions";
+import { AppBar } from "@/components/layout/app-bar";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { Cover } from "@/components/media/cover";
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
 import { VenueCheck } from "@/components/layout/venue-check";
@@ -37,10 +36,9 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
   const again = `/plan?${new URLSearchParams([["event", p.event_type_slug], ["day", p.event_day], ["region", p.region], ...p.category_slugs.map((c) => ["c", c]), ...p.styles.map((s) => ["style", s]), ...(p.budget ? [["budget", String(Math.floor(p.budget / 10_000))]] : [])] as [string, string][])}`;
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="plan-detail" data-status={p.status}>
-        <BackLink href="/me/plans" label="내 행사 구성" />
-        <div className="mt-4 flex flex-wrap items-center gap-3"><h1>{p.event_type_name} 구성</h1><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></div>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="plan-detail" data-status={p.status}>
+        <AppBar back="/me/plans" title={`${p.event_type_name} 구성`}><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></AppBar>
         {sp.saved === "1" && p.status === "open" && <p className="mt-5 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="plan-saved">구성을 저장했어요. 아직 예약된 것은 아니에요. 아래에서 확인하고 예약해 주세요.</p>}
 
         <dl className="mt-6 grid grid-cols-[5rem_1fr] gap-y-2 text-[15px]">
@@ -104,7 +102,6 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
         )}
         {p.status === "booked" && <p className="mt-8"><Link href="/me/reservations" className="btn">예약 전체 보기</Link></p>}
       </main>
-      <SiteFooter />
     </>
   );
 }

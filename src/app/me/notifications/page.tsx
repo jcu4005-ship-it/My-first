@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { ActionForm } from "@/components/forms/action-form";
-import { BackLink } from "@/components/layout/back-link";
 import { Blue } from "@/components/layout/blue";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
@@ -28,15 +28,14 @@ export default async function NotificationsPage() {
   const unread = items.filter((n) => !n.read_at).length;
   return (
     <Blue>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-6">
-        <BackLink href="/me" label="마이페이지" />
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16">
+        <AppBar back="/me" title="알림" />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[30px] font-bold tracking-[-0.02em] sm:text-[38px]">알림</h1>
           {unread > 0 && <ActionForm action={async () => { "use server"; return markAllReadAction(); }} hidden={{}} label="모두 읽음으로 표시" />}
         </div>
         {items.length === 0 ? (
-          <p className="mt-8 border-t border-border py-8 text-muted-foreground">아직 알림이 없어요.</p>
+          <p className="pt-3 pb-8 text-muted-foreground">아직 알림이 없어요.</p>
         ) : (
           <ul className="mt-6 border-b border-border" data-testid="notification-list">
             {items.map((n) => (

@@ -38,7 +38,7 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
 
   return (
     <Blue className="cust [&_footer]:mt-0">
-      <SiteHeader simple />
+      <SiteHeader />
       <main className="flex-1 overflow-x-clip">
         <section className="mx-auto w-full max-w-6xl px-5 pb-7" aria-label={`${event.name}에 필요한 직군`}>
           <div className="flex items-center justify-between gap-3 pt-1 pb-[18px]">

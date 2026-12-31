@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { BusinessInfoBlock } from "@/components/legal/business-info";
 import { DraftNote, LegalMeta, LegalSection, ReviewNote } from "@/components/layout/legal";
 import { SiteFooter } from "@/components/site-footer";
@@ -23,10 +24,9 @@ export default function TermsPage() {
   const n = brand.name;
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-8 sm:py-16" data-testid="terms">
-        <p className="cap text-[12px] font-semibold text-brand">Terms of Service</p>
-        <h1 className="mt-3 text-[32px] font-light sm:text-[40px]">이용약관</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16" data-testid="terms">
+        <AppBar back="/help" title="이용약관" />
         <LegalMeta doc="terms" />
         <DraftNote testId="terms-draft-note" />
 

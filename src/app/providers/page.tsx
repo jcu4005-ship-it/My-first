@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 
 import { Blue } from "@/components/layout/blue";
+import { AppBar } from "@/components/layout/app-bar";
 import { EventSwitch } from "@/components/layout/event-switch";
-import { TextTabs } from "@/components/layout/text-tabs";
+import { ServicePicks } from "@/components/layout/service-grid";
 import { getCurrentMember } from "@/lib/auth/session";
 import { getMyFavorites } from "@/lib/products/public-queries";
+import { ExampleMates } from "@/components/providers/example-mates";
 import { MateCards } from "@/components/providers/mate-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PickRow } from "@/components/ui/pick-row";
 import { Sheet } from "@/components/ui/sheet";
+import { EXAMPLE_MATES } from "@/config/example-mates";
+import { homeServicePhoto } from "@/config/mood";
 import { HALL } from "@/config/wedding";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
@@ -60,27 +63,28 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
   const saved = new Set(active ? (await getMyFavorites()).map((f) => f.slug) : []);
   const { items, hasMore } = await listMates({ category, eventType: event?.slug, region, day, sort, guests, page, minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000 });
 
+  // 조건 때문에 빈 것이 아니라 이 직군에 메이트가 한 명도 없을 때만 예시를 보여 준다
+  const narrowed = Boolean(region || day || guests || min !== undefined || max !== undefined);
+  const none = items.length === 0 && page === 1 && (!narrowed || (await listMates({ category, eventType: event?.slug })).items.length === 0);
+  const names = new Map(services.map((s) => [s.slug, s.name]));
   const priced = min !== undefined || max !== undefined;
   const dayLabel = day ? `${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일` : "날짜";
   const priceLabel = priced ? (min !== undefined && max !== undefined ? `${min}~${max}만원` : min !== undefined ? `${min}만원 이상` : `${max}만원 이하`) : sort ? SORTS.find(([k]) => k === sort)![1] : "가격";
 
   return (
     <Blue className="cust">
-      <SiteHeader simple pcOnly={Boolean(current)} />
+      <SiteHeader pcOnly={Boolean(current)} />
       <main className="flex-1" data-testid="providers-page">
         <div className="mx-auto w-full max-w-6xl px-5 pb-7">
           {current ? (
-            <div className="sticky top-0 z-20 -mx-5 flex h-16 items-center gap-1 bg-white px-5 lg:static">
-              <Link href={event ? `/events/${event.slug}` : "/"} aria-label="뒤로" className="-ml-3 grid size-11 shrink-0 place-items-center active:bg-[#e6e2da]" data-testid="back-link"><ChevronLeft aria-hidden className="size-6" strokeWidth={1.6} /></Link>
-              <h1 className="bar-title truncate" data-testid="providers-title">{current.name}</h1>
-            </div>
+            <AppBar back={event ? `/events/${event.slug}` : "/"} title={current.name} testId="providers-title" />
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 pt-1 pb-3">
                 <h1 data-testid="providers-title">메이트 찾기</h1>
                 <EventSwitch tree={tree} event={event} href={(s) => to({ event: s })} all={to({ event: undefined })} />
               </div>
-              <TextTabs label="직군" testId="providers-categories" className="mb-4" items={[{ key: "all", href: to({ category: undefined }), name: "전체 직군", active: true }, ...services.map((c) => ({ key: c.slug, name: c.name, href: to({ category: c.slug }), active: false, testId: `providers-category-${c.slug}` }))]} />
+              <div data-testid="providers-categories"><ServicePicks rail className="mb-4" testId={(s) => `providers-category-${s}`} items={services.map((c) => ({ slug: c.slug, name: c.name, href: to({ category: c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} /></div>
             </>
           )}
 
@@ -120,7 +124,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             </Sheet>
           </div>
 
-          {items.length === 0 ? (
+          {none && event?.slug === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} guests={guests} /> : items.length === 0 ? (
             <div className="border-t border-border pt-5" data-testid="providers-empty">
               <p className="font-semibold">조건에 맞는 메이트가 아직 없어요</p>
               <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
@@ -128,10 +132,6 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             </div>
           ) : <MateCards mates={items} region={region} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
           {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
-          <div className="mt-12 border-t border-border pt-6">
-            <p className="text-[15px] text-muted-foreground">가격으로 비교하고 싶다면 상품 목록에서 찾아보세요.</p>
-            <Link href={link("/products", { event: event?.slug, category })} className="btn mt-3">상품 전체 보기</Link>
-          </div>
         </div>
       </main>
       <SiteFooter />

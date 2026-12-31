@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
@@ -20,15 +18,14 @@ export default async function MyPlansPage() {
   const plans = await getMyEventPlans();
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-plans-page">
-        <BackLink href="/me" label="마이페이지" />
-        <h1 className="mt-2">내 행사 구성</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-plans-page">
+        <AppBar back="/me" title="내 행사 구성" />
         {plans.length === 0 ? (
-          <div className="mt-8 border-t border-border py-8">
+          <div className="pt-3 pb-8">
             <p className="font-semibold">저장한 구성이 없어요</p>
             <p className="mt-2 text-sm text-muted-foreground">예산과 필요한 서비스를 고르면 구성을 만들어 드려요.</p>
-            <Button asChild variant="outline" className="mt-4"><Link href="/plan">예산으로 구성하기</Link></Button>
+            <Link href="/plan" className="btn btn-1 mt-5">예산으로 구성하기</Link>
           </div>
         ) : (
           <ul className="mt-7 border-b border-border">
@@ -44,7 +41,6 @@ export default async function MyPlansPage() {
           </ul>
         )}
       </main>
-      <SiteFooter />
     </>
   );
 }

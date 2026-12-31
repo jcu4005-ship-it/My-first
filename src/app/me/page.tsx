@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { signOutAction } from "@/app/(auth)/actions";
@@ -8,7 +7,6 @@ import { DayMark } from "@/components/layout/day-mark";
 import { SectionHead } from "@/components/layout/section-head";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
-import { mood } from "@/config/mood";
 import { requireMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
 import { kstToday } from "@/lib/products/schedule";
@@ -59,15 +57,11 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   ];
 
   return (
-    <div className="flex flex-col gap-9">
+    <div className="flex flex-col gap-8">
       <section className="relative">
-        <h1 className="relative text-[27px]!">안녕하세요,<br /><span className="break-all" data-testid="me-nickname">{profile?.nickname}</span><span className="font-normal">님</span></h1>
-        <p className="relative mt-2 text-[13px] text-muted-foreground">{member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}{joined && ` · 가입 ${joinedLabel(joined)}`}</p>
-        {member.email && <p className="relative truncate text-[13px] text-muted-foreground" data-testid="me-email">로그인 이메일 · {member.email}</p>}
-        <Link href="/me/reservations" className="card relative mt-7 flex h-[156px] overflow-hidden border-y border-border" data-testid="me-upcoming">
-          <span className="relative z-10 flex flex-1 flex-col py-5"><span className="flex items-center gap-1 text-[16px] font-medium!">예정된 예약<Go /></span><span className="serif mt-1 text-[30px]">{upcoming.length}<span className="ml-0.5 text-[16px]">건</span></span></span>
-          <span className="relative w-[56%]"><Image src={mood("florals")} alt="" fill sizes="300px" className="object-cover" /></span>
-        </Link>
+        <h1 className="break-all"><span data-testid="me-nickname">{profile?.nickname}</span>님</h1>
+        <p className="mt-1 text-[14px] text-muted-foreground">{member.roles.map((r) => ROLE_LABEL[r]).join(", ")}{joined && `, ${joinedLabel(joined)} 가입`}</p>
+        {member.email && <p className="truncate text-[14px] text-muted-foreground" data-testid="me-email">{member.email}</p>}
       </section>
       {member.status !== "active" && (
         <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
@@ -78,7 +72,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       <section>
         <SectionHead title="다가오는 일정" href={upcoming.length > 0 ? "/me/reservations" : undefined} more="예약 전체 보기" />
         {upcoming.length === 0 ? (
-          <div className="mt-3"><p className="text-[15px] text-muted-foreground">아직 예약이 없어요.</p><Link href="/providers" className="btn mt-3">메이트 둘러보기</Link></div>
+          <div className="mt-3"><p className="text-[15px] text-muted-foreground">아직 예약이 없습니다.</p><Link href="/providers" className="btn btn-1 mt-4 w-full">메이트 찾기</Link></div>
         ) : (
           <ul className="mt-2 flex flex-col">
             {upcoming.slice(0, 3).map((r) => {
@@ -148,7 +142,7 @@ export default async function Page() {
   return (
     <Blue>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 overflow-x-clip px-5 pt-5 pb-28">
+      <main className="mx-auto w-full max-w-xl flex-1 overflow-x-clip px-5 pt-1 pb-16">
         <MyPage member={member} />
       </main>
     </Blue>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BackLink } from "@/components/layout/back-link";
+import { AppBar } from "@/components/layout/app-bar";
 import { SiteHeader } from "@/components/site-header";
 import { requireMember } from "@/lib/auth/guards";
 
@@ -13,11 +13,10 @@ export default async function WithdrawPage() {
   await requireMember("/me/withdraw");
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-        <BackLink href="/me" label="마이페이지" />
-        <h1 className="text-3xl font-bold">회원 탈퇴</h1>
-        <section className="mt-6 flex flex-col gap-3 border-t border-border pt-5 text-sm leading-relaxed">
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-md flex-1 px-5 pb-16">
+        <AppBar back="/me" title="회원 탈퇴" />
+        <section className="mt-2 flex flex-col gap-3 text-sm leading-relaxed">
           <p className="font-semibold">탈퇴하면 이렇게 처리돼요</p>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
             <li>이메일·연락처·출생연도·소개 등 개인정보를 삭제하고, 닉네임은 &lsquo;탈퇴회원&rsquo;으로 바뀝니다.</li>

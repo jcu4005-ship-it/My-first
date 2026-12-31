@@ -15,6 +15,8 @@ import { listPlanCandidates } from "@/lib/plans/queries";
 import { kstToday } from "@/lib/products/schedule";
 
 import { HallQuestion } from "./hall-question";
+import { homeServicePhoto } from "@/config/mood";
+
 import { PlanBuilder } from "./plan-builder";
 
 /* 예산으로 구성하기: 날짜와 지역을 먼저 받고(1), 예산·직군·결과는 한 화면(2)에 둔다. */
@@ -54,9 +56,9 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
     return (
       <Blue className="[&_footer]:mt-0">
         <SiteHeader />
-        <main className="flex-1" data-testid="plan-page">
+        <main className="flex-1 overflow-x-clip" data-testid="plan-page">
           <h1 className="sr-only">예산으로 구성하기</h1>
-          <PlanBuilder key={`${input.eventType}|${input.day}|${input.region}|${excluded.join()}`} input={{ ...input, budget: input.budget ?? (undecided ? null : DEFAULT_BUDGET) }} services={services.map(({ slug, name }) => ({ slug, name }))} excluded={needed.filter((c) => excluded.includes(c.slug)).map(({ slug, name }) => ({ slug, name }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} candidates={candidates} loggedIn={member?.status === "active"} />
+          <PlanBuilder key={`${input.eventType}|${input.day}|${input.region}|${excluded.join()}`} input={{ ...input, budget: input.budget ?? (undecided ? null : DEFAULT_BUDGET) }} services={services.map(({ slug, name, image_path }) => ({ slug, name, photo: homeServicePhoto(slug, image_path) }))} excluded={needed.filter((c) => excluded.includes(c.slug)).map(({ slug, name }) => ({ slug, name }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} candidates={candidates} loggedIn={member?.status === "active"} />
         </main>
         <SiteFooter />
       </Blue>
@@ -66,26 +68,27 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   return (
     <Blue className="[&_footer]:mt-0">
       <SiteHeader />
-      <main className="flex-1" data-testid="plan-page">
-        <div className="mx-auto w-full max-w-xl px-6 pt-10 pb-20 lg:pt-24">
-          <h1 className="text-[30px]! leading-[1.5]! lg:text-[42px]!">언제, 어디에서<br />하시나요</h1>
+      <main className="flex-1 overflow-x-clip" data-testid="plan-page">
+        <div className="mx-auto w-full max-w-xl px-5 pt-1 pb-12 lg:pt-16">
+          <h1>예산으로 구성하기</h1>
+          <p className="mt-1 text-[16px] leading-[1.6] break-keep text-muted-foreground">날짜와 지역을 알려 주시면 예산에 맞는 메이트를 골라 드립니다.</p>
           {eventTypes.length > 1 && (
             <ul className="tabs mt-6" aria-label="행사 종류">
               {eventTypes.map((e) => <li key={e.slug}><Link href={`/plan?event=${e.slug}`} aria-current={event?.slug === e.slug ? "true" : undefined} className="tab" data-testid="plan-event">{e.name}</Link></li>)}
             </ul>
           )}
-          <form action="/plan" method="get" className="mt-10 flex flex-col gap-8" data-testid="plan-form">
+          <form action="/plan" method="get" className="mt-7 flex flex-col gap-6" data-testid="plan-form">
             {event && <input type="hidden" name="event" value={event.slug} />}
             {asked.slice(0, PLAN_MAX_CATEGORIES).map((c) => <input key={c} type="hidden" name="c" value={c} />)}
             {typeof sp.budget === "string" && <input type="hidden" name="budget" value={sp.budget} />}
             {included.length > 0 && <HallQuestion items={included} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} included={excluded} />}
             <div>
-              <label htmlFor="plan-day" className="text-[14px] text-muted-foreground">행사 날짜</label>
-              <input id="plan-day" type="date" name="day" min={today} defaultValue={input.day} required className="mt-1 h-13 w-full appearance-none text-[18px]" />
+              <label htmlFor="plan-day" className="text-[16px] font-semibold">행사 날짜</label>
+              <input id="plan-day" type="date" name="day" min={today} defaultValue={input.day} required className="mt-1.5 w-full" />
             </div>
             <div>
-              <label htmlFor="plan-region" className="text-[14px] text-muted-foreground">지역</label>
-              <select id="plan-region" name="region" defaultValue={input.region} required className="mt-1 h-13 w-full text-[18px]">
+              <label htmlFor="plan-region" className="text-[16px] font-semibold">지역</label>
+              <select id="plan-region" name="region" defaultValue={input.region} required className="mt-1.5 w-full">
                 <option value="">선택해 주세요</option>
                 {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
