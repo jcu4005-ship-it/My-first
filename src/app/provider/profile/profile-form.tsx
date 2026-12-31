@@ -2,8 +2,8 @@
 
 import { TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 
 import { addWorkLinkAction, saveMateProfileAction } from "./actions";
 
@@ -19,7 +19,7 @@ export function MateProfileForm({ v }: { v: Record<"headline" | "bio" | "career"
       <Field name="regions" label="활동 지역 (쉼표로 구분)" defaultValue={v.regions} error={e.regions} placeholder="서울, 경기" />
       <Field name="styleTags" label="스타일 (쉼표로 구분)" defaultValue={v.styleTags} error={e.styleTags} placeholder="따뜻한, 단정한" />
       <Field name="instagram" label="인스타그램 아이디" defaultValue={v.instagram} error={e.instagram} placeholder="@아이디" />
-      <Button type="submit" disabled={pending} className="self-start">{pending ? "저장 중…" : "소개 저장"}</Button>
+      <SubmitButton pending={pending} label="소개 저장하기" />
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>
   );
@@ -31,7 +31,7 @@ export function WorkLinkForm() {
     <form {...form} key={state.status === "success" ? String(state.message) : "form"} noValidate className="mt-4 flex flex-col gap-4" data-testid="work-link-form">
       <Field name="url" label="링크 주소" type="url" inputMode="url" placeholder="https://" />
       <Field name="title" label="링크 이름" placeholder="예: 본식 영상 모음" maxLength={80} />
-      <Button type="submit" variant="outline" disabled={pending} className="self-start">링크 더하기</Button>
+      <SubmitButton pending={pending} label="링크 추가하기" variant="outline" />
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>
   );

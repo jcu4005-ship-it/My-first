@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { BackLink } from "@/components/mate/back-link";
+import { BackLink } from "@/components/layout/back-link";
 import { MatePage } from "@/components/mate/mate-page";
 import { Button } from "@/components/ui/button";
+import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
 import { groupCategories, nameOf } from "@/lib/categories/tree";
@@ -61,7 +62,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
         )}
         {product.status === "archived" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-archived">
-            보관한 상품이에요. 고객에게 보이지 않아요. 아래에서 보관을 풀 수 있어요.
+            숨긴 상품이에요. 고객에게 보이지 않아요. 아래에서 다시 보이게 할 수 있어요.
           </p>
         )}
 
@@ -94,7 +95,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
               <div>기본 가격: {open.starting_price != null ? formatPrice(open.starting_price) : "-"}</div>
               <div>사진 {open.photos.length}장 · 옵션 {open.options.length}개</div>
             </dl>
-            <ActionForm action={withdrawProductVersionAction} hidden={{ id: open.version_id, productId: id }} label="심사 요청 취소" testId="product-withdraw-form" className="mt-4" />
+            <ActionForm action={withdrawProductVersionAction} hidden={{ id: open.version_id, productId: id }} label="심사 요청 취소하기" variant="danger" testId="product-withdraw-form" className="mt-4" />
           </section>
         )}
 
@@ -138,7 +139,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
           <section className="m-sec" data-testid="product-start-revision">
             <h2>내용을 바꾸고 싶나요?</h2>
             <p className="mt-2 text-sm text-muted-foreground">수정본을 만들어 심사를 받아요. 승인되기 전까지는 지금 공개된 내용이 그대로 보여요. 반려돼도 기존 상품은 유지돼요.</p>
-            <ActionForm action={startProductRevisionAction} hidden={{ id, productId: id }} label="수정본 만들기" variant="default" testId="product-start-revision-form" className="mt-4" />
+            <ActionForm action={startProductRevisionAction} hidden={{ id, productId: id }} label="상품 수정하기" variant="default" testId="product-start-revision-form" className="mt-4" />
           </section>
         )}
 
@@ -162,9 +163,9 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
             {team.length > 0 && (
               <ul className="mt-4 divide-y divide-border">
                 {team.map((t) => (
-                  <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-3" data-testid="product-team-member" data-status={t.status}>
-                    <span className="text-sm"><Link href={`/providers/${t.slug}`} className="font-semibold underline-offset-4 hover:underline">{t.name}</Link> · {t.category_name}{t.role_note ? ` · ${t.role_note}` : ""} <span className="text-muted-foreground">({TEAM_STATUS_LABEL[t.status]})</span></span>
-                    <ActionForm action={removeTeamMemberAction} hidden={{ id: t.id, productId: id }} label="빼기" confirmText="이 메이트를 팀에서 뺄까요?" testId="team-remove-form" variant="ghost" />
+                  <li key={t.id} className="flex flex-col gap-2 py-3" data-testid="product-team-member" data-status={t.status}>
+                    <Link href={`/providers/${t.slug}`} className="row"><span className="min-w-0"><span className="font-semibold!">{t.name}</span> · {t.category_name}{t.role_note ? ` · ${t.role_note}` : ""} <span className="text-[14px] text-muted-foreground">({TEAM_STATUS_LABEL[t.status]})</span></span><Go /></Link>
+                    <ActionForm action={removeTeamMemberAction} hidden={{ id: t.id, productId: id }} label="팀에서 빼기" confirmText="이 메이트를 팀에서 뺄까요?" testId="team-remove-form" variant="danger" />
                   </li>
                 ))}
               </ul>
@@ -192,8 +193,9 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
             <ActionForm
               action={setProductArchivedAction}
               hidden={{ id, productId: id, archive: product.status === "archived" ? "0" : "1" }}
-              label={product.status === "archived" ? "보관 해제" : "상품 보관 (고객에게 숨김)"}
-              confirmText={product.status === "archived" ? undefined : "보관하면 고객에게 보이지 않아요. 계속할까요?"}
+              label={product.status === "archived" ? "상품 다시 보이기" : "상품 숨기기"}
+              variant={product.status === "archived" ? "outline" : "danger"}
+              confirmText={product.status === "archived" ? undefined : "숨기면 고객에게 보이지 않아요. 계속할까요?"}
               testId="product-archive-form"
             />
           </div>

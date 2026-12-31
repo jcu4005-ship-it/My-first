@@ -21,7 +21,7 @@ export function MateTopNav() {
   const pathname = usePathname() ?? "";
   return (
     <nav aria-label="메이트 메뉴" className="hidden items-center gap-7 lg:flex">
-      {TABS.map((t) => { const on = t.match(pathname); return <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className={cn("inline-flex min-h-11 items-center border-b-2 text-[15px]", on ? "w5 border-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{t.label}</Link>; })}
+      {TABS.map((t) => { const on = t.match(pathname); return <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className="tab text-[15px]!">{t.label}</Link>; })}
     </nav>
   );
 }
@@ -34,7 +34,7 @@ export function MateTabBar() {
       <ul className="grid grid-cols-5">
         {TABS.map(({ href, label, icon, match }) => {
           const on = match(pathname);
-          return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[71px] flex-col items-center pt-3 text-[12px] leading-[18px] tracking-[-0.01em] whitespace-nowrap", on ? "m-strong text-foreground" : "text-[#5a5752]")}><MateIcon name={icon} on={on} /><span className="mt-1">{label}</span></Link></li>;
+          return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[71px] flex-col items-center border-t-[3px] pt-[9px] text-[12px] leading-[18px] tracking-[-0.01em] whitespace-nowrap text-[#161514] active:bg-[#e6e2da]", on ? "m-strong border-[#161514]" : "border-transparent")}><MateIcon name={icon} on={on} /><span className="mt-1">{label}</span></Link></li>;
         })}
       </ul>
     </nav>

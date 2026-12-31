@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, Search as SearchIcon } from "lucide-react";
+import { Search as SearchIcon } from "lucide-react";
 
 import { EventSwitch } from "@/components/layout/event-switch";
 import { TextTabs } from "@/components/layout/text-tabs";
@@ -81,11 +81,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·메이트 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-muted-foreground" data-testid="product-search-input" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
-          <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="mt-6 mb-4 flex min-h-[60px] items-center justify-between gap-4 border-y text-[17px]" data-testid="plan-link">예산으로 구성하기<ArrowRight aria-hidden className="size-5" strokeWidth={1.4} /></Link>
+          <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="btn mt-5 mb-4 self-start" data-testid="plan-link">예산으로 구성하기</Link>
           {eventTypes.length > 1 && <TextTabs label="행사 유형" testId="product-events" items={[{ key: "all", href: href(base, { event: undefined, category: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug, category: undefined }), name: t.name, active: eventType === t.slug }))]} />}
-          <TextTabs label="분야" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 분야", active: !category }, ...services.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
+          <TextTabs label="직군" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 직군", active: !category }, ...services.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
           <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
-            <summary className="min-h-11 cursor-pointer content-center text-[15px] font-bold">지역·날짜·가격·평점{detailCount > 0 ? ` (${detailCount}개 적용)` : ""}</summary>
+            <summary className="btn">조건 고르기{detailCount > 0 ? ` (${detailCount}개 적용됨)` : ""}</summary>
+            <p className="mt-1.5 text-[14px] text-muted-foreground">지역, 날짜, 가격, 평점</p>
             <form action="/products" method="get" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:items-end" data-testid="product-region-form">
               {(["category", "q", "event", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
               <div>
@@ -107,17 +108,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <label htmlFor="filter-rating" className="text-sm">평점</label>
                 <select id="filter-rating" name="rating" defaultValue={rating ?? ""} className="mt-1 h-11 w-full border px-3 text-sm"><option value="">전체</option><option value="3">3점 이상</option><option value="4">4점 이상</option><option value="4.5">4.5점 이상</option></select>
               </div>
-              <button type="submit" className="h-11 self-end border border-foreground px-6 text-sm">적용</button>
+              <button type="submit" className="btn btn-1 self-end max-sm:col-span-2">조건 적용하기</button>
             </form>
           </details>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label="정렬" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {SORTS.map((s) => (
-                <Link key={s.key} href={href(base, { sort: s.key === "recent" ? undefined : s.key })} aria-current={sort === s.key ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center gap-1 ${sort === s.key ? "w5" : "text-muted-foreground"}`}>{sort === s.key && <Check aria-hidden className="size-4" strokeWidth={2.2} />}{s.label}</Link>
-              ))}
-            </nav>
-          </div>
+          <TextTabs label="정렬" className="mt-3" items={SORTS.map((s) => ({ key: s.key, name: s.label, href: href(base, { sort: s.key === "recent" ? undefined : s.key }), active: sort === s.key }))} />
         </div>
         </div>
 
@@ -127,16 +121,16 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               <ProductList products={items} testId="product-list" />
               {(hasMore || page > 1) && (
                 <nav aria-label="쪽 이동" className="mt-10 flex justify-center gap-4 text-sm">
-                  {page > 1 && <Link href={href(base, { page: page > 2 ? String(page - 1) : undefined })} className="underline underline-offset-4">이전</Link>}
-                  {hasMore && <Link href={href(base, { page: String(page + 1) })} className="underline underline-offset-4" data-testid="product-next">더 보기</Link>}
+                  {page > 1 && <Link href={href(base, { page: page > 2 ? String(page - 1) : undefined })} className="btn">이전 상품 보기</Link>}
+                  {hasMore && <Link href={href(base, { page: String(page + 1) })} className="btn" data-testid="product-next">다음 상품 보기</Link>}
                 </nav>
               )}
             </>
           ) : (
-            <div className="border border-dashed border-border px-6 py-16 text-center" data-testid="empty-state">
+            <div className="border-t border-border py-8" data-testid="empty-state">
               <p className="text-xl font-bold">{filtered ? "조건에 맞는 상품이 없어요" : "아직 공개된 상품이 없어요"}</p>
               <p className="mt-3 text-sm text-muted-foreground">{filtered ? "조건을 바꾸거나 줄여서 다시 찾아보세요." : "곧 메이트들의 상품이 올라와요."}</p>
-              {filtered && <Link href={eventType ? `/products?event=${eventType}` : "/products"} className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">조건 지우기</Link>}
+              {filtered && <Link href={eventType ? `/products?event=${eventType}` : "/products"} className="btn mt-5">조건 모두 지우기</Link>}
             </div>
           )}
         </div>

@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { MatePage } from "@/components/mate/mate-page";
 import { MoreMenu } from "@/components/mate/more-menu";
 import { PaymentLine } from "@/components/payment-line";
+import { Fold } from "@/components/ui/fold";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatMonthDay, formatPrice } from "@/lib/format";
 import { CHANGE_KIND_LABEL, QUOTE_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, type ProviderReservation } from "@/lib/products/reservations";
@@ -24,7 +25,11 @@ const EMPTY = {
 } as const;
 type Tab = keyof typeof EMPTY;
 
-const card = "scroll-mt-20 border-b border-border pt-7 pb-8";
+/** 예약 한 건: 접히면 날짜와 고객 이름만, 펼치면 전부 */
+function Head({ badge, tone, day, title }: { badge: string; tone?: string; day: string; title: string }) {
+  return <><span className="m-badge" data-tone={tone}>{badge}</span><h2 className="m-date mt-3.5">{formatMonthDay(day)}</h2><p className="m-body mt-1 break-keep">{title}</p></>;
+}
+const Line = ({ badge, tone, day, name }: { badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[15px]">{name}님</span></span><span className="m-badge" data-tone={tone}>{badge}</span></>;
 
 /** 고객·금액처럼 이름과 값이 나란한 줄 */
 function Row({ label, strong, children, testId }: { label: string; strong?: boolean; children: React.ReactNode; testId?: string }) {
@@ -43,44 +48,45 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
   const asks = lists.requests.length + changes.length;
   // 고른 칸이 없으면 답할 것이 있는 칸부터 보여 준다
   const tab: Tab = typeof sp.tab === "string" && sp.tab in EMPTY ? (sp.tab as Tab) : asks > 0 ? "requests" : lists.confirmed.length > 0 ? "confirmed" : lists.past.length > 0 ? "past" : "requests";
-  const shown = lists[tab];
+  const shown = lists[tab], asked = tab === "requests" ? changes : [];
+  const only = shown.length + asked.length === 1, first = asked[0]?.request_id ?? shown[0]?.id; // 맨 위 한 건만 펼친다
 
   return (
     <MatePage testId="provider-reservations-page">
       <div className="mt-[11px] flex h-9 items-center justify-between px-5">
         <h1 className="m-h1">예약</h1>
-        <MoreMenu items={[{ label: "신고 내역", href: "/me/disputes" }, { label: "행사 참여 요청", href: "/provider/events" }, { label: "하루 예약 수 바꾸기", href: "/provider/profile#capacity" }]} />
+        <MoreMenu items={[{ label: "신고 내역 보기", href: "/me/disputes" }, { label: "참여 요청 확인하기", href: "/provider/events" }, { label: "하루 예약 수 바꾸기", href: "/provider/profile#capacity" }]} />
       </div>
-      <nav aria-label="예약 나누어 보기" className="mt-5 flex gap-6 border-b border-border px-5">
-        {([["requests", `요청 ${asks}`], ["confirmed", `확정 ${lists.confirmed.length}`], ["past", "지난 예약"]] as const).map(([k, label]) => <Link key={k} href={`?tab=${k}`} aria-current={k === tab ? "page" : undefined} className={cn("m-body border-b-2 pt-[9px] pb-[12px]", k === tab ? "m-strong border-foreground" : "border-transparent text-muted-foreground")} data-testid={`tab-${k}`}>{label}</Link>)}
+      <nav aria-label="예약 나누어 보기" className="tabs mt-3 px-5">
+        {([["requests", `요청 ${asks}`], ["confirmed", `확정 ${lists.confirmed.length}`], ["past", "지난 예약"]] as const).map(([k, label]) => <Link key={k} href={`?tab=${k}`} aria-current={k === tab ? "page" : undefined} className="tab" data-testid={`tab-${k}`}>{label}</Link>)}
       </nav>
       <div className="px-5">
-        {tab === "requests" && changes.map((c) => (
-          <article key={c.request_id} className={card} data-testid="provider-change" data-kind={c.kind}>
-            <span className="m-badge" data-tone="wait">{CHANGE_KIND_LABEL[c.kind]}</span>
-            <h2 className="m-date mt-3.5">{formatMonthDay(c.event_day)}</h2>
-            <p className="m-body mt-1 break-keep">{c.product_title}</p>
+        {asked.map((c) => (
+          <article key={c.request_id} className="border-b border-border" data-testid="provider-change" data-kind={c.kind}>
+            <Fold open={c.request_id === first} only={only} line={<Line badge={CHANGE_KIND_LABEL[c.kind]} tone="wait" day={c.event_day} name={c.customer_nickname} />} head={<Head badge={CHANGE_KIND_LABEL[c.kind]} tone="wait" day={c.event_day} title={c.product_title} />}>
+            <div className="pb-8">
             <dl className="m-body mt-3.5 grid grid-cols-[64px_1fr] gap-y-[7px]">
               <Row label="고객">{c.customer_nickname}님</Row>
               {c.new_day && <Row label="바꿀 날" strong>{formatMonthDay(c.new_day)}</Row>}
               {c.reason && <Row label="사유">{c.reason}</Row>}
             </dl>
-            <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "approve" }} label="승인하기" testId="change-approve-form" className="mt-5" buttonClassName="m-btn" />
-            <details className="m-fold mt-1">
-              <summary className="m-body m-danger">거절하기</summary>
-              <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "reject" }} label="거절 보내기" note={{ name: "note", placeholder: "거절 사유 (선택)" }} testId="change-reject-form" className="gap-3" buttonClassName="m-btn m-line" />
+            <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "approve" }} label="승인하기" testId="change-approve-form" variant="default" className="mt-5" buttonClassName="m-btn" />
+            <details className="mt-2">
+              <summary className="btn btn-red m-btn">거절하기</summary>
+              <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "reject" }} label="거절하기" variant="danger" note={{ name: "note", placeholder: "거절 사유 (선택)" }} done="요청을 거절했습니다" testId="change-reject-form" className="mt-3 gap-3" buttonClassName="m-btn" />
             </details>
+            </div>
+            </Fold>
           </article>
         ))}
-        {shown.length === 0 && !(tab === "requests" && changes.length > 0) && <p className="m-body py-8 text-muted-foreground" data-testid="provider-reservations-empty">{EMPTY[tab]}</p>}
+        {shown.length === 0 && asked.length === 0 && <p className="m-body py-8 text-muted-foreground" data-testid="provider-reservations-empty">{EMPTY[tab]}</p>}
         {shown.map((r) => {
           const pay = payments.get(r.id), q = quoteOf.get(r.id);
-          const chat = <Link href={`/chat/${r.id}`} className="m-btn m-line flex-1 basis-0" data-testid="chat-link">대화하기</Link>;
+          const chat = <Link href={`/chat/${r.id}`} className="btn m-btn flex-1 basis-0" data-testid="chat-link">대화하기</Link>;
           return (
-            <article key={r.id} id={`r-${r.id}`} className={card} data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
-              <span className="m-badge" data-tone={BADGE[r.status][1]}>{BADGE[r.status][0]}</span>
-              <h2 className="m-date mt-3.5">{formatMonthDay(r.event_day)}</h2>
-              <p className="m-body mt-1 break-keep">{r.product_title}</p>
+            <article key={r.id} className="border-b border-border" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
+              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={BADGE[r.status][0]} tone={BADGE[r.status][1]} day={r.event_day} name={r.customer_nickname} />} head={<Head badge={BADGE[r.status][0]} tone={BADGE[r.status][1]} day={r.event_day} title={r.product_title} />}>
+              <div className="pb-8">
               <dl className="m-body mt-3.5 grid grid-cols-[64px_1fr] gap-y-[7px]">
                 <Row label="고객">{r.customer_nickname}님</Row>
                 {pay?.amount != null && <Row label="금액" strong>{formatPrice(pay.amount)}</Row>}
@@ -93,12 +99,12 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
               {r.status === "requested" && (
                 <>
                   <div className="mt-[19px] flex items-start gap-2">
-                    {!r.is_past && <ActionForm action={respondReservationAction} hidden={{ id: r.id, action: "accept" }} label="수락하기" testId="reservation-accept-form" className="flex-1 basis-0" buttonClassName="m-btn" />}
+                    {!r.is_past && <ActionForm action={respondReservationAction} hidden={{ id: r.id, action: "accept" }} label="수락하기" variant="default" done="예약을 수락했습니다" testId="reservation-accept-form" className="flex-1 basis-0" buttonClassName="m-btn" />}
                     {chat}
                   </div>
-                  <details className="m-fold mt-1">
-                    <summary className="m-body m-danger">거절하기</summary>
-                    <ActionForm action={respondReservationAction} hidden={{ id: r.id, action: "decline" }} label="거절 보내기" note={{ name: "note", placeholder: "거절 사유 (선택)" }} testId="reservation-decline-form" className="gap-3" buttonClassName="m-btn m-line" />
+                  <details className="mt-2">
+                    <summary className="btn btn-red m-btn">거절하기</summary>
+                    <ActionForm action={respondReservationAction} hidden={{ id: r.id, action: "decline" }} label="거절하기" variant="danger" note={{ name: "note", placeholder: "거절 사유 (선택)" }} done="요청을 거절했습니다" testId="reservation-decline-form" className="mt-3 gap-3" buttonClassName="m-btn" />
                   </details>
                 </>
               )}
@@ -108,19 +114,21 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
                   <div className="mt-6 border-t border-border pt-5" data-testid="quote-block" data-status={q?.status ?? "none"}>
                     {q ? <p className="m-body m-strong">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p> : <p className="m-note">등록한 가격과 달라지면 최종 금액을 제안해 주세요.</p>}
                     {plans.get(r.id) && <p className="m-note mt-1" data-testid="payment-plan">정산 금액: 수수료 정책이 정해지면 안내해 드려요</p>}
-                    {q?.status === "proposed" && <ActionForm action={withdrawQuoteAction} hidden={{ id: q.quote_id }} label="제안 철회" testId="quote-withdraw-form" className="mt-3" buttonClassName="m-btn m-line" />}
-                    {(!q || q.status === "rejected") && !r.is_past && (pay?.payment_status ?? "unpaid") === "unpaid" && <ActionForm action={proposeQuoteAction} hidden={{ id: r.id }} label="금액 제안" note={{ name: "amount", placeholder: "최종 금액(원), 예: 450000" }} testId="quote-propose-form" className="mt-2 gap-3" buttonClassName="m-btn m-line" />}
+                    {q?.status === "proposed" && <ActionForm action={withdrawQuoteAction} hidden={{ id: q.quote_id }} label="금액 제안 취소하기" variant="danger" testId="quote-withdraw-form" className="mt-3" buttonClassName="m-btn" />}
+                    {(!q || q.status === "rejected") && !r.is_past && (pay?.payment_status ?? "unpaid") === "unpaid" && <ActionForm action={proposeQuoteAction} hidden={{ id: r.id }} label="금액 제안하기" note={{ name: "amount", placeholder: "최종 금액(원), 예: 450000" }} testId="quote-propose-form" className="mt-2 gap-3" buttonClassName="m-btn" />}
                   </div>
                   <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="고객" />
                   {!r.is_past && (
-                    <details className="m-fold mt-5">
-                      <summary className="m-body m-danger">예약 취소하기</summary>
-                      <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소" confirmText="확정된 예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="gap-3" buttonClassName="m-btn m-line" />
+                    <details className="mt-6">
+                      <summary className="btn btn-red m-btn">예약 취소하기</summary>
+                      <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소하기" variant="danger" done="예약을 취소했습니다" confirmText="확정된 예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3 gap-3" buttonClassName="m-btn" />
                     </details>
                   )}
-                  <Link href={`/me/disputes/new?reservation=${r.id}`} className="m-note flex min-h-11 items-center justify-center" data-testid="dispute-link">문제 신고</Link>
+                  <Link href={`/me/disputes/new?reservation=${r.id}`} className="btn m-btn mt-2" data-testid="dispute-link">문제 신고하기</Link>
                 </>
               )}
+              </div>
+              </Fold>
             </article>
           );
         })}

@@ -7,8 +7,8 @@ export default function Forbidden() {
       <p className="text-sm tracking-[0.2em] text-brand">403</p>
       <h1 className="mt-3 text-3xl font-bold">접근 권한이 없습니다</h1>
       <p className="mt-4 text-muted-foreground">이 화면을 볼 수 있는 권한이 없거나, 이용이 제한된 계정입니다.</p>
-      <Link href="/" className="mt-8 text-sm underline underline-offset-4">
-        홈으로
+      <Link href="/" className="btn mt-8 self-start">
+        홈으로 가기
       </Link>
     </main>
   );

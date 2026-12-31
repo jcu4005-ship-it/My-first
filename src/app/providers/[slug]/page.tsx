@@ -5,8 +5,10 @@ import { ArrowLeft, BadgeCheck, Star } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
 import { Portfolio } from "@/components/providers/portfolio";
+import { StickyBar } from "@/components/layout/sticky-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
 import { getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL } from "@/lib/providers/queries";
@@ -39,7 +41,7 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           <div className="relative aspect-[1/1.08] overflow-hidden bg-muted text-white lg:aspect-[4/5] lg:max-h-[640px]" data-testid="detail-hero">
             <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} word={p.name} seed={p.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
             <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />
-            <Link href="/providers" aria-label="메이트 찾기로 돌아가기" className="absolute top-3 left-3 flex size-11 items-center justify-center"><ArrowLeft aria-hidden className="size-5" /></Link>
+            <Link href="/providers" aria-label="메이트 찾기로 돌아가기" className="btn absolute top-3 left-3 size-11 p-0!"><ArrowLeft aria-hidden className="size-5" /></Link>
           </div>
           <div className="px-5 pt-6 lg:px-0 lg:pb-4">
             <section data-testid="provider-public-trust">
@@ -50,8 +52,8 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           </div>
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pb-14 lg:px-6">
-          <nav aria-label="프로필 차례" className="mt-7 flex gap-7 border-b border-border text-[15px]">
-            {tabs.map((t, i) => <a key={t.href} href={t.href} className={`-mb-px flex min-h-11 items-center border-b-2 ${i === 0 ? "w5 border-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>{t.label}</a>)}
+          <nav aria-label="프로필 차례" className="tabs mt-7">
+            {tabs.map((t, i) => <a key={t.href} href={t.href} aria-current={i === 0 ? "true" : undefined} className="tab">{t.label}</a>)}
           </nav>
           <section id="about" className="mt-7 max-w-3xl scroll-mt-20">
             {p.headline && <p className="text-[18px] leading-[1.7] font-medium break-keep">{p.headline}</p>}
@@ -74,15 +76,16 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           <section id="products" className="mt-12 scroll-mt-20" data-testid="provider-public-products">
             <h2>예약할 수 있는 상품</h2>
             {p.products.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">공개된 상품이 아직 없어요.</p> : (
-              <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+              <ul className="mt-4 border-b border-border lg:grid lg:grid-cols-2 lg:gap-x-10">
                 {p.products.map((x) => (
                   <li key={x.slug}>
-                    <Link href={`/products/${x.slug}`} className="group block h-full border-t pt-4 pb-2" data-testid="provider-public-product">
-                      <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                        <span className="text-[17px] leading-[1.4] font-semibold tracking-[-0.03em] break-keep group-hover:underline group-hover:group-hover:underline-offset-4">{x.title}</span>
-                        {x.starting_price != null && <span className="text-[17px] font-semibold tabular-nums">{formatPrice(x.starting_price)}<span className="ml-1 text-sm font-medium">{x.price_type === "consult" ? "상담" : "부터"}</span></span>}
+                    <Link href={`/products/${x.slug}`} className="row h-full border-t border-border py-4" data-testid="provider-public-product">
+                      <span className="min-w-0">
+                        <span className="block text-[17px] leading-[1.4] font-semibold! tracking-[-0.03em] break-keep">{x.title}</span>
+                        <span className="mt-1 block text-[15px] text-muted-foreground">{x.summary}</span>
+                        {x.starting_price != null && <span className="mt-1 block text-[16px] tabular-nums">{formatPrice(x.starting_price)}{x.price_type === "consult" ? " 상담" : "~"}</span>}
                       </span>
-                      <span className="mt-1.5 block text-[15px] text-muted-foreground">{x.summary}</span>
+                      <Go />
                     </Link>
                   </li>
                 ))}
@@ -94,9 +97,7 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
         </div>
       </main>
       {p.products.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden" data-testid="provider-sticky-cta">
-          <div className="flex h-[78px] items-center justify-between gap-4 px-5"><p className="serif truncate text-[20px]">{from != null ? `${formatPrice(from)} ~` : ""}</p><a href="#products" className="flex h-[54px] w-[46%] shrink-0 items-center justify-center border border-foreground text-[16px]">예약하기</a></div>
-        </div>
+        <StickyBar target="products" testId="provider-sticky-cta"><p className="serif truncate text-[20px]">{from != null ? `${formatPrice(from)} ~` : ""}</p><a href="#products" className="btn btn-1 w-[52%] shrink-0">상품 고르기</a></StickyBar>
       )}
       <SiteFooter />
       {p.products.length > 0 && <div aria-hidden className="h-20 lg:hidden" />}

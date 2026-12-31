@@ -28,9 +28,9 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
           비공개 베타 · 초대받은 분만 가입할 수 있어요
         </p>
       )}
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 text-[15px] text-muted-foreground">
         이미 계정이 있나요?{" "}
-        <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="underline underline-offset-4">
+        <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="ulink ml-1">
           로그인
         </Link>
       </p>

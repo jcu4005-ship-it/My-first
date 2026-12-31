@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/layout/back-link";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -23,11 +24,11 @@ export default async function ChatPage({ params }: PageProps<"/chat/[id]">) {
     <>
       <SiteHeader tabBar={false} />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-6 pb-10 sm:px-8" data-testid="chat-page">
-        <Link href={back} className="inline-flex min-h-11 items-center self-start text-sm text-muted-foreground">← 예약 목록</Link>
-        <h1 className="mt-4">{chat.other_name}</h1>
+        <div><BackLink href={back} label="예약 목록" /></div>
+        <h1 className="mt-1">{chat.other_name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{chat.product_title} · {formatDate(chat.event_day)} · {RESERVATION_STATUS_LABEL[chat.status]}</p>
-        <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground">라운디 밖에서 따로 입금을 요구받으면 응하지 말고 알려 주세요. 밖에서 거래하면 예약 기록과 분쟁 처리를 도와드리기 어려워요.{" "}
-          <Link href={chat.status === "accepted" ? `/me/disputes/new?reservation=${id}` : "/help/contact"} className="font-semibold underline underline-offset-4" data-testid="chat-report">신고하기</Link></p>
+        <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground">라운디 밖에서 따로 입금을 요구받으면 응하지 말고 알려 주세요. 밖에서 거래하면 예약 기록과 분쟁 처리를 도와드리기 어려워요.</p>
+        <Link href={chat.status === "accepted" ? `/me/disputes/new?reservation=${id}` : "/help/contact"} className="btn mt-3 self-start" data-testid="chat-report">문제 신고하기</Link>
         <ol className="mt-6 flex flex-1 flex-col gap-3" aria-label="대화 내용" data-testid="chat-messages">
           {chat.messages.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">아직 주고받은 메시지가 없어요.</li>}
           {chat.messages.map((m) => (

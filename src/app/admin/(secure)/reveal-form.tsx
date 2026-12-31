@@ -32,7 +32,7 @@ export function RevealForm({
         <form action={formAction} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="targetId" value={targetId} />
           <Input name="reason" placeholder="열람 사유 (5자 이상, 기록에 남아요)" aria-label={`${label} 열람 사유`} className="h-9 max-w-xs text-sm" />
-          <Button type="submit" size="sm" variant="outline" disabled={pending}>{pending ? "확인 중…" : `${label} 보기`}</Button>
+          <Button type="submit" variant="outline" disabled={pending}>{pending ? "확인 중…" : `${label} 보기`}</Button>
         </form>
       )}
       {state.status === "error" && <p role="alert" className="text-xs text-destructive">{state.message}</p>}

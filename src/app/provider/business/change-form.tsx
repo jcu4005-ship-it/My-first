@@ -2,8 +2,8 @@
 
 import { BusinessFields } from "@/components/forms/business-fields";
 import { FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 
 import { providerBusinessChangeAction } from "./actions";
 
@@ -16,9 +16,7 @@ export function BusinessChangeForm({ defaults, userId }: { defaults: Record<stri
       <p className="text-xs text-muted-foreground">
         신청하면 운영팀이 확인하는 동안 새 판매가 잠시 멈춰요. 이미 확정된 예약과 공개 프로필은 그대로 유지돼요.
       </p>
-      <Button type="submit" size="lg" disabled={pending} className="self-start">
-        {pending ? "처리 중…" : "사업자 정보 변경 신청"}
-      </Button>
+      <SubmitButton pending={pending} label="변경 신청하기" />
     </form>
   );
 }

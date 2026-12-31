@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BadgeCheck, Check, X } from "lucide-react";
+import { BadgeCheck, Check } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
 import { Portfolio } from "@/components/providers/portfolio";
 import { Button } from "@/components/ui/button";
+import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
 import type { PlanCandidate } from "@/lib/plans/compose";
 import type { MateInfo } from "@/lib/products/mate-info";
@@ -84,10 +85,10 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
                     <ul className="mt-2">{d.reviews.map((r, i) => <li key={i} className="border-t border-border py-3 text-[15px] leading-[1.7] first:border-t-0"><p className="text-[14px] text-muted-foreground">{r.rating}점 · {r.author}</p><p className="whitespace-pre-line">{r.body}</p></li>)}</ul>
                   </section>
                 )}
-                <Link href={`/products/${c.slug}`} target="_blank" className="mt-6 inline-flex min-h-11 items-center text-[14px] text-muted-foreground underline underline-offset-[6px]">취소 정책과 후기 전체 보기<span className="sr-only"> (새 창)</span></Link>
+                <Link href={`/products/${c.slug}`} target="_blank" className="row mt-6 border-y border-border">취소 정책과 후기 전체 보기<span className="sr-only"> (새 창)</span><Go /></Link>
               </div>
             ) : info === "error" ? (
-              <div className="mt-4 text-[15px]" role="alert"><p>소개를 불러오지 못했습니다.</p><button type="button" onClick={() => { setInfo(null); setTries(tries + 1); }} className="inline-flex min-h-11 items-center underline underline-offset-[6px]">다시 불러오기</button></div>
+              <div className="mt-4 text-[15px]" role="alert"><p>소개를 불러오지 못했습니다.</p><button type="button" onClick={() => { setInfo(null); setTries(tries + 1); }} className="btn mt-3 block!">다시 불러오기</button></div>
             ) : <p className="mt-4 text-[15px] text-muted-foreground" role="status">소개를 불러오는 중입니다.</p>}
           </div>
         </div>
@@ -95,10 +96,10 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
           <p className="serif min-w-0 flex-1 truncate text-[21px]">{formatPrice(c.starting_price)}</p>
           {picked
             ? <p className="flex min-h-13 items-center gap-1.5 px-2 text-[15px]" data-testid="mate-sheet-picked"><Check aria-hidden className="size-4" strokeWidth={2.2} />선택됨</p>
-            : <Button type="button" className="px-5" onClick={() => { onPick(); close(); }} data-testid="mate-sheet-pick">이 메이트로 선택</Button>}
+            : <Button type="button" className="w-auto" onClick={() => { onPick(); close(); }} data-testid="mate-sheet-pick">이 메이트로 바꾸기</Button>}
         </div>
       </div>
-      <button type="button" onClick={close} aria-label="닫기" className="absolute top-3 right-3 flex size-11 items-center justify-center border border-border bg-background" data-testid="mate-sheet-close"><X aria-hidden className="size-5" strokeWidth={1.4} /></button>
+      <button type="button" onClick={close} className="btn absolute top-3 right-3" data-testid="mate-sheet-close">닫기</button>
     </dialog>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { MatePage } from "@/components/mate/mate-page";
+import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatMonthDay } from "@/lib/format";
 import { getMyBookedDays, getMyBookingCapacity, getMyProductDays, getMyProducts } from "@/lib/products/queries";
@@ -40,14 +41,14 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
         <>
           <h1 className="m-h1">일정</h1>
           <p className="m-body mt-4 text-muted-foreground" data-testid="mate-schedule-empty">상품을 먼저 만들면 예약 받을 날짜를 고를 수 있습니다.</p>
-          <Link href="/provider/products" className="m-btn mt-5">상품 만들기</Link>
+          <Link href="/provider/products" className="btn btn-1 m-btn mt-5">상품 만들기</Link>
         </>
       ) : <MateCalendar key={month} month={month} today={today} last={addDays(today, HORIZON_DAYS)} open={open} products={live.length} requested={requested} booked={booked} capacity={capacity} />}
-      <section className="mt-28" data-testid="mate-schedule-list">
+      <section className="mt-14" data-testid="mate-schedule-list">
         <h2 className="m-h2">{Number(month.slice(5))}월 예약</h2>
         {mine.length === 0 ? <p className="m-body mt-2 text-muted-foreground">이 달에는 예약이 없습니다.</p> : (
           <ul className="mt-3">
-            {mine.map((r) => <li key={r.id} className="border-t border-border"><Link href={`/provider/reservations?tab=${r.event_day < today ? "past" : r.status === "accepted" ? "confirmed" : "requests"}#r-${r.id}`} className="flex items-start justify-between gap-3 py-4" data-status={r.status}><span className="min-w-0"><span className="m-body m-strong block">{formatMonthDay(r.event_day)}</span><span className="m-body block break-keep">{r.product_title}, {r.customer_nickname}님</span></span><span className="m-badge shrink-0" data-tone={r.status === "accepted" ? "ok" : "wait"}>{r.status === "accepted" ? "확정" : "답변 대기"}</span></Link></li>)}
+            {mine.map((r) => <li key={r.id} className="border-t border-border"><Link href={`/provider/reservations?tab=${r.event_day < today ? "past" : r.status === "accepted" ? "confirmed" : "requests"}#r-${r.id}`} className="row py-4" data-status={r.status}><span className="min-w-0 flex-1"><span className="m-body m-strong block">{formatMonthDay(r.event_day)}</span><span className="m-body block break-keep">{r.product_title}, {r.customer_nickname}님</span></span><span className="m-badge shrink-0" data-tone={r.status === "accepted" ? "ok" : "wait"}>{r.status === "accepted" ? "확정" : "답변 대기"}</span><Go /></Link></li>)}
           </ul>
         )}
       </section>
@@ -55,7 +56,7 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
         <section className="mt-10">
           <h2 className="m-h2">상품별로 따로 열기</h2>
           <ul className="mt-3">
-            {products.map((p) => <li key={p.product_id} className="border-t border-border"><Link href={`/provider/products/${p.product_id}/schedule?month=${month}`} className="m-body flex min-h-13 items-center break-keep">{p.published_title || p.open_title || "(제목 없음)"}</Link></li>)}
+            {products.map((p) => <li key={p.product_id} className="border-t border-border"><Link href={`/provider/products/${p.product_id}/schedule?month=${month}`} className="row break-keep">{p.published_title || p.open_title || "(제목 없음)"}<Go /></Link></li>)}
           </ul>
         </section>
       )}

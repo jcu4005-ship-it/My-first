@@ -13,24 +13,24 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MobileTabBar } from "./mobile-tab-bar";
 
 const iconButton =
-  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-linen";
+  "relative inline-flex size-11 items-center justify-center text-foreground active:bg-[#e6e2da]/40";
 
 async function AccountNav() {
   const member = await getCurrentMember().catch(() => null);
   if (!member) {
     return (
-      <nav className="flex items-center gap-2 text-sm" aria-label="계정">
-        <Link href="/login" className="inline-flex min-h-11 items-center px-2 font-semibold text-foreground hover:text-forest">
+      <nav className="flex items-center gap-1.5 text-[15px]" aria-label="계정">
+        <Link href="/login" className="ulink px-1.5">
           로그인
         </Link>
-        <Link href="/join" className="inline-flex min-h-11 items-center px-2 font-semibold sm:hidden" data-testid="header-mate-apply">메이트 입점</Link>
-        <Button asChild size="sm" className="hidden sm:inline-flex">
+        <Link href="/join" className="btn px-2! text-[14px]! max-[339px]:hidden! sm:hidden!" data-testid="header-mate-apply">입점 안내 보기</Link>
+        <Button asChild variant="outline" className="max-sm:hidden!">
           <Link href="/signup">가입하기</Link>
         </Button>
       </nav>
     );
   }
-  const link = "hidden px-2 py-2 text-muted-foreground hover:text-foreground md:inline";
+  const link = "tab hidden! px-2 text-[15px]! md:inline-flex!";
   return (
     <nav className="flex items-center gap-1 text-sm whitespace-nowrap" data-testid="account-nav" aria-label="계정">
       {member.roles.includes("admin") && (
@@ -45,7 +45,7 @@ async function AccountNav() {
         내 예약
       </Link>
       <UnreadBadge userId={member.id} />
-      <Link href="/me" className="hidden max-w-28 truncate px-2 py-2 font-medium md:inline" data-testid="nav-nickname">
+      <Link href="/me" className={link} data-testid="nav-nickname">
         {member.nickname}
       </Link>
     </nav>
@@ -73,13 +73,13 @@ async function UnreadBadge({ userId }: { userId: string }) {
 
 const NAV: NavItem[] = [
   { href: "/providers", label: "메이트 찾기" },
-  { href: "/plan", label: "예산으로 구성" },
-  { href: "/products", label: "행사 상품" },
+  { href: "/plan", label: "예산으로 구성하기" },
+  { href: "/products", label: "상품 전체 보기" },
   { href: "/help", label: "고객센터" },
-  { href: "/join", label: "메이트 입점", highlight: true },
+  { href: "/join", label: "입점 안내 보기" },
 ];
 
-type NavItem = { href: string; label: string; highlight?: boolean };
+type NavItem = { href: string; label: string };
 
 function MainNavLinks({ items }: { items: NavItem[] }) {
   return (
@@ -88,11 +88,7 @@ function MainNavLinks({ items }: { items: NavItem[] }) {
         <Link
           key={n.href}
           href={n.href}
-          className={
-            n.highlight
-              ? "text-[15px] font-semibold text-foreground hover:underline hover:underline-offset-[6px]"
-              : "text-[15px] font-medium text-foreground hover:underline hover:decoration-2 hover:underline-offset-[6px]"
-          }
+          className="tab text-[15px]!"
         >
           {n.label}
         </Link>

@@ -36,7 +36,7 @@ export default async function ProviderReviewsPage() {
                 {r.provider_reply ? (
                   <p className="mt-3 border-l-2 pl-3 text-sm text-muted-foreground" data-testid="provider-review-reply">내 답글: {r.provider_reply}</p>
                 ) : !r.is_hidden ? (
-                  <ActionForm action={replyReviewAction} hidden={{ id: r.review_id }} label="답글 달기" note={{ name: "reply", placeholder: "답글 (2자 이상)" }} testId="review-reply-form" className="mt-3" />
+                  <ActionForm action={replyReviewAction} hidden={{ id: r.review_id }} label="답글 등록하기" note={{ name: "reply", placeholder: "답글 (2자 이상)" }} testId="review-reply-form" className="mt-3" />
                 ) : null}
               </li>
             ))}

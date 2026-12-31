@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, Star } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
+import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
 import type { PublicProviderCard } from "@/lib/products/public-queries";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -12,13 +13,14 @@ export function ProviderList({ providers, testId, rail = false }: { providers: P
     <ul className={rail ? "rail gap-4 px-5 lg:grid lg:grid-cols-4 lg:gap-6 lg:px-6" : "grid grid-cols-2 gap-x-3.5 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"} data-testid={testId}>
       {providers.map((p) => (
         <li key={p.slug} className={rail ? "w-[66vw] max-w-[290px] lg:w-auto lg:max-w-none" : "min-w-0"}>
-          <Link href={`/providers/${p.slug}`} className="group block" data-testid="provider-card" data-name={p.name}>
+          <Link href={`/providers/${p.slug}`} className="card block" data-testid="provider-card" data-name={p.name}>
             <span className="relative block aspect-[4/5] overflow-hidden cover-box bg-muted">
               <Cover src={publicImageUrl("product-photos", p.cover_path) ?? p.cover} alt={`${p.name} 대표 사진`} word={p.name} seed={p.slug} sizes="(min-width: 1024px) 270px, 66vw" />
             </span>
             <span className="mt-3 flex items-center gap-1">
-              <span className="truncate text-[17px] tracking-[-0.03em] group-hover:underline group-hover:underline-offset-4">{p.name}</span>
+              <span className="truncate text-[17px] font-medium! tracking-[-0.03em]">{p.name}</span>
               <BadgeCheck role="img" aria-label="사업자 확인 완료" className="size-[18px] shrink-0 fill-[#2f6fd0] text-white" />
+              <Go />
             </span>
             <span className="block truncate text-[14px] text-muted-foreground">{p.category_name}{p.regions.length > 0 ? ` · ${p.regions.slice(0, 2).join("·")}` : ""}</span>
             {p.avg != null && <span className="mt-0.5 flex items-center gap-1 text-[14px]"><Star aria-hidden className="size-3.5 fill-[#f0a92e] text-[#f0a92e]" />{p.avg} <span className="text-muted-foreground">(후기 {p.review_count}개)</span></span>}

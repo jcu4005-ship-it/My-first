@@ -57,7 +57,7 @@ export default async function ProviderApplyPage() {
         ) : (
           <div className="mt-8 flex flex-col gap-8">
             {app && (
-              <section className="border p-5" data-testid="provider-application-status" data-status={app.status}>
+              <section className="border-t border-border pt-5" data-testid="provider-application-status" data-status={app.status}>
                 <div className="flex items-center justify-between">
                   <p className="eyebrow text-muted-foreground">내 지원 상태</p>
                   <span className="text-sm font-semibold">{PROVIDER_STATUS_LABEL[app.status]}</span>
@@ -101,7 +101,7 @@ export default async function ProviderApplyPage() {
                       </div>
                     ))}
                   </dl>
-                  <Button asChild variant="outline" className="self-start"><Link href="/me">마이페이지로</Link></Button>
+                  <Button asChild variant="outline" className="self-start"><Link href="/me">마이페이지로 가기</Link></Button>
                 </section>
               )
             )}

@@ -1,8 +1,8 @@
 "use client";
 
 import { FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 import { DISPUTE_CATEGORY_LABEL } from "@/lib/products/dispute-labels";
 
 import { openDisputeAction } from "../actions";
@@ -14,7 +14,7 @@ export function DisputeForm({ reservationId }: { reservationId: string }) {
       <input type="hidden" name="reservationId" value={reservationId} />
       <div>
         <label htmlFor="dispute-category" className="text-sm font-semibold">신고 종류</label>
-        <select id="dispute-category" name="category" required defaultValue="" className="mt-2 h-10 w-full border border-border bg-card px-3 text-sm">
+        <select id="dispute-category" name="category" required defaultValue="" className="mt-2 h-12 w-full text-[16px]">
           <option value="" disabled>골라 주세요</option>
           {Object.entries(DISPUTE_CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -25,7 +25,7 @@ export function DisputeForm({ reservationId }: { reservationId: string }) {
       </div>
       <p className="text-xs text-muted-foreground">상대방에게 알림이 가고, 상대방도 의견을 남길 수 있어요. 운영팀이 양쪽 내용을 확인해요. 환불이나 정산은 이 화면에서 처리하지 않아요.</p>
       <div>
-        <Button type="submit" disabled={pending} data-testid="dispute-submit">{pending ? "접수 중…" : "신고 접수"}</Button>
+        <SubmitButton pending={pending} label="신고하기" data-testid="dispute-submit" />
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       </div>
     </form>

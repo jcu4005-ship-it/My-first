@@ -6,8 +6,8 @@ import { BusinessFields } from "@/components/forms/business-fields";
 import { EventChecks, ServiceChecks } from "@/components/forms/category-checks";
 import { SelectField, TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 
 import { splitSlugs, type CategoryGroup } from "@/lib/categories/tree";
 
@@ -25,7 +25,7 @@ export function ProviderApplicationForm({
   events: CategoryGroup[];
   userId: string;
 }) {
-  const [state, formProps, pending] = useDirectFormAction(providerApplicationAction);
+  const [state, formProps, pending, by] = useDirectFormAction(providerApplicationAction);
   const e = state.fieldErrors ?? {};
   const v = state.values ?? defaults;
   const leaves = services.flatMap((g) => g.children);
@@ -75,8 +75,8 @@ export function ProviderApplicationForm({
 
       <BusinessFields values={v} errors={e} userId={userId} legend="05 · 사업자 정보 (필수)" />
 
-      <label className="flex items-start gap-3 text-sm" data-testid="consent">
-        <input type="checkbox" name="consent" defaultChecked={v.consent === "on"} className="mt-0.5 size-4" />
+      <label className="opt items-start! py-2 text-[15px]!" data-testid="consent">
+        <input type="checkbox" name="consent" defaultChecked={v.consent === "on"} className="mt-0.5" />
         <span>
           심사를 위해 제출한 정보와 자료를 이용하는 데 동의합니다. 승인되면 입력한 활동 이름·소개·경력·지역이 공개 프로필에 표시돼요. 회원 탈퇴 시 삭제됩니다.
           {e.consent && <span className="mt-1 block text-destructive">{e.consent}</span>}
@@ -84,12 +84,8 @@ export function ProviderApplicationForm({
       </label>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" name="intent" value="save" variant="outline" size="lg" disabled={pending}>
-          {pending ? "처리 중…" : "임시 저장"}
-        </Button>
-        <Button type="submit" name="intent" value="submit" size="lg" disabled={pending}>
-          {pending ? "처리 중…" : "입점 지원서 제출하기"}
-        </Button>
+        <SubmitButton pending={pending} by={by} label="임시 저장하기" name="intent" value="save" variant="outline" />
+        <SubmitButton pending={pending} by={by} label="입점 지원서 제출하기" name="intent" value="submit" />
       </div>
       <p className="text-xs text-muted-foreground">제출하면 심사가 끝날 때까지 고칠 수 없어요. 운영팀이 수정을 요청하면 다시 고칠 수 있어요.</p>
     </form>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { DraftNote, LegalMeta, LegalSection, ReviewNote } from "@/components/layout/legal";
 import { SiteFooter } from "@/components/site-footer";
@@ -155,10 +154,10 @@ export default function PrivacyPage() {
 
         <LegalSection no={6} title="내 권리">
           <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed">
-            <li><Link href="/me" className="underline underline-offset-4">마이페이지</Link>에서 내 정보를 보고 고칠 수 있어요.</li>
-            <li><Link href="/me/withdraw" className="underline underline-offset-4">회원 탈퇴</Link>를 하면 이메일은 익명화되고, 휴대폰·출생 연도·입점 신청의 개인정보가 지워지며, 내 상품과 프로필은 공개 화면에서 내려가요.</li>
+            <li>마이페이지에서 내 정보를 보고 고칠 수 있어요.</li>
+            <li>회원 탈퇴를 하면 이메일은 익명화되고, 휴대폰·출생 연도·입점 신청의 개인정보가 지워지며, 내 상품과 프로필은 공개 화면에서 내려가요.</li>
             <li>동의를 거부할 권리가 있어요. 필수 항목에 동의하지 않으면 가입할 수 없지만, 선택 항목은 거부해도 이용에 지장이 없어요.</li>
-            <li>열람·정정·삭제는 <Link href="/help/contact" className="underline underline-offset-4">고객센터</Link>나 아래 연락처로도 요청할 수 있어요.</li>
+            <li>열람·정정·삭제는 고객센터나 아래 연락처로도 요청할 수 있어요.</li>
             <li>만 14세 미만은 가입할 수 없어요.</li>
           </ul>
         </LegalSection>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { BackLink } from "@/components/mate/back-link";
+import { BackLink } from "@/components/layout/back-link";
 import { MatePage } from "@/components/mate/mate-page";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";

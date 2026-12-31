@@ -27,8 +27,8 @@ const FAQ = [
   ["어떤 분야를 받나요", "지금은 웨딩이 열려 있습니다. 기업 행사, 파티 등 다른 행사도 신청할 때 미리 골라 둘 수 있습니다."],
 ];
 
-function Apply({ testId }: { testId?: string }) {
-  return <Link href="/provider/apply" className="flex h-[56px] items-center justify-center border border-foreground text-[16px] transition-colors duration-500 hover:bg-foreground hover:text-background lg:w-[320px]" data-testid={testId}>입점 신청하기</Link>;
+function Apply({ testId, main }: { testId?: string; main?: boolean }) {
+  return <Link href="/provider/apply" className={`btn ${main ? "btn-1" : ""} min-h-[52px]! w-full lg:w-[320px]`} data-testid={testId}>입점 신청하기</Link>;
 }
 
 /** 로그인 없이 보는 메이트 입점 안내 */
@@ -46,7 +46,7 @@ export default function JoinPage() {
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-6 pb-16">
-          <div className="pt-8"><Apply testId="join-apply" /><Link href="/provider" className="mt-2 inline-flex min-h-11 items-center text-[15px] text-muted-foreground underline underline-offset-4">이미 메이트라면 메이트 센터로</Link></div>
+          <div className="flex flex-col gap-2 pt-8 lg:flex-row"><Apply testId="join-apply" main /><Link href="/provider" className="btn min-h-[52px]! w-full lg:w-[320px]">메이트 센터로 가기</Link></div>
           <section className="mt-14 lg:grid lg:grid-cols-3 lg:gap-12" aria-label="메이트에게 좋은 점">
             {GOOD.map(([t, d]) => <div key={t} className="border-t py-7"><h2 className="text-[22px]!">{t}</h2><p className="mt-2 text-[15px] leading-[1.8] break-keep text-muted-foreground">{d}</p></div>)}
           </section>

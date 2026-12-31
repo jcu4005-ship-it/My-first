@@ -1,8 +1,8 @@
 "use client";
 
 import { FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -18,7 +18,7 @@ export function ReplyForm({ ticketId }: { ticketId: string }) {
       <Label htmlFor="reply-body">이어서 적기</Label>
       <Textarea id="reply-body" name="body" rows={4} maxLength={2000} defaultValue={state.status === "error" ? state.values?.body : ""} aria-invalid={e.body ? true : undefined} />
       {e.body && <p className="text-xs text-destructive" role="alert">{e.body}</p>}
-      <Button type="submit" disabled={pending} className="self-end">{pending ? "보내는 중…" : "보내기"}</Button>
+      <SubmitButton pending={pending} label="답글 보내기" className="self-end" />
     </form>
   );
 }

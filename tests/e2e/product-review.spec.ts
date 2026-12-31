@@ -83,7 +83,7 @@ test("후기: 행사일이 지난 확정 예약만 작성 → 상품 페이지�
   await prov.goto("/provider/reviews");
   await expect(prov.getByTestId("provider-review")).toHaveCount(1);
   await prov.getByTestId("review-reply-form").locator("input[name=reply]").fill("감사합니다. 또 뵙겠습니다");
-  await prov.getByTestId("review-reply-form").getByRole("button", { name: "답글 달기" }).click();
+  await prov.getByTestId("review-reply-form").getByRole("button", { name: "답글 등록하기" }).click();
   await expect(prov.getByTestId("provider-review-reply")).toContainText("감사합니다");
   await anon.reload();
   await expect(anon.getByTestId("product-review-reply")).toContainText("감사합니다");

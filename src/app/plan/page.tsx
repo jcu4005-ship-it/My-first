@@ -63,8 +63,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         <div className="mx-auto w-full max-w-xl px-6 pt-10 pb-20 lg:pt-24">
           <h1 className="text-[30px]! leading-[1.5]! lg:text-[42px]!">언제, 어디에서<br />하시나요</h1>
           {eventTypes.length > 1 && (
-            <ul className="mt-6 flex flex-wrap gap-x-6" aria-label="행사 종류">
-              {eventTypes.map((e) => <li key={e.slug}><Link href={`/plan?event=${e.slug}`} aria-current={event?.slug === e.slug ? "true" : undefined} className="inline-flex min-h-11 items-center text-[16px] text-muted-foreground aria-[current]:text-foreground" data-testid="plan-event">{e.name}</Link></li>)}
+            <ul className="tabs mt-6" aria-label="행사 종류">
+              {eventTypes.map((e) => <li key={e.slug}><Link href={`/plan?event=${e.slug}`} aria-current={event?.slug === e.slug ? "true" : undefined} className="tab" data-testid="plan-event">{e.name}</Link></li>)}
             </ul>
           )}
           <form action="/plan" method="get" className="mt-10 flex flex-col gap-8" data-testid="plan-form">
@@ -83,7 +83,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
               </select>
             </div>
             {started && errors.length > 0 && <ul className="text-[15px] text-destructive" role="alert" data-testid="plan-errors">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
-            <Button type="submit" size="lg" className="mt-2 w-full" data-testid="plan-submit">다음</Button>
+            <Button type="submit" className="mt-2 w-full" data-testid="plan-submit">다음</Button>
           </form>
         </div>
       </main>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/layout/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
@@ -23,8 +23,8 @@ export default async function ReviewPage({ params }: PageProps<"/me/reservations
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="review-page">
-        <Link href="/me/reservations" className="text-sm text-muted-foreground">← 내 예약 요청</Link>
-        <h1 className="mt-4">후기 쓰기</h1>
+        <BackLink href="/me/reservations" label="내 예약" />
+        <h1 className="mt-2">후기 쓰기</h1>
         <p className="mt-3 text-sm">{target.product_title} · {target.provider_name} · 행사일 {formatDate(target.event_day)}</p>
         <ReviewForm id={id} />
       </main>

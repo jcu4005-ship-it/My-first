@@ -4,45 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-/** shadcn/ui Button — 브랜드 디자인 토큰을 사용합니다. */
-const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-[15px] transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-foreground text-background hover:opacity-90",
-        secondary: "bg-secondary text-foreground hover:opacity-85",
-        outline: "border border-current bg-transparent hover:bg-foreground hover:text-background",
-        ghost: "hover:bg-muted",
-        link: "text-foreground underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-13 px-6",
-        sm: "h-11 px-4 sm:h-9",
-        lg: "h-14 px-7 text-base",
-        icon: "size-11",
-      },
-    },
-    defaultVariants: { variant: "default", size: "default" },
-  },
-);
+/** 버튼 세 가지: 검은(한 화면에 하나), 흰(그 외), 붉은(거절·삭제·취소). 모양은 globals.css 의 .btn 에서만 정한다 (D-054) */
+const buttonVariants = cva("btn", {
+  variants: { variant: { default: "btn-1", outline: "btn-2", danger: "btn-red" } },
+  defaultVariants: { variant: "default" },
+});
 
-function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+function Button({ className, variant, asChild = false, ...props }: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "button";
-  return (
-    <Comp
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  );
+  return <Comp data-slot="button" className={cn(buttonVariants({ variant, className }))} {...props} />;
 }
 
 export { Button, buttonVariants };

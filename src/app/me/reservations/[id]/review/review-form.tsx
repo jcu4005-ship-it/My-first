@@ -1,8 +1,8 @@
 "use client";
 
 import { FormMessage } from "@/components/forms/field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
-import { Button } from "@/components/ui/button";
 
 import { writeReviewAction } from "./actions";
 
@@ -13,10 +13,10 @@ export function ReviewForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <fieldset>
         <legend className="text-sm font-semibold">별점</legend>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-1 flex flex-wrap gap-x-5">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="cursor-pointer border px-4 py-2 text-sm has-[:checked]:border-foreground has-[:checked]:bg-notice" data-testid="review-rating" data-rating={n}>
-              <input type="radio" name="rating" value={n} required className="sr-only" />
+            <label key={n} className="opt" data-testid="review-rating" data-rating={n}>
+              <input type="radio" name="rating" value={n} required />
               {n}점
             </label>
           ))}
@@ -28,7 +28,7 @@ export function ReviewForm({ id }: { id: string }) {
       </div>
       <p className="text-xs text-muted-foreground">후기는 작성 후 수정하거나 삭제할 수 없어요. 상품 페이지에는 이름의 첫 글자만 보여요.</p>
       <div>
-        <Button type="submit" disabled={pending} data-testid="review-submit">{pending ? "등록 중…" : "후기 등록"}</Button>
+        <SubmitButton pending={pending} label="후기 등록하기" data-testid="review-submit" />
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       </div>
     </form>

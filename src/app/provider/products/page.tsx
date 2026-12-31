@@ -42,7 +42,7 @@ export default async function ProviderProductsPage() {
         )}
 
         {canSell && (
-          <ActionForm action={createProductAction} hidden={services.length > 1 ? {} : { category: profile.category_slug }} choice={services.length > 1 ? { name: "category", label: "대표 직군", options: services } : undefined} label="새 상품 만들기" variant="default" testId="product-create-form" className="mt-5" buttonClassName="m-btn" />
+          <ActionForm action={createProductAction} hidden={services.length > 1 ? {} : { category: profile.category_slug }} choice={services.length > 1 ? { name: "category", label: "대표 직군", options: services } : undefined} label="상품 만들기" variant="default" testId="product-create-form" className="mt-5" buttonClassName="m-btn" />
         )}
 
         {products.length === 0 ? (
@@ -59,8 +59,8 @@ export default async function ProviderProductsPage() {
                 {p.published_price != null && <p className="m-body mt-1">기본 가격 <span className="m-strong">{formatPrice(p.published_price)}</span></p>}
                 {p.open_status === "revision_requested" && p.open_review_note && <p className="m-note mt-3 bg-notice px-4 py-3">운영팀 요청: {p.open_review_note}</p>}
                 <div className="mt-5 flex gap-2">
-                  <Link href={`/provider/products/${p.product_id}`} className="m-btn m-line flex-1 basis-0">상품 관리</Link>
-                  <Link href={`/provider/products/${p.product_id}/schedule`} className="m-btn m-line flex-1 basis-0">날짜 관리</Link>
+                  <Link href={`/provider/products/${p.product_id}`} className="btn m-btn flex-1 basis-0">상품 관리</Link>
+                  <Link href={`/provider/products/${p.product_id}/schedule`} className="btn m-btn flex-1 basis-0">날짜 관리</Link>
                 </div>
               </li>
             ))}

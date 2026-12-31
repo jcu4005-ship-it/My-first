@@ -6,6 +6,7 @@ import { EventChecks } from "@/components/forms/category-checks";
 import { SelectField, TextareaField } from "@/components/forms/controls";
 import { Field, FormMessage } from "@/components/forms/field";
 import { MultiPhotoField } from "@/components/forms/multi-photo-field";
+import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 import type { CategoryGroup } from "@/lib/categories/tree";
@@ -47,7 +48,7 @@ export function ProductForm({
   /** 내가 승인받은 직군. 첫 번째가 이 상품의 대표 직군(고정) */
   services: { slug: string; name: string }[];
 }) {
-  const [state, formProps, pending] = useDirectFormAction(saveProductAction);
+  const [state, formProps, pending, by] = useDirectFormAction(saveProductAction);
   const e = state.fieldErrors ?? {};
   const [options, setOptions] = useState(defaults.options);
   const setOption = (i: number, key: "name" | "price" | "description", value: string) =>
@@ -67,10 +68,10 @@ export function ProductForm({
         <fieldset data-testid="product-service-checks">
           <legend className="text-sm font-medium">상품의 직군</legend>
           <p className="mt-1.5 text-xs text-muted-foreground">대표 직군은 상품을 만들 때 정해져요. 한 상품에 여러 일이 들어 있으면 함께 골라 주세요 (최대 5개).</p>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+          <div className="picks mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
             {services.map((s, i) => (
-              <label key={s.slug} className="inline-flex min-h-11 items-center gap-2 text-[15px]">
-                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} className="size-4" />{s.name}{i === 0 && <span className="text-[13px] text-muted-foreground">대표</span>}
+              <label key={s.slug} className="opt">
+                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} /><span>{s.name}{i === 0 && <span className="ml-1.5 text-[13px] text-muted-foreground">대표</span>}</span>
               </label>
             ))}
           </div>
@@ -98,14 +99,14 @@ export function ProductForm({
             <div className="sm:col-span-2">
               <Field name={`optionDescription_${i}`} label="설명 (선택)" value={o.description} onChange={(ev) => setOption(i, "description", ev.target.value)} error={e[`optionDescription_${i}`]} maxLength={PRODUCT_LIMITS.optionDescription} />
             </div>
-            <button type="button" className="self-start text-left text-sm text-muted-foreground underline underline-offset-4 sm:col-span-2" onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}>
+            <button type="button" className="btn btn-red m-btn sm:col-span-2" onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}>
               옵션 빼기
             </button>
           </div>
         ))}
         {options.length < PRODUCT_LIMITS.options && (
-          <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setOptions((prev) => [...prev, { name: "", price: "", description: "" }])} data-testid="product-option-add">
-            옵션 추가
+          <Button type="button" variant="outline" onClick={() => setOptions((prev) => [...prev, { name: "", price: "", description: "" }])} data-testid="product-option-add">
+            옵션 추가하기
           </Button>
         )}
       </fieldset>
@@ -121,12 +122,8 @@ export function ProductForm({
       </fieldset>
 
       <div className="flex gap-2">
-        <Button type="submit" name="intent" value="save" className="flex-1 basis-0" variant="outline" size="lg" disabled={pending} data-testid="product-save">
-          {pending ? "처리 중…" : "임시 저장"}
-        </Button>
-        <Button type="submit" name="intent" value="submit" className="flex-1 basis-0" size="lg" disabled={pending} data-testid="product-submit">
-          {pending ? "처리 중…" : "심사 요청"}
-        </Button>
+        <SubmitButton pending={pending} by={by} label="임시 저장하기" name="intent" value="save" className="flex-1 basis-0" variant="outline" data-testid="product-save" />
+        <SubmitButton pending={pending} by={by} label="심사 요청하기" name="intent" value="submit" className="flex-1 basis-0" data-testid="product-submit" />
       </div>
       <p className="text-xs text-muted-foreground">심사를 요청하면 운영팀이 확인하는 동안 내용을 바꿀 수 없어요. 요청은 취소할 수 있어요.</p>
     </form>

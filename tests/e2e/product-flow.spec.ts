@@ -43,7 +43,7 @@ test("상품 한 흐름: 등록 → 심사 요청 → 승인 전 비공개 → �
   // 1) 사업자: 화면에서 등록하고 심사 요청
   const prov = await loginPage(browser, provider.email);
   await prov.goto("/provider/products");
-  await prov.getByRole("button", { name: "새 상품 만들기" }).click();
+  await prov.getByRole("button", { name: "상품 만들기" }).click();
   await prov.waitForURL(/\/provider\/products\/[0-9a-f-]{36}$/);
   await prov.locator("#title").fill(title);
   await prov.locator("#summary").fill("하객 눈높이에 맞춘 진행");

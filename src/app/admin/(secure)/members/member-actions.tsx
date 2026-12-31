@@ -33,7 +33,7 @@ export function MemberActions({ userId, roles, status }: { userId: string; roles
             <option value={isAdmin ? "admin:revoke" : "admin:grant"}>{isAdmin ? "관리자 회수" : "관리자 부여"}</option>
           </select>
           <Input name="reason" placeholder="사유 (5자 이상, 감사 기록에 남음)" aria-label="역할 변경 사유" />
-          <Button type="submit" size="sm" variant="outline" disabled={rolePending} className="self-start">
+          <Button type="submit" variant="outline" disabled={rolePending} className="self-start">
             역할 변경
           </Button>
         </form>
@@ -45,7 +45,7 @@ export function MemberActions({ userId, roles, status }: { userId: string; roles
             tone={statusState.status === "success" ? "success" : "error"}
           />
           <Input name="reason" placeholder="사유 (5자 이상)" aria-label="상태 변경 사유" />
-          <Button type="submit" size="sm" variant="ghost" disabled={statusPending} className="self-start">
+          <Button type="submit" variant="outline" disabled={statusPending} className="self-start">
             {status === "active" ? "이용 정지" : "정지 해제"}
           </Button>
         </form>

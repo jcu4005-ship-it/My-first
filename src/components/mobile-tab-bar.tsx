@@ -33,11 +33,11 @@ export function MobileTabBar() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-[66px] flex-col items-center justify-center gap-1 text-[12px] tracking-[-0.02em] whitespace-nowrap",
-                  active ? "text-foreground" : "text-muted-foreground",
+                  "flex h-[66px] flex-col items-center justify-center gap-1 border-t-[3px] text-[12px] tracking-[-0.02em] whitespace-nowrap text-[#161514] active:bg-[#e6e2da]",
+                  active ? "m-strong border-[#161514]" : "border-transparent",
                 )}
               >
-                <Icon aria-hidden className="size-[22px]" strokeWidth={1.4} />
+                <Icon aria-hidden className="size-[22px]" strokeWidth={active ? 2 : 1.5} />
                 {label}
               </Link>
             </li>

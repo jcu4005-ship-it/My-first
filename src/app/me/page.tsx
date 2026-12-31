@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, ChevronRight, Heart, MessageCircle, Sparkles } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { Blue } from "@/components/layout/blue";
 import { DayMark } from "@/components/layout/day-mark";
 import { SectionHead } from "@/components/layout/section-head";
 import { SiteHeader } from "@/components/site-header";
+import { Go } from "@/components/ui/go";
 import { mood } from "@/config/mood";
 import { requireMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
@@ -45,19 +45,17 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
     return `${parts.find((x) => x.type === "year")?.value}.${parts.find((x) => x.type === "month")?.value}`;
   };
 
-  const tiles: { href: string; label: string; sub: string; dot?: boolean }[] = [
+  const tiles: { href: string; label: string; sub: string; dot?: boolean; testId?: string }[] = [
+    { href: "/me/reservations", label: "내 예약", sub: `${upcoming.length}건 예정`, testId: "my-reservations-link" },
+    { href: "/me/favorites", label: "저장한 상품", sub: "", testId: "my-favorites-link" },
+    { href: "/me/plans", label: "내 행사 구성", sub: "" },
     { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", dot: Boolean(unread) },
     seller
       ? { href: "/provider", label: "메이트 센터", sub: "예약·일정·상품 관리" }
-      : { href: "/join", label: "메이트 입점", sub: "안내 보기" },
+      : { href: "/join", label: "입점 안내 보기", sub: "" },
+    { href: "/me/support", label: "내 문의", sub: "" },
+    { href: "/help", label: "고객센터", sub: "" },
     ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면" }] : []),
-  ];
-
-  const quick = [
-    { href: "/me/reservations", label: "예약내역", icon: CalendarCheck },
-    { href: "/me/favorites", label: "관심상품", icon: Heart },
-    { href: "/me/plans", label: "행사 구성", icon: Sparkles },
-    { href: "/me/support", label: "문의하기", icon: MessageCircle },
   ];
 
   return (
@@ -66,13 +64,10 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
         <h1 className="relative text-[27px]!">안녕하세요,<br /><span className="break-all" data-testid="me-nickname">{profile?.nickname}</span><span className="font-normal">님</span></h1>
         <p className="relative mt-2 text-[13px] text-muted-foreground">{member.roles.map((r) => ROLE_LABEL[r]).join(" · ")}{joined && ` · 가입 ${joinedLabel(joined)}`}</p>
         {member.email && <p className="relative truncate text-[13px] text-muted-foreground" data-testid="me-email">로그인 이메일 · {member.email}</p>}
-        <Link href="/me/reservations" className="relative mt-7 flex h-[156px] overflow-hidden border-y border-border" data-testid="me-upcoming">
-          <span className="relative z-10 flex flex-1 flex-col py-5"><span className="text-[15px]">예정된 예약</span><span className="serif mt-1 text-[30px]">{upcoming.length}<span className="ml-0.5 text-[16px]">건</span></span><span className="mt-auto inline-flex items-center gap-1.5 text-[14px]">더보기 <ArrowRight aria-hidden className="size-4" strokeWidth={1.6} /></span></span>
+        <Link href="/me/reservations" className="card relative mt-7 flex h-[156px] overflow-hidden border-y border-border" data-testid="me-upcoming">
+          <span className="relative z-10 flex flex-1 flex-col py-5"><span className="flex items-center gap-1 text-[16px] font-medium!">예정된 예약<Go /></span><span className="serif mt-1 text-[30px]">{upcoming.length}<span className="ml-0.5 text-[16px]">건</span></span></span>
           <span className="relative w-[56%]"><Image src={mood("florals")} alt="" fill sizes="300px" className="object-cover" /></span>
         </Link>
-        <nav aria-label="바로가기" className="mt-2 grid grid-cols-4">
-          {quick.map(({ href, label, icon: Icon }) => <Link key={href} href={href} className="flex h-[96px] flex-col items-center justify-center gap-2.5 text-[13px] text-muted-foreground hover:text-foreground"><Icon aria-hidden className="size-[22px]" strokeWidth={1.4} />{label}</Link>)}
-        </nav>
       </section>
       {member.status !== "active" && (
         <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
@@ -81,22 +76,23 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       )}
 
       <section>
-        <SectionHead title="다가오는 일정" href={upcoming.length > 0 ? "/me/reservations" : undefined} srMore="예약 더보기" />
+        <SectionHead title="다가오는 일정" href={upcoming.length > 0 ? "/me/reservations" : undefined} more="예약 전체 보기" />
         {upcoming.length === 0 ? (
-          <p className="mt-3 text-[15px] text-muted-foreground">아직 예약이 없어요. <Link href="/providers" className="font-medium text-foreground underline underline-offset-4">메이트 둘러보기</Link></p>
+          <div className="mt-3"><p className="text-[15px] text-muted-foreground">아직 예약이 없어요.</p><Link href="/providers" className="btn mt-3">메이트 둘러보기</Link></div>
         ) : (
           <ul className="mt-2 flex flex-col">
             {upcoming.slice(0, 3).map((r) => {
               const left = Math.round((Date.parse(`${r.event_day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
               return (
                 <li key={r.id}>
-                  <Link href="/me/reservations" className="flex items-center gap-4 border-t py-4">
+                  <Link href={`/me/reservations#r-${r.id}`} className="row gap-4! border-t border-border py-4">
                     <DayMark day={r.event_day} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[13px] text-muted-foreground">{left === 0 ? "오늘" : `${left}일 남음`} · {RESERVATION_STATUS_LABEL[r.status]}</span>
                       <span className="mt-0.5 block text-[16px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span>
                       <span className="mt-0.5 block text-[14px] text-muted-foreground">{r.provider_name}{payments.get(r.id)?.amount != null ? ` · ${formatPrice(payments.get(r.id)!.amount!)}` : ""}</span>
                     </span>
+                    <Go />
                   </Link>
                 </li>
               );
@@ -105,10 +101,10 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
         )}
       </section>
 
-      <nav aria-label="내 메뉴" className="border-y py-2">
-        {tiles.map(({ href, label, sub, dot }) => (
-          <Link key={href} href={href} className="flex min-h-[56px] items-center gap-3 text-[16px]">
-            <span className="flex-1 font-medium">{label}</span><span className={dot ? "w5 text-[14px]" : "text-[14px] text-muted-foreground"}>{sub}</span><ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+      <nav aria-label="내 메뉴" className="border-b border-border">
+        {tiles.map(({ href, label, sub, dot, testId }) => (
+          <Link key={href} href={href} className="row border-t border-border" data-testid={testId}>
+            <span className="flex-1 font-medium">{label}</span><span className={dot ? "w5 text-[14px]" : "text-[14px] text-muted-foreground"}>{sub}</span><Go />
           </Link>
         ))}
       </nav>
@@ -116,20 +112,20 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
       {/* 6. 내 정보 (눌러서 펼치기) */}
       <section id="my-info" className="scroll-mt-20">
         <h2>내 정보</h2>
-        <div className="mt-3 border-t py-2">
-          <details className="group py-1">
-            <summary className="flex cursor-pointer list-none items-center justify-between min-h-12 text-[16px] font-medium">
-              공개 프로필 (닉네임·소개)
-              <ChevronRight aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
+        <div className="mt-3 border-b border-border">
+          <details className="border-t border-border">
+            <summary className="row">
+              공개 프로필 고치기 (닉네임, 소개)
+              <Go />
             </summary>
             <div className="pb-4">
               <ProfileForm nickname={profile?.nickname ?? ""} bio={profile?.bio ?? null} />
             </div>
           </details>
-          <details className="group py-1">
-            <summary className="flex cursor-pointer list-none items-center justify-between min-h-12 text-[16px] font-medium">
-              비공개 정보 (휴대폰·출생 연도)
-              <ChevronRight aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-90" />
+          <details className="border-t border-border">
+            <summary className="row">
+              비공개 정보 고치기 (휴대폰, 출생 연도)
+              <Go />
             </summary>
             <div className="pb-4">
               <p className="mb-3 text-xs text-muted-foreground">본인만 볼 수 있으며 메이트에게 공개되지 않습니다.</p>
@@ -139,16 +135,9 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-6 text-[14px] text-muted-foreground">
-        <form action={signOutAction}>
-          <button type="submit" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">로그아웃</button>
-        </form>
-        <span className="flex flex-wrap gap-x-4">
-          <Link href="/me/reservations" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline" data-testid="my-reservations-link">내 예약</Link>
-          <Link href="/me/favorites" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline" data-testid="my-favorites-link">관심 상품</Link>
-          <Link href="/help" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">고객센터</Link>
-          <Link href="/me/withdraw" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">회원 탈퇴하기</Link>
-        </span>
+      <div className="flex flex-wrap items-center gap-3">
+        <form action={signOutAction}><button type="submit" className="btn">로그아웃하기</button></form>
+        <Link href="/me/withdraw" className="btn btn-red">회원 탈퇴하기</Link>
       </div>
     </div>
   );

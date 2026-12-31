@@ -34,23 +34,21 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   const last = await events.nth(5).boundingBox();
   expect(last!.y + last!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 
-  // 이름을 누르면 그 행사 사진으로 바뀌기만 하고, 화살표를 눌러야 들어간다
-  await page.waitForLoadState("networkidle");
-  for (const slug of ["corporate", "wedding"]) {
-    await page.locator(`[data-testid=home-event][data-slug="${slug}"]`).getByRole("button").click();
-    await expect(page.locator(`[data-testid=home-events] [data-scene="${slug}"]`)).toHaveClass(/soft-in/);
-  }
-  await expect(page).toHaveURL(/\/$/);
+  // 준비 중인 행사는 누를 수 있는 것이 없고, 열린 행사는 줄 전체를 한 번 누르면 들어간다 (D-054)
+  await expect(corporate.locator("a, button")).toHaveCount(0);
+  const row = (await page.locator('[data-testid=home-event][data-slug="wedding"]').boundingBox())!;
+  const link = (await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").boundingBox())!;
+  expect(link.width).toBeGreaterThanOrEqual(row.width - 1);
   await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").click();
   await expect(page).toHaveURL(/\/events\/wedding$/);
   const names = await page.getByTestId("event-service").allInnerTexts();
   expect(names).toHaveLength(12);
   for (const n of ["웨딩홀", "사회자", "축가·연주", "사진작가", "헤어·메이크업", "꽃·장식"]) expect(names).toContain(n);
   for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(names).not.toContain(n);
-  // 직군을 누르면 큰 사진과 이름이 바뀌고, 그 직군의 메이트로 갈 수 있다
+  // 직군을 한 번 누르면 그 직군의 메이트 목록으로 가고, 맨 위에 그 직군 사진과 이름이 나온다
   await page.getByTestId("event-service").filter({ hasText: "사회자" }).click();
-  await expect(page.getByTestId("scene-name")).toHaveText("사회자");
-  await expect(page.getByTestId("scene-link")).toHaveAttribute("href", "/providers?event=wedding&category=emcee");
+  await expect(page).toHaveURL(/\/providers\?event=wedding&category=emcee$/);
+  await expect(page.getByTestId("providers-photo")).toContainText("사회자");
   await page.goto("/events/wedding");
   await page.getByTestId("event-switch").getByRole("link", { name: "행사 바꾸기" }).click();
   await expect(page.getByTestId("home-title")).toBeVisible();

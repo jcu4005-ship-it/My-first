@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Go } from "@/components/ui/go";
+
 import { Dots } from "./icons";
 
 export type MoreItem = { label: string; href: string } | { label: string; onSelect: () => void; testId?: string };
@@ -19,13 +21,13 @@ export function MoreMenu({ items }: { items: MoreItem[] }) {
     document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const cls = "flex min-h-12 w-full items-center px-4 text-left text-[16px] hover:bg-muted";
+  const cls = "row min-h-[50px]! px-4 text-[16px]";
   return (
     <div ref={box} className="relative -my-1 -mr-2.5 shrink-0">
       <button type="button" aria-label="더보기" aria-expanded={open} onClick={() => setOpen(!open)} className="flex size-11 items-center justify-center" data-testid="more-menu"><Dots /></button>
       {open && (
-        <ul className="absolute top-full right-2.5 z-20 w-56 border border-[#b9b5ae] bg-background py-1" data-testid="more-list">
-          {items.map((i) => <li key={i.label}>{"href" in i ? <Link href={i.href} className={cls} onClick={() => setOpen(false)}>{i.label}</Link> : <button type="button" className={cls} onClick={() => { setOpen(false); i.onSelect(); }} data-testid={i.testId}>{i.label}</button>}</li>)}
+        <ul className="absolute top-full right-2.5 z-20 w-60 border border-[#77736d] bg-background py-1" data-testid="more-list">
+          {items.map((i) => <li key={i.label}>{"href" in i ? <Link href={i.href} className={cls} onClick={() => setOpen(false)}>{i.label}<Go /></Link> : <button type="button" className={cls} onClick={() => { setOpen(false); i.onSelect(); }} data-testid={i.testId}>{i.label}<Go /></button>}</li>)}
         </ul>
       )}
     </div>

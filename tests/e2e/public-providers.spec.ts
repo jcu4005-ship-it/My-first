@@ -50,7 +50,6 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   // 홈의 분야 탭도 같은 목록으로 이어진다
   await page.goto("/events/wedding");
   await page.getByTestId("event-service").filter({ hasText: "사진작가" }).click();
-  await page.getByTestId("scene-link").click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=photographer/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 }); // 휴대폰: 고른 직군이 줄 밖에 숨지 않는다

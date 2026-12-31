@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/layout/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
@@ -26,8 +26,8 @@ export default async function ChangePage({ params }: PageProps<"/me/reservations
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="change-page">
-        <Link href="/me/reservations" className="text-sm text-muted-foreground">← 내 예약 요청</Link>
-        <h1 className="mt-4">예약 취소·변경 요청</h1>
+        <BackLink href="/me/reservations" label="내 예약" />
+        <h1 className="mt-2">예약 취소·변경 요청</h1>
         <p className="mt-3 text-sm">{r.product_title} · {r.provider_name} · 행사일 {formatDate(r.event_day)}</p>
         {pending ? (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있어요. 메이트의 확인을 기다리고 있어요.</p>

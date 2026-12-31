@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { StatusPill } from "@/components/forms/controls";
+import { BackLink } from "@/components/layout/back-link";
 import { SiteHeader } from "@/components/site-header";
 import { SupportThread } from "@/components/support/thread";
 import { requireMember } from "@/lib/auth/guards";
@@ -26,7 +26,7 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6" data-testid="support-ticket">
-        <Link href="/me/support" className="text-sm text-muted-foreground hover:text-foreground">← 내 문의</Link>
+        <BackLink href="/me/support" label="내 문의" />
         {sent && (
           <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="ticket-sent">
             문의를 보냈어요. 운영팀이 확인한 뒤 답변하고, 답변이 오면 알림으로 알려 드려요.

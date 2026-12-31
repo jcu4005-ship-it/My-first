@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
 
 import { MatePage } from "@/components/mate/mate-page";
+import { Go } from "@/components/ui/go";
 import { mood } from "@/config/mood";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatMonthDay, formatPrice } from "@/lib/format";
@@ -20,13 +21,13 @@ export const metadata: Metadata = { title: "메이트 센터" };
 export const instant = false;
 
 /** 답을 기다리는 일 한 묶음: 제목과 건수, 가장 가까운 한 건, 확인 버튼 */
-function Todo({ title, n, unit = "대기", date, body, href, cta, testId }: { title: string; n: number; unit?: string; date?: string; body?: string; href: string; cta: string; testId?: string }) {
+function Todo({ title, n, unit = "대기", date, body, href, cta, main, testId }: { title: string; n: number; unit?: string; date?: string; body?: string; href: string; cta: string; /** 가장 먼저 할 일이면 검은 버튼 */ main: boolean; testId?: string }) {
   return (
     <section className="border-b border-border pt-7 pb-7">
       <div className="flex items-start justify-between gap-3"><h2 className="m-h2">{title}</h2><span className="m-badge pt-[2.5px]! pb-[4.5px]!" data-tone="wait" data-testid={testId}>{n}건 {unit}</span></div>
       {date && <p className="m-date mt-3.5">{date}</p>}
       {body && <p className="m-body mt-[3px] break-keep">{body}</p>}
-      <Link href={href} className="m-btn mt-[19px] pb-0.5!">{cta}</Link>
+      <Link href={href} className={`btn ${main ? "btn-1 " : ""}m-btn mt-[19px]`}>{cta}</Link>
     </section>
   );
 }
@@ -59,11 +60,11 @@ export default async function ProviderHomePage() {
 
   return (
     <MatePage testId="provider-home">
-      <Link href={next ? `/provider/reservations?tab=confirmed#r-${next.id}` : "/provider/schedule"} className="relative flex h-[300px] flex-col justify-end overflow-hidden bg-[#2f2822] px-5 pb-[21px] text-white" data-testid="mate-next">
+      <Link href={next ? `/provider/reservations?tab=confirmed#r-${next.id}` : "/provider/schedule"} className="card relative flex h-[300px] flex-col justify-end overflow-hidden bg-[#2f2822] px-5 pb-[21px] text-white" data-testid="mate-next">
         <Image src={mood("florals")} alt="" fill priority sizes="(min-width: 640px) 740px, 450px" className="mate-photo object-cover" />
         <span className="absolute inset-0 mate-veil" />
         <span className="relative m-body w5">다음 예약</span>
-        <h1 className="relative m-hero mt-1.5">{next ? formatMonthDay(next.event_day) : "아직 없습니다"}</h1>
+        <h1 className="relative m-hero mt-1.5 flex items-center gap-2">{next ? formatMonthDay(next.event_day) : "아직 없습니다"}<Go /></h1>
         <span className="relative m-body mt-2 truncate">{next ? `${next.product_title}, ${next.customer_nickname}님` : "예약 받을 날짜를 열어 두면 요청이 들어옵니다."}</span>
       </Link>
       <div className="px-5">
@@ -73,18 +74,24 @@ export default async function ProviderHomePage() {
           <section className="border-b border-border py-7" data-testid="mate-steps">
             <h2 className="m-h2">예약 받을 준비</h2>
             <ul className="mt-2">
-              {steps.map((s) => <li key={s.label}><Link href={s.href} className="m-body flex min-h-12 items-center gap-3" data-done={s.done}><span className="flex size-5 items-center justify-center">{s.done ? <Check role="img" aria-label="끝남" className="size-5" strokeWidth={1.75} /> : <span className="size-4 border border-[#b9b5ae]" />}</span><span className={s.done ? "text-muted-foreground" : ""}>{s.label}</span></Link></li>)}
+              {steps.map((s) => (
+                <li key={s.label} className="border-t border-border first:border-t-0">
+                  {s.done
+                    ? <p className="m-body flex min-h-[52px] items-center gap-3 text-muted-foreground" data-done="true"><Check role="img" aria-label="끝남" className="size-5" strokeWidth={1.75} />{s.label}</p>
+                    : <Link href={s.href} className="row" data-done="false">{s.label}<Go /></Link>}
+                </li>
+              ))}
             </ul>
           </section>
         )}
         {waiting.length > 0 ? (
-          <Todo title="답변할 요청" n={waiting.length} testId="provider-waiting-count" date={formatMonthDay(waiting[0].event_day)} body={`${waiting[0].product_title}${price(waiting[0].id)}`} href="/provider/reservations?tab=requests" cta="요청 확인하기" />
+          <Todo title="답변할 요청" n={waiting.length} testId="provider-waiting-count" date={formatMonthDay(waiting[0].event_day)} body={`${waiting[0].product_title}${price(waiting[0].id)}`} href="/provider/reservations?tab=requests" cta="요청 확인하기" main />
         ) : (
           <section className="border-b border-border py-7"><h2 className="m-h2">답변할 요청</h2><p className="m-body mt-2 text-muted-foreground">지금은 답변할 요청이 없습니다.</p></section>
         )}
-        {change && <Todo title="취소·변경 요청" n={changes.length} date={formatMonthDay(change.event_day)} body={`${change.product_title}, ${CHANGE_KIND_LABEL[change.kind]}`} href="/provider/reservations?tab=requests" cta="요청 확인하기" />}
-        {events > 0 && <Todo title="행사 참여 요청" n={events} href="/provider/events" cta="행사 확인하기" />}
-        {teams > 0 && <Todo title="팀 상품 초대" n={teams} href="/provider/team" cta="초대 확인하기" />}
+        {change && <Todo title="취소·변경 요청" n={changes.length} date={formatMonthDay(change.event_day)} body={`${change.product_title}, ${CHANGE_KIND_LABEL[change.kind]}`} href="/provider/reservations?tab=requests" cta="변경 요청 확인하기" main={waiting.length === 0} />}
+        {events > 0 && <Todo title="행사 참여 요청" n={events} href="/provider/events" cta="참여 요청 확인하기" main={waiting.length + changes.length === 0} />}
+        {teams > 0 && <Todo title="팀 상품 초대" n={teams} href="/provider/team" cta="초대 확인하기" main={waiting.length + changes.length + events === 0} />}
         <section className="pt-7" data-testid="provider-stats">
           <h2 className="m-h2">확정 거래 금액</h2>
           <p className="m-num mt-[11px]">{amount.toLocaleString("ko-KR")}원</p>

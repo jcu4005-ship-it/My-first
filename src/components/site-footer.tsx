@@ -1,16 +1,18 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { ComingSoonFooter } from "@/components/coming-soon/parts";
 import { BusinessInfoBlock } from "@/components/legal/business-info";
+import { Go } from "@/components/ui/go";
 import { brand, displayName } from "@/config/brand";
+import { getCurrentMember } from "@/lib/auth/session";
 import { isComingSoon } from "@/lib/site-mode";
 
 const LINKS = [
   { href: "/providers", label: "메이트 찾기" },
-  { href: "/plan", label: "예산으로 구성" },
-  { href: "/products", label: "행사 상품" },
-  { href: "/join", label: "메이트 입점" },
-  { href: "/signup", label: "회원가입" },
+  { href: "/plan", label: "예산으로 구성하기" },
+  { href: "/products", label: "상품 전체 보기" },
+  { href: "/join", label: "입점 안내 보기" },
   { href: "/help", label: "고객센터" },
 ];
 
@@ -21,6 +23,11 @@ const POLICY_LINKS = [
   { href: "/refund", label: "취소·환불 정책" },
 ];
 
+/** 회원가입은 로그인하지 않은 분에게만 보인다 */
+async function SignUpLink() {
+  return (await getCurrentMember().catch(() => null)) ? null : <Link href="/signup" className="ulink">회원가입</Link>;
+}
+
 export function SiteFooter() {
   if (isComingSoon()) return <ComingSoonFooter />;
   return (
@@ -30,19 +37,12 @@ export function SiteFooter() {
           <p className="text-lg font-bold text-forest">{displayName({ withPlaceholderMark: true })}</p>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{brand.description}</p>
         </div>
-        <nav aria-label="사이트 안내" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="text-foreground/80 hover:text-foreground hover:underline hover:underline-offset-4">
-              {l.label}
-            </Link>
-          ))}
+        <nav aria-label="사이트 안내" className="grid border-b border-border sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-5 lg:gap-x-6">
+          {LINKS.map((l) => <Link key={l.href} href={l.href} className="row min-h-[50px]! border-t border-border text-[15px]">{l.label}<Go /></Link>)}
         </nav>
-        <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold" data-testid="footer-policy-links">
-          {POLICY_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:underline hover:underline-offset-4">
-              {l.label}
-            </Link>
-          ))}
+        <nav aria-label="약관과 정책" className="flex flex-wrap gap-x-5 text-[15px]" data-testid="footer-policy-links">
+          {POLICY_LINKS.map((l) => <Link key={l.href} href={l.href} className="ulink">{l.label}</Link>)}
+          <Suspense><SignUpLink /></Suspense>
         </nav>
         <BusinessInfoBlock compact testId="footer-business-info" hideEmpty={["intermediaryNotice"]} />
         <p className="border-t border-border pt-5 text-[13px] leading-relaxed text-muted-foreground">

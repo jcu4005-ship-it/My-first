@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-import { expect, newContext, test } from "./fixtures";
+import { expect, newContext, test, unfold } from "./fixtures";
 
 import { addDays, kstToday } from "../../src/lib/products/schedule";
 import { requireTestEnv } from "../support/env";
@@ -113,6 +113,7 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   await expect(prov.getByTestId("provider-reservation")).toHaveCount(3);
   const first = prov.locator('[data-testid=provider-reservation][data-status=requested]').filter({ hasText: "봄 야외 결혼식이에요" });
   await expect(first).toHaveCount(1);
+  await unfold(first);
   await first.getByTestId("reservation-accept-form").getByRole("button", { name: "수락" }).click();
   await expect(prov.getByTestId("tab-confirmed")).toHaveText("확정 1");
   await prov.getByTestId("tab-confirmed").click();
@@ -124,7 +125,8 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   // d2 요청은 사유와 함께 거절
   const second = prov.locator("[data-testid=provider-reservation][data-status=requested]");
   await expect(second).toHaveCount(1);
-  await second.getByText("거절하기", { exact: true }).click();
+  await unfold(second);
+  await second.locator("summary", { hasText: "거절하기" }).click();
   await second.getByTestId("reservation-decline-form").locator("input[name=note]").fill("그날은 일정이 있어요");
   await second.getByTestId("reservation-decline-form").getByRole("button", { name: "거절" }).click();
   await expect(prov.locator("[data-testid=provider-reservation][data-status=requested]")).toHaveCount(0);

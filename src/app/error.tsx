@@ -24,8 +24,8 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
         화면을 불러오다가 오류가 났어요. 입력하신 내용은 저장되지 않았을 수 있어요. 잠시 뒤에 다시 시도해 주세요.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button type="button" size="lg" onClick={() => retry()}>다시 시도</Button>
-        <Link href="/" className="text-[15px] font-semibold underline underline-offset-4">홈으로 가기</Link>
+        <Button type="button" onClick={() => retry()}>다시 불러오기</Button>
+        <Link href="/" className="btn">홈으로 가기</Link>
       </div>
       {error.digest && <p className="mt-8 text-xs text-muted-foreground">문의하실 때 접수 번호를 알려 주세요: <span className="font-mono">{error.digest}</span></p>}
       {email && <p className="mt-2 text-xs text-muted-foreground">문의: {email}</p>}

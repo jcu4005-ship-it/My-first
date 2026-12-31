@@ -33,7 +33,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
         <Steps now={3} labels={["날짜", "정보", "결제"]} />
         <h1 className="mt-7">결제 확인</h1>
         <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제예요.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않아요.</p>
-        <section className="mt-5 border p-5">
+        <section className="mt-5 border-t border-border pt-5">
           <p className="text-[18px] leading-snug font-semibold tracking-[-0.035em] break-keep">{r.product_title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{r.provider_name} · {formatDate(r.event_day)}</p>
           <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
@@ -51,7 +51,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
           <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{product?.cancellation_policy ?? "상품 상세의 취소·변경 정책을 확인해 주세요."}</p>
         </section>
         <PayForm id={id} />
-        <Link href="/me/reservations?requested=1" className="mt-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4" data-testid="pay-later">결제하지 않고 메이트 응답 기다리기</Link>
+        <Link href="/me/reservations?requested=1" className="btn mt-3 w-full" data-testid="pay-later">결제하지 않고 기다리기</Link>
       </main>
       <SiteFooter />
     </>

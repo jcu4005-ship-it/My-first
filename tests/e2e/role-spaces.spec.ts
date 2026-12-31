@@ -24,7 +24,7 @@ test("고객: 로그인하면 마이 페이지, 고객용 머리글만 보이고
   await expect(page.getByTestId("nav-admin")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "주요 메뉴" })).toBeVisible();
   // 고객에게는 "메이트 입점" 안내가 보인다
-  await expect(page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "메이트 입점" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "입점 안내 보기" })).toBeVisible();
 });
 
 test("관리자: 로그인하면 2단계 인증을 거쳐 운영 대시보드, 참가자 하단 탭 없이 업무별 메뉴", async ({ page }) => {

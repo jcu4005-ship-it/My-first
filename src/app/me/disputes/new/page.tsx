@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/layout/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
@@ -32,8 +32,8 @@ export default async function NewDisputePage({ searchParams }: PageProps<"/me/di
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="new-dispute-page">
-        <Link href="/me/disputes" className="text-sm text-muted-foreground">← 신고 내역</Link>
-        <h1 className="mt-4">예약 신고</h1>
+        <BackLink href="/me/disputes" label="신고 내역" />
+        <h1 className="mt-2">예약 신고</h1>
         <p className="mt-3 text-sm">{title} · 행사일 {formatDate(day)}</p>
         <DisputeForm reservationId={id} />
       </main>

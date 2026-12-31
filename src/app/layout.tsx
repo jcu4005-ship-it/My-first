@@ -5,6 +5,7 @@ import { DM_Sans, IBM_Plex_Mono, Instrument_Serif, Noto_Serif_KR } from "next/fo
 import { brand, displayName } from "@/config/brand";
 import { assertValidEnv } from "@/config/env";
 import { EnvironmentBanner } from "@/components/environment-banner";
+import { Toaster } from "@/components/ui/toast";
 import { isComingSoon } from "@/lib/site-mode";
 import "./globals.css";
 
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           />
         )}
         {children}
+        <Toaster />
       </body>
     </html>
   );

@@ -89,9 +89,10 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await anon.locator("#plan-region").selectOption("제주");
   await anon.getByTestId("plan-submit").click();
   await expect(anon.getByTestId("plan-title")).toHaveText("500만원 구성안");
-  await expect(anon.locator("[data-testid=plan-categories] [aria-pressed=true]")).toHaveCount(5);
-  await anon.locator("[data-testid=plan-categories] [data-slug=wedding_hall]").click(); // 6개째는 고를 수 없다
-  await expect(anon.locator("[data-testid=plan-categories] [aria-pressed=true]")).toHaveCount(5);
+  await expect(anon.locator("[data-testid=plan-categories] input:checked")).toHaveCount(5);
+  await expect(anon.locator("[data-testid=plan-categories] [data-slug=wedding_hall] input")).toBeDisabled(); // 6개째는 고를 수 없다
+  await expect(anon.getByText("5개를 모두 골랐습니다")).toBeVisible();
+  await expect(anon.locator("[data-testid=plan-categories] input:checked")).toHaveCount(5);
 
   // 고객: 사회자를 바꾸고 옵션을 더하면 합계와 남는 예산이 바로 바뀐다
   const c = await loginPage(browser, cust.email);
@@ -143,7 +144,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(ev).not.toContainText("비밀장소");
   await expect(ev).not.toContainText("2,000,000");
   await a.waitForLoadState("networkidle");
-  await ev.getByRole("button", { name: "참여 가능" }).click();
+  await ev.getByRole("button", { name: "참여할 수 있어요" }).click();
   await expect(ev).toHaveAttribute("data-response", "available");
   expect((await dbQuery<{ n: string }>("select count(*)::text n from public.product_reservations where customer_id = $1", [cust.id]))[0].n).toBe("0");
 
@@ -191,7 +192,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   // 메이트가 취소하면 자동 환불된 척하지 않고 "환불 검토 중"이 된다
   await a.goto("/provider/reservations");
   await a.waitForLoadState("networkidle");
-  await a.getByText("예약 취소하기").click();
+  await a.locator("summary", { hasText: "예약 취소하기" }).click();
   await a.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("갑작스러운 일정이 생겼어요");
   await a.getByTestId("provider-cancel-form").getByRole("button", { name: "예약 취소" }).click();
   await expect(a.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(1);

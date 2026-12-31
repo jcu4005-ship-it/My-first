@@ -14,6 +14,7 @@ export const instant = false;
 export default async function ProviderEventsPage() {
   await requireActiveMember("/provider/events");
   const items = await getProviderEventInvites();
+  const first = items.find((i) => i.plan_status === "open" && i.response === "pending")?.id;
   return (
     <MatePage testId="provider-events-page" className="px-5 pt-[11px]">
         <h1>참여할 수 있는 행사</h1>
@@ -39,7 +40,7 @@ export default async function ProviderEventsPage() {
                   {i.note && <><dt className="text-muted-foreground">요청사항</dt><dd className="whitespace-pre-line">{i.note}</dd></>}
                   {i.response_note && <><dt className="text-muted-foreground">내 메모</dt><dd>{i.response_note}</dd></>}
                 </dl>
-                {i.plan_status === "open" ? <RespondForm id={i.id} current={i.response} /> : <p className="mt-3 text-sm text-muted-foreground">마감된 행사예요.</p>}
+                {i.plan_status === "open" ? <RespondForm id={i.id} current={i.response} main={i.id === first} /> : <p className="mt-3 text-sm text-muted-foreground">마감된 행사예요.</p>}
               </li>
             ))}
           </ul>
