@@ -57,13 +57,11 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   const names = await page.getByTestId("event-service").filter({ visible: true }).allInnerTexts();
   for (const n of ["웨딩홀", "사회자", "축가·연주", "사진작가", "헤어·메이크업", "꽃·장식"]) expect(names).toContain(n);
   for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(names).not.toContain(n);
-  // 휴대폰: 8개와 "+4 전체 보기"만 보이고, 누르면 12개가 모두 나온다. 사진과 이름 어디를 눌러도 된다
-  await page.setViewportSize({ width: 390, height: 844 });
+  // 휴대폰: 직군 12개가 4열로 한 화면에 모두 보인다. 사진과 이름 어디를 눌러도 된다
+  await page.setViewportSize({ width: 390, height: 664 });
   await page.reload();
-  await expect(page.getByTestId("event-service").filter({ visible: true })).toHaveCount(8);
-  await expect(page.getByTestId("services-more")).toContainText("+4");
-  await page.getByTestId("services-more").click();
-  await expect(page.getByTestId("event-service").filter({ visible: true })).toHaveCount(12);
+  const lastService = (await page.getByTestId("event-service").nth(11).boundingBox())!;
+  expect(lastService.y + lastService.height).toBeLessThanOrEqual((await page.locator("[data-tabbar]").boundingBox())!.y);
   // 직군을 한 번 누르면 그 직군의 메이트 목록으로 간다
   await page.getByTestId("event-service").filter({ hasText: "사회자" }).click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=emcee$/);

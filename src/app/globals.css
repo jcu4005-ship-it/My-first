@@ -487,14 +487,14 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .theme-blue.look.cust main h2 { font: 600 18px/1.55 var(--font-sans); letter-spacing: -0.02em; }
 .theme-blue.look .sel { display: inline-flex; height: 44px; flex: none; align-items: center; gap: 4px; padding: 0 10px 0 14px; border: 1px solid #77736d; background: #fff; color: #161514; font: 600 16px/1.55 var(--font-sans); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; }
 .look .sel:active { background: #cfc9be; }
-.look .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
+.look .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+@media (width < 64rem) { .theme-blue.look .tiles .tile { font-size: 14px; letter-spacing: -0.05em; } .look .tiles .tile-box { margin-bottom: 6px; } .look .tiles .tile-name { margin-bottom: 0; } }
 @media (width >= 64rem) { .look .tiles { grid-template-columns: repeat(6, 1fr); gap: 24px 16px; } }
 .theme-blue.look .tile { display: block; width: 100%; color: #161514; font: 600 16px/1.55 var(--font-sans); letter-spacing: -0.03em; text-align: center; cursor: pointer; }
 .look .tile-box { position: relative; display: grid; width: 100%; aspect-ratio: 1; place-items: center; margin-bottom: 8px; overflow: hidden; background: #f4f3f1; }
-.look .tile-all { border: 1px solid #b9b5ae; font-size: 26px; }
 .look .tile-name { margin-bottom: 0; padding: 4px; }
 .look .tile:active img { filter: brightness(.75); }
-.look .tile:active :is(.tile-all, .tile-name) { background: #cfc9be; }
+.look .tile:active .tile-name { background: #cfc9be; }
 /* 첫 화면 행사 고르기: 사진 높이를 화면에 맞춰 여섯 개가 스크롤 없이 모두 보이게 한다 */
 .look .events { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 10px; }
 .look .events .tile-box { height: clamp(84px, calc((100svh - 366px) / 3), 170px); aspect-ratio: auto; }
