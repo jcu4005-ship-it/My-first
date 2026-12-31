@@ -108,7 +108,7 @@ export const productSubmitSchema = productDraftSchema.superRefine((v, ctx) => {
   need(v.description.length >= 20, "description", "상세 설명을 20자 이상 입력해 주세요.");
   need(v.events.length >= 1, "events", "행사를 하나 이상 골라 주세요.");
   need(v.regions.length >= 1, "regions", "활동 지역을 1곳 이상 입력해 주세요.");
-  need(v.startingPrice !== "", "startingPrice", "기본 가격을 입력해 주세요.");
+  need(v.startingPrice !== "", "startingPrice", "이 금액을 입력해 주세요.");
   need(v.cancellationPolicy.length >= 10, "cancellationPolicy", "취소·변경 정책을 10자 이상 입력해 주세요.");
 });
 

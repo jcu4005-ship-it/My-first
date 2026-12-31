@@ -4,10 +4,11 @@ import { Star } from "lucide-react";
 import { Cover } from "@/components/media/cover";
 import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
+import { isHall } from "@/lib/products/hall-quote";
 import type { PublicProductCard } from "@/lib/products/public-queries";
 import { publicImageUrl } from "@/lib/storage/images";
 
-const price = (p: PublicProductCard) => (p.starting_price != null ? `${formatPrice(p.starting_price)}${p.price_type === "consult" ? " 상담" : "~"}` : "");
+const price = (p: PublicProductCard) => (p.starting_price != null ? `${isHall(p) ? "계약금 " : ""}${formatPrice(p.starting_price)}${p.price_type === "consult" ? " 상담" : isHall(p) ? "" : "~"}` : "");
 
 /** 상품 목록. rail: 옆으로 넘기는 넓은 사진 줄, 아니면 격자 */
 export function ProductList({ products, testId, rail = false }: { products: PublicProductCard[]; testId?: string; rail?: boolean }) {

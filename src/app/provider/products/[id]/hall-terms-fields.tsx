@@ -14,7 +14,7 @@ export function HallTermsFields({ defaults, errors }: { defaults: HallTerm[]; er
   return (
     <fieldset className="flex flex-col gap-4" data-testid="product-hall-terms">
       <legend>항목별 포함과 외부 업체</legend>
-      <p className="text-sm text-muted-foreground">고객이 예약 전에 확인하는 내용이에요. 고르지 않은 항목은 &quot;예식장에 확인하세요&quot;로 보여요.</p>
+      <p className="text-sm text-muted-foreground">고객이 예약 전에 확인하는 내용이에요. 고르지 않은 항목은 &quot;예식장에 확인할 항목&quot;으로 모아서 보여요.</p>
       {HALL_ITEMS.map(([item, name]) => {
         const now = policy[item] ?? "";
         return (

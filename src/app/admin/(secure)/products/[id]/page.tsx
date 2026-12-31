@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDateTime, formatPrice } from "@/lib/format";
+import { isHall } from "@/lib/products/hall-quote";
 import { hallInfoRows } from "@/lib/products/hall-info";
 import { HALL_ITEMS, hallTermText } from "@/lib/products/hall-terms";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, type ProductVersionDetail } from "@/lib/products/queries";
@@ -28,7 +29,7 @@ function rowsOf(d: ProductVersionDetail): [string, string][] {
     ["활동 지역", d.regions.join(", ")],
     ["상품 유형", d.price_type === "consult" ? "유료 상담 상품" : "정해진 가격 상품"],
     ["진행 시간", d.service_duration],
-    ["기본 가격", d.starting_price != null ? formatPrice(d.starting_price) : ""],
+    [isHall(d) ? "예약할 때 결제하는 계약금" : "기본 가격", d.starting_price != null ? formatPrice(d.starting_price) : ""],
     ["가격 안내", d.price_note],
     ["상세 설명", d.description],
     ["포함 내용", d.inclusions.join("\n")],

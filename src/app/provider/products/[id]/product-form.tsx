@@ -58,15 +58,27 @@ export function ProductForm({
   const [state, formProps, pending, by] = useDirectFormAction(saveProductAction);
   const e = state.fieldErrors ?? {};
   const [options, setOptions] = useState(defaults.options);
-  const [hall, setHall] = useState(services[0]?.slug === HALL || defaults.services.includes(HALL));
+  const hallFirst = services[0]?.slug === HALL || defaults.services.includes(HALL); // 처음부터 웨딩홀 상품이면 가격과 사진을 맨 위에 둔다
+  const [hall, setHall] = useState(hallFirst);
   const setOption = (i: number, key: "name" | "price" | "description", value: string) =>
     setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, [key]: value } : o)));
+
+  const photos = (
+    <fieldset className="flex flex-col gap-5">
+        <legend >사진</legend>
+        {hall && <p className="text-sm text-muted-foreground">홀 사진을 3장 이상 올려 주세요. 사진이 없으면 목록 뒤쪽에 글자로만 보입니다.</p>}
+        <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} />
+      </fieldset>
+  );
 
   return (
     <form {...formProps} className="m-groups flex flex-col gap-7" noValidate data-testid="product-form">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="versionId" value={versionId} />
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
+
+      {hallFirst && hall && <HallInfoFields info={defaults.hallInfo} errors={e} />}
+      {hallFirst && photos}
 
       <fieldset className="flex flex-col gap-5">
         <legend >기본 정보</legend>
@@ -93,13 +105,13 @@ export function ProductForm({
         <legend >가격과 포함 내용</legend>
         <SelectField name="priceType" label="상품 유형" defaultValue={defaults.priceType} error={e.priceType} options={[{ value: "fixed", label: "정해진 가격 상품" }, { value: "consult", label: "유료 상담 상품 (행사 가격을 정하기 어려울 때)" }]} />
         <Field name="serviceDuration" label="진행 시간 (선택)" defaultValue={defaults.serviceDuration} error={e.serviceDuration} maxLength={PRODUCT_LIMITS.serviceDuration} placeholder="예: 예식 1회, 약 2시간" />
-        <Field name="startingPrice" label="기본 가격 (원)" defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint="고객이 이 가격에 옵션을 더해 예약해요. 상담 상품이면 상담 비용을 적어 주세요." />
+        <Field name="startingPrice" label={hall ? "예약할 때 결제하는 계약금 (원)" : "기본 가격 (원)"} defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint={hall ? "고객은 예약할 때 이 금액과 고른 옵션만 결제해요. 대관료와 식대는 웨딩홀 정보에 따로 적어 주세요." : "고객이 이 가격에 옵션을 더해 예약해요. 상담 상품이면 상담 비용을 적어 주세요."} />
         <Field name="priceNote" label="추가 비용이 생기는 경우 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라져요" />
         <TextareaField name="inclusions" label="포함 내용 (선택)" defaultValue={defaults.inclusions} error={e.inclusions} rows={4} hint="한 줄에 하나씩 적어요. 최대 20줄" />
       </fieldset>
 
       {services.some((s) => s.slug === HALL) && <input type="hidden" name="hall" value={hall ? "1" : "0"} />}
-      {hall && <HallInfoFields info={defaults.hallInfo} errors={e} />}
+      {!hallFirst && hall && <HallInfoFields info={defaults.hallInfo} errors={e} />}
       {hall && <HallTermsFields defaults={defaults.hallTerms} errors={e} />}
 
       <fieldset className="flex flex-col gap-4" data-testid="product-options">
@@ -123,10 +135,7 @@ export function ProductForm({
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-5">
-        <legend >사진</legend>
-        <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} />
-      </fieldset>
+      {!hallFirst && photos}
 
       <fieldset className="flex flex-col gap-5">
         <legend >정책 안내</legend>

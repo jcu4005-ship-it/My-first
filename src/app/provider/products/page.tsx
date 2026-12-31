@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { MatePage } from "@/components/mate/mate-page";
 import { requireActiveMember } from "@/lib/auth/guards";
+import { isHall } from "@/lib/products/hall-quote";
 import { formatPrice } from "@/lib/format";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getMyProducts } from "@/lib/products/queries";
 import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
@@ -56,7 +57,7 @@ export default async function ProviderProductsPage() {
                   {p.open_status && <StatusPill tone={p.open_status === "revision_requested" ? "warn" : "accent"}>{p.published_version_id ? "수정본 " : ""}{VERSION_STATUS_LABEL[p.open_status]}</StatusPill>}
                 </div>
                 <h2 className="m-date mt-3.5 break-keep">{p.published_title || p.open_title || "(제목 없음)"}</h2>
-                {p.published_price != null && <p className="m-body mt-1">기본 가격 <span className="m-strong">{formatPrice(p.published_price)}</span></p>}
+                {p.published_price != null && <p className="m-body mt-1">{isHall(p) ? "계약금" : "기본 가격"} <span className="m-strong">{formatPrice(p.published_price)}</span></p>}
                 {p.open_status === "revision_requested" && p.open_review_note && <p className="m-note mt-3 bg-notice px-4 py-3">운영팀 요청: {p.open_review_note}</p>}
                 <div className="mt-5 flex gap-2">
                   <Link href={`/provider/products/${p.product_id}`} className="btn m-btn flex-1 basis-0">상품 관리</Link>

@@ -11,6 +11,7 @@ import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queries";
 import { groupCategories, nameOf } from "@/lib/categories/tree";
+import { basePriceLabel, isHall } from "@/lib/products/hall-quote";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import {
   PRODUCT_STATUS_LABEL,
@@ -70,7 +71,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
           <section className="m-sec" data-testid="product-published-summary">
             <h2>고객에게 공개 중인 내용</h2>
             <p className="mt-2 text-sm">{product.published_title}</p>
-            {product.published_price != null && <p className="mt-1 text-sm text-muted-foreground">기본 가격 {formatPrice(product.published_price)}</p>}
+            {product.published_price != null && <p className="mt-1 text-sm text-muted-foreground">{isHall(product) ? "계약금" : "기본 가격"} {formatPrice(product.published_price)}</p>}
             <p className="mt-2 text-xs text-muted-foreground">수정본을 승인받기 전까지는 이 내용이 그대로 보여요.</p>
           </section>
         )}
@@ -92,7 +93,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
             <p className="mt-2 text-sm text-muted-foreground">운영팀이 확인하고 있어요. 확인하는 동안 내용을 바꿀 수 없어요.{hasPublished ? " 승인되기 전까지 기존 상품이 그대로 공개돼요." : ""}</p>
             <dl className="mt-4 grid gap-1 text-sm">
               <div>상품명: {open.title}</div>
-              <div>기본 가격: {open.starting_price != null ? formatPrice(open.starting_price) : "-"}</div>
+              <div>{basePriceLabel(isHall(open), open.price_type)}: {open.starting_price != null ? formatPrice(open.starting_price) : "-"}</div>
               <div>사진 {open.photos.length}장 · 옵션 {open.options.length}개</div>
             </dl>
             <ActionForm action={withdrawProductVersionAction} hidden={{ id: open.version_id, productId: id }} label="심사 요청 취소하기" variant="danger" testId="product-withdraw-form" className="mt-4" />

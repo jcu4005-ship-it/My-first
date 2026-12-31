@@ -3,6 +3,7 @@ import "server-only";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { eventNamer } from "@/lib/categories/tree";
 import type { HallInfo } from "@/lib/products/hall-info";
+import { isHall } from "@/lib/products/hall-quote";
 import type { HallTerm } from "@/lib/products/hall-terms";
 import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -108,12 +109,10 @@ export async function getPublicProduct(slug: string): Promise<PublicProductDetai
   return { ...p, category_name: name(p.category_name), services: p.services.map((s) => ({ ...s, name: name(s.name) })) };
 }
 
-/** 웨딩홀 상품의 위치 ("서울 구로구"). 메이트가 적지 않았으면 빠진다 */
-export async function getHallLocations(slugs: string[]): Promise<Map<string, string>> {
-  if (slugs.length === 0) return new Map();
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.rpc("public_hall_locations", { p_slugs: slugs });
-  return new Map(((data ?? []) as { slug: string; region: string; district: string }[]).map((r) => [r.slug, [r.region, r.district].filter(Boolean).join(" ")]));
+/** 이 가운데 웨딩홀 상품. 웨딩홀의 기본 가격은 계약금이라 이름을 달리 적어야 한다 */
+export async function getHallSlugs(slugs: string[]): Promise<Set<string>> {
+  const all = await Promise.all(slugs.map(getPublicProduct));
+  return new Set(all.flatMap((p) => (p && isHall(p) ? [p.slug] : [])));
 }
 
 /** 고객에게 보이는 열린 날짜 (공개 상품만, 오늘 이후) */

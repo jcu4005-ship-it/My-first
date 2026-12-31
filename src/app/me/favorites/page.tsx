@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
-import { getMyFavorites } from "@/lib/products/public-queries";
+import { getHallSlugs, getMyFavorites } from "@/lib/products/public-queries";
 
 export const metadata: Metadata = { title: "저장한 상품" };
 export const instant = false;
@@ -16,6 +16,7 @@ export const instant = false;
 export default async function FavoritesPage() {
   await requireActiveMember("/me/favorites");
   const items = await getMyFavorites();
+  const halls = await getHallSlugs(items.map((f) => f.slug));
   return (
     <>
       <SiteHeader />
@@ -35,7 +36,7 @@ export default async function FavoritesPage() {
                   <span className="min-w-0">
                     <span className="block text-[17px] leading-[1.4] font-semibold! tracking-[-0.035em] break-keep">{f.title}</span>
                     <span className="mt-1 block text-sm text-muted-foreground">{f.provider_name} · {f.summary}</span>
-                    {f.starting_price != null && <span className="mt-1.5 block text-[16px]">{formatPrice(f.starting_price)}부터</span>}
+                    {f.starting_price != null && <span className="mt-1.5 block text-[16px]">{halls.has(f.slug) ? `계약금 ${formatPrice(f.starting_price)}` : `${formatPrice(f.starting_price)}부터`}</span>}
                   </span>
                   <Go />
                 </Link>

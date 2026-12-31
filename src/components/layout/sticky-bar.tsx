@@ -14,7 +14,7 @@ export function StickyBar({ target, children, testId }: { target: string; childr
   }, [target]);
   return (
     <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden ${there ? "hidden" : ""}`} data-testid={testId}>
-      <div className="flex h-[78px] items-center justify-between gap-4 px-5">{children}</div>
+      <div className="flex h-[76px] items-center justify-between gap-2 px-5">{children}</div>
     </div>
   );
 }

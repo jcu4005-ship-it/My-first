@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
+import { basePriceLabel, isHall } from "@/lib/products/hall-quote";
 import { getPublicProduct } from "@/lib/products/public-queries";
 import { getMyPayments, getMyReservations, testPaymentsEnabled } from "@/lib/products/reservations";
 
@@ -39,7 +40,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
           <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
             {pay.amount === listed ? (
               <>
-                <dt>기본 가격</dt><dd>{formatPrice(r.starting_price ?? 0)}</dd>
+                <dt>{basePriceLabel(Boolean(product && isHall(product)), product?.price_type)}</dt><dd>{formatPrice(r.starting_price ?? 0)}</dd>
                 {r.selected_options.map((o) => <div key={o.name} className="contents"><dt>{o.name}</dt><dd>{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</dd></div>)}
               </>
             ) : <><dt>합의한 최종 금액</dt><dd>{formatPrice(pay.amount ?? 0)}</dd></>}
