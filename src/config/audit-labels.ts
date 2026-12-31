@@ -14,3 +14,5 @@ const LABEL: Record<string, string> = {
   "support.reply": "문의 답변", "support.status": "문의 상태 변경", "team.invite": "팀 초대", "team.respond": "팀 초대 답변", "team.remove": "팀에서 빼기", "system.legacy_removed": "예전 기능 정리",
 };
 export const auditLabel = (action: string) => LABEL[action] ?? action;
+const ACTOR: Record<string, string> = { member: "회원", admin: "관리자", system: "시스템", bootstrap: "최초 설정" };
+export const actorLabel = (kind: string) => ACTOR[kind] ?? kind;

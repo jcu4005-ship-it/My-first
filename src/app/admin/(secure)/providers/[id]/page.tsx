@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { BackLink } from "@/components/layout/back-link";
 import { StatusPill } from "@/components/forms/controls";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree, getProviderCategoriesForAdmin } from "@/lib/categories/queries";
 import { groupCategories, nameOf } from "@/lib/categories/tree";
@@ -148,7 +149,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
           <p className="text-sm text-muted-foreground" data-testid="provider-verification-current">
             현재 검증 수준: <strong>{VERIFICATION_LABEL[provider.verification_level]}</strong>, 상태: {provider.status === "approved" ? "활동 중" : "활동 중지"}
           </p>
-          <p className="text-xs text-muted-foreground">검증 수준은 실제로 확인한 만큼만 올리고, 확인한 내용을 사유에 적어 주세요. 서로 다른 인증으로 표현하지 않아요.</p>
+          <Help lead="검증 수준은 실제로 확인한 만큼만 올려 주세요."><p>확인한 내용을 사유에 적어 주세요.</p><p>서로 다른 인증으로 표현하지 않습니다.</p></Help>
           {linked && (
             <ProviderCategoriesForm userId={provider.user_id} primaryName={nameOf(tree.services, linked.primary)} linked={linked}
               services={groupCategories(tree.services, ["open", "coming_soon"], linked.services)} events={groupCategories(tree.events, ["open", "coming_soon"], linked.events)} />

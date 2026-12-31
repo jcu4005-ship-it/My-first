@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { StatusPill } from "@/components/forms/controls";
 import { Facts } from "@/components/shell/facts";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -27,7 +28,7 @@ export default async function AdminPaymentsPage() {
   return (
     <div data-testid="admin-payments">
       <h1 className="mb-3">결제·거래</h1>
-      <p className="mb-6 text-sm text-muted-foreground">결제대행사(PG)가 아직 연결되지 않았어요. 아래 결제는 모두 테스트 기록이고, 실제 돈은 움직이지 않아요.</p>
+      <Help lead="실제 결제는 아직 연결되지 않았습니다."><p>아래 결제는 모두 테스트 기록이고, 실제 돈은 움직이지 않습니다.</p></Help>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="payments-overview">
         <div className="border p-4"><dt className="text-sm text-muted-foreground">금액을 합의한 예약</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}건</dd></div>
         <div className="border p-4"><dt className="text-sm text-muted-foreground">합의 총액</dt><dd className="mt-1 text-xl font-bold">{won(o?.gross_draft)}</dd></div>
@@ -54,7 +55,7 @@ export default async function AdminPaymentsPage() {
 
       <section className="mt-10">
         <h2 className="font-semibold">수수료율 ({bps === null ? "미정" : `현재 ${bps / 100}%`})</h2>
-        <p className="mt-1 text-sm text-muted-foreground">추후 사업 결정이 필요해요. 정해지기 전에는 비워 두세요. 바꿔도 이미 합의된 예약에는 적용되지 않아요.</p>
+        <Help lead="정해지기 전에는 비워 두세요." className="mt-1"><p>바꿔도 이미 합의된 예약에는 적용되지 않습니다.</p></Help>
         <FeeForm percent={bps === null ? null : bps / 100} />
       </section>
     </div>

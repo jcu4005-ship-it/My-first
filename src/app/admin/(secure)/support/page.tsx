@@ -5,6 +5,7 @@ import { StatusPill } from "@/components/forms/controls";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Facts } from "@/components/shell/facts";
 import { Go } from "@/components/ui/go";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatShortDateTime } from "@/lib/format";
 import { listTicketsForAdmin } from "@/lib/support/queries";
@@ -29,7 +30,7 @@ export default async function AdminSupportPage({ searchParams }: PageProps<"/adm
     <div className="flex flex-col gap-6">
       <div>
         <h1>문의함</h1>
-        <p className="mt-2 text-sm text-muted-foreground">회원 1:1 문의예요. 답변하면 회원에게 알림이 가고 감사 기록이 남아요. 회원 이메일·연락처는 여기서 보이지 않아요.</p>
+        <Help lead="회원이 보낸 1:1 문의입니다." className="mt-2"><p>답변하면 회원에게 알림이 가고 감사 기록이 남습니다.</p><p>회원 이메일과 연락처는 여기서 보이지 않습니다.</p></Help>
       </div>
       <AdminTabs label="상태" items={TABS.map((t) => ({ href: `/admin/support?status=${t.value ?? "all"}`, name: t.label, on: status === (t.value ?? "all") }))} />
       {tickets.length === 0 ? (

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { StatusPill } from "@/components/forms/controls";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Facts } from "@/components/shell/facts";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { DISPUTE_CATEGORY_LABEL, DISPUTE_STATUS_LABEL, listDisputesForAdmin } from "@/lib/products/disputes";
@@ -25,7 +26,7 @@ export default async function AdminDisputesPage({ searchParams }: PageProps<"/ad
   return (
     <div data-testid="admin-disputes">
       <h1 className="mb-6">예약 분쟁</h1>
-      <p className="mb-6 text-sm text-muted-foreground">양쪽 내용을 확인하고 처리 기록을 남겨요. 환불·정산은 이 화면에서 처리하지 않아요(정책 확정 전).</p>
+      <Help lead="양쪽 내용을 확인하고 처리 기록을 남깁니다."><p>환불과 정산은 정책이 정해지기 전이라 이 화면에서 하지 않습니다.</p></Help>
       <AdminTabs label="신고 상태" items={[{ href: "/admin/disputes", name: "진행 중", count: active.length, on: !done }, { href: "/admin/disputes?tab=done", name: "처리 완료", count: closed.length, on: done }]} />
       {rows.length === 0 ? (
         <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-disputes-empty">{done ? "처리 완료된 신고가 없어요." : "진행 중인 신고가 없어요."}</p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatYmd } from "@/lib/format";
 import { getAppSettings, listInviteCodes } from "@/lib/settings/queries";
@@ -21,9 +22,7 @@ export default async function AdminLaunchPage() {
     <div className="flex flex-col gap-10">
       <div>
         <h1>운영 설정</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          비공개 베타 동안에는 초대 코드가 있어야 가입할 수 있고, 유료 프로그램 신청은 막혀 있어요. 실제 결제(PG)가 연결되기 전에는 유료 신청을 허용하지 마세요.
-        </p>
+        <Help lead="실제 결제가 연결되기 전에는 유료 신청을 허용하지 마세요." className="mt-2"><p>비공개 베타 동안에는 초대 코드가 있어야 가입할 수 있고, 유료 신청은 막혀 있습니다.</p></Help>
         <p className="mt-3 flex flex-wrap gap-2" data-testid="settings-state">
           <StatusPill tone={beta ? "warn" : "ok"}>{beta ? "비공개 베타" : "공개 운영"}</StatusPill>
           <StatusPill tone="muted">{settings.invite_only ? "초대제 가입" : "누구나 가입"}</StatusPill>

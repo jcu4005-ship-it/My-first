@@ -556,3 +556,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
 .look .facts dt { color: var(--ink-2); }
 .look .facts dd { overflow-wrap: anywhere; }
+.theme-blue.look .line-list { border-top: 1px solid var(--rule); }
+.theme-blue.look .line-list > li { border-bottom: 1px solid var(--rule); }
+.theme-blue.look .line-row { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; color: var(--tap); }
+.theme-blue.look .line-row:is(:hover, :active) { background: var(--tap-down); }

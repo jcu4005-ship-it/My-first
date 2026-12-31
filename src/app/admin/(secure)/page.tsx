@@ -25,7 +25,7 @@ export default async function Page() {
   const won = (n: number) => `${Number(n).toLocaleString("ko-KR")}원`;
   const cards = [
     { href: "/admin/providers", label: "입점 심사", icon: UserCheck, value: Number(weddingPending?.provider_applications_pending ?? 0) },
-    { href: "/admin/products", label: "상품 검수", icon: PackageCheck, value: Number(weddingPending?.products_pending ?? 0) },
+    { href: "/admin/products", label: "상품 심사", icon: PackageCheck, value: Number(weddingPending?.products_pending ?? 0) },
     { href: "/admin/disputes", label: "예약 분쟁", icon: Scale, value: Number(weddingPending?.disputes_pending ?? 0) },
     { href: "/admin/payments", label: "환불 검토", icon: Receipt, value: Number(o?.refund_required ?? 0) },
     { href: "/admin/support", label: "고객 문의", icon: MessageCircle, value: support.count ?? 0 },
@@ -49,11 +49,11 @@ export default async function Page() {
           <h2 className="mt-10">전체 현황</h2>
           <div className="mt-3 border-y py-4"><p>확정 거래 금액</p><p className="mt-1 text-[30px] font-semibold tabular-nums">{won(o.agreed_total)}</p></div>
           <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="admin-overview">
-            {[["회원", `${o.members}명`], ["활동 중인 메이트", `${o.providers}명`], ["응답 대기 예약", `${o.reservations_open}건`], ["확정 예약", `${o.reservations_confirmed}건`], ["취소된 예약", `${o.reservations_cancelled}건`], ["테스트 결제 금액", won(o.test_paid_total)], ["플랫폼 수익", "추후 사업 결정 필요"]].map(([k, v]) => (
+            {[["회원", `${o.members}명`], ["활동 중인 메이트", `${o.providers}명`], ["응답 대기 예약", `${o.reservations_open}건`], ["확정 예약", `${o.reservations_confirmed}건`], ["취소된 예약", `${o.reservations_cancelled}건`], ["테스트 결제 금액", won(o.test_paid_total)]].map(([k, v]) => (
               <div key={k} className="border p-4"><dt className="text-sm text-muted-foreground">{k}</dt><dd className="mt-1 text-[20px] font-semibold tabular-nums">{v}</dd></div>
             ))}
           </dl>
-          <p className="mt-2 text-sm text-muted-foreground">확정 거래 금액은 확정된 예약의 등록·합의 금액 합계예요. 실제로 받은 돈이 아니에요.</p>
+          <p className="mt-2 text-sm text-muted-foreground">확정 거래 금액은 실제로 받은 돈이 아니라 합의한 금액의 합계입니다.</p>
           <h2 className="mt-10">분야별 확정 예약</h2>
           {o.categories.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">아직 확정된 예약이 없어요.</p> : (
             <table className="mt-3 w-full max-w-xl text-sm"><thead><tr className="border-b text-left"><th className="py-2 font-medium">분야</th><th className="text-right font-medium">건수</th><th className="text-right font-medium">금액</th></tr></thead>

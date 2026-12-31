@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { StatusPill } from "@/components/forms/controls";
 import { Facts } from "@/components/shell/facts";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { PLAN_STATUS_LABEL, listEventPlansForAdmin } from "@/lib/plans/queries";
@@ -15,7 +16,7 @@ export default async function AdminPlansPage() {
   return (
     <div data-testid="admin-plans">
       <h1 className="mb-3">행사 구성 현황</h1>
-      <p className="mb-6 text-sm text-muted-foreground">고객이 저장한 행사 구성과 메이트의 참여 답변이에요. 고객이 적은 요청사항과 상세 장소는 여기에 보이지 않아요.</p>
+      <Help lead="고객이 저장한 행사 구성과 메이트의 답변입니다."><p>고객이 적은 요청사항과 상세 장소는 여기에 보이지 않습니다.</p></Help>
       {plans.length === 0 ? <p className="border border-dashed p-8 text-center text-sm text-muted-foreground">저장된 구성이 없어요.</p> : (
         <ul className="flex flex-col gap-2">
           {plans.map((p) => (

@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 
-import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { AdminTabs } from "@/components/shell/admin-tabs";
-import { Facts } from "@/components/shell/facts";
+import { Help } from "@/components/shell/help";
+import { LineRow } from "@/components/shell/line-row";
+import { Go } from "@/components/ui/go";
 import { requireAdmin } from "@/lib/auth/guards";
-import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
-import { CONSISTENCY_LABEL, listConsistencyIssues, listQuotesForAdmin, listReservationsForAdmin } from "@/lib/products/disputes";
-import { kstToday } from "@/lib/products/schedule";
+import { formatDate } from "@/lib/format";
+import { CONSISTENCY_LABEL, RESERVATION_TONE, listConsistencyIssues, listReservationsForAdmin } from "@/lib/products/disputes";
 import { RESERVATION_STATUS_LABEL } from "@/lib/products/reservations";
-
-import { adminCancelAction } from "./actions";
 
 export const metadata: Metadata = { title: "예약 조회" };
 export const instant = false;
@@ -22,46 +20,35 @@ const TABS = [
   { key: "declined", label: "거절" },
   { key: "cancelled", label: "취소" },
 ] as const;
-const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
 
 export default async function AdminReservationsPage({ searchParams }: PageProps<"/admin/reservations">) {
   await requireAdmin("/admin/reservations");
   const sp = (await searchParams) as { status?: string };
-  const today = kstToday();
   const status = TABS.find((t) => t.key === sp.status)?.key ?? "";
-  const [rows, quotes, issues] = await Promise.all([listReservationsForAdmin(status || undefined), listQuotesForAdmin(), listConsistencyIssues()]);
+  const [rows, issues] = await Promise.all([listReservationsForAdmin(status || undefined), listConsistencyIssues()]);
   return (
     <div data-testid="admin-reservations">
       <h1 className="mb-6">예약 조회</h1>
-      <p className="mb-6 text-sm text-muted-foreground">예약의 수락·거절은 메이트가, 분쟁 처리는 예약 분쟁 화면에서 해요. 확정된 예약은 사유를 적어 운영팀이 취소할 수 있어요(환불·정산은 없어요).</p>
+      <Help lead="고객과 메이트의 예약을 보는 화면입니다.">
+        <p>예약을 받거나 거절하는 것은 메이트가 합니다.</p><p>신고 처리는 &lsquo;예약 분쟁&rsquo;에서 합니다.</p><p>확정된 예약은 상세 화면에서 사유를 적고 취소할 수 있습니다. 환불과 정산은 하지 않습니다.</p>
+      </Help>
       {issues.length > 0 && (
-        <section className="mb-6 border border-destructive p-3 text-sm" data-testid="consistency-issues">
-          <h2 className="font-semibold">상태 점검: 확인이 필요한 예약 {issues.length}건</h2>
-          <ul className="mt-2 flex flex-col gap-1">
-            {issues.map((i) => <li key={`${i.kind}-${i.reservation_id}`}>{CONSISTENCY_LABEL[i.kind]}: {i.product_title}, {formatDate(i.event_day)}</li>)}
+        <details className="mb-6 border-y" data-testid="consistency-issues">
+          <summary className="row">확인이 필요한 예약 {issues.length}건<Go /></summary>
+          <ul className="line-list border-b-0!">
+            {issues.map((i) => <LineRow key={`${i.kind}-${i.reservation_id}`} href={`/admin/reservations/${i.reservation_id}`} name={i.product_title} sub={[CONSISTENCY_LABEL[i.kind], formatDate(i.event_day)]} />)}
           </ul>
-        </section>
+        </details>
       )}
       <AdminTabs label="예약 상태" items={TABS.map((t) => ({ href: t.key ? `/admin/reservations?status=${t.key}` : "/admin/reservations", name: t.label, on: status === t.key }))} />
       {rows.length === 0 ? (
         <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-reservations-empty">예약이 없어요.</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="line-list">
           {rows.map((r) => (
-            <li key={r.reservation_id} className="border p-4" data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="item-name">{r.product_title}</span>
-                <span className="flex items-center gap-2">
-                  {r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}
-                  <StatusPill tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
-                </span>
-              </div>
-              <Facts items={[["행사일", formatDate(r.event_day)], ["고객", r.customer_nickname], ["메이트", r.provider_name], ["요청한 때", formatDateTime(r.requested_at)]]} />
-              {quotes.get(r.reservation_id) && <p className="mt-1" data-testid="admin-reservation-quote">최종 금액 {formatPrice(quotes.get(r.reservation_id)!.amount)}, {quotes.get(r.reservation_id)!.status === "accepted" ? "합의됨" : quotes.get(r.reservation_id)!.status === "proposed" ? "응답 대기" : "거절됨"}</p>}
-              {r.status === "accepted" && r.event_day >= today && (
-                <ActionForm action={adminCancelAction} hidden={{ id: r.reservation_id }} label="운영 취소" variant="danger" confirmText="확정된 예약을 취소할까요? 고객과 메이트에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 양쪽에 보여요)" }} testId="admin-cancel-form" className="mt-2" />
-              )}
-            </li>
+            <LineRow key={r.reservation_id} href={`/admin/reservations/${r.reservation_id}`} name={r.product_title} data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}
+              status={<><StatusPill tone={RESERVATION_TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>{r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}</>}
+              sub={[formatDate(r.event_day), r.customer_nickname, r.provider_name]} />
           ))}
         </ul>
       )}

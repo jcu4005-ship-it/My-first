@@ -28,7 +28,7 @@ test("고객: 관리자 화면 403", async ({ page }) => {
   await login(page, p.email);
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByRole("link", { name: "관리자" })).toHaveCount(0);
-  for (const path of ["/admin", "/admin/members", "/admin/audit", "/admin/mfa", "/admin/providers", "/admin/products", "/admin/reservations"]) {
+  for (const path of ["/admin", "/admin/members", "/admin/audit", "/admin/mfa", "/admin/providers", "/admin/products", "/admin/reservations", `/admin/members/${p.id}`, `/admin/reservations/${p.id}`, "/admin/audit/1"]) {
     const res = await page.goto(path);
     expect(res?.status(), `${path} HTTP 상태`).toBe(403);
     await expect(page.getByTestId("forbidden").filter({ visible: true }), path).toBeVisible();
@@ -67,21 +67,24 @@ test("관리자: 2단계 인증 전에는 관리자 화면 불가 → OTP 등록
   await page.getByRole("button", { name: "검색" }).click();
   const row = page.locator(`[data-testid=member-row][data-nickname="${target.nickname}"]`);
   await expect(row).toBeVisible();
+  await expect(row).not.toContainText("@"); // 목록에는 이메일이 없다
+  await row.click();
+  const detail = page.getByTestId("member-detail");
   // 이메일은 가려서 보이고, 사유를 적어야 원문이 보여요
-  const email = row.getByTestId("email-reveal");
+  const email = detail.getByTestId("email-reveal");
   await expect(email.getByTestId("email-reveal-value")).not.toHaveText(target.email);
   await expect(email.getByTestId("email-reveal-value")).toContainText("***@");
   await email.getByText("이메일 원문 보기").click();
   await email.getByRole("textbox").fill("본인 확인 요청 대응");
   await email.getByRole("button", { name: "이메일 보기" }).click();
   await expect(email.getByTestId("email-reveal-value")).toHaveText(target.email);
-  await row.locator("summary").click();
-  const roleForm = row.getByTestId("role-form");
+  await detail.locator("summary").click();
+  const roleForm = detail.getByTestId("role-form");
   await roleForm.getByLabel("역할 변경", { exact: true }).selectOption("host:grant");
   await roleForm.getByLabel("역할 변경 사유").fill("E2E 메이트 승인 테스트");
   await roleForm.getByRole("button", { name: "역할 변경" }).click();
   await expect(roleForm.getByTestId("form-success")).toBeVisible();
-  await expect(row.getByTestId("member-roles")).toContainText("메이트");
+  await expect(detail.getByTestId("member-roles")).toContainText("메이트");
 
   await page.goto("/admin/audit");
   await expect(page.locator("[data-testid=audit-row][data-action='role.grant']").first()).toContainText("E2E 메이트 승인 테스트");
