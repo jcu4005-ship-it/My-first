@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
+import { AdminTabs } from "@/components/shell/admin-tabs";
+import { Facts } from "@/components/shell/facts";
+import { Go } from "@/components/ui/go";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { nameOf } from "@/lib/categories/tree";
@@ -13,7 +16,6 @@ import {
   listProvidersForAdmin,
   type ApplicationStatus,
 } from "@/lib/providers/queries";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "메이트 입점 심사" };
 export const instant = false;
@@ -40,15 +42,8 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-3xl font-bold">메이트 입점 심사</h1>
-      <nav className="mb-6 flex flex-wrap gap-2" aria-label="지원서 상태">
-        {TABS.map((t) => (
-          <Link key={t.key} href={`/admin/providers?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
-            className={cn("inline-flex min-h-11 items-center border px-3 text-sm", tab === t.key ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>
-            {t.label} {apps.filter((a) => inTab(a.status, t.key)).length}
-          </Link>
-        ))}
-      </nav>
+      <h1 className="mb-6">메이트 입점 심사</h1>
+      <AdminTabs label="지원서 상태" items={TABS.map((t) => ({ href: `/admin/providers?tab=${t.key}`, name: t.label, count: apps.filter((a) => inTab(a.status, t.key)).length, on: tab === t.key }))} />
 
       {shown.length === 0 ? (
         <p className="mb-10 text-sm text-muted-foreground" data-testid="empty-state">해당 상태의 지원서가 없어요.</p>
@@ -56,17 +51,12 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
         <ul className="mb-12 flex flex-col gap-3">
           {shown.map((a) => (
             <li key={a.id}>
-              <Link href={`/admin/providers/${a.id}`} className="flex flex-col gap-2 border p-4 hover:border-foreground sm:flex-row sm:items-center sm:justify-between"
-                data-testid="provider-application" data-name={a.display_name}>
-                <span>
-                  <span className="font-semibold">{a.display_name || "(이름 없음)"}</span>
-                  <span className="ml-2 text-xs text-muted-foreground">{catName(a.category_slug)}</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{a.headline}</span>
+              <Link href={`/admin/providers/${a.id}`} className="item" data-testid="provider-application" data-name={a.display_name}>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2"><span className="item-name">{a.display_name || "(이름 없음)"}</span><StatusPill tone={a.status === "approved" ? "ok" : a.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[a.status]}</StatusPill></span>
+                  <Facts items={[["직군", catName(a.category_slug)], ["한 줄 소개", a.headline], ["신청일", a.submitted_at && formatYmd(a.submitted_at)]]} />
                 </span>
-                <span className="flex items-center gap-3 text-xs text-muted-foreground">
-                  {a.submitted_at && formatYmd(a.submitted_at)}
-                  <StatusPill tone={a.status === "approved" ? "ok" : a.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[a.status]}</StatusPill>
-                </span>
+                <Go />
               </Link>
             </li>
           ))}
@@ -77,9 +67,9 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
       <ul className="flex flex-col gap-2 text-sm">
         {approved.map((p) => (
           <li key={p.user_id} className="flex flex-wrap items-center justify-between gap-2 border px-4 py-3" data-testid="provider-row" data-name={p.display_name}>
-            <span>{p.display_name} <span className="text-xs text-muted-foreground">· {catName(p.category_slug)} · {VERIFICATION_LABEL[p.verification_level]}</span></span>
+            <div className="min-w-0 flex-1"><p className="item-name">{p.display_name}</p><Facts items={[["직군", catName(p.category_slug)], ["검증", VERIFICATION_LABEL[p.verification_level]]]} /></div>
             {appByUser.get(p.user_id) && (
-              <Link href={`/admin/providers/${appByUser.get(p.user_id)}`} className="border px-3 py-1.5 text-xs font-semibold hover:border-foreground">검증·활동 관리</Link>
+              <Link href={`/admin/providers/${appByUser.get(p.user_id)}`} className="btn">관리하기</Link>
             )}
           </li>
         ))}
@@ -90,8 +80,8 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
           <ul className="flex flex-col gap-2 text-sm">
             {suspended.map((p) => (
               <li key={p.user_id} className="flex items-center justify-between border px-4 py-3" data-testid="provider-suspended-row" data-name={p.display_name}>
-                <span>{p.display_name}</span>
-                {appByUser.get(p.user_id) && <Link href={`/admin/providers/${appByUser.get(p.user_id)}`} className="text-xs underline underline-offset-4">관리</Link>}
+                <span className="item-name">{p.display_name}</span>
+                {appByUser.get(p.user_id) && <Link href={`/admin/providers/${appByUser.get(p.user_id)}`} className="btn">관리하기</Link>}
               </li>
             ))}
           </ul>

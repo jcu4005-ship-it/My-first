@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { Go } from "@/components/ui/go";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { initialFormState, type FormState } from "@/lib/forms";
@@ -29,11 +30,14 @@ export function RevealForm({
     <div className="flex flex-col gap-2" data-testid={testId}>
       <span className="font-mono text-sm" data-testid={`${testId}-value`}>{revealed ?? masked}</span>
       {!revealed && (
-        <form action={formAction} className="flex flex-wrap items-center gap-2">
+        <details open={state.status === "error" || undefined}>
+        <summary className="row min-h-11!">{label} 원문 보기<Go /></summary>
+        <form action={formAction} className="flex flex-wrap items-center gap-2 pt-1 pb-2">
           <input type="hidden" name="targetId" value={targetId} />
-          <Input name="reason" placeholder="열람 사유 (5자 이상, 기록에 남아요)" aria-label={`${label} 열람 사유`} className="h-9 max-w-xs text-sm" />
+          <Input name="reason" placeholder="열람 사유 (5자 이상, 기록에 남아요)" aria-label={`${label} 열람 사유`} className="max-w-xs" />
           <Button type="submit" variant="outline" disabled={pending}>{pending ? "확인 중…" : `${label} 보기`}</Button>
         </form>
+        </details>
       )}
       {state.status === "error" && <p role="alert" className="text-xs text-destructive">{state.message}</p>}
       {revealed && <p className="text-xs text-muted-foreground">열람 기록이 남았어요. 새로고침하면 다시 가려져요.</p>}

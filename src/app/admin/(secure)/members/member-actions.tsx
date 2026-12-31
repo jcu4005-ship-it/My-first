@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormMessage } from "@/components/forms/field";
+import { Go } from "@/components/ui/go";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { initialFormState } from "@/lib/forms";
@@ -19,7 +20,7 @@ export function MemberActions({ userId, roles, status }: { userId: string; roles
 
   return (
     <details className="mt-3 text-sm">
-      <summary className="cursor-pointer text-muted-foreground">관리</summary>
+      <summary className="row border-t border-border">역할과 이용 상태 바꾸기<Go /></summary>
       <div className="mt-3 flex flex-col gap-5">
         <form action={roleAction} className="flex flex-col gap-2" data-testid="role-form">
           <input type="hidden" name="userId" value={userId} />

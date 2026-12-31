@@ -10,7 +10,7 @@ export function SupportThread({ messages, viewer }: { messages: SupportMessage[]
         const mine = viewer === "member" ? !m.from_staff : m.from_staff;
         return (
           <li key={m.id} className={cn("flex flex-col", mine ? "items-end" : "items-start")} data-testid="support-message" data-from={m.from_staff ? "staff" : "member"}>
-            <span className="mb-1 px-1 text-[11px] text-muted-foreground">
+            <span className="mb-1 px-1 text-[14px] text-muted-foreground">
               {m.from_staff ? "운영팀" : viewer === "member" ? "나" : "회원"} · {formatShortDateTime(m.created_at)}
             </span>
             <p

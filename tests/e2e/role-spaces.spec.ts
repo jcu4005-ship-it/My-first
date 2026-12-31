@@ -48,7 +48,7 @@ test("관리자: 로그인하면 2단계 인증을 거쳐 운영 대시보드, �
     await nav.getByRole("link", { name: "상품 심사", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/products$/);
     await expect(nav.getByRole("link", { name: "상품 심사", exact: true })).toHaveAttribute("aria-current", "page");
-    // 휴대폰에서는 옆으로 넘기는 메뉴, 가로 넘침 없음
+    // 휴대폰에서는 "메뉴" 버튼으로 연다, 가로 넘침 없음
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/admin");
     await expect(page.getByTestId("admin-nav-mobile")).toBeVisible();

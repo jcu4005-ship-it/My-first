@@ -20,7 +20,7 @@ export default async function AdminLaunchPage() {
   return (
     <div className="flex flex-col gap-10">
       <div>
-        <h1 className="font-display text-3xl font-bold">운영 설정</h1>
+        <h1>운영 설정</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           비공개 베타 동안에는 초대 코드가 있어야 가입할 수 있고, 유료 프로그램 신청은 막혀 있어요. 실제 결제(PG)가 연결되기 전에는 유료 신청을 허용하지 마세요.
         </p>
@@ -31,14 +31,14 @@ export default async function AdminLaunchPage() {
         </p>
       </div>
 
-      <section className="rounded-xl border bg-card p-5" aria-labelledby="settings-title">
+      <section className="border p-5" aria-labelledby="settings-title">
         <h2 id="settings-title" className="mb-4 text-lg font-bold">서비스 설정</h2>
         <SettingsForm inviteOnly={settings.invite_only} paidBookings={settings.paid_bookings_enabled} />
       </section>
 
       <section className="flex flex-col gap-4" aria-labelledby="invite-title">
         <h2 id="invite-title" className="text-lg font-bold">초대 코드</h2>
-        <div className="rounded-xl border bg-card p-5">
+        <div className="border p-5">
           <InviteForm />
         </div>
         {invites.length === 0 ? (
@@ -49,15 +49,15 @@ export default async function AdminLaunchPage() {
               const expired = c.expires_at ? new Date(c.expires_at).getTime() <= Date.parse(new Date().toISOString()) : false;
               const usable = c.is_active && !expired && c.used_count < c.max_uses;
               return (
-                <li key={c.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="invite-row" data-code={c.code}>
+                <li key={c.id} className="flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="invite-row" data-code={c.code}>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono font-semibold">{c.code}</span>
                       <StatusPill tone={usable ? "ok" : "muted"}>{usable ? "사용 가능" : !c.is_active ? "꺼짐" : expired ? "만료" : "다 씀"}</StatusPill>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground" data-testid="invite-usage">
-                      가입 {c.used_count} / {c.max_uses}명{c.note ? ` · ${c.note}` : ""} · {formatYmd(c.created_at)} 발급
-                      {c.expires_at ? ` · ${formatYmd(new Date(new Date(c.expires_at).getTime() - 1).toISOString())}까지` : ""}
+                      가입 {c.used_count} / {c.max_uses}명{c.note ? `, ${c.note}` : ""}, {formatYmd(c.created_at)} 발급
+                      {c.expires_at ? `, ${formatYmd(new Date(new Date(c.expires_at).getTime() - 1).toISOString())}까지` : ""}
                     </p>
                   </div>
                   <ActionForm action={setInviteActiveAction} hidden={{ inviteId: c.id, active: c.is_active ? "false" : "true" }}

@@ -16,7 +16,7 @@ const GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    title: "심사 · 검수",
+    title: "심사와 예약",
     items: [
       { href: "/admin/providers", label: "메이트 입점 심사" },
       { href: "/admin/products", label: "상품 심사" },
@@ -27,11 +27,11 @@ const GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    title: "거래 · 정산",
+    title: "거래",
     items: [{ href: "/admin/payments", label: "결제·거래" }],
   },
   {
-    title: "사용자 · 지원",
+    title: "회원과 문의",
     items: [
       { href: "/admin/members", label: "회원" },
       { href: "/admin/support", label: "문의함" },
@@ -48,15 +48,15 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-1 flex-col" data-testid="admin-shell">
       <header className="border-b">
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
           <Link href="/admin" className="flex items-center gap-3" aria-label="관리자 홈">
             <LogoInline />
-            <span className="cap border border-foreground max-[380px]:hidden px-2 py-0.5 text-[10.5px] tracking-[0.18em]">ADMIN</span>
+            <span className="border border-foreground max-sm:hidden px-2 py-0.5 text-[14px]">관리자</span>
           </Link>
-          <nav aria-label="계정" className="flex items-center gap-4 text-sm whitespace-nowrap">
-            <Link href="/" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground" data-testid="admin-to-consumer">사이트 보기</Link>
+          <nav aria-label="계정" className="flex items-center gap-2 whitespace-nowrap">
+            <Link href="/" className="btn px-3!" data-testid="admin-to-consumer">사이트 보기</Link>
             <form action={signOutAction}>
-              <button type="submit" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground" data-testid="admin-signout">로그아웃</button>
+              <button type="submit" className="btn px-3!" data-testid="admin-signout">로그아웃</button>
             </form>
           </nav>
         </div>

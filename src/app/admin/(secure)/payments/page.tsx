@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { StatusPill } from "@/components/forms/controls";
+import { Facts } from "@/components/shell/facts";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ export default async function AdminPaymentsPage() {
   const bps = o?.fee_bps ?? null;
   return (
     <div data-testid="admin-payments">
-      <h1 className="mb-3 font-display text-3xl font-bold">결제·거래</h1>
+      <h1 className="mb-3">결제·거래</h1>
       <p className="mb-6 text-sm text-muted-foreground">결제대행사(PG)가 아직 연결되지 않았어요. 아래 결제는 모두 테스트 기록이고, 실제 돈은 움직이지 않아요.</p>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="payments-overview">
         <div className="border p-4"><dt className="text-sm text-muted-foreground">금액을 합의한 예약</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}건</dd></div>
@@ -40,10 +41,10 @@ export default async function AdminPaymentsPage() {
           <ul className="mt-3 flex flex-col gap-2">
             {payments.map((p) => (
               <li key={p.payment_id} className="border p-4 text-sm" data-testid="admin-payment" data-status={p.status}>
-                <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{p.product_title}</span><StatusPill tone={p.status === "refund_required" ? "warn" : p.status === "approved" ? "ok" : "muted"}>{STATUS[p.status]}</StatusPill></div>
-                <p className="mt-1 text-muted-foreground">행사일 {formatDate(p.event_day)} · 고객 {p.customer_nickname} · 메이트 {p.provider_name ?? "-"}</p>
-                <p className="mt-1 font-semibold">{won(p.amount)}{p.status === "refunded" ? ` · 환불 ${won(p.refunded_amount)}` : ""}</p>
-                {p.history && <ul className="mt-2 text-muted-foreground">{p.history.map((h, i) => <li key={i}>{formatDateTime(h.at)} · {STATUS[h.event as keyof typeof STATUS] ?? h.event} · {won(h.amount)}{h.note ? ` · ${h.note}` : ""}</li>)}</ul>}
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="item-name">{p.product_title}</span><StatusPill tone={p.status === "refund_required" ? "warn" : p.status === "approved" ? "ok" : "muted"}>{STATUS[p.status]}</StatusPill></div>
+                <Facts items={[["행사일", formatDate(p.event_day)], ["고객", p.customer_nickname], ["메이트", p.provider_name ?? "-"]]} />
+                <p className="mt-1 font-semibold">{won(p.amount)}{p.status === "refunded" ? `, 환불 ${won(p.refunded_amount)}` : ""}</p>
+                {p.history && <ul className="mt-2 text-muted-foreground">{p.history.map((h, i) => <li key={i}>{formatDateTime(h.at)} {STATUS[h.event as keyof typeof STATUS] ?? h.event}, {won(h.amount)}{h.note ? ` (${h.note})` : ""}</li>)}</ul>}
                 {p.status === "refund_required" && <RefundForm id={p.payment_id} max={p.amount} />}
               </li>
             ))}

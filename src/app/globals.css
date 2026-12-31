@@ -359,9 +359,9 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 @media (width >= 64rem) { .look [data-on-photo] header[data-overlay] { --foreground: #fff; --brand-green: #fff; color: #fff; } }
 .look footer.site-footer { background: var(--paper); color: var(--ink-1); border-top: 1px solid var(--rule); --foreground: var(--ink-1); --muted-foreground: var(--ink-2); --border: var(--rule); }
 .look footer.site-footer :is(a:hover, .text-forest, .text-brand) { color: var(--ink-1); }
-/* 고객 화면의 입력칸은 상자로: 어디를 눌러 적는지 바로 보이게 */
-.theme-blue.look.look.look main:not([data-admin]) :is(input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=search], .serif), select, textarea) { min-height: 52px; padding: 0 14px; border: 1px solid #77736d; background-color: #fff; font-size: 16px; }
-.theme-blue.look.look.look main:not([data-admin]) textarea:not(#_) { padding-block: 13px; }
+/* 입력칸은 상자로: 어디를 눌러 적는지 바로 보이게 */
+.theme-blue.look.look.look main:is(main, [data-admin]) :is(input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=search], .serif), select, textarea) { min-height: 52px; padding: 0 14px; border: 1px solid #77736d; background-color: #fff; font-size: 16px; }
+.theme-blue.look.look.look main:is(main, [data-admin]) textarea:not(#_) { padding-block: 13px; }
 /* 예산 선: 1px 선 + 세로 손잡이. 누르는 자리는 44px */
 .theme-blue.look main input.line-range[type="range"] { appearance: none; display: block; height: 44px; width: calc(100% + 44px); margin-inline: -22px; border: 0 !important; cursor: pointer; touch-action: pan-y;
   background: linear-gradient(var(--ink-1), var(--ink-1)) 22px 50% / calc((100% - 44px) * var(--at, 0)) 1px no-repeat, linear-gradient(#b9b2a7, #b9b2a7) 22px 50% / calc(100% - 44px) 1px no-repeat; }
@@ -541,3 +541,18 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .theme-blue.look .pick-row[aria-current] { font-weight: 600; }
 .theme-blue.look .pick-row[data-off] { color: #5a5752; }
 .look a.pick-row:active { background: var(--tap-down); }
+
+/* ── 관리자 화면 읽기 쉽게 (D-063): 본문 16px, 보조 15px, 목록 내용은 "이름 / 값" 줄로 ── */
+.theme-blue.look main[data-admin] { font-size: 16px; line-height: 1.6; }
+.theme-blue.look main[data-admin] .text-sm { font-size: 16px; line-height: 1.6; }
+.theme-blue.look main[data-admin] .text-xs { font-size: 15px; line-height: 1.6; }
+.theme-blue.look main[data-admin] h2 { font-size: 20px; }
+.theme-blue.look main[data-admin] :is(td, th) { padding-block: 10px; }
+.theme-blue.look .item-name { font-size: 18px; line-height: 1.5; font-weight: 600; }
+.theme-blue.look .item { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid #b9b5ae; color: var(--tap); }
+.theme-blue.look .item:hover { border-color: var(--tap); }
+.theme-blue.look .item:active { background: var(--tap-down); }
+.look .facts { display: grid; gap: 4px; margin-top: 8px; font-size: 16px; line-height: 1.6; }
+.look .facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+.look .facts dt { color: var(--ink-2); }
+.look .facts dd { overflow-wrap: anywhere; }

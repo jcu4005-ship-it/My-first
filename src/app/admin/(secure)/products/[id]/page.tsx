@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
+import { BackLink } from "@/components/layout/back-link";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDateTime, formatPrice } from "@/lib/format";
@@ -65,17 +65,18 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
   const cur = d.current_published;
   const rows = rowsOf(d);
   const curRows = cur ? new Map(rowsOf(cur)) : null;
+  const blank = rows.filter(([k, v]) => !v && !curRows?.get(k)).map(([k]) => k);
 
   return (
     <div className="max-w-3xl" data-testid="product-review-detail" data-status={d.status} data-product-status={d.product_status}>
-      <Link href="/admin/products" className="text-sm text-muted-foreground">← 상품 심사</Link>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl font-bold">{d.title || "(상품명 없음)"}</h1>
+      <BackLink href="/admin/products" label="상품 심사" />
+      <div className="mt-1 flex flex-wrap items-center gap-3">
+        <h1>{d.title || "(상품명 없음)"}</h1>
         <StatusPill tone={d.status === "approved" ? "ok" : d.status === "rejected" ? "muted" : "warn"}>{VERSION_STATUS_LABEL[d.status]}</StatusPill>
         <StatusPill>{PRODUCT_STATUS_LABEL[d.product_status]}</StatusPill>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        메이트: {d.provider?.name ?? "-"} · 버전 {d.version_no}{d.submitted_at ? ` · 요청 ${formatDateTime(d.submitted_at)}` : ""}
+        메이트: {d.provider?.name ?? "-"}, 버전 {d.version_no}{d.submitted_at ? `, 요청 ${formatDateTime(d.submitted_at)}` : ""}
       </p>
       {d.provider && !d.provider.can_sell && (
         <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-provider-cannot-sell">
@@ -93,39 +94,41 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         {rows.map(([k, v]) => {
           const before = curRows?.get(k);
           const changed = before !== undefined && before !== v;
+          if (!v && !changed) return null; // 빈 칸은 아래 "적지 않은 칸"에 모은다. 지워진 칸은 바뀐 항목으로 남긴다
           return (
             <div key={k} className={cn("grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]", changed && "bg-notice/40")} data-changed={changed ? "true" : undefined}>
               <dt className="text-muted-foreground">{k}{changed && <span className="ml-2 text-xs font-semibold text-foreground">바뀜</span>}</dt>
-              <dd className="break-all whitespace-pre-line">
+              <dd className="break-keep [overflow-wrap:anywhere] whitespace-pre-line">
                 {v || "-"}
                 {changed && <span className="mt-2 block text-xs text-muted-foreground">공개 중: {before || "-"}</span>}
               </dd>
             </div>
           );
         })}
+        {blank.length > 0 && <div className="grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]"><dt className="text-muted-foreground">적지 않은 칸</dt><dd className="break-keep">{blank.join(", ")}</dd></div>}
       </dl>
       <Photos d={d} />
       {team.length > 0 && <p className="mt-4 text-sm" data-testid="product-admin-team">팀 구성: {team.map((t) => `${t.name} (${t.category_name}, ${TEAM_STATUS_LABEL[t.status]})`).join(" · ")}</p>}
 
       {pending && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="product-review-actions">
-          <p className="font-semibold">심사</p>
+          <p className="item-name">심사</p>
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "approve" }} label="승인" variant="default" testId="product-approve" />
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "request_revision" }} label="수정 요청"
             note={{ name: "note", placeholder: "수정 요청 내용 (2자 이상, 메이트에게 보여요)" }} testId="product-request-revision" />
-          <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "reject" }} label="반려"
+          <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "reject" }} label="반려" variant="danger"
             note={{ name: "note", placeholder: "반려 사유 (2자 이상, 메이트에게 보여요)" }} testId="product-reject" />
         </section>
       )}
 
       {(d.product_status === "active" || d.product_status === "suspended") && (
         <section className="mt-8 flex flex-col gap-3 border p-5" data-testid="product-suspension">
-          <p className="font-semibold">판매 중지</p>
+          <p className="item-name">판매 중지</p>
           <p className="text-xs text-muted-foreground">
             {d.product_status === "suspended" ? "지금 판매가 중지된 상품이에요. 풀면 다시 공개돼요." : "중지하면 고객에게 바로 보이지 않아요. 사유는 메이트에게 알림으로 가요."}
           </p>
           <ActionForm action={setProductSuspensionAction} hidden={{ productId: d.product_id, versionId: d.version_id, suspend: d.product_status === "suspended" ? "0" : "1" }}
-            label={d.product_status === "suspended" ? "판매 중지 풀기" : "판매 중지"} note={{ name: "note", placeholder: "사유 (2자 이상, 기록돼요)" }} testId="product-suspension-form" />
+            label={d.product_status === "suspended" ? "판매 중지 풀기" : "판매 중지"} variant={d.product_status === "suspended" ? "outline" : "danger"} note={{ name: "note", placeholder: "사유 (2자 이상, 기록돼요)" }} testId="product-suspension-form" />
         </section>
       )}
     </div>
