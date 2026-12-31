@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
 import { HALL } from "@/config/wedding";
 import { formatPrice } from "@/lib/format";
+import { isHall } from "@/lib/products/hall-quote";
 import { buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
 import { PLAN_MAX_CATEGORIES, type PlanInput } from "@/lib/plans/input";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -29,7 +30,7 @@ function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => v
       <span className="flex min-w-0 flex-1 flex-col justify-center">
         <span className="line-clamp-2 text-[16px] leading-[1.5] break-keep">{c.title}</span>
         <span className="truncate text-[14px] text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
-        <span className="text-[15px] tabular-nums">{formatPrice(c.starting_price)}{c.price_type === "consult" && " · 유료 상담"}{c.rating_avg != null && <span className="text-muted-foreground"> · 후기 {c.rating_avg} ({c.review_count})</span>}</span>
+        <span className="text-[15px] tabular-nums">{isHall(c) && "계약금 "}{formatPrice(c.starting_price)}{c.price_type === "consult" && " · 유료 상담"}{c.rating_avg != null && <span className="text-muted-foreground"> · 후기 {c.rating_avg} ({c.review_count})</span>}</span>
         <span className="mt-0.5 text-[14px]">소개·포트폴리오 보기</span>
       </span>
       <Go />
@@ -164,7 +165,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
               <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">합계</span><span className="serif text-[26px] leading-tight" data-testid="plan-total">{formatPrice(total)}</span></p>
               {left !== null && <p className={cn("text-[14px] whitespace-nowrap", left < 0 ? "text-destructive" : "text-muted-foreground")} data-testid="plan-left">{leftText}</p>}
             </div>
-            <p className="mt-4 text-[13px] leading-[1.7] text-muted-foreground">메이트가 등록한 가격을 더한 금액입니다. 거리나 진행 시간에 따라 상담 후 달라질 수 있습니다.</p>
+            <p className="mt-4 text-[13px] leading-[1.7] text-muted-foreground">메이트가 등록한 가격을 더한 금액입니다.{chosen.some(isHall) && <strong className="font-semibold!" data-testid="plan-hall-note"> 웨딩홀은 계약금만 더했습니다. 대관료와 식대는 따로 듭니다.</strong>} 거리나 진행 시간에 따라 상담 후 달라질 수 있습니다.</p>
             {loggedIn ? (
               <form {...formProps} className="mt-4 flex flex-col gap-5" data-testid="plan-save-form">
                 <input type="hidden" name="items" value={JSON.stringify(selection)} />

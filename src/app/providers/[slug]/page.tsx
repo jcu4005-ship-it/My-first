@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
-import { getPublicProvider } from "@/lib/products/public-queries";
+import { getHallSlugs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL } from "@/lib/providers/queries";
 import { publicImageUrl } from "@/lib/storage/images";
 
@@ -32,7 +32,8 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
     { href: "#products", label: "상품" },
     ...(p.career ? [{ href: "#career", label: "경력" }] : []),
   ];
-  const from = p.products.map((x) => x.starting_price).filter((v): v is number => v != null).sort((a, b) => a - b)[0];
+  const halls = await getHallSlugs(p.products.map((x) => x.slug));
+  const from = p.products.filter((x) => !halls.has(x.slug)).map((x) => x.starting_price).filter((v): v is number => v != null).sort((a, b) => a - b)[0];
   return (
     <div className="theme-blue look flex min-h-dvh flex-1 flex-col">
       <SiteHeader tabBar={false} />
@@ -83,7 +84,7 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
                       <span className="min-w-0">
                         <span className="block text-[17px] leading-[1.4] font-semibold! tracking-[-0.03em] break-keep">{x.title}</span>
                         <span className="mt-1 block text-[15px] text-muted-foreground">{x.summary}</span>
-                        {x.starting_price != null && <span className="mt-1 block text-[16px] tabular-nums">{formatPrice(x.starting_price)}{x.price_type === "consult" ? " 상담" : "~"}</span>}
+                        {x.starting_price != null && <span className="mt-1 block text-[16px] tabular-nums">{halls.has(x.slug) && "계약금 "}{formatPrice(x.starting_price)}{x.price_type === "consult" ? " 상담" : halls.has(x.slug) ? "" : "~"}</span>}
                       </span>
                       <Go />
                     </Link>

@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const info: MateInfo = {
     name: provider.name, category: provider.category_name, headline: provider.headline, bio: provider.bio, career: provider.career, regions: provider.regions, styles: provider.style_tags,
     trust: provider.trust, photos: provider.photos, links: provider.portfolio.map(({ url, title, caption }) => ({ url, title, caption })),
-    product: { summary: product.summary, description: product.description, duration: product.service_duration, inclusions: product.inclusions, hallTerms: product.services.some((s) => s.slug === HALL) ? product.hall_terms ?? [] : null },
+    product: { summary: product.summary, description: product.description, duration: product.service_duration, inclusions: product.inclusions, hallTerms: product.services.some((s) => s.slug === HALL) ? product.hall_terms ?? [] : null, hallInfo: product.hall_info ?? null },
     reviews: (reviews?.items ?? []).slice(0, 3).map(({ rating, body, author }) => ({ rating, body, author })),
   };
   return Response.json(info, { headers: { "Cache-Control": "no-store" } });

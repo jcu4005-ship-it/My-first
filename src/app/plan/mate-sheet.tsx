@@ -8,7 +8,9 @@ import { Cover } from "@/components/media/cover";
 import { Portfolio } from "@/components/providers/portfolio";
 import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
+import { isHall } from "@/lib/products/hall-quote";
 import { formatPrice } from "@/lib/format";
+import { HallQuote, HallQuoteProvider } from "@/components/products/hall-quote";
 import { HallTerms } from "@/components/products/hall-terms";
 import type { PlanCandidate } from "@/lib/plans/compose";
 import type { MateInfo } from "@/lib/products/mate-info";
@@ -72,11 +74,11 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
 
                 <section className="mt-9" data-testid="mate-sheet-product">
                   <h3 className="serif text-[21px]!">이 구성에 담기는 상품</h3>
-                  <p className="mt-3 flex items-baseline justify-between gap-4 text-[16px]"><span className="break-keep">{c.title}</span><span className="shrink-0 tabular-nums">{formatPrice(c.starting_price)}</span></p>
+                  <p className="mt-3 flex items-baseline justify-between gap-4 text-[16px]"><span className="break-keep">{c.title}</span><span className="shrink-0 tabular-nums">{isHall(c) && "계약금 "}{formatPrice(c.starting_price)}</span></p>
                   {c.team.length > 0 && <p className="mt-1 text-[14px] text-muted-foreground">함께하는 메이트 {c.team.join(", ")}</p>}
                   <p className="mt-2 text-[15px] leading-[1.8] whitespace-pre-line text-muted-foreground">{d.product.description || d.product.summary}</p>
                   {d.product.duration && <p className="mt-2 text-[15px]">진행 시간 {d.product.duration}</p>}
-                  {d.product.hallTerms && <HallTerms terms={d.product.hallTerms} />}
+                  {d.product.hallTerms && <><HallQuoteProvider info={d.product.hallInfo}><HallQuote /></HallQuoteProvider><HallTerms terms={d.product.hallTerms} mealType={d.product.hallInfo?.meal_type} /></>}
                   {d.product.inclusions.length > 0 && <ul className="mt-3 flex flex-col gap-1.5 text-[15px]">{d.product.inclusions.map((x, i) => <li key={i} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0" strokeWidth={1.4} />{x}</li>)}</ul>}
                 </section>
 
@@ -95,7 +97,7 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
           </div>
         </div>
         <div className="flex items-center gap-3 border-t border-border px-6 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
-          <p className="serif min-w-0 flex-1 truncate text-[21px]">{formatPrice(c.starting_price)}</p>
+          <p className="serif min-w-0 flex-1 truncate text-[21px]">{isHall(c) && <span className="font-sans text-[14px]">계약금 </span>}{formatPrice(c.starting_price)}</p>
           {picked
             ? <p className="flex min-h-13 items-center gap-1.5 px-2 text-[15px]" data-testid="mate-sheet-picked"><Check aria-hidden className="size-4" strokeWidth={2.2} />선택됨</p>
             : <Button type="button" className="w-auto" onClick={() => { onPick(); close(); }} data-testid="mate-sheet-pick">이 메이트로 바꾸기</Button>}

@@ -33,6 +33,9 @@ export const HALL = "wedding_hall";
 const HALL_INCLUDES = [["catering", "식사"], ["florist", "꽃장식"], ["photographer", "본식 사진"], ["videographer", "영상"], ["emcee", "사회자"], ["singer", "축가"]] as const;
 export const hallIncludes = (slugs: string[]) => (slugs.includes(HALL) ? HALL_INCLUDES.filter(([s]) => slugs.includes(s)).map(([slug, name]) => ({ slug, name })) : []);
 
+/** 웨딩홀 조건의 항목을 맡는 직군. 폐백과 음향·조명은 맡는 직군이 없다 */
+export const HALL_SERVICE: Record<string, string> = { meal: "catering", flower: "florist", photo: "photographer", video: "videographer", emcee: "emcee", singer: "singer" };
+
 /** 예산 구성에서 뺄 직군: 예식장을 정했으면 웨딩홀과, 홀에 포함됐다고 고른 직군 */
 export function hallExcluded(hall: unknown, included: unknown, slugs: string[]): string[] {
   if (hall !== "yes") return [];

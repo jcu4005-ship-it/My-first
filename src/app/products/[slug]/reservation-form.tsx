@@ -17,7 +17,7 @@ const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const label = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 (${WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]})`;
 
 /** 예약 요청 폼: 열린 날짜 중 하나 + 옵션 + 요청 내용. 금액은 안내용이고 실제 금액은 DB가 계산한다 */
-export function ReservationForm({ slug, days, options, basePrice, payNow, venueCheck }: { venueCheck: boolean; slug: string; days: string[]; basePrice: number; payNow: boolean; options: { name: string; extra_price: number }[] }) {
+export function ReservationForm({ slug, days, options, basePrice, payNow, venueCheck, priceName }: { /** 웨딩홀: 이 금액이 예상 총액이 아니라 계약금임을 적는다 */ priceName?: string; venueCheck: boolean; slug: string; days: string[]; basePrice: number; payNow: boolean; options: { name: string; extra_price: number }[] }) {
   const [day, setDay] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const total = basePrice + options.filter((o) => picked.includes(o.name)).reduce((n, o) => n + o.extra_price, 0);
@@ -81,8 +81,8 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
       {/* 날짜를 고르면 다음에 누를 버튼이 늘 화면 아래에 보이게 붙여 둔다 */}
       <div className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 border-t border-border bg-background px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:px-0">
         <div className="flex items-end justify-between gap-3">
-          <span className="min-w-0 text-[15px]">{day ? <strong className="font-semibold!">{label(day)}</strong> : "합계"}{picked.length > 0 && <span className="block text-[13px] text-muted-foreground">옵션 {picked.length}개 포함</span>}</span>
-          <strong className="serif text-[26px] leading-none tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong>
+          <span className="min-w-0 text-[15px]">{day ? <strong className="font-semibold!">{label(day)}</strong> : (priceName ?? "합계")}{day && priceName && <span className="block text-[13px] text-muted-foreground">{priceName}</span>}{picked.length > 0 && <span className="block text-[13px] text-muted-foreground">옵션 {picked.length}개 포함</span>}</span>
+          <strong className="text-[22px] leading-none font-semibold! tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong>
         </div>
         <SubmitButton pending={pending} label={payNow ? "예약하고 결제하기" : "예약 신청하기"} busyLabel="예약 신청 중…" disabled={!day} className="w-full" aria-describedby={day ? undefined : "reservation-why"} data-testid="reservation-submit" />
         {!day && <p id="reservation-why" className="text-[14px]">날짜를 먼저 골라 주세요.</p>}

@@ -5,11 +5,14 @@ import { ChevronLeft } from "lucide-react";
 import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { TextTabs } from "@/components/layout/text-tabs";
+import { getCurrentMember } from "@/lib/auth/session";
+import { getMyFavorites } from "@/lib/products/public-queries";
 import { MateCards } from "@/components/providers/mate-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PickRow } from "@/components/ui/pick-row";
 import { Sheet } from "@/components/ui/sheet";
+import { HALL } from "@/config/wedding";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { resolveEvent, servicesForEvent } from "@/lib/categories/tree";
@@ -24,8 +27,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type Search = { event?: string; category?: string; region?: string; day?: string; min?: string; max?: string; sort?: string; page?: string };
+type Search = { event?: string; category?: string; region?: string; day?: string; min?: string; max?: string; sort?: string; guests?: string; page?: string };
 const SORTS = [["", "기본 순서"], ["price_asc", "낮은 가격순"], ["price_desc", "높은 가격순"]] as const;
+const GUESTS = [100, 150, 200, 250, 300, 400, 500];
 const link = (path: string, q: Search) => {
   const s = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => Boolean(e[1]))).toString();
   return s ? `${path}?${s}` : path;
@@ -47,10 +51,14 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
   const won = (v: unknown) => (typeof v === "string" && /^\d{1,5}$/.test(v.trim()) && Number(v) <= 10_000 ? Number(v) : undefined);
   const min = won(sp.min), max = won(sp.max);
   const sort = sp.sort === "price_asc" || sp.sort === "price_desc" ? sp.sort : undefined;
+  const guests = category === HALL ? GUESTS.find((n) => String(n) === sp.guests) : undefined;
   const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
-  const base: Search = { event: event?.slug, category, region, day, min: min?.toString(), max: max?.toString(), sort };
+  const base: Search = { event: event?.slug, category, region, day, min: min?.toString(), max: max?.toString(), sort, guests: guests?.toString() };
   const to = (change: Partial<Search>) => link("/providers", { ...base, ...change });
-  const { items, hasMore } = await listMates({ category, eventType: event?.slug, region, day, sort, page, minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000 });
+  const member = await getCurrentMember();
+  const active = member?.status === "active";
+  const saved = new Set(active ? (await getMyFavorites()).map((f) => f.slug) : []);
+  const { items, hasMore } = await listMates({ category, eventType: event?.slug, region, day, sort, guests, page, minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000 });
 
   const priced = min !== undefined || max !== undefined;
   const dayLabel = day ? `${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일` : "날짜";
@@ -76,7 +84,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             </>
           )}
 
-          <div className="flex flex-wrap gap-2 pt-1 pb-5" data-testid="providers-filters">
+          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-1 pb-5 [scrollbar-width:none] sm:gap-2" data-testid="providers-filters">
             <Sheet label={dayLabel} title="행사 날짜" testId="filter-day">
               <form action="/providers" method="get" className="flex flex-col gap-3 pb-1">
                 <Keep q={{ ...base, day: undefined }} />
@@ -89,7 +97,13 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             <Sheet label={region ?? "지역"} title="활동 지역" testId="filter-region">
               <ul>{[undefined, ...BUSINESS_REGIONS].map((r) => <li key={r ?? "all"}><PickRow href={to({ region: r })} on={region === r}>{r ?? "전국"}</PickRow></li>)}</ul>
             </Sheet>
-            <Sheet label={priceLabel} title="가격" testId="filter-price">
+            {category === HALL && (
+              <Sheet label={guests ? `하객 ${guests}명` : "하객 수"} title="하객 수" testId="filter-guests">
+                <p className="pb-2 text-[14px] break-keep text-muted-foreground">고른 인원을 받을 수 있는 웨딩홀을 그 인원의 예상 총액으로 보여 드립니다.</p>
+                <ul>{[undefined, ...GUESTS].map((n) => <li key={n ?? "all"}><PickRow href={to({ guests: n?.toString() })} on={guests === n}>{n ? `${n}명` : "상관없음"}</PickRow></li>)}</ul>
+              </Sheet>
+            )}
+            <Sheet label={priceLabel} title={category === HALL ? "예상 총액" : "가격"} testId="filter-price">
               <form action="/providers" method="get" className="flex flex-col gap-3 pb-1">
                 <Keep q={{ ...base, min: undefined, max: undefined, sort: undefined }} />
                 <div className="flex items-end gap-2">
@@ -109,10 +123,10 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
           {items.length === 0 ? (
             <div className="border-t border-border pt-5" data-testid="providers-empty">
               <p className="font-semibold">조건에 맞는 메이트가 아직 없어요</p>
-              <p className="mt-2 text-sm text-muted-foreground">날짜, 지역, 가격을 바꿔 보세요.</p>
-              {(region || day || priced) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
+              <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
+              {(region || day || priced || guests) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined, guests: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
             </div>
-          ) : <MateCards mates={items} region={region} />}
+          ) : <MateCards mates={items} region={region} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
           {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
           <div className="mt-12 border-t border-border pt-6">
             <p className="text-[15px] text-muted-foreground">가격으로 비교하고 싶다면 상품 목록에서 찾아보세요.</p>
