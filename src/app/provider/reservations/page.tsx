@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ContactBlock } from "@/components/contact-block";
 import { ActionForm } from "@/components/forms/action-form";
 import { MatePage } from "@/components/mate/mate-page";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { MoreMenu } from "@/components/mate/more-menu";
 import { PaymentLine } from "@/components/payment-line";
 import { Fold } from "@/components/ui/fold";
@@ -19,9 +20,9 @@ export const instant = false;
 
 const BADGE = { requested: ["답변 대기", "wait"], accepted: ["예약 확정", "ok"], declined: ["거절됨", undefined], cancelled: ["취소됨", undefined] } as const;
 const EMPTY = {
-  requests: "답변할 요청이 없습니다. 날짜를 열어 두면 고객이 요청할 수 있습니다.",
-  confirmed: "다가오는 확정 예약이 없습니다.",
-  past: "지난 예약이 없습니다.",
+  requests: "답변할 요청이 없습니다",
+  confirmed: "다가오는 확정 예약이 없습니다",
+  past: "지난 예약이 없습니다",
 } as const;
 type Tab = keyof typeof EMPTY;
 
@@ -79,7 +80,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
             </Fold>
           </article>
         ))}
-        {shown.length === 0 && asked.length === 0 && <p className="m-body py-8 text-muted-foreground" data-testid="provider-reservations-empty">{EMPTY[tab]}</p>}
+        {shown.length === 0 && asked.length === 0 && <div className="pt-5"><EmptyPhoto testId="provider-reservations-empty" photo="aisle" at="100% 85%" title={EMPTY[tab]} /></div>}
         {shown.map((r) => {
           const pay = payments.get(r.id), q = quoteOf.get(r.id);
           const chat = <Link href={`/chat/${r.id}`} className="btn m-btn flex-1 basis-0" data-testid="chat-link">대화하기</Link>;

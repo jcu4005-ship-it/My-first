@@ -56,7 +56,7 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
       <div className="flex h-full flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="mate-sheet-body">
           <div className="relative h-[44dvh] max-h-[420px] min-h-[220px] overflow-hidden bg-muted">
-            <Cover src={publicImageUrl("product-photos", c.cover_path)} alt={`${c.provider_name} 대표 사진`} word={c.provider_name} seed={c.slug} sizes="(min-width: 1024px) 520px, 100vw" />
+            <Cover src={publicImageUrl("product-photos", c.cover_path)} alt={`${c.provider_name} 대표 사진`} service={c.covers[0]} sizes="(min-width: 1024px) 520px, 100vw" />
           </div>
           <div className="px-6 pt-5 pb-10">
             <h2 id="mate-sheet-name" className="flex items-center gap-2 text-[28px]! break-keep">{c.provider_name}<BadgeCheck role="img" aria-label="사업자 확인 완료" className="size-5 shrink-0 fill-[#2f6fd0] text-white" /></h2>

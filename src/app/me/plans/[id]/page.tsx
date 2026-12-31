@@ -12,6 +12,7 @@ import { Go } from "@/components/ui/go";
 import { VenueCheck } from "@/components/layout/venue-check";
 import { needsVenueCheck } from "@/config/wedding";
 import { requireActiveMember } from "@/lib/auth/guards";
+import { getCategoryTree } from "@/lib/categories/queries";
 import { formatDate, formatPrice } from "@/lib/format";
 import { budgetNote } from "@/lib/plans/compose";
 import { PLAN_STATUS_LABEL, RESPONSE_LABEL, RESPONSE_TONE, getMyEventPlans } from "@/lib/plans/queries";
@@ -24,7 +25,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
   const { id } = await params;
   await requireActiveMember(`/me/plans/${id}`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const p = (await getMyEventPlans(id))[0];
+  const [[p], tree] = await Promise.all([getMyEventPlans(id), getCategoryTree()]);
   if (!p) notFound();
   const sp = await searchParams;
   const total = p.items.reduce((n, i) => n + i.price, 0);
@@ -54,7 +55,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
           {p.items.map((i) => (
             <li key={i.slug} data-testid="plan-detail-item">
               <Link href={`/products/${i.slug}`} className="row gap-4! border-t border-border py-4">
-                <span className="relative block h-[112px] w-[92px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" word={i.provider_name} seed={i.slug} sizes="112px" /></span>
+                <span className="relative block h-[112px] w-[92px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" service={tree.services.find((s) => s.name === i.category_name)?.slug} sizes="112px" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm text-muted-foreground">{i.category_name}</span>
                   <span className="block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{i.title}</span>

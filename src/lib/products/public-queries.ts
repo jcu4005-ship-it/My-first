@@ -115,6 +115,12 @@ export async function getHallSlugs(slugs: string[]): Promise<Set<string>> {
   return new Set(all.flatMap((p) => (p && isHall(p) ? [p.slug] : [])));
 }
 
+/** 목록 앞에 둘 대표 사진과 직군. 공개가 끝난 상품은 빠지고 화면은 기본 그림을 쓴다 */
+export async function getProductThumbs(slugs: string[]): Promise<Map<string, { src: string | null; service: string }>> {
+  const all = await Promise.all([...new Set(slugs)].map((s) => getPublicProduct(s).catch(() => null)));
+  return new Map(all.flatMap((p) => (p ? [[p.slug, { src: publicImageUrl("product-photos", p.photos[0]?.path), service: p.category_slug }] as const] : [])));
+}
+
 /** 고객에게 보이는 열린 날짜 (공개 상품만, 오늘 이후) */
 export async function getPublicOpenDays(slug: string): Promise<string[]> {
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return [];

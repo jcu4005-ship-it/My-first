@@ -47,7 +47,7 @@ async function seedProvider(prefix: string, category: Cat, title: string, day: s
 test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 → 저장 → 메이트 답변 → 예약 → 테스트 결제 → 취소·환불 → 대화", async ({ browser }) => {
   // 다른 시험과 겹치지 않도록 날짜를 흩뿌리고 다른 시험이 쓰지 않는 지역(제주)을 쓴다
   const day = addDays(kstToday(), 80 + (Date.now() % 200));
-  const tag = String(Date.now() % 100000);
+  const tag = String(Date.now() % 100000).padStart(5, "0");
   const mc = await seedProvider("planmc", "emcee", `구성사회 ${tag}`, day, 500_000);
   await seedProvider("planph", "photographer", `구성사진 ${tag}`, day, 1_000_000);
   const si = await seedProvider("plansi", "singer", `구성축가 ${tag}`, day, 300_000);
@@ -242,7 +242,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
 
 test("상품 목록 필터: 가격·날짜로 실제로 걸러진다", async ({ browser }) => {
   const day = addDays(kstToday(), 290 + (Date.now() % 40));
-  const tag = String(Date.now() % 100000);
+  const tag = String(Date.now() % 100000).padStart(5, "0");
   await seedProvider("fltlow", "emcee", `필터저가 ${tag}`, day, 200_000);
   await seedProvider("flthigh", "emcee", `필터고가 ${tag}`, day, 900_000);
   const page = await (await newContext(browser)).newPage();

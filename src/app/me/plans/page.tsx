@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
 import { SiteHeader } from "@/components/site-header";
@@ -22,11 +23,7 @@ export default async function MyPlansPage() {
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-plans-page">
         <AppBar back="/me" title="내 행사 구성" />
         {plans.length === 0 ? (
-          <div className="pt-3 pb-8">
-            <p className="font-semibold">저장한 구성이 없어요</p>
-            <p className="mt-2 text-sm text-muted-foreground">예산과 필요한 서비스를 고르면 구성을 만들어 드려요.</p>
-            <Link href="/plan" className="btn btn-1 mt-5">예산으로 구성하기</Link>
-          </div>
+          <EmptyPhoto photo="banquet" at="50% 48%" title="예산에 맞는 구성을 만들어 보세요"><Link href="/plan" className="btn btn-1 mt-5">예산으로 구성하기</Link></EmptyPhoto>
         ) : (
           <ul className="mt-7 border-b border-border">
             {plans.map((p) => (

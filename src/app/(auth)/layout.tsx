@@ -11,7 +11,11 @@ import { mood } from "@/config/mood";
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <Blue>
-      <Link href="/" className="flex h-16 items-center px-5 lg:hidden" aria-label={`${displayName()} 홈`}><LogoInline /></Link>
+      <div className="relative h-[210px] shrink-0 overflow-hidden bg-[#1f1813] text-white lg:hidden">
+        <Image src={mood("veil")} alt="" fill priority sizes="100vw" className="object-cover object-[50%_36%]" />
+        <span aria-hidden className="photo-veil" />
+        <Link href="/" className="relative flex h-16 w-fit items-center px-5 text-white" aria-label={`${displayName()} 홈`}><LogoInline /></Link>
+      </div>
       <main className="flex flex-1 lg:min-h-[640px] flex-col lg:flex-row">
         <aside data-dark className="relative isolate hidden flex-col justify-between overflow-hidden bg-[#3a322b] px-6 pt-7 pb-8 text-white lg:flex lg:w-[46%] lg:px-14 lg:py-14">
           <Image src={mood("veil")} alt="" fill priority sizes="(min-width: 1024px) 46vw, 100vw" className="-z-10 object-cover object-[50%_38%]" />
@@ -22,7 +26,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           </div>
         </aside>
         <div className="flex flex-1 items-start justify-center lg:items-center lg:py-16">
-          <div className="w-full px-5 pt-3 pb-6 sm:max-w-md">{children}</div>
+          <div className="w-full px-5 pt-6 pb-6 sm:max-w-md">{children}</div>
         </div>
       </main>
       <SiteFooter />

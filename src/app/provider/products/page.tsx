@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { MatePage } from "@/components/mate/mate-page";
+import { Cover } from "@/components/media/cover";
+import { getProductThumbs } from "@/lib/products/public-queries";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { isHall } from "@/lib/products/hall-quote";
 import { formatPrice } from "@/lib/format";
@@ -24,6 +27,7 @@ export default async function ProviderProductsPage() {
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
   const [products, business, mine, tree] = await Promise.all([getMyProducts(), getMyBusinessStatus(), getMyProviderCategories(), getCategoryTree()]);
+  const thumbs = await getProductThumbs(products.filter((p) => p.is_public).map((p) => p.slug));
   const services = [...new Set([profile.category_slug, ...(mine?.services ?? [])])].map((s) => ({ value: s, label: nameOf(tree.services, s) }));
   const canSell = business?.can_sell === true && profile.status === "approved";
 
@@ -31,7 +35,7 @@ export default async function ProviderProductsPage() {
     <MatePage testId="provider-products-page" className="px-5 pt-[11px]">
         <h1 className="m-h1">상품</h1>
         <p className="m-body mt-2 text-muted-foreground">
-          상품을 만들어 심사를 요청하면 운영팀이 확인해요. 승인된 상품만 고객에게 보여요.
+          운영팀이 승인한 상품만 고객에게 보여요.
         </p>
 
         {!canSell && (
@@ -47,11 +51,12 @@ export default async function ProviderProductsPage() {
         )}
 
         {products.length === 0 ? (
-          <p className="m-body mt-8 border-t border-border pt-7 text-muted-foreground" data-testid="provider-products-empty">아직 만든 상품이 없습니다.</p>
+          <div className="mt-6"><EmptyPhoto testId="provider-products-empty" photo="bouquet" title="아직 만든 상품이 없습니다" /></div>
         ) : (
           <ul className="mt-8" data-testid="provider-products-list">
             {products.map((p) => (
               <li key={p.product_id} className="border-t border-border pt-7 pb-8" data-testid="provider-product-item" data-product-status={p.status}>
+                <span className="relative mb-4 block h-[180px] overflow-hidden bg-muted"><Cover src={thumbs.get(p.slug)?.src} alt="" service={p.category_slug} sizes="(min-width: 640px) 600px, 100vw" /></span>
                 <div className="flex flex-wrap gap-2">
                   {(p.is_public || p.status !== "active" || !p.open_status) && <StatusPill tone={p.is_public ? "ok" : "muted"}>{p.is_public ? "공개 중" : PRODUCT_STATUS_LABEL[p.status]}</StatusPill>}
                   {p.open_status && <StatusPill tone={p.open_status === "revision_requested" ? "warn" : "accent"}>{p.published_version_id ? "수정본 " : ""}{VERSION_STATUS_LABEL[p.open_status]}</StatusPill>}

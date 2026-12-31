@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Bell, CalendarCheck, CircleHelp, Heart, Settings, SlidersHorizontal, Store, type LucideIcon } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { Blue } from "@/components/layout/blue";
-import { DayMark } from "@/components/layout/day-mark";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
+import { PhotoTop } from "@/components/layout/photo-top";
 import { SectionHead } from "@/components/layout/section-head";
-import { SiteHeader } from "@/components/site-header";
+import { Thumb } from "@/components/media/thumb";
 import { Go } from "@/components/ui/go";
 import { requireMember } from "@/lib/auth/guards";
-import { formatPrice } from "@/lib/format";
+import { formatMonthDay, formatPrice } from "@/lib/format";
+import { getProductThumbs } from "@/lib/products/public-queries";
 import { kstToday } from "@/lib/products/schedule";
 import { getMyPayments, getMyReservations, RESERVATION_STATUS_LABEL, type ReservationPayment } from "@/lib/products/reservations";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -36,6 +39,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   const upcoming = reservations
     .filter((r) => (r.status === "requested" || r.status === "accepted") && r.event_day >= today)
     .sort((a, b) => a.event_day.localeCompare(b.event_day));
+  const thumbs = await getProductThumbs(upcoming.slice(0, 3).map((r) => r.product_slug));
   const joined = profile?.created_at ? new Date(profile.created_at) : null;
   // 한국 시간 기준 "2026.11" (서버가 UTC여도 월 경계에서 어긋나지 않게)
   const joinedLabel = (d: Date) => {
@@ -43,36 +47,41 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
     return `${parts.find((x) => x.type === "year")?.value}.${parts.find((x) => x.type === "month")?.value}`;
   };
 
-  const tiles: { href: string; label: string; sub: string; dot?: boolean; testId?: string }[] = [
-    { href: "/me/reservations", label: "내 예약", sub: `${upcoming.length}건 예정`, testId: "my-reservations-link" },
-    { href: "/me/favorites", label: "저장한 상품", sub: "", testId: "my-favorites-link" },
-    { href: "/me/plans", label: "내 행사 구성", sub: "" },
-    { href: "/me/notifications", label: "알림", sub: unread ? `새 알림 ${unread}` : "새 알림 없음", dot: Boolean(unread) },
+  const tiles: { href: string; icon: LucideIcon; label: string; sub: string; dot?: boolean; testId?: string }[] = [
+    { href: "/me/reservations", icon: CalendarCheck, label: "내 예약", sub: upcoming.length ? `${upcoming.length}건 예정` : "", testId: "my-reservations-link" },
+    { href: "/me/favorites", icon: Heart, label: "저장한 상품", sub: "", testId: "my-favorites-link" },
+    { href: "/me/plans", icon: SlidersHorizontal, label: "내 행사 구성", sub: "" },
+    { href: "/me/notifications", icon: Bell, label: "알림", sub: unread ? `새 알림 ${unread}` : "", dot: Boolean(unread) },
     seller
-      ? { href: "/provider", label: "메이트 센터", sub: "예약·일정·상품 관리" }
-      : { href: "/join", label: "입점 안내 보기", sub: "" },
-    { href: "/me/support", label: "내 문의", sub: "" },
-    { href: "/help", label: "고객센터", sub: "" },
-    ...(member.roles.includes("admin") ? [{ href: "/admin", label: "관리자", sub: "운영 화면" }] : []),
+      ? { href: "/provider", icon: Store, label: "메이트 센터", sub: "" }
+      : { href: "/join", icon: Store, label: "입점 안내", sub: "" },
+    { href: "/help", icon: CircleHelp, label: "고객센터", sub: "" },
+    ...(member.roles.includes("admin") ? [{ href: "/admin", icon: Settings, label: "관리자", sub: "" }] : []),
   ];
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="relative">
-        <h1 className="break-all"><span data-testid="me-nickname">{profile?.nickname}</span>님</h1>
-        <p className="mt-1 text-[14px] text-muted-foreground">{member.roles.map((r) => ROLE_LABEL[r]).join(", ")}{joined && `, ${joinedLabel(joined)} 가입`}</p>
-        {member.email && <p className="truncate text-[14px] text-muted-foreground" data-testid="me-email">{member.email}</p>}
-      </section>
+    <>
+    <PhotoTop photo="banquet" at="50% 46%" title={<><span data-testid="me-nickname">{profile?.nickname}</span>님</>} sub={<>
+      <p>{member.roles.map((r) => ROLE_LABEL[r]).join(", ")}{joined && `, ${joinedLabel(joined)} 가입`}</p>
+      {member.email && <p className="truncate" data-testid="me-email">{member.email}</p>}
+    </>} />
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-9 overflow-x-clip px-5 pt-6 pb-16">
       {member.status !== "active" && (
         <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
           이용이 제한된 계정입니다. 운영팀에 문의해 주세요.
         </p>
       )}
 
+      <nav aria-label="내 메뉴" className="icon-menu">
+        {tiles.map(({ href, icon: Icon, label, sub, dot, testId }) => (
+          <Link key={href} href={href} data-testid={testId}><Icon aria-hidden className="size-8" strokeWidth={1.2} /><span>{label}</span>{sub && <span className={dot ? "m-badge" : "text-[14px] font-normal"} data-tone={dot ? "wait" : undefined}>{sub}</span>}</Link>
+        ))}
+      </nav>
+
       <section>
         <SectionHead title="다가오는 일정" href={upcoming.length > 0 ? "/me/reservations" : undefined} more="예약 전체 보기" />
         {upcoming.length === 0 ? (
-          <div className="mt-3"><p className="text-[15px] text-muted-foreground">아직 예약이 없습니다.</p><Link href="/providers" className="btn btn-1 mt-4 w-full">메이트 찾기</Link></div>
+          <EmptyPhoto photo="aisle" at="100% 85%" title="아직 예약이 없습니다"><Link href="/providers" className="btn btn-1 mt-4 w-full">메이트 찾기</Link></EmptyPhoto>
         ) : (
           <ul className="mt-2 flex flex-col">
             {upcoming.slice(0, 3).map((r) => {
@@ -80,11 +89,12 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
               return (
                 <li key={r.id}>
                   <Link href={`/me/reservations#r-${r.id}`} className="row gap-4! border-t border-border py-4">
-                    <DayMark day={r.event_day} />
+                    <Thumb {...thumbs.get(r.product_slug)} />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] text-muted-foreground">{left === 0 ? "오늘" : `${left}일 남음`} · {RESERVATION_STATUS_LABEL[r.status]}</span>
+                      <span className="block text-[14px] text-muted-foreground">{formatMonthDay(r.event_day)}, {left === 0 ? "오늘" : `${left}일 남음`} · {RESERVATION_STATUS_LABEL[r.status]}</span>
                       <span className="mt-0.5 block text-[16px] leading-snug font-semibold tracking-[-0.03em] break-keep">{r.product_title}</span>
-                      <span className="mt-0.5 block text-[14px] text-muted-foreground">{r.provider_name}{payments.get(r.id)?.amount != null ? ` · ${formatPrice(payments.get(r.id)!.amount!)}` : ""}</span>
+                      <span className="mt-0.5 block text-[14px] text-muted-foreground">{r.provider_name}</span>
+                      {payments.get(r.id)?.amount != null && <span className="block text-[16px]">{formatPrice(payments.get(r.id)!.amount!)}</span>}
                     </span>
                     <Go />
                   </Link>
@@ -94,14 +104,6 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           </ul>
         )}
       </section>
-
-      <nav aria-label="내 메뉴" className="border-b border-border">
-        {tiles.map(({ href, label, sub, dot, testId }) => (
-          <Link key={href} href={href} className="row border-t border-border" data-testid={testId}>
-            <span className="flex-1 font-medium">{label}</span><span className={dot ? "w5 text-[14px]" : "text-[14px] text-muted-foreground"}>{sub}</span><Go />
-          </Link>
-        ))}
-      </nav>
 
       {/* 6. 내 정보 (눌러서 펼치기) */}
       <section id="my-info" className="scroll-mt-20">
@@ -133,7 +135,8 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
         <form action={signOutAction}><button type="submit" className="btn">로그아웃하기</button></form>
         <Link href="/me/withdraw" className="btn btn-red">회원 탈퇴하기</Link>
       </div>
-    </div>
+    </main>
+    </>
   );
 }
 
@@ -141,10 +144,7 @@ export default async function Page() {
   const member = await requireMember("/me");
   return (
     <Blue>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 overflow-x-clip px-5 pt-1 pb-16">
-        <MyPage member={member} />
-      </main>
+      <MyPage member={member} />
     </Blue>
   );
 }

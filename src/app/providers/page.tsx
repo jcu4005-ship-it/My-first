@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Blue } from "@/components/layout/blue";
 import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { ServicePicks } from "@/components/layout/service-grid";
 import { getCurrentMember } from "@/lib/auth/session";
@@ -125,11 +126,10 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
           </div>
 
           {none && event?.slug === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} guests={guests} /> : items.length === 0 ? (
-            <div className="border-t border-border pt-5" data-testid="providers-empty">
-              <p className="font-semibold">조건에 맞는 메이트가 아직 없어요</p>
+            <EmptyPhoto testId="providers-empty" photo="garden" at="0% 50%" title="조건에 맞는 메이트가 아직 없어요">
               <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
               {(region || day || priced || guests) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined, guests: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
-            </div>
+            </EmptyPhoto>
           ) : <MateCards mates={items} region={region} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
           {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
         </div>

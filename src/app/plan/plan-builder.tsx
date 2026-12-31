@@ -27,7 +27,7 @@ const MIN = 100, MAX = 2000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범�
 function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => void }) {
   return (
     <button type="button" onClick={() => onOpen(c)} className="row min-w-0 flex-1 gap-4!" aria-haspopup="dialog" data-testid="plan-mate">
-      <span className="relative block h-[100px] w-[76px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="76px" /></span>
+      <span className="relative block h-[100px] w-[76px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" service={c.covers[0]} sizes="76px" /></span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
         <span className="line-clamp-2 text-[16px] leading-[1.5] break-keep">{c.title}</span>
         <span className="truncate text-[14px] text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>

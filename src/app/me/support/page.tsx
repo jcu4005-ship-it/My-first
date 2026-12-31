@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { StatusPill } from "@/components/forms/controls";
 import { Blue } from "@/components/layout/blue";
 import { SiteHeader } from "@/components/site-header";
@@ -26,10 +27,7 @@ export default async function MySupportPage() {
           <Link href="/help/contact" className="btn btn-1 w-full">1:1 문의하기</Link>
         </div>
         {tickets.length === 0 ? (
-          <div className="pt-3 pb-8 text-sm text-muted-foreground" data-testid="empty-state">
-            <p>아직 남긴 문의가 없어요.</p>
-            <Link href="/help" className="btn mt-3">자주 묻는 질문 보기</Link>
-          </div>
+          <EmptyPhoto testId="empty-state" photo="arch" at="100% 40%" title="아직 남긴 문의가 없어요"><Link href="/help" className="btn mt-4">자주 묻는 질문 보기</Link></EmptyPhoto>
         ) : (
           <ul className="mt-6 border-b border-border">
             {tickets.map((t) => (

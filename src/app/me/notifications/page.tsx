@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { ActionForm } from "@/components/forms/action-form";
 import { Blue } from "@/components/layout/blue";
 import { SiteHeader } from "@/components/site-header";
@@ -35,7 +36,7 @@ export default async function NotificationsPage() {
           {unread > 0 && <ActionForm action={async () => { "use server"; return markAllReadAction(); }} hidden={{}} label="모두 읽음으로 표시" />}
         </div>
         {items.length === 0 ? (
-          <p className="pt-3 pb-8 text-muted-foreground">아직 알림이 없어요.</p>
+          <EmptyPhoto photo="magnolia" title="아직 알림이 없어요" />
         ) : (
           <ul className="mt-6 border-b border-border" data-testid="notification-list">
             {items.map((n) => (

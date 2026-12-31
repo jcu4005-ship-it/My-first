@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Rating } from "@/components/media/rating";
 import { BadgeCheck, Check, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 
@@ -18,6 +19,7 @@ import { groupByMonth } from "@/lib/products/schedule";
 import { publicImageUrl } from "@/lib/storage/images";
 
 import { Blue } from "@/components/layout/blue";
+import { Cover } from "@/components/media/cover";
 import { DetailTop } from "@/components/products/detail-top";
 import { HeartButton } from "@/components/products/heart-button";
 import { VenueCheck } from "@/components/layout/venue-check";
@@ -59,6 +61,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pb-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14 lg:px-6 lg:pt-8">
           <div className="min-w-0">
             <DetailTop src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} title={p.title} back={`/providers?event=${p.event_type_slug ?? "wedding"}&category=${p.category_slug}`} heart={heart} />
+            {!photos[0]?.url && <div className="relative -mx-5 h-[200px] overflow-hidden lg:mx-0"><Cover alt="" service={p.category_slug} /></div>}
             <h1 className="mt-5 leading-[1.55]! break-keep" data-testid="product-title">{p.title}</h1>
             {hall ? (
               <>
@@ -132,7 +135,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                 <ul className="mt-3 flex flex-col gap-3">
                   {reviews.items.map((r, i) => (
                     <li key={i} className="border-t border-border pt-5 text-sm" data-testid="product-review">
-                      <p className="font-semibold!">{r.rating}점 <span className="ml-2 font-normal text-muted-foreground">{r.author}</span></p>
+                      <p className="font-semibold!"><Rating value={r.rating} /><span className="ml-2 font-normal text-muted-foreground">{r.author}</span></p>
                       <p className="mt-2 whitespace-pre-line leading-relaxed">{r.body}</p>
                       {r.reply && <p className="mt-3 border-l-2 pl-3 text-muted-foreground" data-testid="product-review-reply">메이트 답글: {r.reply}</p>}
                     </li>

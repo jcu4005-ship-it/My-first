@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Check } from "lucide-react";
+import { CalendarPlus, Check, ImagePlus, Tag } from "lucide-react";
 
 import { MatePage } from "@/components/mate/mate-page";
 import { Go } from "@/components/ui/go";
@@ -53,9 +53,9 @@ export default async function ProviderHomePage() {
   const teams = teamInvites.filter((t) => t.status === "invited").length;
   const price = (id: string) => { const a = payments.get(id)?.amount; return a == null ? "" : `, ${formatPrice(a)}`; };
   const steps = [
-    { href: "/provider/profile#work", label: "작업 사진 3장 이상 올리기", done: portfolio.filter((p) => workPhotoPath(p.url)).length >= 3 },
-    { href: "/provider/products", label: "상품 만들고 심사 받기", done: live.length > 0 },
-    { href: "/provider/schedule", label: "예약 받을 날짜 열기", done: opened },
+    { href: "/provider/profile#work", icon: ImagePlus, label: "작업 사진 3장 이상 올리기", done: portfolio.filter((p) => workPhotoPath(p.url)).length >= 3 },
+    { href: "/provider/products", icon: Tag, label: "상품 만들고 심사 받기", done: live.length > 0 },
+    { href: "/provider/schedule", icon: CalendarPlus, label: "예약 받을 날짜 열기", done: opened },
   ];
 
   return (
@@ -78,7 +78,7 @@ export default async function ProviderHomePage() {
                 <li key={s.label} className="border-t border-border first:border-t-0">
                   {s.done
                     ? <p className="m-body flex min-h-[52px] items-center gap-3 text-muted-foreground" data-done="true"><Check role="img" aria-label="끝남" className="size-5" strokeWidth={1.75} />{s.label}</p>
-                    : <Link href={s.href} className="row" data-done="false">{s.label}<Go /></Link>}
+                    : <Link href={s.href} className="row min-h-[72px]! gap-4!" data-done="false"><s.icon aria-hidden className="size-9 shrink-0" strokeWidth={1.1} /><span className="flex-1">{s.label}</span><Go /></Link>}
                 </li>
               ))}
             </ul>

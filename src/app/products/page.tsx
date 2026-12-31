@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search as SearchIcon } from "lucide-react";
 
 import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { ServicePicks } from "@/components/layout/service-grid";
@@ -134,10 +135,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               )}
             </>
           ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} /> : (
-            <div className="border-t border-border pt-5" data-testid="empty-state">
-              <p className="font-semibold">{q ? `"${q}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}</p>
+            <EmptyPhoto testId="empty-state" photo="garden" at="0% 50%" title={q ? `"${q}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}>
               {filtered && <><p className="mt-2 text-[15px] text-muted-foreground">다른 이름으로 찾거나 조건을 바꿔 보세요.</p><Link href={eventType ? `/products?event=${eventType}` : "/products"} className="btn btn-1 mt-5">조건 모두 지우기</Link></>}
-            </div>
+            </EmptyPhoto>
           )}
         </div>
       </main>

@@ -1,22 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-
-import { Cover } from "@/components/media/cover";
 import { Photo } from "@/components/media/photo";
 
 type Shot = { url: string | null; alt: string };
-
-/** 상품·메이트 화면의 큰 사진. 왼쪽 위에 뒤로 가기, 오른쪽 위에 사진 수 */
-export function DetailPhoto({ src, alt, word, seed, count, back, backLabel }: { src?: string | null; alt: string; word: string; seed: string; count: number; back: string; backLabel: string }) {
-  return (
-    <div className="relative -mx-5 aspect-[1/1.06] overflow-hidden bg-muted text-white lg:mx-0 lg:aspect-[4/3]" data-testid="detail-hero">
-      <Cover src={src} alt={alt} word={word} seed={seed} priority sizes="(min-width: 1024px) 720px, 100vw" />
-      <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />
-      <Link href={back} aria-label={backLabel} className="btn absolute top-3 left-3 size-11 p-0!"><ArrowLeft aria-hidden className="size-5" /></Link>
-      {count > 1 && <a href="#photos" className="btn absolute top-3 right-4 px-3! text-[15px]!">사진 {count}장 보기</a>}
-    </div>
-  );
-}
 
 /** 작은 사진 줄: 누르면 원본을 새 창에서 크게 본다 */
 export function PhotoStrip({ photos, className = "", testId }: { photos: Shot[]; className?: string; testId?: string }) {

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Blue } from "@/components/layout/blue";
 import { SiteFooter } from "@/components/site-footer";
+import { PhotoTop } from "@/components/layout/photo-top";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { getCurrentMember } from "@/lib/auth/session";
@@ -67,11 +68,9 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
 
   return (
     <Blue className="[&_footer]:mt-0">
-      <SiteHeader />
       <main className="flex-1 overflow-x-clip" data-testid="plan-page">
-        <div className="mx-auto w-full max-w-xl px-5 pt-1 pb-12 lg:pt-16">
-          <h1>예산으로 구성하기</h1>
-          <p className="mt-1 text-[16px] leading-[1.6] break-keep text-muted-foreground">날짜와 지역을 알려 주시면 예산에 맞는 메이트를 골라 드립니다.</p>
+        <PhotoTop photo="table" at="50% 14%" title="예산으로 구성하기" sub="예산에 맞는 메이트를 골라 드립니다" />
+        <div className="mx-auto w-full max-w-xl px-5 pb-12">
           {eventTypes.length > 1 && (
             <ul className="tabs mt-6" aria-label="행사 종류">
               {eventTypes.map((e) => <li key={e.slug}><Link href={`/plan?event=${e.slug}`} aria-current={event?.slug === e.slug ? "true" : undefined} className="tab" data-testid="plan-event">{e.name}</Link></li>)}
@@ -81,7 +80,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
             {event && <input type="hidden" name="event" value={event.slug} />}
             {asked.slice(0, PLAN_MAX_CATEGORIES).map((c) => <input key={c} type="hidden" name="c" value={c} />)}
             {typeof sp.budget === "string" && <input type="hidden" name="budget" value={sp.budget} />}
-            {included.length > 0 && <HallQuestion items={included} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} included={excluded} />}
+            {included.length > 0 && <HallQuestion items={included.map((x) => ({ ...x, photo: homeServicePhoto(x.slug, tree.services.find((n) => n.slug === x.slug)?.image_path) }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} included={excluded} />}
             <div>
               <label htmlFor="plan-day" className="text-[16px] font-semibold">행사 날짜</label>
               <input id="plan-day" type="date" name="day" min={today} defaultValue={input.day} required className="mt-1.5 w-full" />

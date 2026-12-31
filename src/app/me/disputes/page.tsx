@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { SiteHeader } from "@/components/site-header";
@@ -26,7 +27,7 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
         <AppBar back="/me/reservations" title="신고 내역" />
         {sp.opened === "1" && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-opened">신고를 접수했어요. 상대방에게 알림이 가고, 운영팀이 확인해요.</p>}
         {items.length === 0 ? (
-          <div className="pt-3 pb-8" data-testid="my-disputes-empty"><p className="font-semibold">접수된 신고가 없어요</p></div>
+          <EmptyPhoto testId="my-disputes-empty" photo="magnolia" title="접수된 신고가 없어요" />
         ) : (
           <ul className="mt-8 flex flex-col gap-3">
             {items.map((d) => (
