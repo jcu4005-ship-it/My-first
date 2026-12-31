@@ -5,6 +5,8 @@ import { ChevronLeft } from "lucide-react";
 import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { TextTabs } from "@/components/layout/text-tabs";
+import { getCurrentMember } from "@/lib/auth/session";
+import { getMyFavorites } from "@/lib/products/public-queries";
 import { MateCards } from "@/components/providers/mate-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -50,6 +52,9 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
   const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
   const base: Search = { event: event?.slug, category, region, day, min: min?.toString(), max: max?.toString(), sort };
   const to = (change: Partial<Search>) => link("/providers", { ...base, ...change });
+  const member = await getCurrentMember();
+  const active = member?.status === "active";
+  const saved = new Set(active ? (await getMyFavorites()).map((f) => f.slug) : []);
   const { items, hasMore } = await listMates({ category, eventType: event?.slug, region, day, sort, page, minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000 });
 
   const priced = min !== undefined || max !== undefined;
@@ -112,7 +117,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
               <p className="mt-2 text-sm text-muted-foreground">날짜, 지역, 가격을 바꿔 보세요.</p>
               {(region || day || priced) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
             </div>
-          ) : <MateCards mates={items} region={region} />}
+          ) : <MateCards mates={items} region={region} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
           {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
           <div className="mt-12 border-t border-border pt-6">
             <p className="text-[15px] text-muted-foreground">가격으로 비교하고 싶다면 상품 목록에서 찾아보세요.</p>

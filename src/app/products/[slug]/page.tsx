@@ -18,6 +18,7 @@ import { publicImageUrl } from "@/lib/storage/images";
 
 import { FavoriteButton } from "./favorite-button";
 import { VenueCheck } from "@/components/layout/venue-check";
+import { HallInfoGrid } from "@/components/products/hall-info";
 import { HallTerms } from "@/components/products/hall-terms";
 import { HALL, needsVenueCheck } from "@/config/wedding";
 import { LoginToReserve, ReservationForm } from "./reservation-form";
@@ -89,6 +90,12 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
               </section>
             )}
 
+            {p.services.some((s) => s.slug === HALL) && (
+              <section className="mt-11">
+                <h2>웨딩홀 정보</h2>
+                <HallInfoGrid info={p.hall_info} />
+              </section>
+            )}
             {p.services.some((s) => s.slug === HALL) && (
               <section className="mt-11">
                 <h2>항목별 포함과 외부 업체</h2>

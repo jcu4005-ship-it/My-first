@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDateTime, formatPrice } from "@/lib/format";
+import { hallInfoRows } from "@/lib/products/hall-info";
 import { HALL_ITEMS, hallTermText } from "@/lib/products/hall-terms";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, type ProductVersionDetail } from "@/lib/products/queries";
 import { TEAM_STATUS_LABEL, getProductTeam } from "@/lib/products/teams";
@@ -31,6 +32,7 @@ function rowsOf(d: ProductVersionDetail): [string, string][] {
     ["가격 안내", d.price_note],
     ["상세 설명", d.description],
     ["포함 내용", d.inclusions.join("\n")],
+    ["웨딩홀 정보", d.hall_info ? hallInfoRows(d.hall_info).filter((r) => r.known).map((r) => `${r.label}: ${r.text}`).join("\n") : ""],
     ["웨딩홀 항목별 조건", HALL_ITEMS.flatMap(([item, name]) => { const t = d.hall_terms?.find((x) => x.item === item); return t ? [`${name}: ${hallTermText(t)}`] : []; }).join("\n")],
     ["옵션", d.options.map((o) => `${o.name} (+${formatPrice(o.extra_price)})${o.description ? ` · ${o.description}` : ""}`).join("\n")],
     ["취소·변경 정책", d.cancellation_policy],

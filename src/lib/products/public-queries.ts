@@ -2,6 +2,7 @@ import "server-only";
 
 import { getCategoryTree } from "@/lib/categories/queries";
 import { eventNamer } from "@/lib/categories/tree";
+import type { HallInfo } from "@/lib/products/hall-info";
 import type { HallTerm } from "@/lib/products/hall-terms";
 import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -51,6 +52,7 @@ export type PublicProductDetail = {
   cancellation_policy: string;
   options: { name: string; extra_price: number; description: string }[];
   hall_terms?: HallTerm[];
+  hall_info?: HallInfo | null;
   photos: { path: string; alt: string }[];
   provider: { slug: string; name: string; headline: string; verification_level: string };
   published_at: string | null;
@@ -104,6 +106,14 @@ export async function getPublicProduct(slug: string): Promise<PublicProductDetai
   if (!p) return null;
   const name = eventNamer(await getCategoryTree(), p.event_type_slug);
   return { ...p, category_name: name(p.category_name), services: p.services.map((s) => ({ ...s, name: name(s.name) })) };
+}
+
+/** 웨딩홀 상품의 위치 ("서울 구로구"). 메이트가 적지 않았으면 빠진다 */
+export async function getHallLocations(slugs: string[]): Promise<Map<string, string>> {
+  if (slugs.length === 0) return new Map();
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("public_hall_locations", { p_slugs: slugs });
+  return new Map(((data ?? []) as { slug: string; region: string; district: string }[]).map((r) => [r.slug, [r.region, r.district].filter(Boolean).join(" ")]));
 }
 
 /** 고객에게 보이는 열린 날짜 (공개 상품만, 오늘 이후) */

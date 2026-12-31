@@ -11,9 +11,11 @@ import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 import type { CategoryGroup } from "@/lib/categories/tree";
 import { HALL } from "@/config/wedding";
+import type { HallInfo } from "@/lib/products/hall-info";
 import type { HallTerm } from "@/lib/products/hall-terms";
 import { PRODUCT_LIMITS } from "@/lib/validation/product";
 
+import { HallInfoFields } from "./hall-info-fields";
 import { HallTermsFields } from "./hall-terms-fields";
 import { saveProductAction } from "../actions";
 
@@ -33,6 +35,7 @@ export type ProductFormDefaults = {
   options: { name: string; price: string; description: string }[];
   photos: { path: string; alt: string }[];
   hallTerms: HallTerm[];
+  hallInfo: HallInfo | null;
 };
 
 /** 상품 등록·수정 폼: 임시 저장 / 심사 요청 (같은 폼, 버튼으로 구분) */
@@ -96,6 +99,7 @@ export function ProductForm({
       </fieldset>
 
       {services.some((s) => s.slug === HALL) && <input type="hidden" name="hall" value={hall ? "1" : "0"} />}
+      {hall && <HallInfoFields info={defaults.hallInfo} errors={e} />}
       {hall && <HallTermsFields defaults={defaults.hallTerms} errors={e} />}
 
       <fieldset className="flex flex-col gap-4" data-testid="product-options">

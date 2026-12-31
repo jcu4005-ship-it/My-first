@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { HallInfo } from "@/lib/products/hall-info";
 import type { HallTerm } from "@/lib/products/hall-terms";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -73,6 +74,7 @@ export type ProductVersionDetail = {
   cancellation_policy: string;
   options: { name: string; extra_price: number; description: string }[];
   hall_terms?: HallTerm[];
+  hall_info?: HallInfo | null;
   photos: { path: string; alt: string }[];
   submitted_at: string | null;
   reviewed_at: string | null;

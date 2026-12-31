@@ -9,6 +9,7 @@ import { Portfolio } from "@/components/providers/portfolio";
 import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
+import { HallInfoGrid } from "@/components/products/hall-info";
 import { HallTerms } from "@/components/products/hall-terms";
 import type { PlanCandidate } from "@/lib/plans/compose";
 import type { MateInfo } from "@/lib/products/mate-info";
@@ -76,7 +77,7 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
                   {c.team.length > 0 && <p className="mt-1 text-[14px] text-muted-foreground">함께하는 메이트 {c.team.join(", ")}</p>}
                   <p className="mt-2 text-[15px] leading-[1.8] whitespace-pre-line text-muted-foreground">{d.product.description || d.product.summary}</p>
                   {d.product.duration && <p className="mt-2 text-[15px]">진행 시간 {d.product.duration}</p>}
-                  {d.product.hallTerms && <HallTerms terms={d.product.hallTerms} />}
+                  {d.product.hallTerms && <><HallInfoGrid info={d.product.hallInfo} /><HallTerms terms={d.product.hallTerms} /></>}
                   {d.product.inclusions.length > 0 && <ul className="mt-3 flex flex-col gap-1.5 text-[15px]">{d.product.inclusions.map((x, i) => <li key={i} className="flex items-start gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0" strokeWidth={1.4} />{x}</li>)}</ul>}
                 </section>
 
