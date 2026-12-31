@@ -43,8 +43,8 @@ select is(private.event_service_slugs('birthday'), private.event_service_slugs('
 select is((select count(*)::int from public.event_types e where e.parent_slug is null and e.status <> 'hidden' and cardinality(private.event_service_slugs(e.slug)) = 0), 0, '6개 행사 모두 직군이 정해져 있다');
 select is((select count(*)::int from public.provider_categories c where c.parent_slug is not null and c.status = 'open' and not exists (select 1 from public.event_services l where l.service_slug = c.slug)), 0, '어느 행사에도 없는 직군은 없다');
 
-select is((select max(cardinality(private.event_service_slugs(e.slug))) from public.event_types e), 12, '한 행사에서 고를 직군은 12개를 넘지 않는다');
-select is((select count(*)::int from public.provider_categories where parent_slug is not null and status = 'open'), 29, '세부 직군은 29개로 합쳤다');
+select is((select max(cardinality(private.event_service_slugs(e.slug))) from public.event_types e), 14, '한 행사에서 고를 직군은 14개를 넘지 않는다');
+select is((select count(*)::int from public.provider_categories where parent_slug is not null and status = 'open'), 30, '세부 직군은 30개로 합쳤다');
 select is((private.event_service_slugs('wedding'))[1], 'wedding_hall', '정한 순서대로 보여 준다');
 select is((select count(*)::int from public.provider_categories where slug in ('hair', 'studio', 'lighting', 'printing') and status = 'hidden'), 4, '합쳐진 옛 직군은 지우지 않고 숨긴다');
 

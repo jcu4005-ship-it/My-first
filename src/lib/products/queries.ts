@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { HallTerm } from "@/lib/products/hall-terms";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type VersionStatus = "draft" | "submitted" | "revision_requested" | "approved" | "rejected" | "superseded";
@@ -71,6 +72,7 @@ export type ProductVersionDetail = {
   inclusions: string[];
   cancellation_policy: string;
   options: { name: string; extra_price: number; description: string }[];
+  hall_terms?: HallTerm[];
   photos: { path: string; alt: string }[];
   submitted_at: string | null;
   reviewed_at: string | null;

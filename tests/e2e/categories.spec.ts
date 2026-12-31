@@ -57,17 +57,17 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   await page.setViewportSize({ width: 390, height: 664 });
   await page.reload();
   const names = await page.getByTestId("event-service").allInnerTexts();
-  expect(names.slice(0, 8)).toEqual(["웨딩홀", "웨딩 플래너", "드레스·의상", "헤어·메이크업", "사진작가", "영상작가", "사회자", "축가·연주"]);
+  expect(names).toEqual(["웨딩홀", "웨딩 플래너", "드레스·의상", "헤어·메이크업", "사진작가", "영상작가", "사회자", "축가·연주", "부케·꽃", "하객 버스·웨딩카", "청첩장·답례품"]);
   const more = page.getByTestId("services-all");
   const box = (await more.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual((await page.locator("[data-tabbar]").boundingBox())!.y); // 주소창이 있어도 한 화면
   await more.click();
   const rows = page.getByTestId("services-all-sheet");
   await expect(rows).toContainText("장소와 식사");
-  await expect(rows.getByTestId("service-row")).toHaveCount(12);
+  await expect(rows.getByTestId("service-row")).toHaveCount(14);
   const every = await rows.getByTestId("service-row").allInnerTexts();
   for (const n of names) expect(every).toContain(n);
-  for (const n of ["예물·주얼리", "케이크·디저트"]) expect(every).toContain(n);
+  for (const n of ["피로연·출장 뷔페", "예물·주얼리", "케이크·디저트"]) expect(every).toContain(n);
   for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(every).not.toContain(n);
   await rows.getByRole("button", { name: "닫기" }).click();
   // 직군을 한 번 누르면 그 직군의 메이트 목록으로 간다

@@ -1,5 +1,8 @@
 import "server-only";
 
+import { getCategoryTree } from "@/lib/categories/queries";
+import { eventNamer } from "@/lib/categories/tree";
+import type { HallTerm } from "@/lib/products/hall-terms";
 import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -47,6 +50,7 @@ export type PublicProductDetail = {
   inclusions: string[];
   cancellation_policy: string;
   options: { name: string; extra_price: number; description: string }[];
+  hall_terms?: HallTerm[];
   photos: { path: string; alt: string }[];
   provider: { slug: string; name: string; headline: string; verification_level: string };
   published_at: string | null;
@@ -86,7 +90,8 @@ export async function listPublicProducts(filter: {
     p_min_rating: filter.minRating ?? null,
   });
   if (error) throw new Error(`상품 목록 조회 실패: ${error.message}`);
-  const rows = (data ?? []) as PublicProductCard[];
+  const tree = await getCategoryTree();
+  const rows = ((data ?? []) as PublicProductCard[]).map((r) => ({ ...r, category_name: eventNamer(tree, filter.eventType ?? r.event_type_slug)(r.category_name) }));
   return { items: rows.slice(0, size), hasMore: rows.length > size };
 }
 
@@ -95,7 +100,10 @@ export async function getPublicProduct(slug: string): Promise<PublicProductDetai
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return null;
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("public_get_product", { p_slug: slug });
-  return (data as PublicProductDetail | null) ?? null;
+  const p = (data ?? null) as PublicProductDetail | null;
+  if (!p) return null;
+  const name = eventNamer(await getCategoryTree(), p.event_type_slug);
+  return { ...p, category_name: name(p.category_name), services: p.services.map((s) => ({ ...s, name: name(s.name) })) };
 }
 
 /** 고객에게 보이는 열린 날짜 (공개 상품만, 오늘 이후) */
@@ -146,7 +154,8 @@ export async function getPublicProvider(slug: string): Promise<PublicProvider | 
   const p = (data ?? null) as PublicProvider | null;
   if (!p) return null;
   const own = p.portfolio.map((i) => ({ item: i, path: workPhotoPath(i.url) })); // 메이트가 올린 작업 사진을 상품 사진보다 먼저
-  return { ...p, portfolio: own.filter((o) => !o.path).map((o) => o.item), photos: [...own.flatMap((o) => (o.path ? [{ path: o.path, alt: o.item.title }] : [])), ...p.photos] };
+  const name = eventNamer(await getCategoryTree(), null);
+  return { ...p, category_name: p.category_name && name(p.category_name), services: p.services.map(name), portfolio: own.filter((o) => !o.path).map((o) => o.item), photos: [...own.flatMap((o) => (o.path ? [{ path: o.path, alt: o.item.title }] : [])), ...p.photos] };
 }
 
 export async function isFavorite(slug: string): Promise<boolean> {
@@ -187,6 +196,7 @@ export async function listPublicProviders(filter: { category?: string; eventType
     p_offset: (page - 1) * PROVIDERS_PER_PAGE,
     p_event_type: filter.eventType ?? null,
   } as never);
-  const all = ((data ?? []) as PublicProviderCard[]).map((c) => ({ ...c, cover: publicImageUrl("product-photos", workPhotoPath(c.cover)) }));
+  const name = eventNamer(await getCategoryTree(), filter.eventType);
+  const all = ((data ?? []) as PublicProviderCard[]).map((c) => ({ ...c, category_name: c.category_name && name(c.category_name), cover: publicImageUrl("product-photos", workPhotoPath(c.cover)) }));
   return { items: all.slice(0, PROVIDERS_PER_PAGE), hasMore: all.length > PROVIDERS_PER_PAGE };
 }

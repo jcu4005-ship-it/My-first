@@ -129,6 +129,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
                   cancellationPolicy: open.cancellation_policy,
                   options: open.options.map((o) => ({ name: o.name, price: String(o.extra_price), description: o.description })),
                   photos: open.photos,
+                  hallTerms: open.hall_terms ?? [],
                 }}
               />
             </div>

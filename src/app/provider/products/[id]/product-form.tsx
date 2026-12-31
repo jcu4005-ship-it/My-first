@@ -10,8 +10,11 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 import type { CategoryGroup } from "@/lib/categories/tree";
+import { HALL } from "@/config/wedding";
+import type { HallTerm } from "@/lib/products/hall-terms";
 import { PRODUCT_LIMITS } from "@/lib/validation/product";
 
+import { HallTermsFields } from "./hall-terms-fields";
 import { saveProductAction } from "../actions";
 
 export type ProductFormDefaults = {
@@ -29,6 +32,7 @@ export type ProductFormDefaults = {
   cancellationPolicy: string;
   options: { name: string; price: string; description: string }[];
   photos: { path: string; alt: string }[];
+  hallTerms: HallTerm[];
 };
 
 /** 상품 등록·수정 폼: 임시 저장 / 심사 요청 (같은 폼, 버튼으로 구분) */
@@ -51,6 +55,7 @@ export function ProductForm({
   const [state, formProps, pending, by] = useDirectFormAction(saveProductAction);
   const e = state.fieldErrors ?? {};
   const [options, setOptions] = useState(defaults.options);
+  const [hall, setHall] = useState(services[0]?.slug === HALL || defaults.services.includes(HALL));
   const setOption = (i: number, key: "name" | "price" | "description", value: string) =>
     setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, [key]: value } : o)));
 
@@ -71,7 +76,7 @@ export function ProductForm({
           <div className="picks mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
             {services.map((s, i) => (
               <label key={s.slug} className="opt">
-                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} /><span>{s.name}{i === 0 && <span className="ml-1.5 text-[13px] text-muted-foreground">대표</span>}</span>
+                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} onChange={s.slug === HALL ? (ev) => setHall(ev.target.checked) : undefined} /><span>{s.name}{i === 0 && <span className="ml-1.5 text-[13px] text-muted-foreground">대표</span>}</span>
               </label>
             ))}
           </div>
@@ -89,6 +94,9 @@ export function ProductForm({
         <Field name="priceNote" label="추가 비용이 생기는 경우 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라져요" />
         <TextareaField name="inclusions" label="포함 내용 (선택)" defaultValue={defaults.inclusions} error={e.inclusions} rows={4} hint="한 줄에 하나씩 적어요. 최대 20줄" />
       </fieldset>
+
+      {services.some((s) => s.slug === HALL) && <input type="hidden" name="hall" value={hall ? "1" : "0"} />}
+      {hall && <HallTermsFields defaults={defaults.hallTerms} errors={e} />}
 
       <fieldset className="flex flex-col gap-4" data-testid="product-options">
         <legend >옵션 (선택, 최대 {PRODUCT_LIMITS.options}개)</legend>
