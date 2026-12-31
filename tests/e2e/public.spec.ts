@@ -19,8 +19,7 @@ test("행사 홈 맨 위: 대표 문구 한 줄로 무엇을 하는 곳인지 �
     }
     return out.join(" | ");
   });
-  await expect(page.getByTestId("home-tagline")).toContainText("내 행사에 맞는 메이트");
-  await expect(page.getByTestId("home-tagline")).toContainText("직접 골라 구성하세요");
+  await expect(page.getByTestId("home-title")).toHaveText("누구를 찾으세요?");
   for (const t of ["세계를", "만나는 자리", "a seat at the table", "큐레이팅", "Issue 0"]) expect(topTexts, t).not.toContain(t);
   await expect(page.getByTestId("site-logo").getByTestId("header-wordmark")).toBeVisible();
   await expect(page.getByTestId("header-wordmark").filter({ visible: true })).toHaveCount(1); // 머리글 로고뿐 (큰 제호 없음)
@@ -142,7 +141,7 @@ test("로고 규칙(대표 지시): 머리글의 ROUNDI 글자 O는 시그니처
 test("320px 폰: 주요 공개 화면에 가로 넘침이 없다", async ({ browser }) => {
   const ctx = await newContext(browser, { viewport: { width: 320, height: 700 } });
   const page = await ctx.newPage();
-  for (const path of ["/", "/events/wedding", "/products", "/plan", "/provider/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
+  for (const path of ["/", "/events/wedding", "/providers?category=photographer", "/products", "/plan", "/provider/apply", "/login", "/signup", "/help", "/terms", "/privacy", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
@@ -156,7 +155,7 @@ test("접근성(axe): 주요 공개 화면에 심각한 위반이 없다", async
   // 홈의 프로그램 슬라이더가 2초마다 서서히 바뀌어, 바뀌는 중간 순간의 반투명 글자가 "대비 부족"으로 잘못 잡힘 → 모션 줄이기(슬라이더 정지)로 안정적으로 검사
   const ctx = await newContext(browser, { viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  for (const path of ["/", "/events/wedding", "/products", "/plan", "/provider/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
+  for (const path of ["/", "/events/wedding", "/providers?category=photographer", "/products", "/plan", "/provider/apply", "/login", "/signup", "/privacy", "/terms", "/refund"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     await page.evaluate(axeSrc);
     const violations = await page.evaluate(async () => {

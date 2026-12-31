@@ -17,6 +17,9 @@ import { groupByMonth } from "@/lib/products/schedule";
 import { publicImageUrl } from "@/lib/storage/images";
 
 import { FavoriteButton } from "./favorite-button";
+import { VenueCheck } from "@/components/layout/venue-check";
+import { HallTerms } from "@/components/products/hall-terms";
+import { HALL, needsVenueCheck } from "@/config/wedding";
 import { LoginToReserve, ReservationForm } from "./reservation-form";
 
 export const instant = false;
@@ -34,6 +37,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   if (!p) notFound();
   const [openDays, member, reviews, team, payNow] = await Promise.all([getPublicOpenDays(slug), getCurrentMember(), getPublicReviews(slug), getPublicTeam(slug), testPaymentsEnabled()]);
   const saved = member && member.status === "active" ? await isFavorite(slug) : false;
+  const venueCheck = needsVenueCheck(p.event_type_slug, [p.category_slug, ...p.services.map((s) => s.slug)]);
   const photos = p.photos.map((f) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt }));
 
   return (
@@ -82,6 +86,13 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {p.services.some((s) => s.slug === HALL) && (
+              <section className="mt-11">
+                <h2>항목별 포함과 외부 업체</h2>
+                <HallTerms terms={p.hall_terms ?? []} />
               </section>
             )}
 
@@ -152,7 +163,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                 {openDays.length === 0 ? (
                         <p className="mt-3 text-sm text-muted-foreground">아직 메이트가 정한 날짜가 없어요. 날짜는 상담으로 맞춰요.</p>
                 ) : member && member.status === "active" ? (
-                  <ReservationForm slug={slug} days={openDays} basePrice={p.starting_price ?? 0} payNow={payNow} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
+                  <ReservationForm slug={slug} days={openDays} basePrice={p.starting_price ?? 0} payNow={payNow} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
                 ) : (
                         <>
                           <div className="mt-3 flex flex-col gap-3 text-sm">
@@ -163,6 +174,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                               </div>
                       ))}
                           </div>
+                          {venueCheck && <div className="mt-5"><VenueCheck /></div>}
                           <LoginToReserve next={`/products/${slug}`} />
                         </>
                 )}

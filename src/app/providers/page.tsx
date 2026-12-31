@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search as SearchIcon } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
+import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
-import { ScenePhoto } from "@/components/layout/scene-photo";
 import { TextTabs } from "@/components/layout/text-tabs";
-import { ProviderList } from "@/components/providers/provider-card";
+import { MateCards } from "@/components/providers/mate-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { sceneOf } from "@/config/mood";
+import { PickRow } from "@/components/ui/pick-row";
+import { Sheet } from "@/components/ui/sheet";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
-import { openEvents, resolveEvent, servicesForEvent } from "@/lib/categories/tree";
-import { listPublicProviders } from "@/lib/products/public-queries";
+import { resolveEvent, servicesForEvent } from "@/lib/categories/tree";
+import { listMates } from "@/lib/products/mates";
+import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
 
+/* 메이트 목록. 기준: docs/design/home (2026-12-31 대표 지시). 날짜·지역·가격은 아래에서 올라오는 판에서 고른다. */
 export const instant = false;
 export const metadata: Metadata = {
   title: "메이트 찾기",
@@ -21,92 +24,103 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type Search = { event?: string; category?: string; region?: string; page?: string };
-function href(base: Search, change: Partial<Search>) {
-  const next = { ...base, ...change };
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(next)) if (v) params.set(k, v);
-  const s = params.toString();
-  return s ? `/providers?${s}` : "/providers";
-}
+type Search = { event?: string; category?: string; region?: string; day?: string; min?: string; max?: string; sort?: string; page?: string };
+const SORTS = [["", "기본 순서"], ["price_asc", "낮은 가격순"], ["price_desc", "높은 가격순"]] as const;
+const link = (path: string, q: Search) => {
+  const s = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => Boolean(e[1]))).toString();
+  return s ? `${path}?${s}` : path;
+};
+
+/** 고른 조건을 폼 안에 그대로 실어 보낸다 */
+const Keep = ({ q }: { q: Search }) => Object.entries(q).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />);
 
 export default async function ProvidersPage({ searchParams }: PageProps<"/providers">) {
   const sp = (await searchParams) as Search;
   const tree = await getCategoryTree();
   const event = resolveEvent(tree, sp.event);
-  const events = openEvents(tree);
   const services = servicesForEvent(tree, event);
   const current = services.find((s) => s.slug === sp.category);
   const category = current?.slug;
   const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
+  const today = kstToday();
+  const day = typeof sp.day === "string" && isValidIsoDay(sp.day) && sp.day >= today ? sp.day : undefined;
+  const won = (v: unknown) => (typeof v === "string" && /^\d{1,5}$/.test(v.trim()) && Number(v) <= 10_000 ? Number(v) : undefined);
+  const min = won(sp.min), max = won(sp.max);
+  const sort = sp.sort === "price_asc" || sp.sort === "price_desc" ? sp.sort : undefined;
   const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
-  const base: Search = { event: event?.slug, category, region };
-  const { items, hasMore } = await listPublicProviders({ category, eventType: event?.slug, region, page });
+  const base: Search = { event: event?.slug, category, region, day, min: min?.toString(), max: max?.toString(), sort };
+  const to = (change: Partial<Search>) => link("/providers", { ...base, ...change });
+  const { items, hasMore } = await listMates({ category, eventType: event?.slug, region, day, sort, page, minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000 });
+
+  const priced = min !== undefined || max !== undefined;
+  const dayLabel = day ? `${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일` : "날짜";
+  const priceLabel = priced ? (min !== undefined && max !== undefined ? `${min}~${max}만원` : min !== undefined ? `${min}만원 이상` : `${max}만원 이하`) : sort ? SORTS.find(([k]) => k === sort)![1] : "가격";
 
   return (
-    <>
-      <SiteHeader />
+    <Blue className="cust">
+      <SiteHeader simple pcOnly={Boolean(current)} />
       <main className="flex-1" data-testid="providers-page">
-        <div className="relative overflow-hidden pt-8 lg:pt-16">
-          <div className="relative mx-auto max-w-6xl px-5 lg:px-6">
-            {current ? (
-              <div className="relative -mx-5 -mt-8 flex h-[40svh] max-h-[460px] min-h-[260px] flex-col justify-end overflow-hidden bg-[#3a322b] px-5 pb-6 text-white lg:mx-0 lg:-mt-8 lg:px-10" data-testid="providers-photo">
-                <ScenePhoto key={current.slug} scene={sceneOf(current.slug, current.image_path)} sizes="(min-width: 1024px) 1100px, 100vw" />
-                <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#1f1813]/80 to-transparent to-75%" />
-                <div className="relative">
-                  {event && <EventSwitch name={event.name} />}
-                  <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!" data-testid="providers-title">{current.name}</h1>
-                </div>
+        <div className="mx-auto w-full max-w-6xl px-5 pb-7">
+          {current ? (
+            <div className="sticky top-0 z-20 -mx-5 flex h-16 items-center gap-1 bg-white px-5 lg:static">
+              <Link href={event ? `/events/${event.slug}` : "/"} aria-label="뒤로" className="-ml-3 grid size-11 shrink-0 place-items-center active:bg-[#e6e2da]" data-testid="back-link"><ChevronLeft aria-hidden className="size-6" strokeWidth={1.6} /></Link>
+              <h1 className="bar-title truncate" data-testid="providers-title">{current.name}</h1>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3 pt-1 pb-3">
+                <h1 data-testid="providers-title">메이트 찾기</h1>
+                <EventSwitch tree={tree} event={event} href={(s) => to({ event: s })} all={to({ event: undefined })} />
               </div>
-            ) : (
-              <>
-                {event && <EventSwitch name={event.name} />}
-                <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!" data-testid="providers-title">메이트 찾기</h1>
-              </>
-            )}
-            <p className="mt-3 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">{current?.description || "사업자 확인을 마친 메이트를 작업 사진으로 만나 보세요."}</p>
-            <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center border-b border-[#8f887e]">
-              {event && <input type="hidden" name="event" value={event.slug} />}
-              <input type="search" name="q" maxLength={40} placeholder="어떤 서비스를 찾으시나요?" aria-label="상품·메이트 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-muted-foreground" />
-              <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
-            </form>
-          </div>
-          <nav className="mx-auto mt-10 max-w-6xl" aria-label="분야">
-            <div className="mb-3 px-5 lg:px-6">{events.length > 1 && <div className="mb-6"><TextTabs label="행사 유형" testId="providers-events" items={[{ key: "all", href: href(base, { event: undefined, category: undefined, page: undefined }), name: "전체 행사", active: !event }, ...events.map((e) => ({ key: e.slug, href: href(base, { event: e.slug, category: undefined, page: undefined }), name: e.name, active: event?.slug === e.slug }))]} /></div>}<h2>직군</h2></div>
-            <div className="px-5 lg:px-6"><TextTabs label="직군" testId="providers-categories" items={[{ key: "all", href: href(base, { category: undefined, page: undefined }), name: "전체 직군", active: !category }, ...services.map((c) => ({ key: c.slug, name: c.name, href: href(base, { category: c.slug, page: undefined }), active: category === c.slug, testId: `providers-category-${c.slug}` }))]} /></div>
-          </nav>
-        </div>
+              <TextTabs label="직군" testId="providers-categories" className="mb-4" items={[{ key: "all", href: to({ category: undefined }), name: "전체 직군", active: true }, ...services.map((c) => ({ key: c.slug, name: c.name, href: to({ category: c.slug }), active: false, testId: `providers-category-${c.slug}` }))]} />
+            </>
+          )}
 
-        <div className="mx-auto w-full max-w-6xl px-5 pt-10 pb-16 lg:px-6 lg:pt-20">
-          <form action="/providers" method="get" className="mb-6 flex items-center gap-2" data-testid="providers-region-form">
-            {event && <input type="hidden" name="event" value={event.slug} />}
-            {category && <input type="hidden" name="category" value={category} />}
-            <label htmlFor="provider-region" className="sr-only">지역</label>
-            <select id="provider-region" name="region" defaultValue={region ?? ""} className="h-11 w-32 text-[15px]">
-              <option value="">전국</option>
-              {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <button type="submit" className="btn">지역 적용하기</button>
-          </form>
+          <div className="flex flex-wrap gap-2 pt-1 pb-5" data-testid="providers-filters">
+            <Sheet label={dayLabel} title="행사 날짜" testId="filter-day">
+              <form action="/providers" method="get" className="flex flex-col gap-3 pb-1">
+                <Keep q={{ ...base, day: undefined }} />
+                <label htmlFor="mate-day" className="text-[14px] text-muted-foreground">이 날짜에 예약할 수 있는 메이트만 보여 드립니다.</label>
+                <input id="mate-day" type="date" name="day" required min={today} defaultValue={day ?? ""} className="h-[52px] w-full border border-[#b9b5ae] bg-white px-3.5 text-[16px]" />
+                <button type="submit" className="btn btn-1 w-full">날짜 적용하기</button>
+                {day && <Link href={to({ day: undefined })} className="btn w-full">날짜 지우기</Link>}
+              </form>
+            </Sheet>
+            <Sheet label={region ?? "지역"} title="활동 지역" testId="filter-region">
+              <ul>{[undefined, ...BUSINESS_REGIONS].map((r) => <li key={r ?? "all"}><PickRow href={to({ region: r })} on={region === r}>{r ?? "전국"}</PickRow></li>)}</ul>
+            </Sheet>
+            <Sheet label={priceLabel} title="가격" testId="filter-price">
+              <form action="/providers" method="get" className="flex flex-col gap-3 pb-1">
+                <Keep q={{ ...base, min: undefined, max: undefined, sort: undefined }} />
+                <div className="flex items-end gap-2">
+                  {([["min", "최소 (만원)", min], ["max", "최대 (만원)", max]] as const).map(([k, l, v]) => (
+                    <label key={k} className="min-w-0 flex-1 text-[14px]">{l}<input name={k} inputMode="numeric" pattern="[0-9]*" maxLength={5} defaultValue={v ?? ""} className="mt-1 h-[52px] w-full border border-[#b9b5ae] bg-white px-3.5 text-[16px]" /></label>
+                  ))}
+                </div>
+                <fieldset className="mt-2"><legend className="text-[14px]">보여 주는 순서</legend>
+                  <div className="picks mt-1">{SORTS.map(([k, l]) => <label key={k} className="opt"><input type="radio" name="sort" value={k} defaultChecked={(sort ?? "") === k} />{l}</label>)}</div>
+                </fieldset>
+                <button type="submit" className="btn btn-1 w-full">가격 적용하기</button>
+                {(priced || sort) && <Link href={to({ min: undefined, max: undefined, sort: undefined })} className="btn w-full">가격 조건 지우기</Link>}
+              </form>
+            </Sheet>
+          </div>
+
           {items.length === 0 ? (
             <div className="border-t border-border pt-5" data-testid="providers-empty">
               <p className="font-semibold">조건에 맞는 메이트가 아직 없어요</p>
-              <p className="mt-2 text-sm text-muted-foreground">분야나 지역을 바꿔 보시거나, 행사 조건으로 등록된 상품을 찾아보세요.</p>
-              <Link href={event ? `/plan?event=${event.slug}` : "/plan"} className="btn mt-4">예산으로 구성하기</Link>
+              <p className="mt-2 text-sm text-muted-foreground">날짜, 지역, 가격을 바꿔 보세요.</p>
+              {(region || day || priced) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
             </div>
-          ) : (
-            <ProviderList providers={items} testId="providers-list" />
-          )}
-          {hasMore && (
-            <p className="mt-12"><Link href={href(base, { page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link></p>
-          )}
+          ) : <MateCards mates={items} region={region} />}
+          {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
           <div className="mt-12 border-t border-border pt-6">
             <p className="text-[15px] text-muted-foreground">가격으로 비교하고 싶다면 상품 목록에서 찾아보세요.</p>
-            <Link href={`/products?${new URLSearchParams(Object.entries({ event: event?.slug, category }).filter((e): e is [string, string] => Boolean(e[1])))}`} className="btn mt-3">상품 전체 보기</Link>
+            <Link href={link("/products", { event: event?.slug, category })} className="btn mt-3">상품 전체 보기</Link>
           </div>
         </div>
       </main>
       <SiteFooter />
-    </>
+    </Blue>
   );
 }

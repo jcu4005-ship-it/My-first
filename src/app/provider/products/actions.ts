@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { getCurrentMember } from "@/lib/auth/session";
 import { formValue, type FormState } from "@/lib/forms";
+import { HALL_ITEMS, readHallTerms } from "@/lib/products/hall-terms";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
@@ -38,10 +39,14 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
   for (let i = 0; i < PRODUCT_LIMITS.options; i++) for (const k of ["optionName", "optionPrice", "optionDescription"]) values[`${k}_${i}`] = get(`${k}_${i}`);
   for (let i = 0; i < PRODUCT_LIMITS.photos; i++) for (const k of ["photoPath", "photoAlt"]) values[`${k}_${i}`] = get(`${k}_${i}`);
 
+  for (const [item] of HALL_ITEMS) for (const k of ["hallPolicy", "hallPrice"]) values[`${k}_${item}`] = get(`${k}_${item}`);
+
   const parsed = (intent === "submit" ? productSubmitSchema : productDraftSchema).safeParse(values);
   const { options, errors: optionErrors } = readOptions(get);
+  const hall = get("hall"); // 웨딩홀 직군이 있는 메이트에게만 온다. 1 = 웨딩홀 상품
+  const { terms, errors: hallErrors } = hall === "1" ? readHallTerms(get) : { terms: [], errors: {} };
   const photos = readPhotos(get);
-  const errs: Record<string, string> = { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...optionErrors };
+  const errs: Record<string, string> = { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...optionErrors, ...hallErrors };
   if (intent === "submit" && photos.length < 1) errs.photos = "사진을 1장 이상 올려 주세요.";
   if (Object.keys(errs).length > 0) {
     return {
@@ -74,6 +79,10 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
     p_price_type: v.priceType,
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
+  if (hall) {
+    const { error: hallError } = await supabase.rpc("provider_save_hall_terms", { p_version_id: versionId, p_terms: terms });
+    if (hallError) return { status: "error", message: rpcErrorMessage(hallError), values };
+  }
   if (intent === "submit") {
     const { error: submitError } = await supabase.rpc("provider_submit_product_version", { p_version_id: versionId });
     if (submitError) return { status: "error", message: rpcErrorMessage(submitError), values };

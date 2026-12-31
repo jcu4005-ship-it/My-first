@@ -48,6 +48,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover", // 아이폰 아래 막대 영역(safe-area) 값을 받으려면 필요
 };
 
 const env = assertValidEnv(process.env);

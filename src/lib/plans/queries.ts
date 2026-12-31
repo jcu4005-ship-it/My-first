@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getCategoryTree } from "@/lib/categories/queries";
+import { eventNamer } from "@/lib/categories/tree";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import type { PlanCandidate } from "./compose";
@@ -51,7 +53,11 @@ export async function getMyEventPlans(id?: string): Promise<EventPlan[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("my_event_plans", { p_id: id ?? null });
   if (error) throw new Error(`행사 구성 조회 실패: ${error.message}`);
-  return (data ?? []) as EventPlan[];
+  const tree = await getCategoryTree();
+  return ((data ?? []) as EventPlan[]).map((p) => {
+    const name = eventNamer(tree, p.event_type_slug);
+    return { ...p, categories: p.categories.map(name), items: p.items.map((i) => ({ ...i, category_name: name(i.category_name) })) };
+  });
 }
 
 export type ProviderEventInvite = {
