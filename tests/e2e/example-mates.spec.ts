@@ -12,7 +12,7 @@ test("메이트가 없는 직군은 예시를 보여 주고, 실제 메이트가
   const list = "/providers?event=wedding&category=jewelry";
   await page.goto(list);
   const examples = page.getByTestId("example-mates");
-  await expect(examples).toContainText("이름과 가격, 사진은 실제가 아닙니다");
+  await expect(examples).toContainText("실제 메이트가 아닙니다");
   await expect(page.getByTestId("example-mate")).toHaveCount(2);
   await expect(page.getByTestId("provider-card")).toHaveCount(0);
   await page.waitForLoadState("networkidle");

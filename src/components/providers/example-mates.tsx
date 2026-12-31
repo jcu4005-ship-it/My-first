@@ -21,14 +21,14 @@ function Card({ m, name, guests, first }: { m: ExampleMate; name: string; guests
       <>
         {photo && <span className="relative -mx-5 mb-3.5 block h-[216px] overflow-hidden bg-muted sm:mx-0">{photo}<Tag /></span>}
         <span className={cn("block", !photo && "border-t border-border pt-4")}>
-          <span className="flex items-center justify-between gap-2"><span className="truncate text-[19px] font-semibold!">{name}</span><ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} /></span>
+          <span className="flex items-center justify-between gap-2"><span className="truncate text-[20px] font-semibold!">{name}</span><ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} /></span>
           <span className="block truncate text-[16px] text-muted-foreground">{line}</span>
-          <span className="mt-1 block text-[16px] font-semibold!">{m.hall ? listQuote(m.hall.info, guests).text : `${formatPrice(m.price)}부터`} <span className="text-[14px] font-normal! text-muted-foreground">(예시 가격)</span></span>
+          <span className="mt-1 block text-[18px] font-semibold!">{m.hall ? listQuote(m.hall.info, guests).text : `${formatPrice(m.price)}부터`} <span className="text-[15px] font-normal! text-muted-foreground">(예시 가격)</span></span>
         </span>
       </>
     }>
       {photo && <div className="relative h-[220px] overflow-hidden bg-muted">{photo}<Tag /></div>}
-      <p className="mt-4 text-[15px] leading-[1.6] font-semibold! break-keep" data-testid="example-note">예시 화면입니다. 실제 메이트가 아니어서 예약할 수 없습니다.</p>
+      <p className="mt-4 text-[16px] leading-[1.6] font-semibold! break-keep" data-testid="example-note">예시 화면입니다. 실제 메이트가 아니어서 예약할 수 없습니다.</p>
       <p className="mt-4 text-[19px] font-semibold!">{m.title}</p>
       <p className="text-[16px] text-muted-foreground">{m.hall ? hallLine(m.hall.info) : m.place}</p>
       <p className="mt-3 text-[16px] leading-[1.6] break-keep">{m.intro}</p>
@@ -51,10 +51,7 @@ export function ExampleMates({ category, names, guests }: { category?: string; n
   if (rows.length === 0) return null;
   return (
     <section data-testid="example-mates" aria-label="예시 메이트">
-      <div className="mb-5 bg-notice px-4 py-3 text-[15px] leading-[1.6] break-keep">
-        <p className="font-semibold!">메이트가 곧 입점합니다</p>
-        <p className="text-muted-foreground">아래는 입점하면 이렇게 보인다는 예시입니다. 이름과 가격, 사진은 실제가 아닙니다.</p>
-      </div>
+      <p className="mb-5 bg-notice px-4 py-3 text-[16px] leading-[1.6] break-keep"><b>모두 예시입니다.</b> 실제 메이트가 아닙니다.</p>
       <ul className="sm:grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3">{rows.map((r, i) => <li key={r.key}><Card m={r.m} name={r.name} guests={guests} first={i === 0} /></li>)}</ul>
     </section>
   );

@@ -107,13 +107,13 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
 
         <fieldset className="mt-4">
           <legend className="text-[18px] font-semibold">필요한 직군 <span className="text-[14px] font-normal text-muted-foreground">5개까지</span></legend>
+          <p role="status" className="mt-1 text-[16px] text-muted-foreground empty:hidden">{full ? "바꾸려면 고른 직군을 한 번 더 누르세요." : cats.length === 1 ? "직군은 하나 이상 있어야 합니다." : ""}</p>
           <div className="tiles pt-2" data-testid="plan-categories">
             {services.map((s) => {
               const on = cats.includes(s.slug);
               return <label key={s.slug} className="tile" data-slug={s.slug}><ServiceFace {...s}><input type="checkbox" checked={on} disabled={on ? cats.length === 1 : full} onChange={() => toggle(s.slug)} className="absolute top-1.5 left-1.5 z-10" /></ServiceFace></label>;
             })}
           </div>
-          <p role="status" className="text-[14px]">{full ? "5개를 모두 골랐습니다. 다른 직군은 하나를 뺀 뒤 고를 수 있습니다." : cats.length === 1 ? "직군은 하나 이상 있어야 합니다." : ""}</p>
         </fieldset>
       </div>
 

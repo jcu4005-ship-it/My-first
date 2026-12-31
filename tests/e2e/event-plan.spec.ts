@@ -108,7 +108,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("plan-title")).toHaveText("500만원 구성안");
   await expect(anon.locator("[data-testid=plan-categories] input:checked")).toHaveCount(5);
   await expect(anon.locator("[data-testid=plan-categories] [data-slug=wedding_hall] input")).toBeDisabled(); // 6개째는 고를 수 없다
-  await expect(anon.getByText("5개를 모두 골랐습니다")).toBeVisible();
+  await expect(anon.getByText("바꾸려면 고른 직군을 한 번 더 누르세요")).toBeVisible();
   await expect(anon.locator("[data-testid=plan-categories] input:checked")).toHaveCount(5);
 
   // 고객: 사회자를 바꾸고 옵션을 더하면 합계와 남는 예산이 바로 바뀐다
