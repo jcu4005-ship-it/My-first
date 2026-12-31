@@ -11,7 +11,8 @@ import { ProviderList } from "@/components/providers/provider-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
-import { homeServiceOrder, homeServicePhoto, mood } from "@/config/mood";
+import { homeServicePhoto, mood } from "@/config/mood";
+import { homeServices, serviceGroups } from "@/config/wedding";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { servicesForEvent, type CategoryNode, type CategoryTree } from "@/lib/categories/tree";
 import { listPublicProducts, listPublicProviders } from "@/lib/products/public-queries";
@@ -28,7 +29,8 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
     listPublicProviders({ eventType: slug, page: 1 }).catch(() => none),
     listPublicProducts({ eventType: slug, sort: "popular", page: 1 }).catch(() => none),
   ]);
-  const services = homeServiceOrder(slug, servicesForEvent(tree, event));
+  const all = servicesForEvent(tree, event).map((c) => ({ slug: c.slug, name: c.name, href: `/providers?event=${slug}&category=${c.slug}`, photo: homeServicePhoto(c.slug, c.image_path) }));
+  const { shown, rest } = homeServices(slug, all);
   const providers = providersRaw.items.slice(0, 8);
   const popular = popularRaw.items.filter((p) => p.booking_count > 0).slice(0, 6); // 실제 확정 예약이 있는 상품만
   const products = popular.length > 0 ? popular : recent.items.slice(0, 6);
@@ -43,7 +45,7 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
             <h1 data-testid="home-title">누구를 찾으세요?</h1>
             <EventSwitch tree={tree} event={event} href={(s) => `/events/${s}`} />
           </div>
-          <ServiceGrid key={slug} services={services.map((c) => ({ slug: c.slug, name: c.name, href: `/providers?${q}&category=${c.slug}`, photo: homeServicePhoto(c.slug, c.image_path) }))} />
+          <ServiceGrid services={shown} rest={rest} groups={serviceGroups(slug, all)} />
           <Link href={`/plan?${q}`} className="budget" data-testid="home-plan-link">
             <span><b>예산에 맞춰 한 번에 찾기</b><span>금액을 정하면 필요한 메이트를 추천합니다</span></span>
             <ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} />

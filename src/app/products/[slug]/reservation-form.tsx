@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Steps } from "@/components/layout/steps";
+import { VenueCheck } from "@/components/layout/venue-check";
 import { formatPrice } from "@/lib/format";
 import { groupByMonth } from "@/lib/products/schedule";
 
@@ -16,7 +17,7 @@ const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const label = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 (${WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]})`;
 
 /** 예약 요청 폼: 열린 날짜 중 하나 + 옵션 + 요청 내용. 금액은 안내용이고 실제 금액은 DB가 계산한다 */
-export function ReservationForm({ slug, days, options, basePrice, payNow }: { slug: string; days: string[]; basePrice: number; payNow: boolean; options: { name: string; extra_price: number }[] }) {
+export function ReservationForm({ slug, days, options, basePrice, payNow, venueCheck }: { venueCheck: boolean; slug: string; days: string[]; basePrice: number; payNow: boolean; options: { name: string; extra_price: number }[] }) {
   const [day, setDay] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const total = basePrice + options.filter((o) => picked.includes(o.name)).reduce((n, o) => n + o.extra_price, 0);
@@ -76,6 +77,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow }: { sl
         <p>{payNow ? "다음 화면에서 금액을 확인하고 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인해요."} 연락처는 보내지 않아요.</p>
         <a href="#cancellation" className="btn mt-3">취소·변경 정책 보기</a>
       </div>
+      {venueCheck && <VenueCheck />}
       {/* 날짜를 고르면 다음에 누를 버튼이 늘 화면 아래에 보이게 붙여 둔다 */}
       <div className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 border-t border-border bg-background px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:px-0">
         <div className="flex items-end justify-between gap-3">

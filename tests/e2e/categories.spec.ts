@@ -53,15 +53,23 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").click();
   await expect(page).toHaveURL(/\/events\/wedding$/);
   await expect(events.first()).toBeHidden();
-  await expect(page.getByTestId("event-service").filter({ visible: true })).toHaveCount(12); // 화면을 옮긴 뒤 숨겨져 남은 이전 화면은 세지 않는다
-  const names = await page.getByTestId("event-service").filter({ visible: true }).allInnerTexts();
-  for (const n of ["웨딩홀", "사회자", "축가·연주", "사진작가", "헤어·메이크업", "꽃·장식"]) expect(names).toContain(n);
-  for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(names).not.toContain(n);
-  // 휴대폰: 직군 12개가 4열로 한 화면에 모두 보인다. 사진과 이름 어디를 눌러도 된다
+  // 홈에는 정한 순서로 보이고, 나머지까지 모두 "전체 보기"에 묶음별로 있다 (D-056)
   await page.setViewportSize({ width: 390, height: 664 });
   await page.reload();
-  const lastService = (await page.getByTestId("event-service").nth(11).boundingBox())!;
-  expect(lastService.y + lastService.height).toBeLessThanOrEqual((await page.locator("[data-tabbar]").boundingBox())!.y);
+  const names = await page.getByTestId("event-service").allInnerTexts();
+  expect(names.slice(0, 8)).toEqual(["웨딩홀", "웨딩 플래너", "드레스·의상", "헤어·메이크업", "사진작가", "영상작가", "사회자", "축가·연주"]);
+  const more = page.getByTestId("services-all");
+  const box = (await more.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual((await page.locator("[data-tabbar]").boundingBox())!.y); // 주소창이 있어도 한 화면
+  await more.click();
+  const rows = page.getByTestId("services-all-sheet");
+  await expect(rows).toContainText("장소와 식사");
+  await expect(rows.getByTestId("service-row")).toHaveCount(12);
+  const every = await rows.getByTestId("service-row").allInnerTexts();
+  for (const n of names) expect(every).toContain(n);
+  for (const n of ["예물·주얼리", "케이크·디저트"]) expect(every).toContain(n);
+  for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(every).not.toContain(n);
+  await rows.getByRole("button", { name: "닫기" }).click();
   // 직군을 한 번 누르면 그 직군의 메이트 목록으로 간다
   await page.getByTestId("event-service").filter({ hasText: "사회자" }).click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=emcee$/);

@@ -85,6 +85,23 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("plan-total")).toHaveCount(0);
   // 날짜와 지역을 먼저 받는다
   await anon.goto("/plan");
+  // 첫 질문은 예식장: 정했으면 웨딩홀과 포함된 직군이 고르기·추천·합계에서 빠진다
+  await expect(anon.getByTestId("plan-hall")).toContainText("예식장을 정하셨나요?");
+  await expect(anon.getByTestId("plan-hall-includes")).toHaveCount(0);
+  await anon.waitForLoadState("networkidle");
+  await anon.getByLabel("네, 정했어요").check();
+  await anon.getByTestId("plan-hall-includes").getByLabel("사회자").check();
+  await anon.locator("#plan-day").fill(day);
+  await anon.locator("#plan-region").selectOption("제주");
+  await anon.getByTestId("plan-submit").click();
+  await expect(anon.getByTestId("plan-excluded")).toContainText("웨딩홀, 사회자");
+  for (const s of ["wedding_hall", "emcee"]) await expect(anon.locator(`[data-testid=plan-categories] [data-slug=${s}]`)).toHaveCount(0);
+  await expect(anon.locator(`[data-testid=plan-item][data-title="구성사진 ${tag}"]`)).toHaveCount(1);
+  await expect(anon.locator(`[data-testid=plan-item][data-title^="구성사회"]`)).toHaveCount(0);
+  await expect(anon.getByTestId("plan-total")).toHaveText("1,300,000원"); // 사진 100만원 + 축가 30만원
+  await anon.goto("/plan");
+  await anon.waitForLoadState("networkidle");
+  await anon.getByLabel("아직이에요").check();
   await anon.locator("#plan-day").fill(day);
   await anon.locator("#plan-region").selectOption("제주");
   await anon.getByTestId("plan-submit").click();
@@ -133,6 +150,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await c.waitForURL(/\/me\/plans\/[0-9a-f-]+\?saved=1/);
   await expect(c.getByTestId("plan-saved")).toContainText("아직 예약된 것은 아니에요");
   await expect(c.getByTestId("plan-detail-total")).toHaveText("1,950,000원");
+  await expect(c.getByTestId("venue-check")).toHaveText("예식장의 외부 업체 이용 가능 여부를 확인하세요");
   const planUrl = c.url().replace("?saved=1", "");
 
   // 메이트: 조건만 보고 답한다. 고객 이름·예산·상세 장소는 보이지 않고, 답해도 예약이 생기지 않는다
@@ -209,6 +227,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(lead.getByTestId("product-team-member")).toHaveAttribute("data-status", "invited");
   await anon.goto(`/products/${mc.slug}`);
   await expect(anon.getByTestId("product-team")).toHaveCount(0);
+  await expect(anon.getByTestId("venue-check")).toBeVisible(); // 로그인 전에도 예약 버튼 앞에 안내한다
   const s = await loginPage(browser, si.email);
   await s.goto("/provider/team");
   await s.waitForLoadState("networkidle");

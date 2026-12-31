@@ -9,6 +9,7 @@ import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { Cover } from "@/components/media/cover";
 import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
+import { HALL } from "@/config/wedding";
 import { formatPrice } from "@/lib/format";
 import { buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
 import { PLAN_MAX_CATEGORIES, type PlanInput } from "@/lib/plans/input";
@@ -37,7 +38,7 @@ function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => v
 }
 
 /** 예산 선 + 직군 + 구성안을 한 화면에. 금액은 메이트가 등록한 가격만 쓰고, 저장·예약 때 서버가 다시 계산한다 */
-export function PlanBuilder({ input, services, candidates, loggedIn }: { input: PlanInput; services: { slug: string; name: string }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
+export function PlanBuilder({ input, services, excluded, hall, candidates, loggedIn }: { excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
   const [man, setMan] = useState(input.budget === null ? DEFAULT_MAN : input.budget / 10_000);
   const [decided, setDecided] = useState(input.budget !== null);
   const [cats, setCats] = useState(input.categories);
@@ -62,7 +63,7 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
   const nameOf = (slug: string) => services.find((s) => s.slug === slug)?.name ?? slug;
   const leftText = left === null ? "" : left === 0 ? "잔여 없음" : left > 0 ? `잔여 ${shortWon(left)}` : `초과 ${shortWon(-left)}`;
 
-  const query = new URLSearchParams([["event", input.eventType], ["day", input.day], ["region", input.region], ...cats.map((c) => ["c", c]), ...input.styles.map((s) => ["style", s]), ["budget", budget === null ? "none" : String(man)]]).toString();
+  const query = new URLSearchParams([["event", input.eventType], ["day", input.day], ["region", input.region], ...(hall ? [["hall", hall]] : []), ...excluded.filter((x) => x.slug !== HALL).map((x) => ["inc", x.slug]), ...cats.map((c) => ["c", c]), ...input.styles.map((s) => ["style", s]), ["budget", budget === null ? "none" : String(man)]]).toString();
   useEffect(() => { // 새로고침하거나 로그인하고 돌아와도 고른 값이 남는다
     const t = setTimeout(() => window.history.replaceState(window.history.state, "", `/plan?${query}`), 400);
     return () => clearTimeout(t);
@@ -83,7 +84,8 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 pb-16 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pt-10">
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <p className="flex items-center justify-between gap-4 text-[15px]"><span data-testid="plan-when">{day} · {input.region}</span><Link href={`/plan?${query}&edit=1`} className="btn px-3!">날짜·지역 바꾸기</Link></p>
+        <p className="flex items-center justify-between gap-4 text-[15px]"><span data-testid="plan-when">{day} · {input.region}</span><Link href={`/plan?${query}&edit=1`} className="btn px-3!">조건 바꾸기</Link></p>
+        {excluded.length > 0 && <p className="mt-2 text-[14px] leading-[1.6] text-muted-foreground" data-testid="plan-excluded">예식장에 있어서 뺀 직군: {excluded.map((x) => x.name).join(", ")}</p>}
 
         <section aria-label="예산" className="mt-3" data-unset={!decided}>
           <div className="flex items-end justify-between gap-3">

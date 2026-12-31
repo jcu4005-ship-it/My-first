@@ -22,13 +22,6 @@ const photoOf = (table: Record<string, [string, string?]>) => (slug: string, upl
 export const homeServicePhoto = photoOf(HOME_PHOTO);
 export const homeEventPhoto = photoOf(EVENT_PHOTO);
 
-/** 홈에서 먼저 보여 줄 직군 순서 (기준 견본). 나머지는 관리자가 정한 순서 그대로 뒤에 붙는다 */
-const HOME_ORDER: Record<string, string[]> = { wedding: ["wedding_hall", "photographer", "wedding_dress", "makeup", "emcee", "singer", "florist", "videographer", "planner"] };
-export function homeServiceOrder<T extends { slug: string }>(event: string, services: T[]): T[] {
-  const rank = (s: T) => { const i = (HOME_ORDER[event] ?? []).indexOf(s.slug); return i < 0 ? 99 : i; };
-  return [...services].sort((a, b) => rank(a) - rank(b));
-}
-
 /** 관리자가 고를 수 있는 아이콘 */
 export const CATEGORY_ICONS = {
   heart: [Heart, "하트"], briefcase: [BriefcaseBusiness, "서류 가방"], cake: [Cake, "케이크"], party: [PartyPopper, "파티"], megaphone: [Megaphone, "확성기"], compass: [Compass, "나침반"],

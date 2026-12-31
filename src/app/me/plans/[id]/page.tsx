@@ -10,6 +10,8 @@ import { BackLink } from "@/components/layout/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
+import { VenueCheck } from "@/components/layout/venue-check";
+import { needsVenueCheck } from "@/config/wedding";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatPrice } from "@/lib/format";
 import { budgetNote } from "@/lib/plans/compose";
@@ -90,6 +92,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
             {closedItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">그사이 예약이 마감된 상품이 있어요. 다시 구성해 주세요.</p> : (
               <>
                 <p className="text-sm leading-relaxed text-muted-foreground">예약하면 메이트마다 따로 예약이 만들어져요. 각 상품의 취소·변경 정책도 메이트마다 달라요. 상품 상세에서 꼭 확인해 주세요.</p>
+                {needsVenueCheck(p.event_type_slug, p.category_slugs) && <VenueCheck />}
                 <ActionForm action={bookPlanAction} hidden={{ id: p.id }} label="이 구성으로 예약하기" variant="default" testId="plan-book-form" className="[&_button]:w-full" />
               </>
             )}
