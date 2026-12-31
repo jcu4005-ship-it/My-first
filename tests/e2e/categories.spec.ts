@@ -22,38 +22,40 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
 test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필요한 직군만 보인다 (DJ 없음)", async ({ browser }) => {
   const page = await (await newContext(browser)).newPage();
   await page.goto("/");
+  // 첫 화면은 열려 있는 웨딩의 직군을 바로 보여 주고, "웨딩"을 누르면 행사 6개가 아래에서 올라온다 (D-055)
+  await expect(page.getByTestId("home-title")).toHaveText("누구를 찾으세요?");
+  await expect(page.getByTestId("event-switch")).toHaveText("웨딩");
   const events = page.getByTestId("home-event");
+  await expect(events.first()).toBeHidden();
+  await page.getByTestId("event-switch").click();
   await expect(events).toHaveCount(6);
   await expect(page.locator('[data-testid=home-event][data-status="open"]')).toHaveCount(1);
-  await expect(page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link")).toHaveAttribute("href", "/events/wedding");
   const corporate = page.locator('[data-testid=home-event][data-slug="corporate"]');
+  await expect(corporate).toBeVisible();
   await expect(corporate).toContainText("준비 중");
-  await expect(corporate.getByRole("link")).toHaveCount(0);
-  // 첫 화면은 행사 고르기뿐이고, 스크롤 없이 6개가 모두 보인다
-  await expect(page.getByTestId("home-search")).toHaveCount(0);
-  const last = await events.nth(5).boundingBox();
-  expect(last!.y + last!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-
-  // 준비 중인 행사는 누를 수 있는 것이 없고, 열린 행사는 줄 전체를 한 번 누르면 들어간다 (D-054)
-  await expect(corporate.locator("a, button")).toHaveCount(0);
-  const row = (await page.locator('[data-testid=home-event][data-slug="wedding"]').boundingBox())!;
-  const link = (await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").boundingBox())!;
-  expect(link.width).toBeGreaterThanOrEqual(row.width - 1);
+  await expect(corporate.locator("a, button")).toHaveCount(0); // 준비 중인 행사는 누를 수 있는 것이 없다
+  await expect(events.nth(5)).toBeInViewport({ ratio: 1 }); // 다 올라오면 6개가 스크롤 없이 모두 보인다
   await page.locator('[data-testid=home-event][data-slug="wedding"]').getByRole("link").click();
   await expect(page).toHaveURL(/\/events\/wedding$/);
-  const names = await page.getByTestId("event-service").allInnerTexts();
-  expect(names).toHaveLength(12);
+  await expect(events.first()).toBeHidden();
+  await expect(page.getByTestId("event-service").filter({ visible: true })).toHaveCount(12); // 화면을 옮긴 뒤 숨겨져 남은 이전 화면은 세지 않는다
+  const names = await page.getByTestId("event-service").filter({ visible: true }).allInnerTexts();
   for (const n of ["웨딩홀", "사회자", "축가·연주", "사진작가", "헤어·메이크업", "꽃·장식"]) expect(names).toContain(n);
   for (const n of ["DJ", "공연·마술", "바텐더", "모델", "여행 가이드", "무대·시공"]) expect(names).not.toContain(n);
-  // 직군을 한 번 누르면 그 직군의 메이트 목록으로 가고, 맨 위에 그 직군 사진과 이름이 나온다
+  // 휴대폰: 8개와 "+4 전체 보기"만 보이고, 누르면 12개가 모두 나온다. 사진과 이름 어디를 눌러도 된다
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByTestId("event-service").filter({ visible: true })).toHaveCount(8);
+  await expect(page.getByTestId("services-more")).toContainText("+4");
+  await page.getByTestId("services-more").click();
+  await expect(page.getByTestId("event-service").filter({ visible: true })).toHaveCount(12);
+  // 직군을 한 번 누르면 그 직군의 메이트 목록으로 간다
   await page.getByTestId("event-service").filter({ hasText: "사회자" }).click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=emcee$/);
-  await expect(page.getByTestId("providers-photo")).toContainText("사회자");
-  await page.goto("/events/wedding");
-  await page.getByTestId("event-switch").getByRole("link", { name: "행사 바꾸기" }).click();
-  await expect(page.getByTestId("home-title")).toBeVisible();
+  await expect(page.getByTestId("providers-title")).toHaveText("사회자");
   await page.goto("/events/party"); // 준비 중인 행사는 주소로도 들어갈 수 없다
-  await expect(page.getByTestId("home-title")).toBeVisible();
+  await expect(page.getByTestId("event-switch")).toHaveText("웨딩");
+  await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/providers?category=dj"); // 웨딩에 없는 직군은 주소로도 고를 수 없다
   await expect(page.getByTestId("providers-title")).toHaveText("메이트 찾기");
@@ -61,7 +63,8 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   await page.getByTestId("providers-category-photographer").click();
   await expect(page).toHaveURL(/category=photographer/);
   await expect(page.getByTestId("providers-title")).toHaveText("사진작가");
-  await expect(page.getByTestId("providers-category-photographer")).toHaveAttribute("aria-current", "page");
+  await page.getByTestId("back-link").click();
+  await expect(page).toHaveURL(/\/events\/wedding$/);
   // 준비 중인 행사는 주소로도 고를 수 없다
   await page.goto("/products?event=corporate");
   await expect(page.getByTestId("event-switch")).toContainText("웨딩");

@@ -67,8 +67,10 @@ export async function listPublicProducts(filter: {
   day?: string;
   minRating?: number;
   page?: number;
+  size?: number;
 }): Promise<{ items: PublicProductCard[]; hasMore: boolean }> {
   const page = Math.max(1, filter.page ?? 1);
+  const size = filter.size ?? PRODUCTS_PAGE_SIZE;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("public_search_products", {
     p_query: filter.query || null,
@@ -76,8 +78,8 @@ export async function listPublicProducts(filter: {
     p_event_type: filter.eventType || null,
     p_region: filter.region || null,
     p_sort: filter.sort ?? "recent",
-    p_limit: PRODUCTS_PAGE_SIZE + 1,
-    p_offset: (page - 1) * PRODUCTS_PAGE_SIZE,
+    p_limit: size + 1,
+    p_offset: (page - 1) * size,
     p_min_price: filter.minPrice ?? null,
     p_max_price: filter.maxPrice ?? null,
     p_day: filter.day ?? null,
@@ -85,7 +87,7 @@ export async function listPublicProducts(filter: {
   });
   if (error) throw new Error(`상품 목록 조회 실패: ${error.message}`);
   const rows = (data ?? []) as PublicProductCard[];
-  return { items: rows.slice(0, PRODUCTS_PAGE_SIZE), hasMore: rows.length > PRODUCTS_PAGE_SIZE };
+  return { items: rows.slice(0, size), hasMore: rows.length > size };
 }
 
 /** 상품 상세: 공개 조건을 못 맞추면 null (심사 대기·보관·판매 중지·없는 주소 모두 같은 결과) */

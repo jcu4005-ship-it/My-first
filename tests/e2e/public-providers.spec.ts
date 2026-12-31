@@ -52,7 +52,19 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await page.getByTestId("event-service").filter({ hasText: "사진작가" }).click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=photographer/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 }); // 휴대폰: 고른 직군이 줄 밖에 숨지 않는다
-  await page.reload();
-  await expect(page.getByTestId("providers-category-photographer")).toBeInViewport({ ratio: 1 });
+  // 날짜·가격 조건은 상품이 있는 메이트에게만 맞는다: 상품이 없는 시험 메이트는 빠지고, 조건을 지우면 다시 나온다
+  await page.getByTestId("filter-price").click();
+  await page.getByLabel("최대 (만원)").fill("50");
+  await page.getByRole("button", { name: "가격 적용하기" }).click();
+  await expect(page).toHaveURL(/max=50/);
+  await expect(page.getByTestId("filter-price")).toHaveText("50만원 이하");
+  await expect(card(page, `시험작가 ${tag}`)).toHaveCount(0);
+  await page.getByTestId("filter-price").click();
+  await page.getByRole("link", { name: "가격 조건 지우기" }).click();
+  await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
+  await page.getByTestId("filter-region").click();
+  await page.getByTestId("filter-region-sheet").getByRole("link", { name: "제주" }).click();
+  await expect(page.getByTestId("filter-region")).toHaveText("제주");
+  await expect(page.getByTestId("filter-region-sheet")).toBeHidden();
+  await expect(card(page, `시험작가 ${tag}`)).toHaveCount(0);
 });

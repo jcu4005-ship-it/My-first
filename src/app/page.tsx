@@ -1,28 +1,21 @@
 import { Blue } from "@/components/layout/blue";
-import { EventList } from "@/components/layout/event-list";
+import { EventHome } from "@/components/layout/event-home";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { eventSceneOf, mood } from "@/config/mood";
 import { getCategoryTree } from "@/lib/categories/queries";
-import { EMPTY_TREE, groupCategories } from "@/lib/categories/tree";
+import { EMPTY_TREE, openEvents } from "@/lib/categories/tree";
 
-/* 첫 화면: 어떤 행사인지부터 고른다. 고르면 그 행사 홈(/events/..)으로 가고, 그 뒤로는 그 행사에 필요한 메이트만 보인다. */
+/* 첫 화면: 열려 있는 첫 행사(지금은 웨딩)의 홈을 바로 보여 준다. 다른 행사는 오른쪽 위에서 바꾼다 (2026-12-31 대표 지시). */
 export const instant = false;
 
 export default async function Home() {
   const tree = await getCategoryTree().catch(() => EMPTY_TREE);
-  const events = groupCategories(tree.events, ["open", "coming_soon"]);
-  const own = events.find((e) => e.status === "open" && e.image_path); // 관리자가 올린 행사 사진이 있으면 그것을 먼저 쓴다
+  const event = openEvents(tree)[0];
+  if (event) return <EventHome tree={tree} event={event} />;
   return (
-    <Blue className="relative [&_footer]:mt-0">
-      <SiteHeader overlay />
-      <main className="flex-1 overflow-x-clip">
-        <EventList
-          scene={own ? eventSceneOf(own.slug, own.image_path) : { src: mood("banquet"), at: "50% 38%" }}
-          events={events.map((e) => ({ slug: e.slug, name: e.name, open: e.status === "open" }))}
-          title={<h1 className="text-[30px]! leading-[1.45]! lg:text-[44px]!" data-testid="home-title">어떤 행사를<br />준비하시나요</h1>}
-        />
-      </main>
+    <Blue className="cust">
+      <SiteHeader simple />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5"><h1 data-testid="home-title">누구를 찾으세요?</h1><p className="mt-4">행사 목록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p></main>
       <SiteFooter />
     </Blue>
   );

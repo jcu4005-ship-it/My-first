@@ -68,7 +68,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <SiteHeader />
       <main className="flex-1" data-testid="products-page">
         <div className="mx-auto w-full max-w-6xl px-5 pt-8 lg:px-6 lg:pt-16">
-          {event && <EventSwitch name={event.name} />}
+          <div className="mb-3"><EventSwitch tree={tree} event={event} href={(s) => href(base, { event: s, category: undefined })} all={href(base, { event: undefined, category: undefined })} /></div>
           <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!">행사 상품</h1>
           <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
         </div>
@@ -82,7 +82,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
             </form>
           <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="btn mt-5 mb-4 self-start" data-testid="plan-link">예산으로 구성하기</Link>
-          {eventTypes.length > 1 && <TextTabs label="행사 유형" testId="product-events" items={[{ key: "all", href: href(base, { event: undefined, category: undefined }), name: "전체 행사", active: !eventType }, ...eventTypes.map((t) => ({ key: t.slug, href: href(base, { event: t.slug, category: undefined }), name: t.name, active: eventType === t.slug }))]} />}
           <TextTabs label="직군" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 직군", active: !category }, ...services.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
           <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
             <summary className="btn">조건 고르기{detailCount > 0 ? ` (${detailCount}개 적용됨)` : ""}</summary>

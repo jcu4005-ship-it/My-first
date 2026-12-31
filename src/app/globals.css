@@ -216,7 +216,7 @@
   /* 휴대폰 아래 탭 막대가 있으면 마지막 내용이 가려지지 않도록 */
   @media (width < 64rem) {
     body:has([data-tabbar]) {
-      padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(72px + env(safe-area-inset-bottom));
     }
   }
 }
@@ -292,6 +292,7 @@
  * 둥근 사진과 흰 카드, 알약 버튼. */
 :root { --cream: #fcf7f4; --border: #eaded8; --foreground: #1c1512; --ink: #1c1512; }
 html, body { background: #fcf7f4; }
+body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); } /* 아이폰을 눕혀도 옆이 가려지지 않게 */
 body { background-image: none; }
 .theme-blue { --background: #fcf7f4; --cream: #fcf7f4; --foreground: #1c1512; --muted: #f5ebe6; --muted-foreground: #6a5e58; --secondary: #f5ebe6; --linen: #f5ebe6; --notice: #f6e6df; --border: #eaded8; --card: #fff; --field: #fff; --brand-green: #1c1512; background-color: #fcf7f4; font-size: 16px; line-height: 1.6; }
 .theme-blue .text-xs { font-size: 13px; }
@@ -343,7 +344,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .cover-box { background-color: #e6e0d5; }
 .look [class*="#2f6fd0"] { fill: var(--ink-1); }
 .look [class*="#f0a92e"] { fill: var(--ink-1); color: var(--ink-1); }
-@media (width < 64rem) { div.theme-blue.look { margin-bottom: calc(-4rem - env(safe-area-inset-bottom)); padding-bottom: calc(4rem + env(safe-area-inset-bottom)); } } /* 아래 메뉴 뒤까지 같은 바탕 */
+@media (width < 64rem) { div.theme-blue.look { margin-bottom: calc(-4rem - env(safe-area-inset-bottom)); padding-bottom: calc(72px + env(safe-area-inset-bottom)); } } /* 아래 메뉴 뒤까지 같은 바탕 */
 /* 상자는 배경 없이 얇은 선만 */
 .theme-blue.look main:is(main, [data-admin]) :is(div, section, li, article, form, details, fieldset)[class~="border"] { background: transparent; border-color: var(--rule); border-radius: 0; }
 .theme-blue.look main:is(main, [data-admin]) .border-foreground { border-color: var(--ink-1) !important; }
@@ -365,11 +366,9 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look [data-unset="true"] .line-range { opacity: .45; }
 /* 움직임: 0.5초로 서서히. '동작 줄이기'를 켜면 위의 공통 규칙이 모두 멈춘다 */
 @keyframes look-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes look-drift { from { transform: scale(1.05); } to { transform: none; } }
 .look main { animation: look-in .5s ease-out; }
 .look .soft-in { animation: look-in .5s ease-out both; }
-.look .drift { animation: look-drift 9s cubic-bezier(.2, .6, .2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .look :is(main, .soft-in, .drift) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .look :is(main, .soft-in) { animation: none; } }
 
 /* ── 메이트 센터 홈·예약·일정 (.mate-ui) — 2026-12-30 대표가 준 기준 견본(roundi-mate) 값 그대로 ──
  * 위의 화보 스타일보다 이 값이 우선한다. 흰 바탕, 제목은 Pretendard 600, 중요한 버튼은 검은 면. */
@@ -480,3 +479,35 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look.mate-ui main :is([data-slot="button"], label.btn):not(.w-auto) { width: 100%; min-height: 52px; }
 /* 버튼을 누르면 펼쳐지는 칸 */
 .theme-blue.look details > summary.btn { display: flex; }
+
+/* ── 고객 홈·메이트 목록 (.cust) — 2026-12-31 대표 기준 견본 docs/design/home/home.html 값 그대로 (D-055) ── */
+.theme-blue.look.cust { --paper: #fff; --ink-1: #161514; --ink-2: #5a5752; --rule: #e5e3df; --muted: #f4f3f1; --notice: #f4f3f1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.theme-blue.look.cust main h1 { font: 600 26px/1.3 var(--font-sans); letter-spacing: -0.03em; }
+.theme-blue.look.cust main h1.bar-title { font-size: 20px; line-height: 1.55; letter-spacing: -0.02em; }
+.theme-blue.look.cust main h2 { font: 600 18px/1.55 var(--font-sans); letter-spacing: -0.02em; }
+.theme-blue.look .sel { display: inline-flex; height: 44px; flex: none; align-items: center; gap: 4px; padding: 0 10px 0 14px; border: 1px solid #77736d; background: #fff; color: #161514; font: 600 16px/1.55 var(--font-sans); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; }
+.look .sel:active { background: #cfc9be; }
+.look .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
+@media (width >= 64rem) { .look .tiles { grid-template-columns: repeat(6, 1fr); gap: 24px 16px; } }
+.theme-blue.look .tile { display: block; width: 100%; color: #161514; font: 600 16px/1.55 var(--font-sans); letter-spacing: -0.03em; text-align: center; cursor: pointer; }
+.look .tile-box { position: relative; display: grid; width: 100%; aspect-ratio: 1; place-items: center; margin-bottom: 8px; overflow: hidden; background: #f4f3f1; }
+.look .tile-all { border: 1px solid #b9b5ae; font-size: 26px; }
+.look .tile-name { margin-bottom: 0; padding: 4px; }
+.look .tile:active img { filter: brightness(.75); }
+.look .tile:active :is(.tile-all, .tile-name) { background: #cfc9be; }
+.theme-blue.look .budget { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-top: 20px; padding: 16px 20px; background: #161514; color: #fff; font-size: 16px; line-height: 1.55; text-align: left; }
+.look .budget b { display: block; font-size: 18px; font-weight: 600; }
+.look .budget b + span { font-size: 14px; }
+.look .budget:active { background: #5a5752; }
+/* 아래에서 올라오는 고르기 판 */
+.look dialog.sheet { width: 100%; max-width: 560px; max-height: none; margin: auto auto 0; padding: 0; border: 0; background: #fff; color: #161514; }
+.look dialog.sheet::backdrop { background: rgb(22 21 20 / .5); }
+.look dialog.sheet[open] { animation: sheet-up .2s ease-out; }
+.theme-blue.look dialog.sheet h2 { font: 600 18px/1.55 var(--font-sans); letter-spacing: -0.02em; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .look dialog.sheet[open] { animation: none; } }
+@media (width >= 64rem) { .look dialog.sheet { margin: auto; } }
+.theme-blue.look .pick-row { display: flex; width: 100%; height: 62px; align-items: center; justify-content: space-between; border-bottom: 1px solid #e5e3df; color: #161514; font-size: 19px; }
+.theme-blue.look .pick-row[aria-current] { font-weight: 600; }
+.theme-blue.look .pick-row[data-off] { color: #5a5752; }
+.look a.pick-row:active { background: var(--tap-down); }

@@ -158,7 +158,7 @@ export function PlanBuilder({ input, services, candidates, loggedIn }: { input: 
 
         {chosen.length > 0 ? (
           <>
-            <div className="sticky bottom-[calc(66px+env(safe-area-inset-bottom))] z-10 flex items-baseline justify-between gap-3 border-y border-border bg-background py-3 lg:bottom-0" data-testid="plan-summary">
+            <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 flex items-baseline justify-between gap-3 border-y border-border bg-background py-3 lg:bottom-0" data-testid="plan-summary">
               <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">합계</span><span className="serif text-[26px] leading-tight" data-testid="plan-total">{formatPrice(total)}</span></p>
               {left !== null && <p className={cn("text-[14px] whitespace-nowrap", left < 0 ? "text-destructive" : "text-muted-foreground")} data-testid="plan-left">{leftText}</p>}
             </div>
