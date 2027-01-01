@@ -19,6 +19,8 @@ export const metadata: Metadata = { title: "예약" };
 export const instant = false;
 
 const BADGE = { requested: ["답변 대기", "wait"], accepted: ["예약 확정", "ok"], declined: ["거절됨", undefined], cancelled: ["취소됨", undefined] } as const;
+/** 지난 날짜는 행사가 실제로 진행됐는지 알 수 없어 "완료"라고 하지 않는다 */
+const badgeOf = (r: ProviderReservation) => r.is_past && r.status === "accepted" ? (["지난 행사", undefined] as const) : r.is_past && r.status === "requested" ? (["답변 없이 지남", undefined] as const) : BADGE[r.status];
 const EMPTY = {
   requests: "답변할 요청이 없습니다",
   confirmed: "다가오는 확정 예약이 없습니다",
@@ -86,7 +88,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
           const chat = <Link href={`/chat/${r.id}`} className="btn m-btn flex-1 basis-0" data-testid="chat-link">대화하기</Link>;
           return (
             <article key={r.id} className="border-b border-border" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
-              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={BADGE[r.status][0]} tone={BADGE[r.status][1]} day={r.event_day} name={r.customer_nickname} />} head={<Head badge={BADGE[r.status][0]} tone={BADGE[r.status][1]} day={r.event_day} title={r.product_title} />}>
+              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} name={r.customer_nickname} />} head={<Head badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} title={r.product_title} />}>
               <div className="pb-8">
               <dl className="m-body mt-3.5 grid grid-cols-[64px_1fr] gap-y-[7px]">
                 <Row label="고객">{r.customer_nickname}님</Row>

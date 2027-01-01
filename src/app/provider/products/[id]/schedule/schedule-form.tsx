@@ -47,7 +47,7 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
                 const label = count >= capacity ? "마감" : count > 0 ? `확정 ${count}` : "";
                 return (
                   <td key={d} className="p-0">
-                    <label className="day" data-tone={count > 0 ? "ok" : s === "open" ? "open" : undefined} data-testid="schedule-day" data-day={d} data-state={s ?? "none"} data-booked={count}>
+                    <label className="day" data-whole data-tone={count > 0 ? "ok" : s === "open" ? "open" : undefined} data-testid="schedule-day" data-day={d} data-state={s ?? "none"} data-booked={count}>
                       <span><input type="checkbox" name="days" value={d} disabled={d < today || d > last} aria-label={`${Number(d.slice(8))}일 ${label || (s ? DAY_STATE_LABEL[s] : "표시 없음")}`} /><span aria-hidden>{Number(d.slice(8))}</span></span>
                       {label && <small>{label}</small>}
                     </label>
@@ -58,7 +58,7 @@ export function ScheduleForm({ productId, month, today, last, states, booked, ca
           ))}
         </tbody>
       </table>
-      <ul className="m-note mt-3 flex gap-4" aria-label="달력 색 설명">{([["예약 받는 날", "#e3e0db"], ["확정·마감", "#9cc7b1"]] as const).map(([t, c]) => <li key={t} className="flex items-center gap-1.5"><span aria-hidden className="size-3" style={{ background: c }} />{t}</li>)}</ul>
+      <ul className="m-note mt-3 flex gap-4" aria-label="달력 색 설명">{([["예약 받는 날", "#decfca"], ["확정·마감", "#9cc7b1"]] as const).map(([t, c]) => <li key={t} className="flex items-center gap-1.5"><span aria-hidden className="size-3" style={{ background: c }} />{t}</li>)}</ul>
       {weekends.length > 0 && <button type="button" onClick={pickWeekends} className="btn m-btn mt-5" data-testid="schedule-weekends">이 달 주말 모두 고르기</button>}
       <div className="mt-6 flex gap-2">
         <SubmitButton pending={pending} by={by} label="예약 받기" busyLabel="저장 중…" name="state" value="open" disabled={none} className="flex-1 basis-0" data-testid="schedule-open" />

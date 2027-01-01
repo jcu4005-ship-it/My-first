@@ -11,7 +11,7 @@ import { monthGrid } from "@/lib/products/schedule";
 
 import { setAllProductDaysAction } from "../products/[id]/schedule/actions";
 
-const LEGEND = [["예약 받는 날", "#e3e0db"], ["요청", "#ebc987"], ["확정", "#9cc7b1"]] as const;
+const LEGEND = [["예약 받는 날", "#decfca"], ["요청", "#ebc987"], ["확정", "#9cc7b1"]] as const;
 const SHOW = 5; // 고른 날짜를 글로 다 적는 최대 개수
 
 type Props = { month: string; today: string; last: string; /** 날짜별로 열린 상품 수 */ open: Record<string, number>; products: number; booked: Record<string, number>; requested: Record<string, number>; capacity: number };
@@ -59,7 +59,7 @@ export function MateCalendar({ month, today, last, open, products, booked, reque
                 const label = tone === "ok" || tone === "wait" ? `${tone === "ok" ? "확정" : "요청"}${count > 1 ? ` ${count}` : ""}` : opened && opened < products ? "일부" : "";
                 return (
                   <td key={d} className="p-0">
-                    <label className="day" data-tone={tone} data-testid="schedule-day" data-day={d}>
+                    <label className="day" data-whole data-tone={tone} data-testid="schedule-day" data-day={d}>
                       <span><input type="checkbox" name="days" value={d} disabled={d < today || d > last} aria-label={`${Number(d.slice(8))}일 ${label || (opened ? "예약 받는 날" : "받지 않는 날")}`} /><span aria-hidden>{Number(d.slice(8))}</span></span>
                       {label && <small>{label}</small>}
                     </label>

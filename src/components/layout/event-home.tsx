@@ -55,10 +55,10 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
           </Link>
         </section>
 
-        <section className="mx-auto max-w-6xl pt-9 lg:pt-20" aria-label="메이트" data-testid="home-providers">
+        {providers.length > 0 && <section className="mx-auto max-w-6xl pt-9 lg:pt-20" aria-label="메이트" data-testid="home-providers">
           <div className="mb-4 px-5"><SectionHead title="지금 만날 수 있는 메이트" href={`/providers?${q}`} more="메이트 전체 보기" /></div>
-          {providers.length > 0 ? <ProviderList providers={providers} rail /> : <p className="px-5 text-[15px] text-muted-foreground">사업자 확인을 마친 메이트를 준비하고 있습니다.</p>}
-        </section>
+          <ProviderList providers={providers} rail />
+        </section>}
 
         {products.length > 0 && (
           <section className="mx-auto max-w-6xl pt-16 lg:pt-28" data-testid={popular.length > 0 ? "home-popular" : "home-featured"} aria-label="행사 상품">
@@ -67,9 +67,6 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
           </section>
         )}
 
-        <div className="relative mt-16 h-[78svh] max-h-[760px] min-h-[420px] overflow-hidden lg:mt-28">
-          <Image src={mood("veil")} alt="" fill sizes="100vw" className="object-cover object-[50%_30%]" />
-        </div>
         <section className="mx-auto max-w-6xl px-5 pt-9 pb-12 lg:py-20" data-testid="home-promises" aria-label="라운디가 약속하는 것">
           <ul className="grid grid-cols-3 gap-3 text-center text-[16px] leading-[1.4] font-semibold break-keep">
             {PROMISES.map(([Icon, text]) => <li key={text}><Icon aria-hidden className="mx-auto mb-2.5 size-10" strokeWidth={1.1} />{text}</li>)}

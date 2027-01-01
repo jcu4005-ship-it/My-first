@@ -143,6 +143,9 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   await expect(cust1.getByTestId("reservation-cancel-form")).toHaveCount(0); // 확정된 예약은 앱에서 취소 불가(정책 미정)
   await cust2.goto("/me/reservations");
   await expect(cust2.locator("[data-testid=my-reservation][data-status=declined]")).toHaveCount(2);
+  await expect(cust2.getByTestId("my-reservation").first()).toBeHidden(); // 거절·취소된 건은 접어 둔다 (G2)
+  await cust2.getByTestId("my-gone").locator("summary").first().click();
+  await cust2.getByTestId("my-reservation").filter({ hasText: "그날은 일정이 있어요" }).locator("summary").click();
   await expect(cust2.getByTestId("my-reservation-provider-note").filter({ hasText: "그날은 일정이 있어요" })).toBeVisible();
 
   // 확정된 날짜는 고객 화면의 선택지에서 사라진다

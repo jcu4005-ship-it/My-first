@@ -108,6 +108,8 @@ test("메이트: 활동 행사를 고치고, 승인받은 직군 안에서 상�
   await page.goto("/provider/profile");
   const box = page.getByTestId("provider-categories");
   await expect(box).toContainText("사회자, DJ");
+  await page.waitForLoadState("networkidle");
+  await box.getByTestId("event-types-open").click();
   await box.getByText("웨딩", { exact: true }).click();
   await box.getByText("파티·모임").click();
   await box.getByRole("button", { name: "활동 행사 저장" }).click();

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import { FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -14,6 +14,7 @@ import { HALL } from "@/config/wedding";
 import { formatPrice } from "@/lib/format";
 import { isHall } from "@/lib/products/hall-quote";
 import { buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
+import { MAN_MIN, SCALE_END, manToPos, posToMan, stepMan } from "@/lib/plans/budget-scale";
 import { PLAN_MAX_CATEGORIES, type PlanInput } from "@/lib/plans/input";
 import { publicImageUrl } from "@/lib/storage/images";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { savePlanAction } from "./actions";
 import { MateSheet } from "./mate-sheet";
 
-const MIN = 100, MAX = 5000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범위(만원). 더 큰 금액은 숫자를 눌러 적는다
+const DEFAULT_MAN = 500;
 
 /** 메이트 한 줄. 누르면 소개와 포트폴리오가 열린다 */
 function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => void }) {
@@ -50,6 +51,14 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
   const [opened, setOpened] = useState<PlanCandidate | null>(null); // 소개를 열어 본 메이트
   const closeSheet = useCallback(() => setOpened(null), []);
   const [state, formProps, pending] = useDirectFormAction(savePlanAction);
+
+  const dragging = useRef(false); // 손가락으로 끄는 중
+  const at = manToPos(man);
+  const slide = (pos: number) => {
+    // 방향키·화면 읽기는 자리가 조금만 움직인다. 그때도 눈금 한 칸은 반드시 바뀌게 한다
+    setMan(!dragging.current && pos !== at && posToMan(pos) === posToMan(at) ? stepMan(man, pos > at) : posToMan(pos));
+    setDecided(true);
+  };
 
   const budget = decided && man >= 1 ? man * 10_000 : null;
   const calm = useDeferredValue(budget); // 숫자는 바로, 구성은 바로 뒤따라 바뀐다
@@ -94,16 +103,16 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
           <div className="flex items-end justify-between gap-3">
             <div className="flex min-w-0 items-baseline gap-1.5">
               {decided ? (
-                <input aria-label="예산 (만원, 숫자를 눌러 직접 입력)" inputMode="numeric" maxLength={6} value={man === 0 ? "" : man.toLocaleString("ko-KR")} onChange={(e) => setMan(Math.min(100_000, Number(e.target.value.replace(/\D/g, ""))))} onFocus={(e) => e.target.select()} onBlur={() => man === 0 && setMan(MIN)} id="plan-budget" data-testid="plan-budget"
+                <input aria-label="예산 (만원, 숫자를 눌러 직접 입력)" inputMode="numeric" maxLength={6} value={man === 0 ? "" : man.toLocaleString("ko-KR")} onChange={(e) => setMan(Math.min(100_000, Number(e.target.value.replace(/\D/g, ""))))} onFocus={(e) => e.target.select()} onBlur={() => man === 0 && setMan(MAN_MIN)} id="plan-budget" data-testid="plan-budget"
                   className="serif h-[60px] text-[42px] leading-none" style={{ width: `${Math.max(2, man.toLocaleString("ko-KR").length) * 0.62}em` }} />
               ) : <span className="flex items-center serif h-[60px] text-[34px] leading-none">미정</span>}
               {decided && <span className="shrink-0 text-[17px]">만원</span>}
             </div>
             <label className="opt shrink-0" data-testid="plan-unsure"><input type="checkbox" checked={!decided} onChange={() => setDecided(!decided)} />아직 몰라요</label>
           </div>
-          <input type="range" min={MIN} max={MAX} step={STEP} value={Math.min(MAX, Math.max(MIN, man))} onChange={(e) => { setMan(Number(e.target.value)); setDecided(true); }} aria-label="예산 조절" aria-valuetext={`${man.toLocaleString("ko-KR")}만원`} data-testid="plan-range"
-            className="line-range mt-1" style={{ "--at": (Math.min(MAX, Math.max(MIN, man)) - MIN) / (MAX - MIN) } as React.CSSProperties} />
-          <p className="flex justify-between text-[13px] text-muted-foreground"><span>100만원</span><span>5,000만원</span></p>
+          <input type="range" min={0} max={SCALE_END} step={1} value={at} onPointerDown={() => { dragging.current = true; }} onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }} onChange={(e) => slide(Number(e.target.value))} aria-label="예산 조절" aria-valuetext={`${man.toLocaleString("ko-KR")}만원`} data-testid="plan-range"
+            className="line-range mt-1" style={{ "--at": at / SCALE_END } as React.CSSProperties} />
+          <p className="grid grid-cols-3 text-[14px] text-muted-foreground"><span>100만원</span><span className="text-center">1,000만원</span><span className="text-right">5,000만원</span></p>
         </section>
 
         <fieldset className="mt-4">

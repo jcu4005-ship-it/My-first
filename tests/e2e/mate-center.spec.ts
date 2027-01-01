@@ -61,6 +61,12 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   await p.getByRole("navigation", { name: /^메이트 메뉴/ }).filter({ visible: true }).getByRole("link", { name: "내 소개" }).click();
   await expect(p).toHaveURL(/\/provider\/profile$/);
 
+  // 먼저 고객에게 보이는 모습만 나오고, 입력칸은 "소개 편집"을 눌러야 열린다
+  await expect(p.getByTestId("mate-face")).toBeVisible();
+  await expect(p.locator("main").locator("input[type=text], textarea").filter({ visible: true })).toHaveCount(0);
+  await p.getByTestId("mate-edit").click();
+  await expect(p.getByTestId("mate-profile-form")).toBeVisible();
+
   // 작업 사진: 올리면 바로 목록에 생기고, 저장소의 본인 폴더에만 들어간다
   const shot = { name: "work.png", mimeType: "image/png", buffer: readFileSync("tests/fixtures/work.png") };
   await p.getByTestId("work-photo-input").setInputFiles([shot, { ...shot, name: "work2.png" }, { name: "memo.txt", mimeType: "text/plain", buffer: Buffer.from("x") }]);
@@ -102,7 +108,7 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   const other = await seedProvider("matecenter2", "photographer", `센터다른 ${tag}`, day, 900_000);
   const [{ id: item }] = await dbQuery<{ id: string }>("select id from public.provider_portfolio_items where provider_id = $1 order by sort_order limit 1", [mate.id]);
   const o = await loginPage(browser, other.email);
-  await o.goto("/provider/profile");
+  await o.goto("/provider/profile?edit=1");
   await expect(o.getByTestId("work-photo-list")).toHaveCount(0);
   await o.getByTestId("work-photo-input").setInputFiles([shot]);
   await expect(o.getByTestId("work-photo-list").locator("li")).toHaveCount(1);
@@ -124,7 +130,9 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   await dbQuery("update public.products set published_version_id = $2 where id = $1", [second, secondVersion]);
   await p.reload();
   await expect(cell).toContainText("일부");
-  await cell.click();
+  await expect(cell.getByRole("checkbox")).not.toBeChecked();
+  await cell.click({ position: { x: 4, y: 4 } }); // 칸의 가장자리를 눌러도 골라진다 (G5)
+  await expect(cell.getByRole("checkbox")).toBeChecked();
   await p.getByTestId("schedule-open").click();
   await expect(p.getByTestId("form-success")).toContainText("상품 2개 · 1일");
   await expect(cell).not.toContainText("일부");

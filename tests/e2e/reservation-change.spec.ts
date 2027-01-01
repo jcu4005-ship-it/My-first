@@ -136,7 +136,15 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   expect(await dayState(day2)).toBe("open");
   const [{ status: st2 }] = await dbQuery<{ status: string }>("select status from public.product_reservations where id = $1", [res2]);
   expect(st2).toBe("cancelled");
+  // 지난 날짜의 확정 예약은 양쪽 모두 "지난 행사"로 보인다 (G3). "완료"라고 하지 않는다
+  await dbQuery(
+    `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, status, responded_at)
+     values ($1, $2, $3, $4, $5, $6, 'accepted', now())`, [productId, versionId, provider.id, customer.id, addDays(kstToday(), -3), title]);
+  await prov.reload();
+  await expect(prov.locator("[data-testid=provider-reservation][data-status=accepted]")).toContainText("지난 행사");
+  await expect(prov.locator("[data-testid=provider-reservation][data-status=accepted]")).not.toContainText("예약 확정");
   await cust.goto("/me/reservations");
+  await expect(cust.locator("[data-testid=my-reservation][data-status=accepted]")).toContainText("지난 행사");
   await expect(cust.getByTestId("my-reservation-provider-note").first()).toContainText("촬영 일정이 겹쳐");
 
   // 취소된 예약은 더 이상 요청할 수 없다
