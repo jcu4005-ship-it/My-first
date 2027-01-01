@@ -267,4 +267,57 @@ describe("예약 동시성", () => {
       expect(await isOpen(a, slug, day)).toBe(other === "cancel");
     }
   });
+
+  it("날짜 변경으로 마감되면 기다리던 요청을 신청 순서대로 모두 거절하고, 사유 알림과 기록을 한 번씩 남긴다", async () => {
+    const { provider, productId, slug, day } = await seed();
+    const to = addDays(day, 5);
+    await setDays(provider, productId, to, "open");
+    const mover = await createMember("ccmove"), waiting = await Promise.all([1, 2, 3].map((n) => createMember(`ccwait${n}`)));
+    const change = await move(mover, await confirm(provider, mover, slug, day), to);
+    const ids: string[] = [];
+    for (const w of waiting) ids.push(await ask(w, slug, to));
+    const results = await Promise.all([1, 2, 3].map(() => approve(provider, change))); // 승인 버튼을 여러 번 눌러도
+    expect(results.filter((r) => !r.error)).toHaveLength(1);
+    expect(await Promise.all(ids.map(status))).toEqual(["declined", "declined", "declined"]);
+    const logs = await dbQuery<{ target_id: string }>("select target_id from public.audit_logs where action = 'reservation.auto_decline' and target_id = any($1::uuid[]) order by (after ->> 'order')::int", [ids]);
+    expect(logs.map((l) => l.target_id)).toEqual(ids);
+    const told = await dbQuery<{ user_id: string; body: string }>("select user_id, body from public.notifications where kind = 'reservation.declined' and user_id = any($1::uuid[])", [waiting.map((w) => w.id)]);
+    expect(told).toHaveLength(3);
+    expect(told.every((t) => t.body.includes("날짜가 바뀌면서"))).toBe(true);
+  });
+
+  it("날짜 변경 승인과 새 요청·요청 취소가 겹쳐도, 마감된 날에 답 없는 요청이 남지 않는다", async () => {
+    for (let i = 0; i < 4; i++) {
+      const { provider, productId, slug, day } = await seed();
+      const to = addDays(day, 5);
+      await setDays(provider, productId, to, "open");
+      const [a, b] = await two(), c = await createMember("cclate");
+      const change = await move(a, await confirm(provider, a, slug, day), to), held = await ask(b, slug, to);
+      const [ok, late] = await Promise.all([
+        approve(provider, change),
+        c.client.rpc("customer_request_reservation", { p_slug: slug, p_day: to, p_option_names: [], p_note: "" }),
+        b.client.rpc("customer_cancel_reservation", { p_id: held }),
+      ]);
+      expect(ok.error).toBeNull();
+      expect(["declined", "cancelled"]).toContain(await status(held));
+      if (late.error) expect(late.error.message).toMatch(/방금 마감된|열어 둔 날짜만/);
+      const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where provider_id = $1 and event_day = $2 and status = 'requested'", [provider.id, to]);
+      expect(Number(n)).toBe(0);
+    }
+  });
+
+  it("메일 대기줄을 여러 곳에서 동시에 가져가도 같은 메일을 두 번 받지 않는다", async () => {
+    const m = await createMember("ccmail");
+    await dbQuery("insert into public.notifications (user_id, kind, title, body, link) select $1, 'support_reply', '제목', '', '/me' from generate_series(1, 12)", [m.id]);
+    await dbQuery("insert into public.notification_emails (notification_id, user_id, kind, expires_at) select id, user_id, kind, now() + interval '1 hour' from public.notifications where user_id = $1", [m.id]);
+    await dbQuery("update public.app_settings set email_notifications_enabled = true where id");
+    try {
+      const got = await Promise.all([1, 2, 3, 4].map(() => dbQuery<{ email_id: string; address: string }>("select email_id, address from public.claim_notification_emails(5, 1000)")));
+      const mine = got.flat().filter((x) => x.address === m.email).map((x) => x.email_id);
+      expect(mine).toHaveLength(12);
+      expect(new Set(mine).size).toBe(12);
+    } finally {
+      await dbQuery("update public.app_settings set email_notifications_enabled = false where id");
+    }
+  });
 });

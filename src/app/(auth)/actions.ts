@@ -91,6 +91,11 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     if (error.code === "over_email_send_rate_limit" || error.status === 429) {
       return { status: "error", message: "요청이 많습니다. 잠시 후 다시 시도해 주세요.", values };
     }
+    // 메일을 보낼 수 없는 상태 (발송 서비스 미연결·장애). 다시 눌러도 낫지 않으므로 따로 알린다
+    if (error.code === "email_address_not_authorized" || error.message?.includes("sending confirmation")) {
+      console.error("signup mail failed", error.code ?? error.status); // 주소는 남기지 않는다
+      return { status: "error", message: "지금 인증 메일을 보낼 수 없어 가입을 마치지 못했습니다. 고객센터로 알려 주세요.", values };
+    }
     // 초대 코드를 확인한 사이 다른 사람이 마지막 사용 횟수를 쓴 경우 등
     if (settings.invite_only && error.message?.includes("Database error")) {
       return { status: "error", message: "가입하지 못했습니다. 초대 코드와 닉네임을 다시 확인해 주세요.", values };

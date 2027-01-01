@@ -14,7 +14,7 @@ import { requireMember } from "@/lib/auth/guards";
 import { formatShortDateTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { markAllReadAction } from "./actions";
+import { markAllReadAction, setGuideMailAction } from "./actions";
 
 export const metadata: Metadata = { title: "알림" };
 export const instant = false;
@@ -42,6 +42,8 @@ export default async function NotificationsPage() {
     .eq("user_id", member.id)
     .order("created_at", { ascending: false })
     .limit(100);
+  const { data: setting } = await supabase.from("app_settings").select("email_notifications_enabled").maybeSingle();
+  const mail = setting?.email_notifications_enabled ? (await supabase.rpc("my_guide_mail")).data !== false : null; // 이메일 알림을 켜기 전에는 보이지 않는다
   const items = data ?? [];
   const unread = items.filter((n) => !n.read_at).length;
   return (
@@ -72,6 +74,13 @@ export default async function NotificationsPage() {
               </li>
             ))}
           </ul>
+        )}
+        {mail !== null && (
+          <section className="mt-10 border-t border-[var(--rule)] pt-5" data-testid="guide-mail" data-on={mail}>
+            <h2 className="font-semibold">안내 메일</h2>
+            <p className="mt-1 mb-3 text-[14px] text-muted-foreground">참여 가능 여부 소식을 하루 한 번 모아 보냅니다. 예약과 거래에 필요한 메일은 끌 수 없습니다.</p>
+            <ActionForm key={String(mail)} action={setGuideMailAction} hidden={{ on: mail ? "false" : "true" }} label={mail ? "안내 메일 끄기" : "안내 메일 받기"} />
+          </section>
         )}
       </main>
     </Blue>

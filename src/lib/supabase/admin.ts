@@ -6,7 +6,8 @@ import { assertValidEnv } from "@/config/env";
 
 /**
  * 서버 비밀키 연결 — 결제 확정·환불 기록(DB 함수 confirm_payment / refund_booking)과
- * 네이버 간편 로그인의 계정 확인·세션 발급(src/app/auth/naver/callback)에만 사용합니다.
+ * 네이버 간편 로그인의 계정 확인·세션 발급(src/app/auth/naver/callback),
+ * 이메일 알림 대기줄 처리(src/app/api/notify)에만 사용합니다.
  * 이 연결은 RLS를 무시하므로 다른 용도로 쓰지 않습니다. 브라우저로 절대 전달되지 않습니다(server-only).
  */
 export function createSupabaseServiceClient() {

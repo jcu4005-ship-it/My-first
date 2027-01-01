@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, CalendarCheck, CircleHelp, Heart, LockKeyhole, Settings, SlidersHorizontal, Store, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, CalendarCheck, CircleHelp, Heart, LockKeyhole, MessageCircleQuestion, Settings, SlidersHorizontal, Store, UserRound, type LucideIcon } from "lucide-react";
 
 import { signOutAction } from "@/app/(auth)/actions";
 import { StatusPill } from "@/components/forms/controls";
@@ -58,6 +58,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
     { href: "/me/reservations", icon: CalendarCheck, label: "내 예약", sub: upcoming.length ? `${upcoming.length}건 예정` : "", testId: "my-reservations-link" },
     { href: "/me/plans", icon: SlidersHorizontal, label: "내 행사 구성", sub: "" },
     { href: "/me/favorites", icon: Heart, label: "저장한 상품", sub: "", testId: "my-favorites-link" },
+    { href: "/me/inquiries", icon: MessageCircleQuestion, label: "상품 문의", sub: "", testId: "my-inquiries-link" },
     { href: "/me/notifications", icon: Bell, label: "알림", sub: unread ? `새 알림 ${unread}` : "", dot: Boolean(unread) },
     seller ? { href: "/provider", icon: Store, label: "메이트 센터", sub: "" } : { href: "/join", icon: Store, label: "입점 안내", sub: "" },
     { href: "/help", icon: CircleHelp, label: "고객센터", sub: "" },

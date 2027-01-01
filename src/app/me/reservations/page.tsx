@@ -19,6 +19,8 @@ import { getProductThumbs } from "@/lib/products/public-queries";
 import { kstToday } from "@/lib/products/schedule";
 import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyContacts, getMyOrders, getMyQuotes, QUOTE_STATUS_LABEL, getMyReservations, getMyReviewable, getMyPayments, testPaymentsEnabled, type MyOrder, type MyReservation, type ReservationPayment } from "@/lib/products/reservations";
 
+import { getMyDisputeWindows } from "@/lib/products/disputes";
+
 import { cancelReservationAction, respondQuoteAction, withdrawChangeAction } from "./actions";
 
 export const metadata: Metadata = { title: "내 예약" };
@@ -82,7 +84,7 @@ const ANSWER = 0, CONFIRMED = 1, WAITING = 2, PAST = 3, GONE = 4;
 export default async function MyReservationsPage({ searchParams }: PageProps<"/me/reservations">) {
   await requireActiveMember("/me/reservations");
   const sp = await searchParams;
-  const [all, orders, reviewable, changes, quotes, contacts, payments, payNow] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges(), getMyQuotes(), getMyContacts(), getMyPayments(), testPaymentsEnabled()]);
+  const [all, orders, reviewable, changes, quotes, contacts, payments, payNow, windows] = await Promise.all([getMyReservations(), getMyOrders(), getMyReviewable(), getMyChanges(), getMyQuotes(), getMyContacts(), getMyPayments(), testPaymentsEnabled(), getMyDisputeWindows()]);
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q])); // 예약별 최근 제안(합의된 것이 우선 보이도록 최신순 첫 값)
   const latestChange = new Map<string, (typeof changes)[number]>();
   for (const c of [...changes].reverse()) latestChange.set(c.reservation_id, c); // 예약별 가장 최근 요청
@@ -135,6 +137,8 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="메이트" past={past} />}
           {r.status === "accepted" && <ChangeBlock reservationId={r.id} change={latestChange.get(r.id)} past={past} />}
           {r.status === "accepted" && <DisputeLink id={r.id} />}
+          {windows.get(r.id)?.is_open && <><DisputeLink id={r.id} /><p className="text-[14px] text-muted-foreground" data-testid="dispute-until">취소된 예약은 {formatDate(windows.get(r.id)!.until)}까지 신고할 수 있습니다.</p></>}
+          {windows.get(r.id)?.is_open === false && <p className="text-[14px] text-muted-foreground" data-testid="dispute-over">신고할 수 있는 기간(취소 후 30일)이 지났습니다.</p>}
         </Booking>
       </li>
     );

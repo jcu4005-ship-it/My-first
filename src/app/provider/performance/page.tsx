@@ -8,11 +8,12 @@ import { NextSteps } from "@/components/mate/next-steps";
 import { Rating } from "@/components/media/rating";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatShort } from "@/lib/format";
+import { formatMonthDay, formatShort } from "@/lib/format";
 import { byMonth, nextSteps, replyText, score } from "@/lib/products/performance";
-import { getMyProductDays, getMyProducts } from "@/lib/products/queries";
+import { viewSummary } from "@/lib/products/views";
+import { getMyProductDays, getMyProductViews, getMyProducts } from "@/lib/products/queries";
 import { getMyPayments, getProviderReservations, getProviderReviews } from "@/lib/products/reservations";
-import { kstToday } from "@/lib/products/schedule";
+import { addDays, kstToday } from "@/lib/products/schedule";
 import { getMyProviderProfile } from "@/lib/providers/queries";
 
 export const metadata: Metadata = { title: "성과" };
@@ -24,7 +25,7 @@ const won = (n: number) => (n === 0 ? "0원" : formatShort(n)); // 금액이 없
 export default async function PerformancePage() {
   const member = await requireActiveMember("/provider/performance");
   if (!(await getMyProviderProfile(member.id))) redirect("/provider/apply");
-  const [rows, payments, allReviews, products] = await Promise.all([getProviderReservations(), getMyPayments(), getProviderReviews(), getMyProducts()]);
+  const [rows, payments, allReviews, products, viewRows] = await Promise.all([getProviderReservations(), getMyPayments(), getProviderReviews(), getMyProducts(), getMyProductViews()]);
   const live = products.filter((p) => p.is_public), today = kstToday();
   const open = await Promise.all(live.map((p) => getMyProductDays(p.product_id, today)));
   const tips = nextSteps(live.map((p, i) => ({ product_id: p.product_id, title: p.published_title ?? "", is_public: true, openDays: open[i].filter((d) => d.state === "open").length })), rows, allReviews.filter((r) => !r.is_hidden && !r.provider_reply).length).slice(0, 4);
@@ -34,6 +35,9 @@ export default async function PerformancePage() {
   const top = Math.max(1, ...months.map((m) => m.amount));
   const steps = [["받은 요청", all.requests], ["확정된 예약", all.confirmed], ["받은 후기", all.reviews]] as const;
   const perProduct = products.map((p) => ({ p, s: score(rows.filter((r) => r.product_id === p.product_id), payments, reviews.filter((r) => r.product_title === p.published_title)) })).sort((a, b) => b.s.amount - a.s.amount || b.s.requests - a.s.requests);
+
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+  const seen = products.flatMap((p) => { const v = viewSummary(viewRows, p.product_id, week); return v ? [{ p, v }] : []; }).sort((a, b) => b.v.month_total - a.v.month_total);
 
   return (
     <MatePage testId="provider-performance" className="px-5" wide>
@@ -102,7 +106,23 @@ export default async function PerformancePage() {
           </ul>
         </section>
       )}
-      <p className="m-note mt-8 border-l-[3px] border-[var(--brand)] pl-3" data-testid="performance-note">조회 수, 저장 수, 들어온 경로는 아직 모으지 않습니다. 그래서 숫자를 적지 않았습니다.</p>
+      <section className="m-sec" data-testid="performance-views">
+        <h2>상품 조회 수</h2>
+        {seen.length === 0 ? <p className="m-body mt-3 text-muted-foreground" data-testid="views-empty">아직 집계된 데이터가 없습니다.</p> : (
+          <ul className="mt-3">
+            {seen.map(({ p, v }) => (
+              <li key={p.product_id} className="border-t border-border" data-testid="product-views">
+                <details>
+                  <summary className="row py-4"><span className="min-w-0 flex-1"><span className="block truncate text-[18px] font-semibold!">{p.published_title || p.open_title || "(제목 없음)"}</span><span className="mt-1 block text-[16px] text-muted-foreground">최근 7일 {v.week_total}회, 30일 {v.month_total}회</span></span><Go /></summary>
+                  <table className="mb-4 w-full text-[16px]"><caption className="sr-only">날짜별 조회 수</caption><tbody>{v.week.map((d) => <tr key={d.day} className="border-t border-border"><th scope="row" className="py-2 text-left font-normal">{d.day === today ? "오늘" : formatMonthDay(d.day)}</th><td className="py-2 text-right tabular-nums">{d.views}회</td></tr>)}</tbody></table>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="m-note mt-3 break-keep text-muted-foreground">같은 브라우저는 하루에 한 번만 셉니다. 나와 팀원, 운영팀, 검색 로봇이 본 것은 빼고, 누가 봤는지는 저장하지 않습니다.</p>
+      </section>
+      <p className="m-note mt-8 border-l-[3px] border-[var(--brand)] pl-3" data-testid="performance-note">저장 수와 들어온 경로는 아직 모으지 않습니다. 그래서 숫자를 적지 않았습니다.</p>
       </div>
       </div>
     </MatePage>

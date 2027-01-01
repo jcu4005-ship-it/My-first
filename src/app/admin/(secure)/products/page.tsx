@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { nameOf } from "@/lib/categories/tree";
 import { formatYmd } from "@/lib/format";
-import { VERSION_STATUS_LABEL, listProductReviewsForAdmin, type VersionStatus } from "@/lib/products/queries";
+import { VERSION_STATUS_LABEL, getProductViewsForAdmin, listProductReviewsForAdmin, type VersionStatus } from "@/lib/products/queries";
 
 export const metadata: Metadata = { title: "상품 심사" };
 export const instant = false;
@@ -28,7 +28,8 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   const sp = (await searchParams) as { tab?: string; q?: string };
   const q = readQ(sp.q);
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "submitted";
-  const [all, tree] = await Promise.all([listProductReviewsForAdmin(), getCategoryTree()]);
+  const [all, tree, views] = await Promise.all([listProductReviewsForAdmin(), getCategoryTree(), getProductViewsForAdmin()]);
+  const seen = (id: string) => { const v = views.get(id); return v ? `조회 ${v.last_30.toLocaleString("ko-KR")}회` : "조회 기록 없음"; };
   const catName = (slug: string) => nameOf(tree.services, slug);
   const rows = all.filter((r) => hit(q, r.title, r.provider_name, catName(r.category_slug)));
   const shown = rows.filter((r) => r.status === tab);
@@ -42,12 +43,12 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground" data-testid="empty-state">해당 상태의 상품이 없습니다.</p>
       ) : (
-        <><LineHead name="상품" cols={["메이트", "직군", "요청한 날"]} />
+        <><LineHead name="상품" cols={["메이트", "직군", "요청한 날", ...(tab === "approved" ? ["조회(30일)"] : [])]} />
         <ul className="line-list" data-testid="product-review-list">
           {shown.map((r) => (
             <LineRow key={r.version_id} href={`/admin/products/${r.version_id}`} name={r.title || "(상품명 없음)"} face={<Dot icon={SERVICE_ICON[r.category_slug]} name={catName(r.category_slug)} hue={serviceHue(r.category_slug)} />} data-testid="product-review" data-title={r.title}
               status={<><StatusPill tone={r.status === "approved" ? "ok" : r.status === "rejected" ? "muted" : "warn"}>{VERSION_STATUS_LABEL[r.status]}</StatusPill>{r.is_revision && <StatusPill>수정본</StatusPill>}</>}
-              sub={[r.provider_name, catName(r.category_slug), r.submitted_at && formatYmd(r.submitted_at)]} />
+              sub={[r.provider_name, catName(r.category_slug), r.submitted_at && formatYmd(r.submitted_at), tab === "approved" && seen(r.product_id)]} />
           ))}
         </ul></>
       )}

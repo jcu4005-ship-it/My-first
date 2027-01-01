@@ -10,6 +10,7 @@ import { PaymentLine } from "@/components/payment-line";
 import { Fold } from "@/components/ui/fold";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDateTime, formatMonthDay, formatPrice } from "@/lib/format";
+import { getProviderInquiries } from "@/lib/products/inquiries";
 import { CHANGE_KIND_LABEL, QUOTE_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, type ProviderReservation } from "@/lib/products/reservations";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +44,7 @@ function Row({ label, strong, children, testId }: { label: string; strong?: bool
 export default async function ProviderReservationsPage({ searchParams }: PageProps<"/provider/reservations">) {
   const sp = await searchParams;
   await requireActiveMember("/provider/reservations");
-  const [items, changes, quotes, packageSizes, plans, contacts, payments] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes(), getProviderPaymentPlans(), getMyContacts(), getMyPayments()]);
+  const [items, changes, quotes, packageSizes, plans, contacts, payments, inquiries] = await Promise.all([getProviderReservations(), getProviderChanges(), getProviderQuotes(), getProviderPackageSizes(), getProviderPaymentPlans(), getMyContacts(), getMyPayments(), getProviderInquiries().catch(() => [])]);
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q]));
   const lists: Record<Tab, ProviderReservation[]> = { requests: [], confirmed: [], past: [] };
   for (const r of items) lists[r.is_past || r.status === "declined" || r.status === "cancelled" ? "past" : r.status === "requested" ? "requests" : "confirmed"].push(r);
@@ -62,6 +63,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
       </div>
       <nav aria-label="예약 나누어 보기" className="tabs mt-3 px-5">
         {([["requests", `요청 ${asks}`], ["confirmed", `확정 ${lists.confirmed.length}`], ["past", "지난 예약"]] as const).map(([k, label]) => <Link key={k} href={`?tab=${k}`} aria-current={k === tab ? "page" : undefined} className="tab" data-testid={`tab-${k}`}>{label}</Link>)}
+        <Link href="/provider/inquiries" className="tab" data-testid="tab-inquiries">문의 {inquiries.filter((q) => q.status === "waiting").length}</Link>
       </nav>
       <div className="px-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16 lg:[&>div]:col-span-2">
         {asked.map((c) => (
@@ -73,6 +75,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
               {c.new_day && <Row label="바꿀 날" strong>{formatMonthDay(c.new_day)}</Row>}
               {c.reason && <Row label="사유">{c.reason}</Row>}
             </dl>
+            {c.kind === "reschedule" && <p className="mt-4 text-[16px] text-muted-foreground" data-testid="reschedule-note">승인해서 이 날짜가 마감되면, 그날 기다리던 다른 요청은 자동으로 거절되고 고객에게 사유를 알립니다.</p>}
             <ActionForm action={respondChangeAction} hidden={{ id: c.request_id, action: "approve" }} label="승인하기" testId="change-approve-form" variant="default" className="mt-5" buttonClassName="m-btn" />
             <details className="mt-2">
               <summary className="btn btn-red m-btn">거절하기</summary>

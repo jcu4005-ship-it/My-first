@@ -10,7 +10,7 @@ import { MateIcon, type MateIconName } from "./icons";
 const under = (...roots: string[]) => (p: string) => roots.some((r) => p === r || p.startsWith(`${r}/`));
 const TABS: { href: string; label: string; icon: MateIconName; match: (p: string) => boolean }[] = [
   { href: "/provider", label: "홈", icon: "home", match: (p: string) => p === "/provider" || p === "/provider/performance" },
-  { href: "/provider/reservations", label: "예약", icon: "inbox", match: under("/provider/reservations", "/provider/events") },
+  { href: "/provider/reservations", label: "예약", icon: "inbox", match: under("/provider/reservations", "/provider/events", "/provider/inquiries") },
   { href: "/provider/schedule", label: "일정", icon: "calendar", match: (p: string) => under("/provider/schedule")(p) || /^\/provider\/products\/[^/]+\/schedule$/.test(p) },
   { href: "/provider/products", label: "상품", icon: "tag", match: (p: string) => under("/provider/products", "/provider/team")(p) && !p.endsWith("/schedule") },
   { href: "/provider/profile", label: "내 소개", icon: "user", match: under("/provider/profile", "/provider/business", "/provider/reviews") },

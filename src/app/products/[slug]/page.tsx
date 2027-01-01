@@ -23,6 +23,7 @@ import { Blue } from "@/components/layout/blue";
 import { Cover } from "@/components/media/cover";
 import { Photo } from "@/components/media/photo";
 import { DetailTop } from "@/components/products/detail-top";
+import { ViewBeacon } from "@/components/products/view-beacon";
 import { HeartButton } from "@/components/products/heart-button";
 import { VenueCheck } from "@/components/layout/venue-check";
 import { HallQuote, HallQuoteProvider, HallTotal } from "@/components/products/hall-quote";
@@ -100,6 +101,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
     <Blue className="cust detail">
       <HallQuoteProvider info={hall ? p.hall_info : null}>
       <SiteHeader tabBar={false} pcOnly />
+      <ViewBeacon key={slug} slug={slug} />
       <main className="flex-1" data-testid="product-detail">
         {mosaic && (
           <div className="mx-auto w-full max-w-6xl px-5 lg:px-6 lg:pt-6">
@@ -201,6 +203,10 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
 
               <Link href={withTrip(`/plan?${new URLSearchParams([["event", event], ["add", p.category_slug], ["pin", slug]])}`, trip)} className="row border-t border-border py-4" data-testid="product-to-plan">
                 <span><span className="block text-[18px] font-semibold!">내 행사 구성에 넣기</span><span className="block text-[16px] break-keep text-muted-foreground">이 상품을 정해 두고 나머지 직군을 예산에 맞춥니다</span></span><Go />
+              </Link>
+
+              <Link href={`/me/inquiries/new?product=${slug}`} className="row border-t border-border py-4" data-testid="product-ask">
+                <span><span className="block text-[18px] font-semibold!">메이트에게 물어보기</span><span className="block text-[16px] break-keep text-muted-foreground">예약하기 전에 궁금한 점을 질문합니다</span></span><Go />
               </Link>
 
               <section id="reservation" className="scroll-mt-20 border-t border-border pt-5" data-testid="product-open-days">

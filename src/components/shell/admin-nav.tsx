@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, LayoutDashboard, MessageCircle, PackageCheck, Receipt, Scale, ScrollText, Settings, Shapes, SlidersHorizontal, Star, UserCheck, Users, type LucideIcon } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, Flag, Mail, MessageCircle, PackageCheck, Receipt, Scale, ScrollText, Settings, Shapes, SlidersHorizontal, Star, UserCheck, Users, type LucideIcon } from "lucide-react";
 
 import { Sheet } from "@/components/ui/sheet";
 import type { Hue } from "@/config/service-icons";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export type AdminNavGroup = { title: string; items: { href: string; label: string }[] };
 
-const ICON: Record<string, LucideIcon> = { "/admin": LayoutDashboard, "/admin/launch": Settings, "/admin/categories": Shapes, "/admin/providers": UserCheck, "/admin/products": PackageCheck, "/admin/product-reviews": Star, "/admin/plans": SlidersHorizontal, "/admin/reservations": CalendarCheck, "/admin/disputes": Scale, "/admin/payments": Receipt, "/admin/members": Users, "/admin/support": MessageCircle, "/admin/audit": ScrollText };
+const ICON: Record<string, LucideIcon> = { "/admin": LayoutDashboard, "/admin/launch": Settings, "/admin/categories": Shapes, "/admin/providers": UserCheck, "/admin/products": PackageCheck, "/admin/product-reviews": Star, "/admin/plans": SlidersHorizontal, "/admin/reservations": CalendarCheck, "/admin/disputes": Scale, "/admin/payments": Receipt, "/admin/members": Users, "/admin/support": MessageCircle, "/admin/audit": ScrollText, "/admin/emails": Mail, "/admin/inquiries": Flag };
 const HUE: Record<string, Hue> = { "운영 현황": "lilac", "심사와 예약": "rose", 거래: "sage", "회원과 문의": "sky", 기록: "butter" };
 const NavIcon = ({ href, className }: { href: string; className: string }) => { const Icon = ICON[href] ?? LayoutDashboard; return <Icon aria-hidden className={className} strokeWidth={1.7} />; };
 

@@ -32,6 +32,13 @@ export async function getMyDisputes(): Promise<MyDispute[]> {
   return (data ?? []) as MyDispute[];
 }
 
+/** 메이트나 운영팀이 취소한 확정 예약의 신고 기한 (취소 후 30일). 대상이 아닌 예약은 들어 있지 않다 */
+export async function getMyDisputeWindows(): Promise<Map<string, { until: string; is_open: boolean }>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_dispute_windows");
+  return new Map(((data ?? []) as { reservation_id: string; until: string; is_open: boolean }[]).map((w) => [w.reservation_id, w]));
+}
+
 export type AdminDispute = {
   dispute_id: string;
   product_title: string;

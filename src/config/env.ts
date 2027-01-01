@@ -53,6 +53,12 @@ const envSchema = z.object({
   KAKAO_REST_API_KEY: optionalString,
   KAKAO_REFRESH_TOKEN: optionalString,
   KAKAO_CLIENT_SECRET: optionalString,
+
+  // 이메일 알림 (하나라도 비우면 메일을 보내지 않음. 관리자 화면의 스위치도 켜야 함)
+  EMAIL_API_KEY: optionalString,
+  EMAIL_FROM: optionalString,
+  EMAIL_TEST_TO: optionalString,
+  NOTIFY_SECRET: optionalString.pipe(z.string().min(32, "32자 이상이어야 합니다.").optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;
