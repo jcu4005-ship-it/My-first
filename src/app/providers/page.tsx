@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Blue } from "@/components/layout/blue";
 import { AppBar } from "@/components/layout/app-bar";
 import { EmptyPhoto } from "@/components/layout/empty-photo";
+import { FindSwitch } from "@/components/layout/find-switch";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { ServicePicks } from "@/components/layout/service-grid";
 import { getCurrentMember } from "@/lib/auth/session";
@@ -93,6 +94,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             </>
           )}
 
+          <FindSwitch now="mates" q={base} />
           <div className="browse">
           <div className="filters -mx-5 flex gap-1.5 overflow-x-auto px-5 pt-1 pb-5 [scrollbar-width:none] sm:gap-2" data-testid="providers-filters">
             <Sheet label={dayLabel} title="행사 날짜" testId="filter-day" on={Boolean(day)}>
@@ -136,7 +138,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
               <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
               {(region || day || priced || guests) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined, guests: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
             </EmptyPhoto>
-          ) : <MateCards mates={items} category={category} region={region} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
+          ) : <MateCards mates={items} category={category} region={region} day={day} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
           {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
           {event && (
             <Link href={`/plan?${new URLSearchParams([["event", event.slug], ...(category && category !== HALL ? [["add", category]] : []), ...(day ? [["day", day]] : []), ...(region ? [["region", region]] : []), ...(day && region ? [] : [["edit", "1"]])])}`} className="row -mx-5 mt-10 w-auto! bg-[#f5ece1] px-5 py-5" data-testid="list-to-plan">

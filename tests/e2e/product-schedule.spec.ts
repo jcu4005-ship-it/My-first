@@ -52,7 +52,7 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
 
   // 날짜를 정하기 전: 고객에게는 안내 문구만
   await customer.goto(`/products/${slug}`);
-  await expect(customer.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없습니다");
+  await expect(customer.getByTestId("product-open-days")).toContainText("지금은 예약을 받는 날짜가 없어 신청할 수 없습니다");
 
   const page = await loginPage(browser, provider.email);
   await page.goto("/provider/products"); // 이미 공개된 사진 없는 상품은 내리지 않고 알려 준다 (Q7)
@@ -132,7 +132,7 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
 
   const guest = await (await newContext(browser)).newPage();
   await guest.goto(`/products/${slug}`);
-  await expect(guest.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없습니다");
+  await expect(guest.getByTestId("product-open-days")).toContainText("지금은 예약을 받는 날짜가 없어 신청할 수 없습니다");
 
   // 확정은 첫 상품에 있지만 두 번째 상품 달력에도 마감으로 보인다
   const page = await loginPage(browser, provider.email);

@@ -12,6 +12,7 @@ import { isHall } from "@/lib/products/hall-quote";
 import { hallInfoRows } from "@/lib/products/hall-info";
 import { HALL_ITEMS, hallTermText } from "@/lib/products/hall-terms";
 import { PRODUCT_STATUS_LABEL, VERSION_STATUS_LABEL, getProductVersionForAdmin, listProductReviewsForAdmin, type ProductVersionDetail } from "@/lib/products/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEAM_STATUS_LABEL, getProductTeam } from "@/lib/products/teams";
 import { publicImageUrl } from "@/lib/storage/images";
 import { cn } from "@/lib/utils";
@@ -49,8 +50,9 @@ function Photos({ d }: { d: ProductVersionDetail }) {
     <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="product-admin-photos">
       {d.photos.map((p, i) => (
         <li key={p.path}>
+          <a href={publicImageUrl("product-photos", p.path) ?? undefined} target="_blank" rel="noopener" aria-label={`${p.alt || `상품 사진 ${i + 1}`} 크게 보기 (새 창)`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- 심사용 사진 확인 */}
-          <img src={publicImageUrl("product-photos", p.path) ?? ""} alt={p.alt || `상품 사진 ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+          <img src={publicImageUrl("product-photos", p.path) ?? ""} alt={p.alt || `상품 사진 ${i + 1}`} className="aspect-[4/3] w-full object-cover" /></a>
         </li>
       ))}
     </ul>
@@ -64,6 +66,8 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
   if (!d) notFound();
   const pending = d.status === "submitted";
   const [team, all] = await Promise.all([getProductTeam(d.product_id), listProductReviewsForAdmin()]);
+  // 다시 심사를 요청하면 상품의 메모는 비워지므로, 지난 심사 의견은 감사 기록에서 읽는다
+  const past = pending ? (await (await createSupabaseServerClient()).from("audit_logs").select("id, action, reason, created_at").eq("after->>product_id", d.product_id).in("action", ["product_version.request_revision", "product_version.reject"]).order("id", { ascending: false }).limit(3)).data ?? [] : [];
   const waiting = all.filter((r) => r.status === "submitted" && r.version_id !== d.version_id).sort((a, b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "")); // 오래 기다린 순서
   const cur = d.current_published;
   const rows = rowsOf(d);
@@ -93,9 +97,16 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         </p>
       )}
 
+      {past.length > 0 && (
+        <section className="mt-5 border-t border-foreground pt-3" data-testid="past-reviews">
+          <h2>지난 심사 의견</h2>
+          <ul className="mt-1 text-sm">{past.map((l) => <li key={l.id} className="border-b border-[var(--rule)] py-2.5"><span className="text-muted-foreground">{formatDateTime(l.created_at)}, {l.action.endsWith("reject") ? "반려" : "수정 요청"}</span><span className="block whitespace-pre-line">{l.reason || "적은 내용 없음"}</span></li>)}</ul>
+        </section>
+      )}
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
       <div>
       <Photos d={d} />
+      {d.photos.length < 3 && <p className="mt-3 text-sm" data-testid="photo-few">{d.photos.length === 0 ? "사진이 없습니다." : `사진이 ${d.photos.length}장입니다.`} 3장 이상을 권합니다. 1장이라도 실제 작업을 알아볼 수 있으면 승인할 수 있습니다.</p>}
       <dl className="pane mt-6 flex flex-col px-5 py-2 text-sm" data-testid="product-review-content">
         {rows.map(([k, v]) => {
           const before = curRows?.get(k);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { budgetNote, buildPlanTable, canAdd, cheaper, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
 import { parsePlanInput } from "@/lib/plans/input";
-import { planSteps, planSummary } from "@/lib/plans/progress";
+import { planMoney, planSteps, planSummary } from "@/lib/plans/progress";
 
 const c = (slug: string, covers: string[], price: number, extra: Partial<PlanCandidate> = {}): PlanCandidate => ({
   slug, covers, starting_price: price, title: slug, summary: "", price_note: "", price_type: "fixed", service_duration: "", style_hits: 0, review_count: 0, rating_avg: null,
@@ -98,11 +98,18 @@ describe("예산이 남거나 넘을 때 (D-072)", () => {
 
 describe("저장한 구성과 예약 잇기", () => {
   const plan = { created_at: "2027-01-02T00:00:00Z", items: [{ slug: "a" }, { slug: "b" }, { slug: "c" }] };
-  const r = (id: string, product_slug: string, status: "requested" | "accepted" | "declined", requested_at: string) => ({ id, product_slug, status, requested_at });
+  const r = (id: string, product_slug: string, status: "requested" | "accepted" | "declined", requested_at: string, event_day = "2027-05-01") => ({ id, product_slug, status, requested_at, event_day });
   it("구성을 저장한 뒤의 가장 최근 예약만 잇는다", () => {
     const steps = planSteps(plan, [r("1", "a", "declined", "2027-01-01T00:00:00Z"), r("2", "a", "accepted", "2027-01-03T00:00:00Z"), r("3", "b", "declined", "2027-01-03T00:00:00Z"), r("4", "b", "requested", "2027-01-04T00:00:00Z")]);
     expect(steps.map((s) => [s.slug, s.status, s.reservationId])).toEqual([["a", "accepted", "2"], ["b", "requested", "4"], ["c", null, null]]);
     expect(planSummary(steps)).toBe("3건 가운데 1건 확정, 응답 대기 1건");
   });
   it("예약이 하나도 없으면 아무 말도 하지 않는다", () => expect(planSummary(planSteps(plan, []))).toBe(""));
+  it("금액은 예약의 금액을 쓰고, 거절·취소된 것은 합계에서 뺀다", () => {
+    const steps = planSteps(plan, [r("1", "a", "accepted", "2027-01-03T00:00:00Z"), r("2", "b", "declined", "2027-01-03T00:00:00Z"), r("3", "c", "requested", "2027-01-03T00:00:00Z")]);
+    const items = [{ slug: "a", price: 999 }, { slug: "b", price: 50 }, { slug: "c", price: 30 }];
+    const m = planMoney(items, steps, (id) => (id === "1" ? 100 : null)); // 예약한 뒤 상품 가격이 바뀌어도 예약 금액(100)이 남는다
+    expect([m.confirmed, m.waiting, m.gone, m.live]).toEqual([100, 30, 50, 130]);
+    expect(planMoney(items, [], () => null)).toMatchObject({ confirmed: 0, waiting: 1079, live: 1079 });
+  });
 });

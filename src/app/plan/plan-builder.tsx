@@ -180,7 +180,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
 
         {chosen.length > 0 && (
             <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 flex items-baseline justify-between gap-3 border-t-2 border-[var(--brand)] bg-white py-3 lg:bottom-0" data-testid="plan-summary">
-              <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">합계</span><span className="text-[26px] leading-tight font-semibold!" data-testid="plan-total">{formatPrice(total)}</span></p>
+              <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">예상 합계</span><span className="text-[26px] leading-tight font-semibold!" data-testid="plan-total">{formatPrice(total)}</span></p>
               {left !== null && <p className={cn("text-[16px] whitespace-nowrap", left < 0 ? "text-destructive" : "text-muted-foreground")} data-testid="plan-left">{leftText}</p>}
             </div>
         )}
@@ -215,7 +215,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
                 <ul className="mt-2 border-t border-border">{less.map(({ now, to, saving }) => <li key={now.slug} className="border-b border-border"><button type="button" className="row" onClick={() => pin(to)}><span className="min-w-0 flex-1"><span className="block font-semibold!">{shortWon(saving)} 줄이기</span><span className="block text-[16px] break-keep text-muted-foreground">{now.covers.map(nameOf).join(" + ")}, {to.provider_name} 선택</span></span><Go /></button></li>)}</ul>
               </section>
             )}
-            <p className="mt-4 text-[14px] leading-[1.7] text-muted-foreground">메이트가 등록한 가격을 더한 금액입니다.{chosen.some(isHall) && <strong className="font-semibold!" data-testid="plan-hall-note"> 웨딩홀은 계약금만 더했습니다. 대관료와 식대는 따로 듭니다.</strong>} 거리나 진행 시간에 따라 상담 후 달라질 수 있습니다.</p>
+            <p className="mt-4 text-[14px] leading-[1.7] text-muted-foreground">아직 예약된 것은 아닙니다. 메이트가 등록한 가격을 더한 예상 금액이고, 메이트가 수락해야 확정됩니다.{chosen.some(isHall) && <strong className="font-semibold!" data-testid="plan-hall-note"> 웨딩홀은 계약금만 더했습니다. 대관료와 식대는 따로 듭니다.</strong>} 거리나 진행 시간에 따라 상담 후 달라질 수 있습니다.</p>
             {loggedIn ? (
               <form {...formProps} className="mt-4 flex flex-col gap-5" data-testid="plan-save-form">
                 <input type="hidden" name="items" value={JSON.stringify(selection)} />

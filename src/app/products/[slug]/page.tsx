@@ -10,12 +10,13 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentMember } from "@/lib/auth/session";
 import { Go } from "@/components/ui/go";
-import { formatPrice } from "@/lib/format";
+import { formatMonthDay, formatPrice } from "@/lib/format";
 import { basePriceLabel, hallLine, isHall } from "@/lib/products/hall-quote";
 import { getPublicOpenDays, getPublicProduct, getPublicProvider, getPublicReviews, isFavorite } from "@/lib/products/public-queries";
 import { testPaymentsEnabled } from "@/lib/products/reservations";
 import { getPublicTeam } from "@/lib/products/teams";
-import { groupByMonth } from "@/lib/products/schedule";
+import { groupByMonth, kstToday } from "@/lib/products/schedule";
+import { readTrip, withTrip } from "@/lib/trip";
 import { publicImageUrl } from "@/lib/storage/images";
 
 import { Blue } from "@/components/layout/blue";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   return { title: p.title, description: p.summary, robots: { index: false } };
 }
 
-export default async function ProductDetailPage({ params }: PageProps<"/products/[slug]">) {
+export default async function ProductDetailPage({ params, searchParams }: PageProps<"/products/[slug]">) {
   const { slug } = await params;
   const p = await getPublicProduct(slug);
   if (!p) notFound();
@@ -53,6 +54,10 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const kind = kindOf(hall ? HALL : p.category_slug), words = wordsOf(hall ? HALL : p.category_slug);
   const own = new Set(p.photos.map((f) => f.path));
   const works = (mate?.photos ?? []).filter((f) => !own.has(f.path)); // 같은 사진을 두 번 보여 주지 않는다
+  const trip = readTrip(await searchParams, kstToday());
+  const dayOk = trip.day !== undefined && openDays.includes(trip.day);
+  const here = withTrip(`/products/${slug}`, trip);
+  const shots = photos.filter((f) => f.url).length;
   const event = p.event_type_slug ?? p.events[0]?.slug ?? "wedding";
   const parts = {
     photos: <Gallery testId="product-photos" title={words.work} photos={photos.slice(1).map((f, i) => ({ url: f.url, alt: f.alt || `${p.title} 사진 ${i + 2}` }))} />,
@@ -85,10 +90,11 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const priceLabel = basePriceLabel(hall, p.price_type);
   const price = p.starting_price != null ? formatPrice(p.starting_price) : "상담 후 결정";
   const verified = <span className="mt-0.5 flex items-center gap-1 text-[14px] text-muted-foreground" data-testid="product-verified"><BadgeCheck aria-hidden className="size-[18px] fill-[#2f6fd0] text-white" />사업자 확인 완료</span>;
-  const heart = <HeartButton key={saved ? "1" : "0"} product={slug} name={p.title} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(`/products/${slug}`)}`} plain={!photos[0]?.url} className={photos[0]?.url ? "absolute top-2 right-2" : ""} testId="favorite-button" />;
+  const heart = <HeartButton key={saved ? "1" : "0"} product={slug} name={p.title} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(here)}`} plain={!photos[0]?.url} className={photos[0]?.url ? "absolute top-2 right-2" : ""} testId="favorite-button" />;
 
   const mosaic = photos.filter((f) => f.url).length >= 3; // PC에서는 세 장을 한 면으로 펼친다
-  const top = <DetailTop src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} title={p.title} back={`/providers?event=${p.event_type_slug ?? "wedding"}&category=${p.category_slug}`} heart={heart} />;
+  const list = `/providers?event=${event}&category=${p.category_slug}`;
+  const top = <DetailTop src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} title={p.title} back={withTrip(list, trip)} heart={heart} />;
 
   return (
     <Blue className="cust detail">
@@ -117,8 +123,9 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             {reviews && reviews.product.count > 0 && <p className="mt-4 flex items-center gap-1.5"><Star aria-hidden className="size-[18px] fill-[#f0a92e] text-[#f0a92e]" />{reviews.product.avg} <span className="text-muted-foreground">(후기 {reviews.product.count}개)</span></p>}
             <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-5" data-testid="product-provider">
               <p className="min-w-0"><span className="font-semibold!" data-testid="product-provider-name">{p.provider.name}</span>{verified}</p>
-              <Link href={`/providers/${p.provider.slug}`} className="btn shrink-0 px-3!" data-testid="provider-profile-link">메이트 소개 보기</Link>
+              <Link href={withTrip(`/providers/${p.provider.slug}`, trip)} className="btn shrink-0 px-3!" data-testid="provider-profile-link">메이트 소개 보기</Link>
             </div>
+            {shots < 3 && <p className="mt-5 border-t border-border pt-5 text-[16px] leading-[1.6] break-keep text-muted-foreground" data-testid="photo-few">{shots === 0 ? "아직 올라온 상품 사진이 없습니다." : `올라온 상품 사진은 ${shots}장입니다.`}{works.length > 0 ? " 메이트의 다른 작업 사진을 함께 봐 주세요." : " 더 보고 싶은 모습은 예약을 신청할 때 적어 주세요."}</p>}
             <div data-kind={kind} data-testid="product-story">{ORDER[kind].map((k) => <Fragment key={k}>{parts[k]}</Fragment>)}</div>
             <dl className="detail-sec grid grid-cols-[5.5rem_1fr] gap-y-2">
               <dt className="text-muted-foreground">직군</dt><dd className="font-medium!">{p.services.map((s) => s.name).join(", ") || p.category_name}{p.price_type === "consult" ? ", 유료 상담" : ""}</dd>
@@ -188,19 +195,26 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                 {hall && p.price_type !== "consult" && <p className="mt-1 text-sm break-keep text-muted-foreground" data-testid="hall-deposit-note">예상 총액은 안내용이며 지금 결제하는 금액이 아닙니다. {payNow ? "예약할 때는 계약금과 고른 옵션 금액만 결제합니다." : "지금은 결제 없이 예약을 신청합니다."}</p>}
                 {p.service_duration && <p className="mt-1 text-sm">진행 시간 {p.service_duration}</p>}
                 {p.price_note && <p className="mt-2 text-sm">{p.price_note}</p>}
+                {!hall && p.price_type !== "consult" && p.starting_price != null && <p className="mt-2 text-sm break-keep text-muted-foreground" data-testid="price-note">메이트가 등록한 가격입니다. 옵션을 고르면 더해지고, 최종 금액은 메이트와 확인합니다.</p>}
                 {p.price_type === "consult" && <p className="mt-2 text-sm text-muted-foreground">행사 내용을 상담하는 상품입니다. 행사 진행 비용은 포함되지 않습니다.</p>}
               </section>
 
-              <Link href={`/plan?${new URLSearchParams([["event", event], ["add", p.category_slug], ["pin", slug]])}`} className="row border-t border-border py-4" data-testid="product-to-plan">
+              <Link href={withTrip(`/plan?${new URLSearchParams([["event", event], ["add", p.category_slug], ["pin", slug]])}`, trip)} className="row border-t border-border py-4" data-testid="product-to-plan">
                 <span><span className="block text-[18px] font-semibold!">내 행사 구성에 넣기</span><span className="block text-[16px] break-keep text-muted-foreground">이 상품을 정해 두고 나머지 직군을 예산에 맞춥니다</span></span><Go />
               </Link>
 
               <section id="reservation" className="scroll-mt-20 border-t border-border pt-5" data-testid="product-open-days">
                       <h2>예약 가능한 날짜</h2>
+                {trip.day && openDays.length > 0 && (dayOk
+                  ? <p className="mt-2 text-[16px] font-semibold!" data-testid="trip-day" data-open="true">고른 날짜 {formatMonthDay(trip.day)}에 예약을 신청할 수 있습니다.</p>
+                  : <div data-testid="trip-day" data-open="false"><p className="mt-2 text-[16px] leading-[1.6] break-keep">고른 날짜 <strong>{formatMonthDay(trip.day)}</strong>에는 예약을 받지 않습니다. 아래에서 다른 날짜를 골라 주세요.</p><Link href={withTrip(list, trip)} className="btn mt-3 w-full">그 날짜에 되는 {p.category_name} 보기</Link></div>)}
                 {openDays.length === 0 ? (
-                        <p className="mt-3 text-sm text-muted-foreground">아직 메이트가 정한 날짜가 없습니다. 날짜는 상담으로 맞춥니다.</p>
+                  <div data-testid="no-open-days">
+                    <p className="mt-3 text-[16px] leading-[1.6] break-keep">지금은 예약을 받는 날짜가 없어 신청할 수 없습니다. 하트로 저장해 두고 나중에 다시 확인해 주세요.</p>
+                    <Link href={withTrip(list, trip)} className="btn mt-4 w-full">다른 {p.category_name} 보기</Link>
+                  </div>
                 ) : member && member.status === "active" ? (
-                  <ReservationForm slug={slug} days={openDays} basePrice={p.starting_price ?? 0} priceName={hall ? priceLabel : undefined} payNow={payNow} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
+                  <ReservationForm key={trip.day ?? ""} slug={slug} picked={dayOk ? trip.day : undefined} days={openDays} basePrice={p.starting_price ?? 0} priceName={hall ? priceLabel : undefined} payNow={payNow} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
                 ) : (
                         <>
                           <div className="mt-3 flex flex-col gap-3 text-sm">
@@ -212,7 +226,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
                       ))}
                           </div>
                           {venueCheck && <div className="mt-5"><VenueCheck /></div>}
-                          <LoginToReserve next={`/products/${slug}`} />
+                          <LoginToReserve next={here} />
                         </>
                 )}
                     </section>
@@ -228,7 +242,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             <span className="block truncate text-[20px] leading-[1.55] font-semibold! tabular-nums">{price}</span>
           </p>
         )}
-        <a href="#reservation" className="btn btn-1 w-[calc(50%-4px)] flex-none">날짜 선택하기</a>
+        {openDays.length === 0 ? <Link href={withTrip(list, trip)} className="btn w-[calc(50%-4px)] flex-none">다른 메이트 보기</Link> : <a href="#reservation" className="btn btn-1 w-[calc(50%-4px)] flex-none">{dayOk ? `${Number(trip.day!.slice(5, 7))}월 ${Number(trip.day!.slice(8))}일 예약하기` : "날짜 선택하기"}</a>}
       </StickyBar>
       <SiteFooter />
       <div aria-hidden className="h-20 lg:hidden" />

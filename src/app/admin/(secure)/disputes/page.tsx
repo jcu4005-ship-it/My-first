@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
 import { AdminSearch, hit, readQ } from "@/components/shell/admin-search";
@@ -42,7 +43,8 @@ export default async function AdminDisputesPage({ searchParams }: PageProps<"/ad
                 <span className="item-name">{d.product_title}</span>
                 <StatusPill tone={TONE[d.status]}>{DISPUTE_STATUS_LABEL[d.status]}</StatusPill>
               </div>
-              <Facts items={[["행사일", formatDate(d.event_day)], ["고객", d.customer_nickname], ["메이트", d.provider_name], ["신고한 사람", d.opener_role === "customer" ? "고객" : "메이트"], ["접수한 때", formatDateTime(d.created_at)]]} />
+              <Facts items={[["행사일", formatDate(d.event_day)], ["고객", d.customer_nickname], ["메이트", d.provider_name], ["신고한 사람", d.opener_role === "customer" ? "고객" : "메이트"], ["접수한 때", formatDateTime(d.created_at)], ["처리한 때", d.handled_at && formatDateTime(d.handled_at)]]} />
+              <Link href={`/admin/reservations?${new URLSearchParams([["q", `${d.event_day} ${d.customer_nickname} ${d.provider_name}`.slice(0, 60)]])}`} className="btn mt-3" data-testid="dispute-reservation">이 예약 찾아보기</Link>
               <p className="mt-3 text-sm font-medium">{DISPUTE_CATEGORY_LABEL[d.category]}</p>
               <p className="mt-1 whitespace-pre-line text-sm">{d.body}</p>
               {d.counter_statement ? <p className="mt-3 border-l-2 pl-3 text-sm text-muted-foreground">상대방 의견: {d.counter_statement}</p> : <p className="mt-3 text-xs text-muted-foreground">상대방 의견 없음</p>}

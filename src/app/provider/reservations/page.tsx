@@ -32,7 +32,7 @@ type Tab = keyof typeof EMPTY;
 function Head({ badge, tone, day, title }: { badge: string; tone?: string; day: string; title: string }) {
   return <><span className="m-badge" data-tone={tone}>{badge}</span><h2 className="m-date mt-3.5">{formatMonthDay(day)}</h2><p className="m-body mt-1 break-keep">{title}</p></>;
 }
-const Line = ({ badge, tone, day, name }: { badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[16px]">{name}님</span></span><span className="m-badge" data-tone={tone}>{badge}</span></>;
+const Line = ({ badge, tone, day, name, extra }: { extra?: string; badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[16px]">{name}님</span></span><span className="flex shrink-0 flex-col items-end gap-1"><span className="m-badge" data-tone={tone}>{badge}</span>{extra && <span className="m-badge" data-tone="wait">{extra}</span>}</span></>;
 
 /** 고객·금액처럼 이름과 값이 나란한 줄 */
 function Row({ label, strong, children, testId }: { label: string; strong?: boolean; children: React.ReactNode; testId?: string }) {
@@ -84,12 +84,13 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
         ))}
         {shown.length === 0 && asked.length === 0 && <div className="pt-5"><EmptyPhoto testId="provider-reservations-empty" photo="aisle" at="100% 85%" title={EMPTY[tab]} /></div>}
         {shown.map((r) => {
-          const pay = payments.get(r.id), q = quoteOf.get(r.id);
+          const pay = payments.get(r.id), q = quoteOf.get(r.id), ask = r.status === "accepted" ? changes.find((c) => c.reservation_id === r.id) : undefined;
           const chat = <Link href={`/chat/${r.id}`} className="btn m-btn flex-1 basis-0" data-testid="chat-link">대화하기</Link>;
           return (
             <article key={r.id} className="border-b border-border" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
-              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} name={r.customer_nickname} />} head={<Head badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} title={r.product_title} />}>
+              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} name={r.customer_nickname} extra={ask && CHANGE_KIND_LABEL[ask.kind]} />} head={<Head badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} title={r.product_title} />}>
               <div className="pb-8">
+              {ask && <div className="mt-4 rounded-2xl bg-notice px-4 py-3 text-[16px] text-notice-foreground" data-testid="change-asked">고객이 {ask.kind === "cancel" ? "취소를" : `${ask.new_day ? `${formatMonthDay(ask.new_day)}로 ` : ""}날짜 변경을`} 요청했습니다. 답하기 전까지는 이 날짜로 확정된 상태입니다.<Link href="?tab=requests" className="btn mt-3 w-full">요청에 답하기</Link></div>}
               <dl className="m-body mt-3.5 grid grid-cols-[64px_1fr] gap-y-[7px]">
                 <Row label="고객">{r.customer_nickname}님</Row>
                 {pay?.amount != null && <Row label="금액" strong>{formatPrice(pay.amount)}</Row>}

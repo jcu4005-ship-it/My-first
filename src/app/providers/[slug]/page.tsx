@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Star } from "lucide-react";
+import { BadgeCheck, Star } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
 import { Portfolio } from "@/components/providers/portfolio";
+import { InSiteBack } from "@/components/layout/in-site-back";
 import { StickyBar } from "@/components/layout/sticky-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -13,6 +14,8 @@ import { formatPrice } from "@/lib/format";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { getHallSlugs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL } from "@/lib/providers/queries";
+import { kstToday } from "@/lib/products/schedule";
+import { readTrip, withTrip } from "@/lib/trip";
 import { publicImageUrl } from "@/lib/storage/images";
 
 export const instant = false;
@@ -23,10 +26,11 @@ export async function generateMetadata({ params }: PageProps<"/providers/[slug]"
   return { title: p ? p.name : "메이트" };
 }
 
-export default async function ProviderPublicPage({ params }: PageProps<"/providers/[slug]">) {
+export default async function ProviderPublicPage({ params, searchParams }: PageProps<"/providers/[slug]">) {
   const { slug } = await params;
   const p = await getPublicProvider(slug);
   if (!p) notFound();
+  const trip = readTrip(await searchParams, kstToday());
   const tabs = [
     { href: "#about", label: "소개" },
     ...(p.portfolio.length + p.photos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
@@ -43,7 +47,7 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           <div className={`relative ${p.photos[0] ? "aspect-[1/1.08]" : "h-[240px]"} overflow-hidden bg-muted text-white lg:h-auto lg:aspect-[4/5] lg:max-h-[640px]`} data-testid="detail-hero">
             <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} service={tree.services.find((s) => s.name === p.category_name)?.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
             {p.photos[0] && <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />}
-            <Link href="/providers" aria-label="메이트 찾기로 돌아가기" className="btn absolute top-3 left-3 size-11 p-0!"><ArrowLeft aria-hidden className="size-5" /></Link>
+            <InSiteBack href={withTrip("/providers", trip)} className="absolute top-3 left-3 rounded-full bg-black/35 text-white" />
           </div>
           <div className="px-5 pt-6 lg:px-0 lg:pb-4">
             <section data-testid="provider-public-trust">
@@ -81,7 +85,7 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
               <ul className="mt-4 border-b border-border lg:grid lg:grid-cols-2 lg:gap-x-10">
                 {p.products.map((x) => (
                   <li key={x.slug}>
-                    <Link href={`/products/${x.slug}`} className="row h-full border-t border-border py-4" data-testid="provider-public-product">
+                    <Link href={withTrip(`/products/${x.slug}`, trip)} className="row h-full border-t border-border py-4" data-testid="provider-public-product">
                       <span className="min-w-0">
                         <span className="block text-[18px] leading-[1.4] font-semibold! tracking-[-0.03em] break-keep">{x.title}</span>
                         <span className="mt-1 block text-[16px] text-muted-foreground">{x.summary}</span>

@@ -5,6 +5,7 @@ import { Search as SearchIcon } from "lucide-react";
 import { AppBar } from "@/components/layout/app-bar";
 import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { Blue } from "@/components/layout/blue";
+import { FindSwitch } from "@/components/layout/find-switch";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { ServicePicks } from "@/components/layout/service-grid";
 import { ProductSheet } from "@/components/products/product-card";
@@ -96,6 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <main className="flex-1" data-testid="products-page">
         <div className="mx-auto w-full max-w-6xl px-5">
           <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" inSite />
+          <FindSwitch now="products" q={base} />
           <form action="/products" method="get" role="search" className="pill-search mt-1 flex h-[56px] items-center pr-1 pl-1 lg:max-w-xl" data-testid="product-search-form">
             {keep(["q"])}
             <input type="search" name="q" maxLength={40} defaultValue={typed ?? ""} placeholder="직군, 상품, 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 pl-4! text-[20px] placeholder:text-muted-foreground" data-testid="product-search-input" />
@@ -136,7 +138,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           {readAs && !q && <p role="status" className="pb-5 text-[16px] leading-[1.6]" data-testid="search-read-as"><b>{readAs}</b> {items.length > 0 ? "조건으로 찾았습니다." : "조건에 맞는 실제 메이트는 아직 없습니다."}</p>}
           {items.length > 0 ? (
             <>
-              <ProductSheet products={items} testId="product-list" />
+              <ProductSheet products={items} trip={{ day, region }} testId="product-list" />
               {(hasMore || page > 1) && (
                 <nav aria-label="쪽 이동" className="mt-10 flex justify-center gap-4 text-sm">
                   {page > 1 && <Link href={href(base, { page: page > 2 ? String(page - 1) : undefined })} className="btn">이전 상품 보기</Link>}

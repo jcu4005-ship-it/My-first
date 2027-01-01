@@ -74,7 +74,7 @@ export function ProductForm({
   const photos = (
     <fieldset id="photos" className="flex scroll-mt-20 flex-col gap-5">
         <legend >사진</legend>
-        <p className="text-sm text-muted-foreground" data-testid="photo-rule">실제 작업 사진이 1장 이상 있어야 심사를 요청할 수 있습니다.{hall && " 웨딩홀은 3장 이상을 권합니다."}</p>
+        <p className="text-sm text-muted-foreground" data-testid="photo-rule">실제 작업 사진이 1장 이상 있어야 심사를 요청할 수 있습니다. 3장 이상을 권합니다.{shots.length > 0 && shots.length < 3 && <span className="mt-1 block font-semibold! text-foreground" data-testid="photo-more">지금 {shots.length}장입니다. {hall ? "홀 전경, 입장로, 식사 공간" : "전체 모습, 가까이 찍은 모습, 실제 현장"}을 더 올리면 고객이 이해하기 쉽습니다.</span>}</p>
         <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} onPhotos={setShots} />
       </fieldset>
   );
