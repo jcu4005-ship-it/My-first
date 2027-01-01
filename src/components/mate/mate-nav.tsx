@@ -30,11 +30,11 @@ export function MateTopNav() {
 export function MateTabBar() {
   const pathname = usePathname() ?? "";
   return (
-    <nav aria-label="메이트 메뉴 (모바일)" data-tabbar data-testid="mate-tabbar" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="메이트 메뉴 (모바일)" data-tabbar data-testid="mate-tabbar" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-5">
         {TABS.map(({ href, label, icon, match }) => {
           const on = match(pathname);
-          return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[71px] flex-col items-center border-t-[3px] pt-[9px] text-[12px] leading-[18px] tracking-[-0.01em] whitespace-nowrap text-[#161514] active:bg-[#e6e2da]", on ? "m-strong border-[#161514]" : "border-transparent")}><MateIcon name={icon} on={on} /><span className="mt-1">{label}</span></Link></li>;
+          return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={cn("flex h-[71px] flex-col items-center border-t-[3px] pt-[9px] text-[12px] leading-[18px] tracking-[-0.01em] whitespace-nowrap text-[#241a20] active:bg-[#f6e6ea]", on ? "m-strong border-[var(--brand)] text-[var(--brand)]!" : "border-transparent")}><MateIcon name={icon} on={on} /><span className="mt-1">{label}</span></Link></li>;
         })}
       </ul>
     </nav>

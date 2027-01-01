@@ -20,9 +20,9 @@ export function PageHero({
 }) {
   return (
     <section className={cn("relative overflow-hidden", className)}>
-      <div className="relative mx-auto w-full max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-10">
-        <h1 className="max-w-3xl text-3xl leading-tight break-keep text-foreground sm:text-5xl">{title}</h1>
-        {description && <div className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{description}</div>}
+      <div className="relative mx-auto w-full max-w-6xl px-5 pt-1 pb-6 sm:px-6 lg:pt-16 sm:pb-10">
+        <h1 className="max-w-3xl break-keep">{title}</h1>
+        {description && <div className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">{description}</div>}
         {children}
       </div>
     </section>
@@ -31,7 +31,7 @@ export function PageHero({
 
 export function Section({ children, className, ...rest }: React.ComponentProps<"section">) {
   return (
-    <section className={cn("mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-16 sm:px-6", className)} {...rest}>
+    <section className={cn("mx-auto mt-6 w-full max-w-6xl px-5 lg:mt-12 sm:px-6", className)} {...rest}>
       {children}
     </section>
   );

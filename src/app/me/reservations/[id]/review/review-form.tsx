@@ -1,5 +1,7 @@
 "use client";
 
+import { Star } from "lucide-react";
+
 import { FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
@@ -13,11 +15,11 @@ export function ReviewForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <fieldset>
         <legend className="text-sm font-semibold">별점</legend>
-        <div className="mt-1 flex flex-wrap gap-x-5">
+        <div className="stars mt-2">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="opt" data-testid="review-rating" data-rating={n}>
-              <input type="radio" name="rating" value={n} required />
-              {n}점
+            <label key={n} data-testid="review-rating" data-rating={n}>
+              <input type="radio" name="rating" value={n} required className="sr-only" aria-label={`${n}점`} />
+              <Star aria-hidden className="size-11" strokeWidth={1.2} />
             </label>
           ))}
         </div>

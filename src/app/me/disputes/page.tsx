@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
+import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { ActionForm } from "@/components/forms/action-form";
 import { StatusPill } from "@/components/forms/controls";
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { DISPUTE_CATEGORY_LABEL, DISPUTE_STATUS_LABEL, getMyDisputes } from "@/lib/products/disputes";
@@ -22,26 +22,25 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
   const items = await getMyDisputes();
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="my-disputes-page">
-        <BackLink href="/me/reservations" label="내 예약" />
-        <h1 className="mt-2">신고 내역</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-disputes-page">
+        <AppBar back="/me/reservations" title="신고 내역" />
         {sp.opened === "1" && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-opened">신고를 접수했어요. 상대방에게 알림이 가고, 운영팀이 확인해요.</p>}
         {items.length === 0 ? (
-          <div className="mt-8 border-t border-border py-8" data-testid="my-disputes-empty"><p className="font-semibold">접수된 신고가 없어요</p></div>
+          <EmptyPhoto testId="my-disputes-empty" photo="magnolia" title="접수된 신고가 없어요" />
         ) : (
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mt-4 flex flex-col gap-3">
             {items.map((d) => (
-              <li key={d.dispute_id} className="border-t border-border pt-5" data-testid="my-dispute" data-status={d.status}>
+              <li key={d.dispute_id} className="pane p-4" data-testid="my-dispute" data-status={d.status}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold">{d.product_title}</span>
                   <StatusPill tone={TONE[d.status]}>{DISPUTE_STATUS_LABEL[d.status]}</StatusPill>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(d.event_day)} · {d.i_opened ? "내가 접수" : "상대방이 접수"} · {formatDateTime(d.created_at)}</p>
-                <p className="mt-3 text-sm font-medium">{DISPUTE_CATEGORY_LABEL[d.category]}</p>
+                <p className="hue mt-3 w-fit rounded-full px-3 py-0.5 text-sm font-semibold!" data-hue="peach">{DISPUTE_CATEGORY_LABEL[d.category]}</p>
                 <p className="mt-1 whitespace-pre-line text-sm">{d.body}</p>
-                {d.counter_statement && <p className="mt-3 border-l-2 pl-3 text-sm text-muted-foreground" data-testid="dispute-counter">{d.i_opened ? "상대방 의견" : "내 의견"}: {d.counter_statement}</p>}
-                {d.admin_note && <p className="mt-3 bg-notice px-3 py-2 text-sm text-notice-foreground" data-testid="dispute-admin-note">운영팀 처리 메모: {d.admin_note}</p>}
+                {d.counter_statement && <p className="mt-3 rounded-2xl bg-muted px-4 py-3 text-sm" data-testid="dispute-counter">{d.i_opened ? "상대방 의견" : "내 의견"}: {d.counter_statement}</p>}
+                {d.admin_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-admin-note">운영팀 처리 메모: {d.admin_note}</p>}
                 {!d.i_opened && !d.counter_statement && (d.status === "open" || d.status === "in_review") && (
                   <ActionForm action={respondDisputeAction} hidden={{ id: d.dispute_id }} label="의견 남기기" note={{ name: "statement", placeholder: "내 의견 (한 번만 남길 수 있어요)" }} testId="dispute-respond-form" className="mt-3" />
                 )}
@@ -50,7 +49,6 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
           </ul>
         )}
       </main>
-      <SiteFooter />
     </>
   );
 }

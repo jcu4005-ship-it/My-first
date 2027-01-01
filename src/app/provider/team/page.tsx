@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/forms/action-form";
 import { MatePage } from "@/components/mate/mate-page";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getMyTeamInvites } from "@/lib/products/teams";
 
@@ -18,8 +19,8 @@ export default async function ProviderTeamPage() {
   return (
     <MatePage testId="provider-team-page" className="px-5 pt-[11px]">
         <h1>팀 상품</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">다른 메이트의 상품에 구성원으로 참여해요. 예약과 일정은 상품을 등록한 대표 메이트가 관리해요. 내가 상품을 만들고 초대하려면 내 상품의 관리 화면에서 할 수 있어요.</p>
-        {items.length === 0 ? <p className="m-sec text-sm text-muted-foreground">받은 초대나 참여 중인 팀 상품이 없어요.</p> : (
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">다른 메이트의 상품에 함께 참여해요. 예약과 일정은 대표 메이트가 관리해요.</p>
+        {items.length === 0 ? <div className="mt-5"><EmptyPhoto photo="banquet" at="50% 48%" title="받은 초대가 없어요" /></div> : (
           <ul className="mt-8 flex flex-col gap-3">
             {items.map((t) => (
               <li key={t.id} className="border-t border-border pt-6 pb-4" data-testid="team-invite" data-status={t.status}>

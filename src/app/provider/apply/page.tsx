@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { PhotoTop } from "@/components/layout/photo-top";
 import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
@@ -45,12 +45,8 @@ export default async function ProviderApplyPage() {
 
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="provider-apply-page">
-        <h1>메이트 입점 지원</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          입점 비용은 없어요. 진행, 촬영, 공연, 스타일링, 공간까지 행사를 만드는 메이트를 모시고 있어요. 운영팀이 사업자등록증과 작품·경력을 확인한 뒤 결과를 알려 드려요.
-        </p>
+      <PhotoTop photo="florals" at="78% 60%" title="메이트 입점 지원" sub="입점 비용은 없어요. 운영팀이 확인한 뒤 결과를 알려 드려요." />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-7 pb-10 sm:px-8" data-testid="provider-apply-page">
 
         {profile?.status === "suspended" ? (
           <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground">이용이 제한된 메이트 계정입니다. 운영팀에 문의해 주세요.</p>

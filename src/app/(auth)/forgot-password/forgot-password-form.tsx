@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 
+import { Mail } from "lucide-react";
+
 import { Field, FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { initialFormState } from "@/lib/forms";
@@ -13,7 +15,7 @@ export function ForgotPasswordForm() {
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
       <FormMessage message={state.message} />
-      <Field name="email" label="이메일" type="email" autoComplete="email" required defaultValue={state.values?.email} error={state.fieldErrors?.email} />
+      <Field icon={Mail} name="email" label="이메일" type="email" autoComplete="email" required defaultValue={state.values?.email} error={state.fieldErrors?.email} />
       <SubmitButton pending={pending} label="재설정 링크 받기" />
     </form>
   );

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { CalendarCheck, ChevronRight, MessageSquareHeart, ShieldCheck } from "lucide-react";
 
 import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
@@ -10,12 +10,13 @@ import { ProductList } from "@/components/products/product-card";
 import { ProviderList } from "@/components/providers/provider-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Go } from "@/components/ui/go";
 import { homeServicePhoto, mood } from "@/config/mood";
 import { homeServices, serviceGroups } from "@/config/wedding";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { servicesForEvent, type CategoryNode, type CategoryTree } from "@/lib/categories/tree";
 import { listPublicProducts, listPublicProviders } from "@/lib/products/public-queries";
+
+const PROMISES = [[ShieldCheck, "사업자 확인한 메이트만"], [CalendarCheck, "겹치지 않는 예약"], [MessageSquareHeart, "예약한 분만 쓰는 후기"]] as const;
 
 /*
  * 행사 홈 (/events/..). 기준: docs/design/home (2026-12-31 대표 지시).
@@ -38,7 +39,7 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
 
   return (
     <Blue className="cust [&_footer]:mt-0">
-      <SiteHeader simple />
+      <SiteHeader />
       <main className="flex-1 overflow-x-clip">
         <section className="mx-auto w-full max-w-6xl px-5 pb-7" aria-label={`${event.name}에 필요한 직군`}>
           <div className="flex items-center justify-between gap-3 pt-1 pb-[18px]">
@@ -47,8 +48,10 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
           </div>
           <ServiceGrid services={shown} rest={rest} groups={serviceGroups(slug, all)} />
           <Link href={`/plan?${q}`} className="budget" data-testid="home-plan-link">
-            <span><b>예산에 맞춰 한 번에 찾기</b><span>금액을 정하면 필요한 메이트를 추천합니다</span></span>
-            <ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} />
+            <Image src={mood("table")} alt="" fill sizes="(min-width: 1024px) 1100px, 100vw" className="object-cover object-[50%_12%]" />
+            <span aria-hidden className="photo-veil" />
+            <span className="relative"><b>예산에 맞춰 한 번에 찾기</b><span>금액을 정하면 필요한 메이트를 추천합니다</span></span>
+            <ChevronRight aria-hidden className="relative size-6 shrink-0" strokeWidth={1.6} />
           </Link>
         </section>
 
@@ -67,14 +70,16 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
         <div className="relative mt-16 h-[78svh] max-h-[760px] min-h-[420px] overflow-hidden lg:mt-28">
           <Image src={mood("veil")} alt="" fill sizes="100vw" className="object-cover object-[50%_30%]" />
         </div>
-        <section className="mx-auto max-w-6xl px-5 pt-10 pb-14 lg:py-20" data-testid="home-promises" aria-label="라운디가 약속하는 것">
-          <p className="serif max-w-2xl text-[20px] leading-[1.85] break-keep lg:text-[28px]">사업자 확인을 마친 메이트만 소개합니다. 열려 있는 날짜만 보여 드려 예약이 겹치지 않고, 후기는 실제로 예약한 분만 남깁니다.</p>
+        <section className="mx-auto max-w-6xl px-5 pt-9 pb-12 lg:py-20" data-testid="home-promises" aria-label="라운디가 약속하는 것">
+          <ul className="grid grid-cols-3 gap-3 text-center text-[16px] leading-[1.4] font-semibold break-keep">
+            {PROMISES.map(([Icon, text]) => <li key={text}><Icon aria-hidden className="mx-auto mb-2.5 size-10" strokeWidth={1.1} />{text}</li>)}
+          </ul>
         </section>
 
         <section className="mx-auto max-w-6xl px-5 pb-14 lg:pb-24" aria-label="지역별 메이트" data-testid="home-regions">
           <h2>지역으로 찾기</h2>
-          <ul className="mt-3 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-6">
-            {BUSINESS_REGIONS.map((r) => <li key={r} className="border-b border-border"><Link href={`/providers?${q}&region=${encodeURIComponent(r)}`} className="row min-h-[48px]! text-[16px]">{r}<Go /></Link></li>)}
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {BUSINESS_REGIONS.map((r) => <li key={r}><Link href={`/providers?${q}&region=${encodeURIComponent(r)}`} className="btn px-3.5!">{r}</Link></li>)}
           </ul>
           <Link href="/join" className="btn mt-10 w-full sm:w-auto" data-testid="home-provider-apply">입점 안내 보기</Link>
         </section>

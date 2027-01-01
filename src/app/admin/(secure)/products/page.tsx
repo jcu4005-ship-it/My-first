@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
+import { AdminTabs } from "@/components/shell/admin-tabs";
+import { Dot } from "@/components/layout/dot";
+import { LineRow } from "@/components/shell/line-row";
+import { SERVICE_ICON, serviceHue } from "@/config/service-icons";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { nameOf } from "@/lib/categories/tree";
 import { formatYmd } from "@/lib/format";
 import { VERSION_STATUS_LABEL, listProductReviewsForAdmin, type VersionStatus } from "@/lib/products/queries";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "상품 심사" };
 export const instant = false;
@@ -29,35 +31,17 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-3xl font-bold">상품 심사</h1>
-      <nav className="mb-6 flex flex-wrap gap-2" aria-label="상품 상태">
-        {TABS.map((t) => (
-          <Link key={t.key} href={`/admin/products?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
-            className={cn("inline-flex min-h-11 items-center border px-3 text-sm", tab === t.key ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>
-            {t.label} {rows.filter((r) => r.status === t.key).length}
-          </Link>
-        ))}
-      </nav>
+      <h1 className="mb-6">상품 심사</h1>
+      <AdminTabs label="상품 상태" items={TABS.map((t) => ({ href: `/admin/products?tab=${t.key}`, name: t.label, count: rows.filter((r) => r.status === t.key).length, on: tab === t.key }))} />
 
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground" data-testid="empty-state">해당 상태의 상품이 없어요.</p>
       ) : (
-        <ul className="flex flex-col gap-3" data-testid="product-review-list">
+        <ul className="line-list" data-testid="product-review-list">
           {shown.map((r) => (
-            <li key={r.version_id}>
-              <Link href={`/admin/products/${r.version_id}`} className="flex flex-col gap-2 border p-4 hover:border-foreground sm:flex-row sm:items-center sm:justify-between"
-                data-testid="product-review" data-title={r.title}>
-                <span>
-                  <span className="font-semibold">{r.title || "(상품명 없음)"}</span>
-                  <span className="ml-2 text-xs text-muted-foreground">{catName(r.category_slug)} · {r.provider_name}</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">버전 {r.version_no}{r.is_revision ? " · 수정본 (현재 공개 중인 상품 있음)" : ""}</span>
-                </span>
-                <span className="flex items-center gap-3 text-xs text-muted-foreground">
-                  {r.submitted_at && formatYmd(r.submitted_at)}
-                  <StatusPill tone={r.status === "approved" ? "ok" : r.status === "rejected" ? "muted" : "warn"}>{VERSION_STATUS_LABEL[r.status]}</StatusPill>
-                </span>
-              </Link>
-            </li>
+            <LineRow key={r.version_id} href={`/admin/products/${r.version_id}`} name={r.title || "(상품명 없음)"} face={<Dot icon={SERVICE_ICON[r.category_slug]} name={catName(r.category_slug)} hue={serviceHue(r.category_slug)} />} data-testid="product-review" data-title={r.title}
+              status={<><StatusPill tone={r.status === "approved" ? "ok" : r.status === "rejected" ? "muted" : "warn"}>{VERSION_STATUS_LABEL[r.status]}</StatusPill>{r.is_revision && <StatusPill>수정본</StatusPill>}</>}
+              sub={[r.provider_name, catName(r.category_slug), r.submitted_at && formatYmd(r.submitted_at)]} />
           ))}
         </ul>
       )}

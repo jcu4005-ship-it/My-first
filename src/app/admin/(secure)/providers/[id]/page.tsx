@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
+import { BackLink } from "@/components/layout/back-link";
 import { StatusPill } from "@/components/forms/controls";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree, getProviderCategoriesForAdmin } from "@/lib/categories/queries";
 import { groupCategories, nameOf } from "@/lib/categories/tree";
@@ -70,45 +71,47 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
 
   return (
     <div className="max-w-3xl" data-testid="provider-application-detail" data-status={app.status}>
-      <Link href="/admin/providers" className="text-sm text-muted-foreground">← 메이트 입점 심사</Link>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl font-bold">{app.display_name || "(이름 없음)"}</h1>
+      <BackLink href="/admin/providers" label="메이트 입점 심사" />
+      <div className="mt-1 flex flex-wrap items-center gap-3">
+        <h1>{app.display_name || "(이름 없음)"}</h1>
         <StatusPill tone={app.status === "approved" ? "ok" : app.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[app.status]}</StatusPill>
       </div>
-      {app.review_note && <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {app.review_note}</p>}
+      {app.review_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {app.review_note}</p>}
 
-      <dl className="mt-6 flex flex-col text-sm">
-        {rows.map(([k, v]) => (
+      <dl className="pane mt-6 flex flex-col px-5 py-2 text-sm">
+        {rows.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]">
             <dt className="text-muted-foreground">{k}</dt>
-            <dd className="break-all whitespace-pre-line">
-              {(k === "포트폴리오" || k === "영상") && v ? <a href={v} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">{v}</a> : v || "-"}
+            <dd className="break-keep [overflow-wrap:anywhere] whitespace-pre-line">
+              {(k === "포트폴리오" || k === "영상") && v ? <a href={v} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">{v}</a> : v}
             </dd>
           </div>
         ))}
+        {rows.some(([, v]) => !v) && <div className="grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]"><dt className="text-muted-foreground">적지 않은 칸</dt><dd className="break-keep">{rows.filter(([, v]) => !v).map(([k]) => k).join(", ")}</dd></div>}
       </dl>
 
       <section className="mt-8 flex flex-col gap-4 border p-5" data-testid="provider-business">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-semibold">사업자 정보 {app.kind === "business_change" && <span className="text-sm font-normal text-muted-foreground">(변경 신청)</span>}</p>
-          {verified && <StatusPill tone="ok">사업자 확인 완료 · {formatDateTime(verified.verified_at)}</StatusPill>}
+          <p className="item-name">사업자 정보 {app.kind === "business_change" && <span className="text-sm font-normal text-muted-foreground">(변경 신청)</span>}</p>
+          {verified && <StatusPill tone="ok">사업자 확인 완료, {formatDateTime(verified.verified_at)}</StatusPill>}
         </div>
         {business ? (
           <>
-            <dl className="grid gap-1 text-sm" data-testid="provider-business-info">
-              <div>유형: {business.business_type ? BUSINESS_TYPE_LABEL[business.business_type] : "-"}</div>
-              <div>사업자등록번호: <span data-testid="provider-business-masked">{business.masked_number ?? "-"}</span></div>
-              <div>상호: {business.legal_name || "-"}</div>
-              <div>대표자: {business.representative_name || "-"}</div>
-              <div>주소: {business.business_address || "-"} ({business.business_region ?? "-"})</div>
-              <div>업태·종목: {business.business_item || "-"}</div>
+            <dl className="facts" data-testid="provider-business-info">
+              <div><dt>유형</dt><dd>{business.business_type ? BUSINESS_TYPE_LABEL[business.business_type] : "-"}</dd></div>
+              <div><dt>사업자등록번호</dt><dd><span data-testid="provider-business-masked">{business.masked_number ?? "-"}</span></dd></div>
+              <div><dt>상호</dt><dd>{business.legal_name || "-"}</dd></div>
+              <div><dt>대표자</dt><dd>{business.representative_name || "-"}</dd></div>
+              <div><dt>주소</dt><dd>{business.business_address || "-"} ({business.business_region ?? "-"})</dd></div>
+              <div><dt>업태·종목</dt><dd>{business.business_item || "-"}</dd></div>
               <div>
-                사업자등록증:{" "}
+                <dt>사업자등록증</dt><dd>
                 {business.has_document ? (
-                  <a href={`/admin/providers/${app.id}/document`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4" data-testid="provider-business-document">
-                    파일 보기 (열람 기록이 남아요)
+                  <a href={`/admin/providers/${app.id}/document`} target="_blank" rel="noopener noreferrer" className="btn" data-testid="provider-business-document">
+                    파일 보기
                   </a>
                 ) : "없음"}
+                {business.has_document && <span className="block text-xs text-muted-foreground">열람 기록이 남아요</span>}</dd>
               </div>
             </dl>
             <ActionForm action={revealBusinessNumberAction} hidden={{ applicationId: app.id }} label="번호 원문 보기"
@@ -125,7 +128,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
 
       {open && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-review-actions">
-          <p className="font-semibold">심사</p>
+          <p className="item-name">심사</p>
           <p className="text-xs text-muted-foreground">승인하려면 위 사업자 확인 4항목을 모두 확인하고 저장해야 해요.</p>
           <div className="flex flex-wrap items-start gap-4">
             {app.status === "submitted" && (
@@ -135,18 +138,18 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
           </div>
           <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "request_revision" }} label="보류 (수정 요청)"
             note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보여요)" }} testId="provider-request-revision" />
-          <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "reject" }} label="반려"
+          <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "reject" }} label="반려" variant="danger"
             note={{ name: "note", placeholder: "반려 사유 (5자 이상, 지원자에게 보여요)" }} testId="provider-reject" />
         </section>
       )}
 
       {provider && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-manage">
-          <p className="font-semibold">승인된 메이트 관리</p>
+          <p className="item-name">승인된 메이트 관리</p>
           <p className="text-sm text-muted-foreground" data-testid="provider-verification-current">
-            현재 검증 수준: <strong>{VERIFICATION_LABEL[provider.verification_level]}</strong> · 상태: {provider.status === "approved" ? "활동 중" : "활동 중지"}
+            현재 검증 수준: <strong>{VERIFICATION_LABEL[provider.verification_level]}</strong>, 상태: {provider.status === "approved" ? "활동 중" : "활동 중지"}
           </p>
-          <p className="text-xs text-muted-foreground">검증 수준은 실제로 확인한 만큼만 올리고, 확인한 내용을 사유에 적어 주세요. 서로 다른 인증으로 표현하지 않아요.</p>
+          <Help lead="검증 수준은 실제로 확인한 만큼만 올려 주세요."><p>확인한 내용을 사유에 적어 주세요.</p><p>서로 다른 인증으로 표현하지 않습니다.</p></Help>
           {linked && (
             <ProviderCategoriesForm userId={provider.user_id} primaryName={nameOf(tree.services, linked.primary)} linked={linked}
               services={groupCategories(tree.services, ["open", "coming_soon"], linked.services)} events={groupCategories(tree.events, ["open", "coming_soon"], linked.events)} />
@@ -158,7 +161,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
             ))}
           </div>
           {provider.status === "approved" ? (
-            <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "false" }} label="활동 중지"
+            <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "false" }} label="활동 중지" variant="danger"
               note={{ name: "note", placeholder: "중지 사유 (5자 이상, 메이트에게 알림이 가요)" }} testId="provider-deactivate" />
           ) : (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "true" }} label="활동 재개"
@@ -168,7 +171,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       )}
 
       <section className="mt-8">
-        <p className="mb-3 font-semibold">사업자 심사 이력</p>
+        <p className="item-name mb-3">사업자 심사 이력</p>
         {events.length === 0 ? (
           <p className="text-sm text-muted-foreground">기록이 없어요.</p>
         ) : (
@@ -185,7 +188,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       </section>
 
       <section className="mt-8">
-        <p className="mb-3 font-semibold">처리 이력</p>
+        <p className="item-name mb-3">처리 이력</p>
         {history.length === 0 ? (
           <p className="text-sm text-muted-foreground">기록이 없어요.</p>
         ) : (

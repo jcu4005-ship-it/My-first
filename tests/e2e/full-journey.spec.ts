@@ -185,8 +185,9 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await shot(admin, "18-admin-dashboard-m");
   await shot(admin, "19-admin-dashboard-d", true);
   await admin.goto("/admin/reservations?status=accepted");
-  await expect(admin.locator(`[data-testid=admin-reservation][data-title="${title}"]`)).toContainText("350,000");
   await shot(admin, "20-admin-reservations-m");
+  await admin.locator(`[data-testid=admin-reservation][data-title="${title}"]`).click();
+  await expect(admin.getByTestId("admin-reservation-quote")).toContainText("350,000");
   await admin.goto("/admin/products");
   await shot(admin, "21-admin-products-m");
   await admin.goto("/admin/payments");

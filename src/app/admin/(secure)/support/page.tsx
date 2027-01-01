@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
 import { StatusPill } from "@/components/forms/controls";
+import { AdminTabs } from "@/components/shell/admin-tabs";
+import { Dot } from "@/components/layout/dot";
+import { Facts } from "@/components/shell/facts";
+import { Go } from "@/components/ui/go";
+import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatShortDateTime } from "@/lib/format";
 import { listTicketsForAdmin } from "@/lib/support/queries";
 import { SUPPORT_CATEGORY_LABEL, SUPPORT_STATUS_LABEL, SUPPORT_STATUS_TONE, type SupportStatus } from "@/lib/support/types";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "문의함" };
 export const instant = false;
@@ -26,36 +31,23 @@ export default async function AdminSupportPage({ searchParams }: PageProps<"/adm
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-3xl font-bold">문의함</h1>
-        <p className="mt-2 text-sm text-muted-foreground">회원 1:1 문의예요. 답변하면 회원에게 알림이 가고 감사 기록이 남아요. 회원 이메일·연락처는 여기서 보이지 않아요.</p>
+        <h1>문의함</h1>
+        <Help lead="회원이 보낸 1:1 문의입니다." className="mt-2"><p>답변하면 회원에게 알림이 가고 감사 기록이 남습니다.</p><p>회원 이메일과 연락처는 여기서 보이지 않습니다.</p></Help>
       </div>
-      <nav className="flex flex-wrap gap-2" aria-label="상태">
-        {TABS.map((t) => {
-          const v = t.value ?? "all";
-          return (
-            <Link key={v} href={`/admin/support?status=${v}`} aria-current={status === v ? "page" : undefined}
-              className={cn("inline-flex min-h-11 items-center border px-4 text-sm", status === v ? "w5 border-foreground border-b-[3px]" : "text-muted-foreground hover:border-foreground")}>
-              {t.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <AdminTabs label="상태" items={TABS.map((t) => ({ href: `/admin/support?status=${t.value ?? "all"}`, name: t.label, on: status === (t.value ?? "all") }))} />
       {tickets.length === 0 ? (
         <p className="text-sm text-muted-foreground" data-testid="empty-state">이 상태의 문의가 없어요.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {tickets.map((t) => (
             <li key={t.id}>
-              <Link href={`/admin/support/${t.id}`} className="flex flex-col gap-1 rounded-xl border bg-card p-4 hover:border-forest/40 sm:flex-row sm:items-center sm:justify-between" data-testid="admin-ticket-row" data-subject={t.subject}>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2">
-                    <StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>
-                    <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[t.category]}</span>
-                    {t.category === "safety" && <span className="text-xs font-bold text-clay">우선 확인</span>}
-                  </span>
-                  <span className="mt-1 block truncate font-semibold">{t.subject}</span>
+              <Link href={`/admin/support/${t.id}`} className="item" data-testid="admin-ticket-row" data-subject={t.subject}>
+                <Dot icon={MessageCircle} hue={t.category === "safety" ? "peach" : t.status === "open" ? "butter" : "sky"} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2"><span className="item-name break-keep">{t.subject}</span><StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>{t.category === "safety" && <StatusPill tone="warn">우선 확인</StatusPill>}</span>
+                  <Facts items={[["분야", SUPPORT_CATEGORY_LABEL[t.category]], ["보낸 사람", t.nickname], ["마지막 글", formatShortDateTime(t.last_message_at)]]} />
                 </span>
-                <span className="shrink-0 text-xs text-muted-foreground">{t.nickname} · {formatShortDateTime(t.last_message_at)}</span>
+                <Go />
               </Link>
             </li>
           ))}

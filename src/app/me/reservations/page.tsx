@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
+import { Cover } from "@/components/media/cover";
+import { Thumb } from "@/components/media/thumb";
 import { ActionForm } from "@/components/forms/action-form";
-import { DayMark } from "@/components/layout/day-mark";
+import { Flow } from "@/components/layout/flow";
 import { StatusPill } from "@/components/forms/controls";
 import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
 import { Fold } from "@/components/ui/fold";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatDate, formatMonthDay, formatPrice } from "@/lib/format";
+import { getProductThumbs } from "@/lib/products/public-queries";
 import { kstToday } from "@/lib/products/schedule";
 import { CHANGE_KIND_LABEL, CHANGE_STATUS_LABEL, ORDER_STATUS_LABEL, RESERVATION_STATUS_LABEL, getMyChanges, getMyContacts, getMyOrders, getMyQuotes, QUOTE_STATUS_LABEL, getMyReservations, getMyReviewable, getMyPayments, testPaymentsEnabled, type ReservationPayment } from "@/lib/products/reservations";
 
@@ -25,15 +27,17 @@ export const instant = false;
 const TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
 
 /** 예약 한 건: 접히면 날짜와 이름만, 펼치면 전부. 할 수 있는 일은 아래에 버튼으로 모은다 */
-function Booking({ id, day, title, slug, provider, status, open, only, children }: { id: string; day: string; title: string; slug: string; provider: string; status: keyof typeof TONE; open: boolean; only: boolean; children: React.ReactNode }) {
+function Booking({ thumb, id, day, title, slug, provider, status, open, only, children }: { thumb?: { src: string | null; service: string }; id: string; day: string; title: string; slug: string; provider: string; status: keyof typeof TONE; open: boolean; only: boolean; children: React.ReactNode }) {
   const pill = <StatusPill tone={TONE[status]}>{RESERVATION_STATUS_LABEL[status]}</StatusPill>;
   return (
     <Fold id={`r-${id}`} open={open} only={only}
-      line={<><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[15px]">{title}</span></span>{pill}</>}
-      head={<span className="flex items-start gap-4"><DayMark day={day} /><span className="min-w-0 flex-1">{pill}<span className="mt-1.5 block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{title}</span><span className="mt-0.5 block text-[15px] text-muted-foreground">{provider}</span></span></span>}>
-      <div className="flex flex-col gap-3 pt-4 pb-7">
+      line={<><Thumb {...thumb} size={56} /><span className="min-w-0 flex-1"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[15px]">{title}</span></span>{pill}</>}
+      head={<span className="flex items-start gap-4"><Thumb {...thumb} size={84} /><span className="min-w-0 flex-1">{pill}<span className="mt-1.5 block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{title}</span><span className="mt-0.5 block text-[15px] text-muted-foreground">{provider}</span><span className="block text-[16px] font-semibold! text-[var(--brand)]">{formatDate(day)}</span></span></span>}>
+      <div className="flex flex-col gap-3 pt-4 pb-5">
+        <Flow status={status} past={day < kstToday()} />
+        {thumb?.src && <span className="relative block h-[190px] overflow-hidden rounded-2xl bg-muted"><Cover src={thumb.src} alt={`${title} 사진`} sizes="(min-width: 640px) 640px, 100vw" /></span>}
         {children}
-        <Link href={`/products/${slug}`} className="row border-y border-border">상품 상세 보기<Go /></Link>
+        <Link href={`/products/${slug}`} className="row border-t border-border">상품 상세 보기<Go /></Link>
       </div>
     </Fold>
   );
@@ -76,6 +80,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q])); // 예약별 최근 제안(합의된 것이 우선 보이도록 최신순 첫 값)
   const latestChange = new Map<string, (typeof changes)[number]>();
   for (const c of [...changes].reverse()) latestChange.set(c.reservation_id, c); // 예약별 가장 최근 요청
+  const thumbs = await getProductThumbs(all.map((r) => r.product_slug));
   const today = kstToday();
   const canReview = new Set(reviewable.map((r) => r.reservation_id));
   const inOrder = new Set(orders.flatMap((o) => o.items.map((i) => i.reservation_id)));
@@ -85,23 +90,22 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
 
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-6 sm:px-8" data-testid="my-reservations-page">
-        <BackLink href="/me" label="마이페이지" />
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><h1>내 예약</h1><Link href="/me/disputes" className="btn" data-testid="my-disputes-link">신고 내역 보기</Link></div>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-reservations-page">
+        <AppBar back="/me" title="내 예약"><Link href="/me/disputes" className="btn px-3!" data-testid="my-disputes-link">신고 내역 보기</Link></AppBar>
         {sp.requested === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
             예약을 요청했어요. 메이트가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
           </p>
         )}
         {sp.paid === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-paid">테스트 결제를 마쳤고 예약이 확정됐어요. 실제 돈은 빠져나가지 않았어요.</p>
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-paid">테스트 결제를 마쳤고 예약이 확정됐어요. 실제 돈은 빠져나가지 않았어요.</p>
         )}
         {sp.reviewed === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="review-posted">후기를 등록했어요. 소중한 후기 감사합니다.</p>
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="review-posted">후기를 등록했어요. 소중한 후기 감사합니다.</p>
         )}
         {sp.ordered === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
             메이트마다 예약을 따로 만들었어요. 아래에서 진행 상황을 확인해 주세요. 아직 결제된 금액은 없어요.
           </p>
         )}
@@ -110,20 +114,20 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
             <h2 className="font-semibold">행사 구성으로 예약</h2>
             <ul className="mt-4 flex flex-col gap-4">
               {orders.map((o) => (
-                <li key={o.order_id} className="border-t pt-5" data-testid="my-order" data-status={o.status}>
+                <li key={o.order_id} data-testid="my-order" data-status={o.status}>
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[17px] font-semibold!">{formatDate(o.event_day)}</p>
                     <StatusPill tone={o.status === "confirmed" ? "ok" : o.status === "pending" ? "accent" : o.status === "partial" ? "warn" : "muted"}>{ORDER_STATUS_LABEL[o.status]}</StatusPill>
                   </div>
                   {o.status === "partial" && (
-                    <p className="mt-2 bg-notice px-3 py-2 text-sm text-notice-foreground" data-testid="order-partial-notice">
+                    <p className="mt-2 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-partial-notice">
                       일부 메이트가 거절했어요. 확정된 예약은 그대로 유지돼요. 빠진 분야는 행사 맞춤 구성에서 다시 골라 예약해 주세요.
                     </p>
                   )}
-                  <ul className="mt-3 border-b border-border">
+                  <ul className="mt-3 flex flex-col gap-3">
                     {o.items.map((i) => (
-                      <li key={i.reservation_id} className="border-t border-border" data-testid="my-order-item" data-status={i.status}>
-                        <Booking id={i.reservation_id} day={o.event_day} title={i.product_title} slug={i.product_slug} provider={i.provider_name} status={i.status} open={i.reservation_id === first} only={only}>
+                      <li key={i.reservation_id} className="pane px-4" data-testid="my-order-item" data-status={i.status}>
+                        <Booking thumb={thumbs.get(i.product_slug)} id={i.reservation_id} day={o.event_day} title={i.product_title} slug={i.product_slug} provider={i.provider_name} status={i.status} open={i.reservation_id === first} only={only}>
                           <PaymentLine payment={payments.get(i.reservation_id)} />
                           {i.provider_note && <p className="text-sm">메이트 메모: {i.provider_note}</p>}
                           <PayAndChat id={i.reservation_id} status={i.status} payment={payments.get(i.reservation_id)} payNow={payNow} past={o.event_day < today} />
@@ -140,27 +144,24 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           </section>
         )}
         {items.length === 0 && orders.length > 0 ? null : items.length === 0 ? (
-          <div className="mt-8 border-t border-border py-8" data-testid="my-reservations-empty">
-            <p className="font-semibold">아직 예약 요청이 없어요</p>
-            <Button asChild variant="outline" className="mt-4"><Link href="/products">상품 전체 보기</Link></Button>
-          </div>
+          <EmptyPhoto testId="my-reservations-empty" photo="aisle" at="100% 85%" title="아직 예약 요청이 없어요"><Link href="/providers" className="btn btn-1 mt-5">메이트 찾기</Link></EmptyPhoto>
         ) : (
-          <ul className="mt-6 border-b border-border" data-testid="my-reservation-list">
+          <ul className="mt-4 flex flex-col gap-4" data-testid="my-reservation-list">
             {items.map((r) => {
               const q = quoteOf.get(r.id), pay = payments.get(r.id), past = r.event_day < today, asked = r.status === "accepted" && q?.status === "proposed";
               return (
-                <li key={r.id} className="border-t border-border" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
-                  <Booking id={r.id} day={r.event_day} title={r.product_title} slug={r.product_slug} provider={r.provider_name} status={r.status} open={r.id === first} only={only}>
+                <li key={r.id} className="pane px-4" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+                  <Booking thumb={thumbs.get(r.product_slug)} id={r.id} day={r.event_day} title={r.product_title} slug={r.product_slug} provider={r.provider_name} status={r.status} open={r.id === first} only={only}>
                     <div className="flex flex-col gap-1.5 text-[15px] empty:hidden">
                       {r.selected_options.length > 0 && <p>옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>}
-                      {pay?.amount != null && <p className="text-[18px] font-semibold!" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
+                      {pay?.amount != null && <p className="text-[22px] font-semibold! text-[var(--brand)]" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
                       <PaymentLine payment={pay} />
                       {r.customer_note && <p className="whitespace-pre-line">내 요청: {r.customer_note}</p>}
                       {r.provider_note && <p className="whitespace-pre-line" data-testid="my-reservation-provider-note">메이트 메모: {r.provider_note}</p>}
                     </div>
                     {r.status === "accepted" && q && (
-                      <div className="border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={q.status}>
-                        <p className="text-[16px]">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p>
+                      <div className="hue rounded-2xl p-4 text-sm" data-hue="butter" data-testid="quote-block" data-status={q.status}>
+                        <p className="text-[17px] font-semibold!">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p>
                         {q.note && <p className="mt-1 text-muted-foreground">{q.note}</p>}
                         {asked && (
                           <div className="mt-3 flex items-start gap-2">
@@ -184,7 +185,6 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           </ul>
         )}
       </main>
-      <SiteFooter />
     </>
   );
 }

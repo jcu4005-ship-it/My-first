@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
+import { Dot } from "@/components/layout/dot";
+import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { StatusPill } from "@/components/forms/controls";
-import { BackLink } from "@/components/layout/back-link";
 import { Blue } from "@/components/layout/blue";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
@@ -19,23 +22,20 @@ export default async function MySupportPage() {
   const tickets = await listMyTickets(member.id);
   return (
     <Blue>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
-        <BackLink href="/me" label="마이페이지" />
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pb-16">
+        <AppBar back="/me" title="내 문의" />
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold sm:text-3xl">내 문의</h1>
-          <Link href="/help/contact" className="btn btn-1 w-auto">1:1 문의하기</Link>
+          <Link href="/help/contact" className="btn btn-1 w-full">1:1 문의하기</Link>
         </div>
         {tickets.length === 0 ? (
-          <div className="mt-6 border-t border-border py-8 text-sm text-muted-foreground" data-testid="empty-state">
-            <p>아직 남긴 문의가 없어요.</p>
-            <Link href="/help" className="btn mt-3">자주 묻는 질문 보기</Link>
-          </div>
+          <EmptyPhoto testId="empty-state" photo="arch" at="100% 40%" title="아직 남긴 문의가 없어요"><Link href="/help" className="btn mt-4">자주 묻는 질문 보기</Link></EmptyPhoto>
         ) : (
-          <ul className="mt-6 border-b border-border">
+          <ul className="mt-5 flex flex-col gap-2.5">
             {tickets.map((t) => (
               <li key={t.id}>
-                <Link href={`/me/support/${t.id}`} className="row border-t border-border py-4" data-testid="ticket-row" data-status={t.status}>
+                <Link href={`/me/support/${t.id}`} className="pane flex items-center gap-3.5 p-4" data-testid="ticket-row" data-status={t.status}>
+                  <Dot icon={MessageCircle} hue={t.status === "answered" ? "sage" : t.status === "open" ? "butter" : "sky"} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>

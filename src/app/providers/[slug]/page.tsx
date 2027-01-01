@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
 import { formatPrice } from "@/lib/format";
+import { getCategoryTree } from "@/lib/categories/queries";
 import { getHallSlugs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL } from "@/lib/providers/queries";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -32,16 +33,16 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
     { href: "#products", label: "상품" },
     ...(p.career ? [{ href: "#career", label: "경력" }] : []),
   ];
-  const halls = await getHallSlugs(p.products.map((x) => x.slug));
+  const [halls, tree] = await Promise.all([getHallSlugs(p.products.map((x) => x.slug)), getCategoryTree()]);
   const from = p.products.filter((x) => !halls.has(x.slug)).map((x) => x.starting_price).filter((v): v is number => v != null).sort((a, b) => a - b)[0];
   return (
     <div className="theme-blue look flex min-h-dvh flex-1 flex-col">
       <SiteHeader tabBar={false} />
       <main className="flex-1" data-testid="provider-public-page">
         <div className="mx-auto w-full max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-12 lg:px-6 lg:pt-8">
-          <div className="relative aspect-[1/1.08] overflow-hidden bg-muted text-white lg:aspect-[4/5] lg:max-h-[640px]" data-testid="detail-hero">
-            <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} word={p.name} seed={p.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
-            <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />
+          <div className={`relative ${p.photos[0] ? "aspect-[1/1.08]" : "h-[240px]"} overflow-hidden bg-muted text-white lg:h-auto lg:aspect-[4/5] lg:max-h-[640px]`} data-testid="detail-hero">
+            <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} service={tree.services.find((s) => s.name === p.category_name)?.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
+            {p.photos[0] && <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />}
             <Link href="/providers" aria-label="메이트 찾기로 돌아가기" className="btn absolute top-3 left-3 size-11 p-0!"><ArrowLeft aria-hidden className="size-5" /></Link>
           </div>
           <div className="px-5 pt-6 lg:px-0 lg:pb-4">

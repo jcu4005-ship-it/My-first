@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { DayMark } from "@/components/layout/day-mark";
 import { StatusPill } from "@/components/forms/controls";
 import { MatePage } from "@/components/mate/mate-page";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { RESPONSE_LABEL, RESPONSE_TONE, getProviderEventInvites } from "@/lib/plans/queries";
 
@@ -18,11 +19,10 @@ export default async function ProviderEventsPage() {
   return (
     <MatePage testId="provider-events-page" className="px-5 pt-[11px]">
         <h1>참여할 수 있는 행사</h1>
-        <p className="mt-2 text-sm text-muted-foreground">고객이 조건을 보고 참여 여부를 물어본 행사예요. 가격은 등록한 상품 가격이 기준이고, 여기서 답해도 예약이 확정되지는 않아요. 고객이 예약하면 따로 알려 드려요.</p>
+        <p className="mt-2 text-sm text-muted-foreground">고객이 참여 여부를 물어본 행사예요. 답해도 예약이 확정되지는 않아요.</p>
         {items.length === 0 ? (
-          <div className="m-sec" data-testid="provider-events-empty">
-            <p className="m-body">아직 들어온 행사가 없어요</p>
-            <p className="mt-2 text-sm text-muted-foreground">상품에 예약 가능한 날짜를 열어 두면 조건이 맞는 행사를 알려 드려요.</p>
+          <div className="mt-5"><EmptyPhoto testId="provider-events-empty" photo="table" at="50% 14%" title="아직 들어온 행사가 없어요">
+            <p className="mt-2 text-sm text-muted-foreground">상품에 예약 가능한 날짜를 열어 두면 조건이 맞는 행사를 알려 드려요.</p></EmptyPhoto>
           </div>
         ) : (
           <ul className="mt-8 flex flex-col gap-4">

@@ -19,14 +19,14 @@ const Line = ({ name, value, item }: { name: string; value: string; item: string
 );
 
 /** 하객 수, 대관료, 식대, 최소 보증 안내. 총액을 계산할 수 없으면 아는 금액만 적는다 */
-export function HallQuote() {
+export function HallQuote({ total = false }: { /** 아래 고정 줄이 없는 곳에서는 총액을 여기에 적는다 */ total?: boolean }) {
   const q = useContext(Quote);
   if (!q) return null;
   const { info: i, guests, setGuests } = q;
   const { min, max } = guestRange(i);
   const known = hallTotal(i, guests) !== null;
   const people = (n: number) => `${n.toLocaleString("ko-KR")}명`;
-  const step = "grid size-11 place-items-center text-[22px] leading-none active:bg-[#e6e2da] disabled:text-[#b9b5ae]";
+  const step = "grid size-11 place-items-center text-[22px] leading-none active:bg-[#f6e6ea] disabled:text-[#b9b5ae]";
   const note = [
     i.min_guarantee && `최소 보증 ${people(i.min_guarantee)}. 하객이 더 적어도 ${people(i.min_guarantee)}분을 냅니다.`,
     i.max_guests && `최대\u00a0${people(i.max_guests)}까지\u00a0가능합니다.`,
@@ -49,6 +49,7 @@ export function HallQuote() {
           ? <Line item="meal" name={`식대, 1인 ${formatPrice(i.meal_price)}`} value={formatPrice(mealTotal(i.meal_price, i.min_guarantee ?? 0, guests))} />
           : <Line item="meal" name="식대 (1인)" value={formatPrice(i.meal_price)} />)}
       </dl>
+      {total && known && <div className="pt-3"><HallTotal /></div>}
       {note && <p className="pt-3 text-[14px] leading-[1.55] break-keep text-muted-foreground" data-testid="hall-note">{note}</p>}
       {!known && <p className="pt-3 font-semibold!" data-testid="hall-no-total">총액은 상담 후 확정</p>}
     </div>

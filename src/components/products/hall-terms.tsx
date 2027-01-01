@@ -27,7 +27,7 @@ export function HallTerms({ terms, mealType, event = "wedding" }: { terms: HallT
                 return (
                   <li key={r.item} data-item={r.item} className="border-b border-border">
                     {service
-                      ? <Link href={`/providers?event=${event}&category=${service}`} className="flex min-h-14 items-center gap-3 active:bg-[#e6e2da]">{text}<ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} /></Link>
+                      ? <Link href={`/providers?event=${event}&category=${service}`} className="flex min-h-14 items-center gap-3 active:bg-[#f6e6ea]">{text}<ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} /></Link>
                       : <span className="flex gap-4 py-3.5 leading-[1.55]">{text}</span>}
                   </li>
                 );

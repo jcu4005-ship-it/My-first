@@ -1,3 +1,5 @@
+import { ServiceFace } from "@/components/layout/service-face";
+import { homeServicePhoto } from "@/config/mood";
 import type { CategoryGroup, CategoryNode } from "@/lib/categories/tree";
 
 function Check({ name, node, checked }: { name: string; node: CategoryNode; checked: boolean }) {
@@ -23,11 +25,15 @@ export function EventChecks({ groups, selected, legend, hint, error, testId }: {
   );
 }
 
-/** 직군 고르기: 접거나 펼치지 않고 한눈에 (여러 개) */
+/** 직군 고르기: 사진 칸으로 한눈에 (여러 개, D-061) */
 export function ServiceChecks({ services, selected, name = "services", testId }: { services: CategoryNode[]; selected: string[]; name?: string; testId?: string }) {
   return (
-    <div className="picks grid grid-cols-2 gap-x-4 sm:grid-cols-3" data-testid={testId}>
-      {services.map((c) => <Check key={c.slug} name={name} node={c} checked={selected.includes(c.slug)} />)}
+    <div className="tiles" data-testid={testId}>
+      {services.map((c) => (
+        <label key={c.slug} className="tile">
+          <ServiceFace slug={c.slug} name={c.name} photo={homeServicePhoto(c.slug, c.image_path)}><input type="checkbox" name={name} value={c.slug} defaultChecked={selected.includes(c.slug)} className="absolute top-1.5 left-1.5 z-10" /></ServiceFace>
+        </label>
+      ))}
     </div>
   );
 }

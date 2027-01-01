@@ -2,20 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Search as SearchIcon } from "lucide-react";
 
+import { AppBar } from "@/components/layout/app-bar";
+import { EmptyPhoto } from "@/components/layout/empty-photo";
+import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
-import { TextTabs } from "@/components/layout/text-tabs";
+import { ServicePicks } from "@/components/layout/service-grid";
 import { ProductList } from "@/components/products/product-card";
+import { ExampleMates } from "@/components/providers/example-mates";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { PickRow } from "@/components/ui/pick-row";
+import { Sheet } from "@/components/ui/sheet";
+import { EXAMPLE_MATES } from "@/config/example-mates";
+import { homeServicePhoto } from "@/config/mood";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
-import { openEvents, resolveEvent, servicesForEvent } from "@/lib/categories/tree";
+import { resolveEvent, servicesForEvent } from "@/lib/categories/tree";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
 import { listPublicProducts, type ProductSort } from "@/lib/products/public-queries";
 
 export const instant = false;
 export const metadata: Metadata = {
-  title: "행사 상품",
+  title: "상품 검색",
   description: "사업자 확인을 마친 메이트의 행사 상품을 한곳에서 비교해 보세요.",
   robots: { index: false },
 };
@@ -37,12 +45,16 @@ function href(base: Search, change: Partial<Search>) {
   return s ? `/products?${s}` : "/products";
 }
 
+/** 하나만 고르는 조건: 누르면 아래에서 목록이 올라온다 */
+const Pick = ({ base, label, title, testId, on, items }: { base: Search; on: boolean; label: string; title: string; testId: string; items: { name: string; change: Partial<Search>; on: boolean }[] }) => (
+  <Sheet label={label} title={title} testId={testId} on={on}><ul>{items.map((r) => <li key={r.name}><PickRow href={href(base, r.change)} on={r.on}>{r.name}</PickRow></li>)}</ul></Sheet>
+);
+
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const sp = (await searchParams) as Search;
   const tree = await getCategoryTree();
   const event = resolveEvent(tree, sp.event);
   const services = servicesForEvent(tree, event);
-  const eventTypes = openEvents(tree);
   const category = services.find((s) => s.slug === sp.category)?.slug;
   const eventType = event?.slug;
   const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
@@ -56,65 +68,68 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const day = typeof sp.day === "string" && isValidIsoDay(sp.day) && sp.day >= today ? sp.day : undefined;
   const rating = ["3", "4", "4.5"].includes(sp.rating ?? "") ? sp.rating : undefined;
   const base: Search = { category, event: eventType, region, q, sort: sort === "recent" ? undefined : sort, min: min?.toString(), max: max?.toString(), day, rating };
+  const names = new Map(services.map((s) => [s.slug, s.name]));
   const { items, hasMore } = await listPublicProducts({
     category, eventType, region, query: q, sort, page, day,
     minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000, minRating: rating ? Number(rating) : undefined,
   });
-  const detailCount = [region, min ?? max, day, rating].filter((v) => v !== undefined).length;
-  const filtered = Boolean(category || (eventType && eventTypes.length > 1) || region || q || min !== undefined || max !== undefined || day || rating);
+  const priced = min !== undefined || max !== undefined;
+  const narrowed = Boolean(region || q || priced || day || rating);
+  // 조건 때문에 빈 것이 아니라 상품이 하나도 없을 때만 예시를 보여 준다
+  const none = items.length === 0 && page === 1 && !q && (!narrowed || (await listPublicProducts({ category, eventType, sort: "recent", page: 1 })).items.length === 0);
+  const filtered = Boolean(category || narrowed);
+  const dayLabel = day ? `${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일` : "날짜";
+  const priceLabel = priced ? (min !== undefined && max !== undefined ? `${min}~${max}만원` : min !== undefined ? `${min}만원 이상` : `${max}만원 이하`) : "가격";
+  const keep = (skip: string[]) => Object.entries(base).map(([k, v]) => v && !skip.includes(k) && <input key={k} type="hidden" name={k} value={v} />);
 
   return (
-    <>
-      <SiteHeader />
+    <Blue>
+      <SiteHeader pcOnly />
       <main className="flex-1" data-testid="products-page">
-        <div className="mx-auto w-full max-w-6xl px-5 pt-8 lg:px-6 lg:pt-16">
-          <div className="mb-3"><EventSwitch tree={tree} event={event} href={(s) => href(base, { event: s, category: undefined })} all={href(base, { event: undefined, category: undefined })} /></div>
-          <h1 className="text-[34px]! leading-[1.3]! lg:text-[52px]!">행사 상품</h1>
-          <p className="mt-2 max-w-md text-[15px] leading-[1.7] break-keep text-muted-foreground">가격과 예약할 수 있는 날짜를 보고 바로 예약하세요.</p>
-        </div>
-
-        <div className="mx-auto w-full max-w-6xl px-5 lg:px-6"><div className="flex flex-col gap-2" data-testid="product-filters">
-            <form action="/products" method="get" role="search" className="pill-search mt-6 flex h-[54px] max-w-md items-center border-b border-[#8f887e]" data-testid="product-search-form">
-              {category && <input type="hidden" name="category" value={category} />}
-              {eventType && <input type="hidden" name="event" value={eventType} />}
-              {(["region", "min", "max", "day", "rating", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
-              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품명·메이트 이름 검색" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[15px] placeholder:text-muted-foreground" data-testid="product-search-input" />
-              <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center"><SearchIcon aria-hidden className="size-5" /></button>
+        <div className="search-band">
+          <div className="mx-auto w-full max-w-6xl px-5 pb-6">
+            <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" />
+            <p className="mt-1 text-[24px] leading-[1.35] font-semibold! tracking-[-0.03em] break-keep">{event ? `${event.name}에` : "행사에"} 꼭 맞는 상품을 찾아보세요</p>
+            <form action="/products" method="get" role="search" className="pill-search mt-4 flex h-[56px] items-center pr-1 pl-5 lg:max-w-xl" data-testid="product-search-form">
+              {keep(["q"])}
+              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품이나 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[16px] placeholder:text-muted-foreground" data-testid="product-search-input" />
+              <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white active:bg-[var(--brand-deep)]"><SearchIcon aria-hidden className="size-5" strokeWidth={2.2} /></button>
             </form>
-          <Link href={eventType ? `/plan?event=${eventType}` : "/plan"} className="btn mt-5 mb-4 self-start" data-testid="plan-link">예산으로 구성하기</Link>
-          <TextTabs label="직군" items={[{ key: "all", href: href(base, { category: undefined }), name: "전체 직군", active: !category }, ...services.map((c) => ({ key: c.slug, href: href(base, { category: c.slug }), name: c.name, active: category === c.slug }))]} />
-          <details className="mt-3" open={detailCount > 0 || undefined} data-testid="product-detail-filter">
-            <summary className="btn">조건 고르기{detailCount > 0 ? ` (${detailCount}개 적용됨)` : ""}</summary>
-            <p className="mt-1.5 text-[14px] text-muted-foreground">지역, 날짜, 가격, 평점</p>
-            <form action="/products" method="get" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:items-end" data-testid="product-region-form">
-              {(["category", "q", "event", "sort"] as const).map((k) => base[k] && <input key={k} type="hidden" name={k} value={base[k]} />)}
-              <div>
-                <label htmlFor="region" className="text-sm">지역</label>
-                <select id="region" name="region" defaultValue={region ?? ""} className="mt-1 h-11 w-full border px-3 text-sm"><option value="">전체</option>{BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}</select>
-              </div>
-              <div>
-                <label htmlFor="filter-day" className="text-sm">예약할 날짜</label>
-                <input id="filter-day" type="date" name="day" min={today} defaultValue={day ?? ""} className="mt-1 h-11 w-full border px-3 text-sm" />
-              </div>
-              <fieldset className="col-span-2 sm:col-span-1">
-                <legend className="text-sm">가격 (만원)</legend>
-                <span className="mt-1 flex items-center gap-1.5">
-                  <input name="min" inputMode="numeric" defaultValue={min ?? ""} maxLength={6} aria-label="최소 가격(만원)" placeholder="최소" className="h-11 w-full min-w-0 border px-3 text-sm" />~
-                  <input name="max" inputMode="numeric" defaultValue={max ?? ""} maxLength={6} aria-label="최대 가격(만원)" placeholder="최대" className="h-11 w-full min-w-0 border px-3 text-sm" />
-                </span>
-              </fieldset>
-              <div>
-                <label htmlFor="filter-rating" className="text-sm">평점</label>
-                <select id="filter-rating" name="rating" defaultValue={rating ?? ""} className="mt-1 h-11 w-full border px-3 text-sm"><option value="">전체</option><option value="3">3점 이상</option><option value="4">4점 이상</option><option value="4.5">4.5점 이상</option></select>
-              </div>
-              <button type="submit" className="btn btn-1 self-end max-sm:col-span-2">조건 적용하기</button>
-            </form>
-          </details>
-          <TextTabs label="정렬" className="mt-3" items={SORTS.map((s) => ({ key: s.key, name: s.label, href: href(base, { sort: s.key === "recent" ? undefined : s.key }), active: sort === s.key }))} />
+          </div>
         </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-6xl px-5 pt-7 pb-16 lg:px-6 lg:pt-10">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12">
+          <nav aria-label="직군으로 찾기"><ServicePicks rail on={category} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: category === c.slug ? undefined : c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} /></nav>
+          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-5 pb-6 [scrollbar-width:none] sm:gap-2" data-testid="product-filters">
+            <EventSwitch tree={tree} event={event} href={(s) => href(base, { event: s, category: undefined })} all={href(base, { event: undefined, category: undefined })} />
+            <Sheet label={category ? names.get(category)! : "직군"} title="직군" testId="filter-category" on={Boolean(category)}>
+              <ServicePicks on={category} testId={(s) => `pick-${s}`} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} />
+              {category && <Link href={href(base, { category: undefined })} className="btn mt-5 w-full">직군 상관없이 보기</Link>}
+            </Sheet>
+            <Sheet label={dayLabel} title="행사 날짜" testId="filter-day" on={Boolean(day)}>
+              <form action="/products" method="get" className="flex flex-col gap-3 pb-1">
+                {keep(["day"])}
+                <label htmlFor="filter-day-input" className="text-[14px] text-muted-foreground">이 날짜에 예약할 수 있는 상품만 보여 드립니다.</label>
+                <input id="filter-day-input" type="date" name="day" required min={today} defaultValue={day ?? ""} className="w-full" />
+                <button type="submit" className="btn btn-1 w-full">날짜 적용하기</button>
+                {day && <Link href={href(base, { day: undefined })} className="btn w-full">날짜 지우기</Link>}
+              </form>
+            </Sheet>
+            <Pick base={base} label={region ?? "지역"} title="활동 지역" testId="filter-region" on={Boolean(region)} items={[undefined, ...BUSINESS_REGIONS].map((r) => ({ name: r ?? "전국", change: { region: r }, on: region === r }))} />
+            <Sheet label={priceLabel} title="가격" testId="filter-price" on={priced}>
+              <form action="/products" method="get" className="flex flex-col gap-3 pb-1">
+                {keep(["min", "max"])}
+                <div className="flex items-end gap-2">
+                  {([["min", "최소 (만원)", min], ["max", "최대 (만원)", max]] as const).map(([k, l, v]) => (
+                    <label key={k} className="min-w-0 flex-1 text-[14px]">{l}<input name={k} inputMode="numeric" maxLength={6} defaultValue={v ?? ""} className="mt-1 w-full" /></label>
+                  ))}
+                </div>
+                <button type="submit" className="btn btn-1 w-full">가격 적용하기</button>
+                {priced && <Link href={href(base, { min: undefined, max: undefined })} className="btn w-full">가격 조건 지우기</Link>}
+              </form>
+            </Sheet>
+            <Pick base={base} label={rating ? `${rating}점 이상` : "평점"} title="평점" testId="filter-rating" on={Boolean(rating)} items={[undefined, "3", "4", "4.5"].map((r) => ({ name: r ? `${r}점 이상` : "상관없음", change: { rating: r }, on: rating === r }))} />
+            <Pick base={base} label={SORTS.find((s) => s.key === sort)!.label} title="보여 주는 순서" testId="filter-sort" on={sort !== "recent"} items={SORTS.map((s) => ({ name: s.label, change: { sort: s.key === "recent" ? undefined : s.key }, on: sort === s.key }))} />
+          </div>
           {items.length > 0 ? (
             <>
               <ProductList products={items} testId="product-list" />
@@ -125,16 +140,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 </nav>
               )}
             </>
-          ) : (
-            <div className="border-t border-border py-8" data-testid="empty-state">
-              <p className="text-xl font-bold">{filtered ? "조건에 맞는 상품이 없어요" : "아직 공개된 상품이 없어요"}</p>
-              <p className="mt-3 text-sm text-muted-foreground">{filtered ? "조건을 바꾸거나 줄여서 다시 찾아보세요." : "곧 메이트들의 상품이 올라와요."}</p>
-              {filtered && <Link href={eventType ? `/products?event=${eventType}` : "/products"} className="btn mt-5">조건 모두 지우기</Link>}
-            </div>
+          ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates grid category={category} names={names} /> : (
+            <EmptyPhoto testId="empty-state" photo="garden" at="0% 50%" title={q ? `"${q}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}>
+              {filtered && <><p className="mt-2 text-[15px] text-muted-foreground">다른 이름으로 찾거나 조건을 바꿔 보세요.</p><Link href={eventType ? `/products?event=${eventType}` : "/products"} className="btn btn-1 mt-5">조건 모두 지우기</Link></>}
+            </EmptyPhoto>
           )}
         </div>
       </main>
       <SiteFooter />
-    </>
+    </Blue>
   );
 }

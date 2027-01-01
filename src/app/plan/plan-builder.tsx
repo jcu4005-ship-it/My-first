@@ -6,6 +6,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "rea
 import { FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
+import { ServiceFace, type ServicePhoto } from "@/components/layout/service-face";
 import { Cover } from "@/components/media/cover";
 import { Button } from "@/components/ui/button";
 import { Go } from "@/components/ui/go";
@@ -26,7 +27,7 @@ const MIN = 100, MAX = 2000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범�
 function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => void }) {
   return (
     <button type="button" onClick={() => onOpen(c)} className="row min-w-0 flex-1 gap-4!" aria-haspopup="dialog" data-testid="plan-mate">
-      <span className="relative block h-[100px] w-[76px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" word={c.provider_name} seed={c.slug} sizes="76px" /></span>
+      <span className="relative block h-[100px] w-[76px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" service={c.covers[0]} sizes="76px" /></span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
         <span className="line-clamp-2 text-[16px] leading-[1.5] break-keep">{c.title}</span>
         <span className="truncate text-[14px] text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
@@ -39,7 +40,7 @@ function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => v
 }
 
 /** 예산 선 + 직군 + 구성안을 한 화면에. 금액은 메이트가 등록한 가격만 쓰고, 저장·예약 때 서버가 다시 계산한다 */
-export function PlanBuilder({ input, services, excluded, hall, candidates, loggedIn }: { excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
+export function PlanBuilder({ input, services, excluded, hall, candidates, loggedIn }: { excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string; photo: ServicePhoto }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
   const [man, setMan] = useState(input.budget === null ? DEFAULT_MAN : input.budget / 10_000);
   const [decided, setDecided] = useState(input.budget !== null);
   const [cats, setCats] = useState(input.categories);
@@ -83,7 +84,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
   const day = new Date(`${input.day}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pb-16 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pt-10">
+    <div className="mx-auto w-full max-w-6xl px-5 pb-16 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pt-10">
       <div className="lg:sticky lg:top-24 lg:self-start">
         <p className="flex items-center justify-between gap-4 text-[15px]"><span data-testid="plan-when">{day} · {input.region}</span><Link href={`/plan?${query}&edit=1`} className="btn px-3!">조건 바꾸기</Link></p>
         {excluded.length > 0 && <p className="mt-2 text-[14px] leading-[1.6] text-muted-foreground" data-testid="plan-excluded">예식장에 있어서 뺀 직군: {excluded.map((x) => x.name).join(", ")}</p>}
@@ -93,8 +94,8 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
             <div className="flex min-w-0 items-baseline gap-1.5">
               {decided ? (
                 <input aria-label="예산 (만원, 숫자를 눌러 직접 입력)" inputMode="numeric" maxLength={6} value={man === 0 ? "" : man.toLocaleString("ko-KR")} onChange={(e) => setMan(Math.min(100_000, Number(e.target.value.replace(/\D/g, ""))))} onFocus={(e) => e.target.select()} onBlur={() => man === 0 && setMan(MIN)} id="plan-budget" data-testid="plan-budget"
-                  className="serif h-[68px] text-[54px] leading-none" style={{ width: `${Math.max(2, man.toLocaleString("ko-KR").length) * 0.62}em` }} />
-              ) : <span className="flex items-center serif h-[68px] text-[40px] leading-none">미정</span>}
+                  className="serif h-[60px] text-[42px] leading-none" style={{ width: `${Math.max(2, man.toLocaleString("ko-KR").length) * 0.62}em` }} />
+              ) : <span className="flex items-center serif h-[60px] text-[34px] leading-none">미정</span>}
               {decided && <span className="shrink-0 text-[17px]">만원</span>}
             </div>
             <label className="opt shrink-0" data-testid="plan-unsure"><input type="checkbox" checked={!decided} onChange={() => setDecided(!decided)} />아직 몰라요</label>
@@ -105,19 +106,19 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
         </section>
 
         <fieldset className="mt-4">
-          <legend className="text-[14px] text-muted-foreground">직군 (여러 개, 5개까지)</legend>
-          <div className="picks mt-1 grid grid-cols-2 gap-x-4 lg:grid-cols-3" data-testid="plan-categories">
+          <legend className="text-[18px] font-semibold">필요한 직군 <span className="text-[14px] font-normal text-muted-foreground">5개까지</span></legend>
+          <p role="status" className="mt-1 text-[16px] text-muted-foreground empty:hidden">{full ? "바꾸려면 고른 직군을 한 번 더 누르세요." : cats.length === 1 ? "직군은 하나 이상 있어야 합니다." : ""}</p>
+          <div className="tiles pt-2" data-testid="plan-categories">
             {services.map((s) => {
               const on = cats.includes(s.slug);
-              return <label key={s.slug} className="opt" data-slug={s.slug}><input type="checkbox" checked={on} disabled={on ? cats.length === 1 : full} onChange={() => toggle(s.slug)} />{s.name}</label>;
+              return <label key={s.slug} className="tile" data-slug={s.slug}><ServiceFace {...s}><input type="checkbox" checked={on} disabled={on ? cats.length === 1 : full} onChange={() => toggle(s.slug)} className="absolute top-1.5 left-1.5 z-10" /></ServiceFace></label>;
             })}
           </div>
-          <p role="status" className="text-[14px]">{full ? "5개를 모두 골랐습니다. 다른 직군은 하나를 뺀 뒤 고를 수 있습니다." : cats.length === 1 ? "직군은 하나 이상 있어야 합니다." : ""}</p>
         </fieldset>
       </div>
 
       <div className="mt-6 lg:mt-0" data-testid="plan-result">
-        <h2 className="text-[28px]! lg:text-[34px]!" data-testid="plan-title">{budget === null ? "구성안" : `${shortWon(budget)} 구성안`}</h2>
+        <h2 className="text-[22px]!" data-testid="plan-title">{budget === null ? "구성안" : `${shortWon(budget)} 구성안`}</h2>
         {chosen.length > 0 && <p className="mt-1 text-[14px] leading-[1.7] text-muted-foreground" data-testid="plan-reason">{left !== null && left < 0 ? "예산 안에 드는 구성이 없어 가장 가까운 금액으로 보여 드립니다." : "후기와 예산을 기준으로 골랐습니다."}</p>}
 
         <ul className="mt-4" data-testid="plan-selected">

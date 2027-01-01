@@ -70,6 +70,13 @@ export async function listReservationsForAdmin(status?: string): Promise<AdminRe
   return (data ?? []) as AdminReservation[];
 }
 
+export const RESERVATION_TONE = { requested: "accent", accepted: "ok", declined: "muted", cancelled: "muted" } as const;
+/** 한 건 보기. 목록 함수는 최근 200건만 주므로 전체에서 못 찾으면 상태별로 다시 찾는다 */
+export async function getReservationForAdmin(id: string): Promise<AdminReservation | null> {
+  const find = (rows: AdminReservation[]) => rows.find((r) => r.reservation_id === id) ?? null;
+  return find(await listReservationsForAdmin()) ?? find((await Promise.all(["requested", "accepted", "declined", "cancelled"].map((s) => listReservationsForAdmin(s)))).flat());
+}
+
 export async function listQuotesForAdmin(): Promise<Map<string, { amount: number; status: string }>> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("admin_list_reservation_quotes");

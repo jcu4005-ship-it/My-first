@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AppBar } from "@/components/layout/app-bar";
 import { DraftNote, LegalMeta, LegalSection, ReviewNote } from "@/components/layout/legal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -69,10 +70,9 @@ export default function PrivacyPage() {
   const csEmail = BUSINESS_INFO.csEmail;
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-8 sm:py-16" data-testid="privacy-policy">
-        <p className="cap text-[12px] font-semibold text-brand">Privacy</p>
-        <h1 className="mt-3 text-[32px] font-light sm:text-[40px]">개인정보 처리방침</h1>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16" data-testid="privacy-policy">
+        <AppBar back="/help" title="개인정보 처리방침" />
         <LegalMeta doc="privacy" />
         <DraftNote testId="privacy-draft-note" />
         <p className="mt-6 leading-relaxed break-keep">

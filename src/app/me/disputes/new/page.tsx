@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { BackLink } from "@/components/layout/back-link";
-import { SiteFooter } from "@/components/site-footer";
+import { BookingHead } from "@/components/layout/booking-head";
+import { AppBar } from "@/components/layout/app-bar";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatDate } from "@/lib/format";
+import { getProductThumbs } from "@/lib/products/public-queries";
 import { getMyReservations } from "@/lib/products/reservations";
 import { getProviderReservations } from "@/lib/products/reservations";
 
@@ -28,16 +28,16 @@ export default async function NewDisputePage({ searchParams }: PageProps<"/me/di
   const day = asCustomer?.event_day ?? asProvider?.event_day;
   if (!title || !day) notFound();
 
+  const thumbs = await getProductThumbs(asCustomer ? [asCustomer.product_slug] : []);
+
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-8" data-testid="new-dispute-page">
-        <BackLink href="/me/disputes" label="신고 내역" />
-        <h1 className="mt-2">예약 신고</h1>
-        <p className="mt-3 text-sm">{title} · 행사일 {formatDate(day)}</p>
+      <SiteHeader pcOnly />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="new-dispute-page">
+        <AppBar back="/me/disputes" title="예약 신고" />
+        <BookingHead thumb={asCustomer && thumbs.get(asCustomer.product_slug)} title={title} sub={asCustomer?.provider_name} day={day} />
         <DisputeForm reservationId={id} />
       </main>
-      <SiteFooter />
     </>
   );
 }

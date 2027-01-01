@@ -76,7 +76,7 @@ export function MfaPanel() {
     <div className="flex flex-col gap-6" data-testid="mfa-panel">
       <FormMessage message={error} />
       {enrollment && (
-        <div className="flex flex-col gap-3 rounded-xl border p-4 text-sm">
+        <div className="flex flex-col gap-3 border p-4 text-sm">
           <p className="font-medium">1. 인증 앱(Google Authenticator 등)으로 QR 코드를 스캔하세요.</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- Supabase가 돌려주는 SVG data URI */}
           <img src={enrollment.qrCode} alt="2단계 인증 QR 코드" className="size-44 self-center bg-white p-2" />

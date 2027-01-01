@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ShieldCheck } from "lucide-react";
 
+import { Dot } from "@/components/layout/dot";
 import { SiteHeader } from "@/components/site-header";
 import { requireRole } from "@/lib/auth/guards";
 
@@ -18,7 +20,8 @@ export default async function Page() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">
-        <h1 className="font-display text-3xl font-bold">2단계 인증</h1>
+        <Dot icon={ShieldCheck} hue="sage" />
+        <h1 className="mt-4">2단계 인증</h1>
         <p className="mt-2 text-sm text-muted-foreground">관리자 기능은 인증 앱(OTP) 확인을 마친 뒤에만 사용할 수 있습니다.</p>
         <div className="mt-8">
           <Suspense fallback={<p className="text-muted-foreground">불러오는 중…</p>}>

@@ -14,8 +14,8 @@ export function ProviderList({ providers, testId, rail = false }: { providers: P
       {providers.map((p) => (
         <li key={p.slug} className={rail ? "w-[66vw] max-w-[290px] lg:w-auto lg:max-w-none" : "min-w-0"}>
           <Link href={`/providers/${p.slug}`} className="card block" data-testid="provider-card" data-name={p.name}>
-            <span className="relative block aspect-[4/5] overflow-hidden cover-box bg-muted">
-              <Cover src={publicImageUrl("product-photos", p.cover_path) ?? p.cover} alt={`${p.name} 대표 사진`} word={p.name} seed={p.slug} sizes="(min-width: 1024px) 270px, 66vw" />
+            <span className="relative block aspect-square overflow-hidden cover-box bg-muted">
+              <Cover src={publicImageUrl("product-photos", p.cover_path) ?? p.cover} alt={`${p.name} 대표 사진`} service={p.category_slug} sizes="(min-width: 1024px) 270px, 66vw" />
             </span>
             <span className="mt-3 flex items-center gap-1">
               <span className="truncate text-[17px] font-medium! tracking-[-0.03em]">{p.name}</span>

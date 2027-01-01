@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/forms/action-form";
+import { BackLink } from "@/components/layout/back-link";
 import { StatusPill } from "@/components/forms/controls";
 import { SupportThread } from "@/components/support/thread";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -28,16 +28,16 @@ export default async function AdminSupportTicketPage({ params }: PageProps<"/adm
   const { data: profile } = await supabase.from("profiles").select("nickname").eq("id", ticket.user_id).maybeSingle();
   return (
     <div className="flex max-w-2xl flex-col gap-6" data-testid="admin-ticket">
-      <Link href="/admin/support" className="text-sm text-muted-foreground hover:text-foreground">← 문의함</Link>
+      <BackLink href="/admin/support" label="문의함" />
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone={SUPPORT_STATUS_TONE[ticket.status]}>{SUPPORT_STATUS_LABEL[ticket.status]}</StatusPill>
-          <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]} · {profile?.nickname ?? "(알 수 없음)"} · {formatShortDateTime(ticket.created_at)}</span>
+          <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]}, {profile?.nickname ?? "(알 수 없음)"}, {formatShortDateTime(ticket.created_at)}</span>
         </div>
-        <h1 className="mt-2 font-display text-2xl font-bold">{ticket.subject}</h1>
+        <h1 className="mt-2">{ticket.subject}</h1>
       </div>
       <SupportThread messages={messages} viewer="staff" />
-      <div className="rounded-xl border bg-card p-5">
+      <div className="border p-5">
         <AdminReplyForm ticketId={ticket.id} />
       </div>
       <div className="flex flex-wrap gap-2">

@@ -34,7 +34,7 @@ async function seedProduct(opts: { title: string; category: "emcee" | "singer"; 
 }
 
 test("고객 상품 조회: 공개 상품만 보이고, 필터·정렬·상세가 동작하며, 비공개는 404", async ({ browser }) => {
-  const tag = String(Date.now() % 100000);
+  const tag = String(Date.now() % 100000).padStart(5, "0");
   const a = await seedProduct({ title: `공개사회 ${tag}`, category: "emcee", price: 300000, approved: true });
   const b = await seedProduct({ title: `공개축가 ${tag}`, category: "singer", price: 450000, approved: true });
   const c = await seedProduct({ title: `초안상품 ${tag}`, category: "emcee", price: 100000, approved: false });
