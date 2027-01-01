@@ -306,6 +306,114 @@ describe("예약 동시성", () => {
     }
   });
 
+  // ── 한 메이트의 예약은 그 메이트의 대기 요청에만 영향을 준다 (D-075) ──
+  const pay = (m: Member, id: string) => m.client.rpc("customer_test_pay_reservation", { p_id: id });
+  const people = (tag: string, n: number) => Promise.all(Array.from({ length: n }, (_, i) => createMember(`${tag}${i}`)));
+  const row = async (id: string) => (await dbQuery<Record<string, unknown>>("select status::text, event_day::text, provider_note, responded_at::text, selected_options, starting_price from public.product_reservations where id = $1", [id]))[0];
+  const capacity = (p: Member, n: number) => p.client.rpc("provider_set_booking_capacity", { p_capacity: n });
+
+  it("A 메이트가 찬 날에 B 메이트의 예약이 확정돼도 A의 대기 고객은 그대로다", async () => {
+    const day = addDays(kstToday(), 10);
+    const [hold, low, b] = await Promise.all([seed(), seed(), seed()]);
+    const [h1, h2, l1, l2, c] = await people("cciso", 5);
+    // 결제를 기다리는 예약 때문에 찬 메이트
+    const held = await ask(h1, hold.slug, day), waitHold = await ask(h2, hold.slug, day);
+    expect((await accept(hold.provider, held)).error).toBeNull();
+    // 확정 1건 뒤 하루 가능 수를 줄여서 찬 메이트
+    await capacity(low.provider, 2);
+    const kept = await confirm(low.provider, l1, low.slug, day), waitLow = await ask(l2, low.slug, day);
+    await capacity(low.provider, 1);
+    const before = await Promise.all([held, waitHold, kept, waitLow].map(row));
+    await confirm(b.provider, c, b.slug, day);
+    expect(await Promise.all([held, waitHold, kept, waitLow].map(row))).toEqual(before);
+    const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.notifications where kind = 'reservation.declined' and user_id = any($1::uuid[])", [[h2.id, l2.id]]);
+    expect(Number(n)).toBe(0);
+  });
+
+  it("A의 날짜 변경 승인과 B의 확정이 겹쳐도 각자의 대기 요청만 거절된다", async () => {
+    const day = addDays(kstToday(), 10), to = addDays(day, 5);
+    await Promise.all(Array.from({ length: 4 }, async (_, i) => {
+      const [a, b, other] = await Promise.all([seed(), seed(), seed()]);
+      for (const m of [a, b, other]) await setDays(m.provider, m.productId, to, "open");
+      const [mover, wa, cb, wb, o1, o2] = await people(`ccpar${i}`, 6);
+      const change = await move(mover, await confirm(a.provider, mover, a.slug, day), to), waitA = await ask(wa, a.slug, to);
+      const mine = await ask(cb, b.slug, to), waitB = await ask(wb, b.slug, to);
+      const held = await ask(o1, other.slug, to), waitO = await ask(o2, other.slug, to);
+      for (const [p, id] of [[b.provider, mine], [other.provider, held]] as const) expect((await accept(p, id)).error).toBeNull();
+      const results = await Promise.all([approve(a.provider, change), pay(cb, mine)]);
+      expect(results.map((r) => r.error)).toEqual([null, null]);
+      expect(await Promise.all([waitA, waitB, waitO, held, mine].map(status))).toEqual(["declined", "declined", "requested", "awaiting_payment", "accepted"]);
+      expect((await row(waitA)).provider_note).toContain("날짜가 바뀌면서");
+      expect((await row(waitB)).provider_note).toContain("다른 예약이 확정");
+    }));
+  });
+
+  it("하루 가능 수 변경이 수락·결제와 겹쳐도 한도를 넘지 않고, 확정된 예약과 다른 메이트의 요청은 그대로다", async () => {
+    const day = addDays(kstToday(), 10);
+    await Promise.all([[1, 2], [2, 1]].map(async ([from, next]) => {
+      const [a, b] = await Promise.all([seed(), seed()]);
+      const [c1, c2, c3, o1, o2] = await people(`cccapr${from}`, 5);
+      await capacity(a.provider, from);
+      const ids = [await ask(c1, a.slug, day), await ask(c2, a.slug, day), await ask(c3, a.slug, day)];
+      const held = await ask(o1, b.slug, day), waiting = await ask(o2, b.slug, day);
+      await accept(b.provider, held);
+      const [cap] = await Promise.all([capacity(a.provider, next), ...ids.map((id) => accept(a.provider, id))]);
+      expect(cap.error).toBeNull();
+      const took = (await Promise.all(ids.map(status))).filter((s) => s === "awaiting_payment").length;
+      expect(took).toBeGreaterThanOrEqual(1);
+      expect(took).toBeLessThanOrEqual(2);
+      await Promise.all([capacity(a.provider, from), ...[c1, c2, c3].map((m, i) => pay(m, ids[i]))]);
+      const end = await Promise.all(ids.map(status));
+      expect(end.filter((s) => s === "accepted")).toHaveLength(took); // 잡아 둔 예약은 모두 확정된다
+      expect(await Promise.all([held, waiting].map(status))).toEqual(["awaiting_payment", "requested"]);
+    }));
+  });
+
+  it("확정된 예약만 세어 거절한다: 결제 대기로 찬 동안은 기다리게 하고, 다 확정되면 한 번씩 알린다", async () => {
+    const { provider, slug, day } = await seed();
+    const second = await seedProduct(provider.id, "다른 상품", [day]);
+    await capacity(provider, 2);
+    const [c1, c2, w1, w2, w3] = await people("cctwo", 5);
+    const ids = [await ask(c1, slug, day), await ask(c2, slug, day)];
+    const waiting = [await ask(w1, slug, day), await ask(w2, second.slug, day), await ask(w3, slug, day)];
+    for (const id of ids) expect((await accept(provider, id)).error).toBeNull();
+    expect((await pay(c1, ids[0])).error).toBeNull();
+    expect(await Promise.all(waiting.map(status))).toEqual(["requested", "requested", "requested"]); // 두 번째 예약은 결제되지 않을 수도 있다
+    await Promise.all([1, 2, 3].map(() => pay(c2, ids[1])));
+    expect(await Promise.all([...ids, ...waiting].map(status))).toEqual(["accepted", "accepted", "declined", "declined", "declined"]);
+    const told = await dbQuery<{ user_id: string; body: string }>("select user_id, body from public.notifications where kind = 'reservation.declined' and user_id = any($1::uuid[])", [[w1.id, w2.id, w3.id]]);
+    expect(told).toHaveLength(3);
+    expect(told.find((t) => t.user_id === w2.id)!.body).toContain("다른 상품"); // 내가 요청한 상품 이름으로 알린다
+    const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where provider_id = $1 and status = 'accepted'", [provider.id]);
+    expect(Number(n)).toBe(2);
+  });
+
+  it("하루 2건: 날짜를 옮기면 옛 날짜에 한 자리가 생기고 새 날짜는 한 자리가 준다. 취소하면 다시 예약할 수 있다", async () => {
+    const { provider, productId, slug, day } = await seed();
+    const to = addDays(day, 5), load = async (d: string) => Number((await dbQuery<{ n: number }>("select private.mate_day_load($1, $2) as n", [provider.id, d]))[0].n);
+    await setDays(provider, productId, to, "open");
+    await capacity(provider, 2);
+    const [a, b, c, d] = await people("ccboth", 4);
+    const moved = await confirm(provider, a, slug, day), stays = await confirm(provider, b, slug, day), there = await confirm(provider, c, slug, to);
+    const keep = await Promise.all([stays, there].map(row));
+    expect([await load(day), await load(to), await isOpen(d, slug, day), await isOpen(d, slug, to)]).toEqual([2, 1, false, true]);
+    expect((await approve(provider, await move(a, moved, to))).error).toBeNull();
+    expect([await load(day), await load(to), await isOpen(d, slug, day), await isOpen(d, slug, to)]).toEqual([1, 2, true, false]);
+    expect((await provider.client.rpc("provider_cancel_reservation", { p_reservation_id: moved, p_reason: "개인 사정으로 취소합니다" })).error).toBeNull();
+    expect([await load(to), await isOpen(d, slug, to)]).toEqual([1, true]);
+    expect(await status(await confirm(provider, d, slug, to))).toBe("accepted");
+    expect(await Promise.all([stays, there].map(row))).toEqual(keep); // 이미 확정된 예약은 한 글자도 바뀌지 않는다
+  });
+
+  it("상품 문의를 동시에 여러 번 보내도 상품마다 하나, 하루 10개를 넘지 않는다", async () => {
+    const { provider, slug } = await seed(), c = await createMember("ccinq");
+    const send = (s: string) => c.client.rpc("ask_product_inquiry", { p_slug: s, p_question: "야외에서도 진행하시나요?" });
+    expect((await Promise.all([1, 2, 3, 4].map(() => send(slug)))).filter((r) => !r.error)).toHaveLength(1);
+    const slugs: string[] = [];
+    for (let i = 0; i < 12; i++) slugs.push((await seedProduct(provider.id, `문의 상품 ${i}`, [])).slug);
+    expect((await Promise.all(slugs.map(send))).filter((r) => !r.error)).toHaveLength(9);
+  });
+
   it("메일 대기줄을 여러 곳에서 동시에 가져가도 같은 메일을 두 번 받지 않는다", async () => {
     const m = await createMember("ccmail");
     await dbQuery("insert into public.notifications (user_id, kind, title, body, link) select $1, 'support_reply', '제목', '', '/me' from generate_series(1, 12)", [m.id]);
