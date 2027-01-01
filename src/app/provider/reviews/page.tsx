@@ -21,8 +21,8 @@ export default async function ProviderReviewsPage() {
     <MatePage testId="provider-reviews-page" className="px-5 pt-[11px]">
         <h1>받은 후기</h1>
         {items.length === 0 ? (
-          <div className="mt-5"><EmptyPhoto testId="provider-reviews-empty" photo="vase" at="50% 30%" title="아직 받은 후기가 없어요">
-            <p className="mt-2 text-sm text-muted-foreground">확정된 예약의 행사일이 지나면 고객이 후기를 남길 수 있어요.</p></EmptyPhoto>
+          <div className="mt-5"><EmptyPhoto testId="provider-reviews-empty" photo="vase" at="50% 30%" title="아직 받은 후기가 없습니다">
+            <p className="mt-2 text-sm text-muted-foreground">확정된 예약의 행사일이 지나면 고객이 후기를 남길 수 있습니다.</p></EmptyPhoto>
           </div>
         ) : (
           <ul className="mt-8 flex flex-col gap-3">

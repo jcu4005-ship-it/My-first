@@ -8,7 +8,7 @@ import { requestOrigin } from "@/lib/site-url";
 import { sendKakaoMemo } from "./kakao";
 
 const MESSAGES = {
-  provider: { text: "새 메이트 입점 신청이 도착했어요. 관리자 화면에서 확인해 주세요.", path: "/admin/providers" },
+  provider: { text: "새 메이트 입점 신청이 도착했습니다. 관리자 화면에서 확인해 주세요.", path: "/admin/providers" },
 } as const;
 
 /**

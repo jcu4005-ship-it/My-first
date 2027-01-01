@@ -7,7 +7,7 @@ import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { Blue } from "@/components/layout/blue";
 import { EventSwitch } from "@/components/layout/event-switch";
 import { ServicePicks } from "@/components/layout/service-grid";
-import { ProductList } from "@/components/products/product-card";
+import { ProductSheet } from "@/components/products/product-card";
 import { ExampleMates } from "@/components/providers/example-mates";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -94,25 +94,18 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     <Blue>
       <SiteHeader pcOnly />
       <main className="flex-1" data-testid="products-page">
-        <div className="search-band">
-          <div className="mx-auto w-full max-w-6xl px-5 pb-6">
-            <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" />
-            <p className="mt-1 text-[24px] leading-[1.35] font-semibold! tracking-[-0.03em] break-keep">{event ? `${event.name}에` : "행사에"} 꼭 맞는 상품을 찾아보세요</p>
-            <form action="/products" method="get" role="search" className="pill-search mt-4 flex h-[56px] items-center pr-1 pl-5 lg:max-w-xl" data-testid="product-search-form">
-              {keep(["q"])}
-              <input type="search" name="q" maxLength={40} defaultValue={typed ?? ""} placeholder="직군, 상품, 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[16px] placeholder:text-muted-foreground" data-testid="product-search-input" />
-              <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white active:bg-[var(--brand-deep)]"><SearchIcon aria-hidden className="size-5" strokeWidth={2.2} /></button>
-            </form>
-          </div>
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" inSite />
+          <form action="/products" method="get" role="search" className="pill-search mt-1 flex h-[56px] items-center pr-1 pl-1 lg:max-w-xl" data-testid="product-search-form">
+            {keep(["q"])}
+            <input type="search" name="q" maxLength={40} defaultValue={typed ?? ""} placeholder="직군, 상품, 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 pl-4! text-[20px] placeholder:text-muted-foreground" data-testid="product-search-input" />
+            <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center text-[var(--brand)] active:opacity-60"><SearchIcon aria-hidden className="size-6" strokeWidth={2.2} /></button>
+          </form>
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12">
           <nav aria-label="직군으로 찾기"><ServicePicks rail on={category} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: category === c.slug ? undefined : c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} /></nav>
           <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-5 pb-6 [scrollbar-width:none] sm:gap-2" data-testid="product-filters">
             <EventSwitch tree={tree} event={event} href={(s) => href(base, { event: s, category: undefined })} all={href(base, { event: undefined, category: undefined })} />
-            <Sheet label={category ? names.get(category)! : "직군"} title="직군" testId="filter-category" on={Boolean(category)}>
-              <ServicePicks on={category} testId={(s) => `pick-${s}`} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} />
-              {category && <Link href={href(base, { category: undefined })} className="btn mt-5 w-full">직군 상관없이 보기</Link>}
-            </Sheet>
             <Sheet label={dayLabel} title="행사 날짜" testId="filter-day" on={Boolean(day)}>
               <form action="/products" method="get" className="flex flex-col gap-3 pb-1">
                 {keep(["day"])}
@@ -138,10 +131,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
             <Pick base={base} label={rating ? `${rating}점 이상` : "평점"} title="평점" testId="filter-rating" on={Boolean(rating)} items={[undefined, "3", "4", "4.5"].map((r) => ({ name: r ? `${r}점 이상` : "상관없음", change: { rating: r }, on: rating === r }))} />
             <Pick base={base} label={SORTS.find((s) => s.key === sort)!.label} title="보여 주는 순서" testId="filter-sort" on={sort !== "recent"} items={SORTS.map((s) => ({ name: s.label, change: { sort: s.key === "recent" ? undefined : s.key }, on: sort === s.key }))} />
           </div>
-          {readAs && !q && <p role="status" className="pb-5 text-[15px] leading-[1.6]" data-testid="search-read-as"><b>{readAs}</b> {items.length > 0 ? "조건으로 찾았습니다." : "조건에 맞는 실제 메이트는 아직 없습니다."}</p>}
+          {readAs && !q && <p role="status" className="pb-5 text-[16px] leading-[1.6]" data-testid="search-read-as"><b>{readAs}</b> {items.length > 0 ? "조건으로 찾았습니다." : "조건에 맞는 실제 메이트는 아직 없습니다."}</p>}
           {items.length > 0 ? (
             <>
-              <ProductList products={items} testId="product-list" />
+              <ProductSheet products={items} testId="product-list" />
               {(hasMore || page > 1) && (
                 <nav aria-label="쪽 이동" className="mt-10 flex justify-center gap-4 text-sm">
                   {page > 1 && <Link href={href(base, { page: page > 2 ? String(page - 1) : undefined })} className="btn">이전 상품 보기</Link>}
@@ -149,9 +142,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 </nav>
               )}
             </>
-          ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates grid category={category} names={names} /> : (
+          ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} region={region} min={range.minPrice} max={range.maxPrice} clearRegion={href(base, { region: undefined })} clearPrice={href(base, { min: undefined, max: undefined })} /> : (
             <EmptyPhoto testId="empty-state" photo="garden" at="0% 50%" title={typed && q ? `"${typed}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}>
-              {filtered && <><p className="mt-2 text-[15px] text-muted-foreground">{q ? "직군 이름으로 찾아보세요. 예: 사회자, 서울 축가" : "조건을 바꿔 보세요."}</p>
+              {filtered && <><p className="mt-2 text-[16px] text-muted-foreground">{q ? "직군 이름으로 찾아보세요. 예: 사회자, 서울 축가" : "조건을 바꿔 보세요."}</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {q && byWords && <Link href={href(base, { q: undefined })} className="btn btn-1" data-testid="search-known">{readAs} 모두 보기</Link>}
                   <Link href={eventType ? `/products?event=${eventType}` : "/products"} className={q && byWords ? "btn" : "btn btn-1"}>조건 모두 지우기</Link>

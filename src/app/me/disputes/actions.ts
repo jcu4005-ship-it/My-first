@@ -41,5 +41,5 @@ export async function respondDisputeAction(_prev: FormState, formData: FormData)
   const { error } = await supabase.rpc("respond_reservation_dispute", { p_dispute_id: id, p_statement: statement });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/disputes");
-  return { status: "success", message: "의견을 남겼어요. 운영팀이 함께 확인해요." };
+  return { status: "success", message: "의견을 남겼습니다. 운영팀이 함께 확인합니다." };
 }

@@ -9,7 +9,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { BUSINESS_KEYS, providerBusinessChangeSchema } from "@/lib/validation/provider-application";
 
-/** 사업자 정보 변경 신청: 심사가 끝날 때까지 새 판매는 멈추고, 이미 확정된 예약은 그대로 유지돼요 (DB가 처리) */
+/** 사업자 정보 변경 신청: 심사가 끝날 때까지 새 판매는 멈추고, 이미 확정된 예약은 그대로 유지됩니다 (DB가 처리) */
 export async function providerBusinessChangeAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
@@ -31,5 +31,5 @@ export async function providerBusinessChangeAction(_prev: FormState, formData: F
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
   revalidatePath("/provider");
   revalidatePath("/provider/business");
-  return { status: "success", message: "변경을 신청했어요. 운영팀이 확인하는 동안 새 판매는 잠시 멈춰요. 이미 확정된 예약은 그대로예요.", values };
+  return { status: "success", message: "변경을 신청했습니다. 운영팀이 확인하는 동안 새 판매는 잠시 멈춥니다. 이미 확정된 예약은 그대로입니다.", values };
 }

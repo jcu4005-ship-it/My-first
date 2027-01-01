@@ -53,7 +53,7 @@ export default async function NotificationsPage() {
           {unread > 0 && <ActionForm action={async () => { "use server"; return markAllReadAction(); }} hidden={{}} label="모두 읽음으로 표시" />}
         </div>
         {items.length === 0 ? (
-          <EmptyPhoto photo="magnolia" title="아직 알림이 없어요" />
+          <EmptyPhoto photo="magnolia" title="아직 알림이 없습니다" />
         ) : (
           <ul className="mt-4 flex flex-col gap-2.5" data-testid="notification-list">
             {items.map((n) => (

@@ -8,9 +8,9 @@ export function BookingHead({ thumb, title, sub, day, children }: { thumb?: { sr
     <div className="pane mt-2 flex items-center gap-4 p-4" data-testid="booking-head">
       {thumb ? <Thumb {...thumb} size={84} /> : <DayMark day={day} />}
       <div className="min-w-0 flex-1">
-        <p className="text-[17px] leading-snug font-semibold! break-keep">{title}</p>
-        {sub && <p className="truncate text-[15px] text-muted-foreground">{sub}</p>}
-        <p className="text-[15px] font-semibold! text-[var(--brand)]">{formatDate(day)}</p>
+        <p className="text-[18px] leading-snug font-semibold! break-keep">{title}</p>
+        {sub && <p className="truncate text-[16px] text-muted-foreground">{sub}</p>}
+        <p className="text-[16px] font-semibold! text-[var(--brand)]">{formatDate(day)}</p>
         {children}
       </div>
     </div>

@@ -13,8 +13,8 @@ import { fieldErrors } from "@/lib/validation/auth";
 
 const ticketSchema = z.object({
   category: z.enum(SUPPORT_CATEGORIES.map((c) => c.value) as [string, ...string[]], { message: "문의 분야를 골라 주세요." }),
-  subject: z.string().trim().min(2, "제목을 2자 이상 적어 주세요.").max(80, "제목은 80자까지예요."),
-  body: z.string().trim().min(5, "내용을 5자 이상 적어 주세요.").max(2000, "내용은 2000자까지예요."),
+  subject: z.string().trim().min(2, "제목을 2자 이상 적어 주세요.").max(80, "제목은 80자까지입니다."),
+  body: z.string().trim().min(5, "내용을 5자 이상 적어 주세요.").max(2000, "내용은 2000자까지입니다."),
 });
 
 /** 1:1 문의 남기기 — 도배 방지는 DB 함수가 다시 확인 */
@@ -38,7 +38,7 @@ export async function createTicketAction(_prev: FormState, formData: FormData): 
 
 const messageSchema = z.object({
   ticketId: z.uuid(),
-  body: z.string().trim().min(5, "내용을 5자 이상 적어 주세요.").max(2000, "내용은 2000자까지예요."),
+  body: z.string().trim().min(5, "내용을 5자 이상 적어 주세요.").max(2000, "내용은 2000자까지입니다."),
 });
 
 /** 내 문의에 이어서 적기 */
@@ -52,5 +52,5 @@ export async function addSupportMessageAction(_prev: FormState, formData: FormDa
   const { error } = await supabase.rpc("add_support_message", { p_ticket_id: parsed.data.ticketId, p_body: parsed.data.body });
   if (error) return { status: "error", message: rpcErrorMessage(error), values: raw };
   revalidatePath(`/me/support/${parsed.data.ticketId}`);
-  return { status: "success", message: "추가 내용을 보냈어요. 운영팀이 확인하는 대로 답변드릴게요." };
+  return { status: "success", message: "추가 내용을 보냈습니다. 운영팀이 확인하는 대로 답변드리겠습니다." };
 }

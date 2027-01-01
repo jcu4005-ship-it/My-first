@@ -85,9 +85,9 @@ export async function listQuotesForAdmin(): Promise<Map<string, { amount: number
 
 export type ConsistencyIssue = { kind: "accepted_day_missing" | "double_accepted" | "stale_requested"; reservation_id: string; product_title: string; event_day: string };
 export const CONSISTENCY_LABEL: Record<ConsistencyIssue["kind"], string> = {
-  accepted_day_missing: "확정인데 일정 정보가 없어요",
-  double_accepted: "하루 예약 가능 수보다 확정이 많아요",
-  stale_requested: "행사일이 지났는데 응답 대기예요",
+  accepted_day_missing: "확정인데 일정 정보가 없습니다",
+  double_accepted: "하루 예약 가능 수보다 확정이 많습니다",
+  stale_requested: "행사일이 지났는데 응답 대기입니다",
 };
 export async function listConsistencyIssues(): Promise<ConsistencyIssue[]> {
   const supabase = await createSupabaseServerClient();

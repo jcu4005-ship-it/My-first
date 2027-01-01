@@ -83,21 +83,21 @@ export function ProductForm({
       <fieldset className="flex flex-col gap-5">
         <legend >기본 정보</legend>
         <Field name="title" label="상품명" defaultValue={defaults.title} error={e.title} maxLength={PRODUCT_LIMITS.title} placeholder="예: 따뜻한 웨딩 사회 (하객 눈높이 진행)" />
-        <Field name="summary" label="한 줄 소개" defaultValue={defaults.summary} error={e.summary} maxLength={PRODUCT_LIMITS.summary} hint="목록에 보여요. 5자 이상" />
-        <EventChecks groups={events} selected={defaults.events} legend="어떤 행사에 맞는 상품인가요? (여러 개 선택)" hint="준비 중인 행사는 문을 열면 고객에게 보여요." error={e.events} testId="product-event-checks" />
+        <Field name="summary" label="한 줄 소개" defaultValue={defaults.summary} error={e.summary} maxLength={PRODUCT_LIMITS.summary} hint="목록에 보입니다. 5자 이상" />
+        <EventChecks groups={events} selected={defaults.events} legend="어떤 행사에 맞는 상품인가요? (여러 개 선택)" hint="준비 중인 행사는 문을 열면 고객에게 보입니다." error={e.events} testId="product-event-checks" />
         <fieldset data-testid="product-service-checks">
           <legend className="text-sm font-medium">상품의 직군</legend>
-          <p className="mt-1.5 text-xs text-muted-foreground">대표 직군은 상품을 만들 때 정해져요. 한 상품에 여러 일이 들어 있으면 함께 골라 주세요 (최대 5개).</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">대표 직군은 상품을 만들 때 정해집니다. 한 상품에 여러 일이 들어 있으면 함께 골라 주세요 (최대 5개).</p>
           <div className="picks mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
             {services.map((s, i) => (
               <label key={s.slug} className="opt">
-                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} onChange={s.slug === HALL ? (ev) => setHall(ev.target.checked) : undefined} /><span>{s.name}{i === 0 && <span className="ml-1.5 text-[13px] text-muted-foreground">대표</span>}</span>
+                <input type="checkbox" name="services" value={s.slug} defaultChecked={i === 0 || defaults.services.includes(s.slug)} disabled={i === 0} onChange={s.slug === HALL ? (ev) => setHall(ev.target.checked) : undefined} /><span>{s.name}{i === 0 && <span className="ml-1.5 text-[14px] text-muted-foreground">대표</span>}</span>
               </label>
             ))}
           </div>
           {e.services && <p className="mt-2 text-xs text-destructive" role="alert">{e.services}</p>}
         </fieldset>
-        <Field name="regions" label="활동 지역" defaultValue={defaults.regions} error={e.regions} hint="쉼표(,)로 나눠 입력해요. 시·도 이름으로 적으면 고객 검색에 잘 보여요. 예: 서울, 경기 (최대 10곳)" />
+        <Field name="regions" label="활동 지역" defaultValue={defaults.regions} error={e.regions} hint="쉼표(,)로 나눠 입력합니다. 시·도 이름으로 적으면 고객 검색에 잘 보입니다. 예: 서울, 경기 (최대 10곳)" />
         <TextareaField name="description" label="상세 설명" defaultValue={defaults.description} error={e.description} rows={8} maxLength={PRODUCT_LIMITS.description} hint="진행 방식, 경력, 준비 과정을 구체적으로 적어 주세요. 20자 이상" />
       </fieldset>
 
@@ -105,9 +105,9 @@ export function ProductForm({
         <legend >가격과 포함 내용</legend>
         <SelectField name="priceType" label="상품 유형" defaultValue={defaults.priceType} error={e.priceType} options={[{ value: "fixed", label: "정해진 가격 상품" }, { value: "consult", label: "유료 상담 상품 (행사 가격을 정하기 어려울 때)" }]} />
         <Field name="serviceDuration" label="진행 시간 (선택)" defaultValue={defaults.serviceDuration} error={e.serviceDuration} maxLength={PRODUCT_LIMITS.serviceDuration} placeholder="예: 예식 1회, 약 2시간" />
-        <Field name="startingPrice" label={hall ? "예약할 때 결제하는 계약금 (원)" : "기본 가격 (원)"} defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint={hall ? "고객은 예약할 때 이 금액과 고른 옵션만 결제해요. 대관료와 식대는 웨딩홀 정보에 따로 적어 주세요." : "고객이 이 가격에 옵션을 더해 예약해요. 상담 상품이면 상담 비용을 적어 주세요."} />
-        <Field name="priceNote" label="추가 비용이 생기는 경우 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라져요" />
-        <TextareaField name="inclusions" label="포함 내용 (선택)" defaultValue={defaults.inclusions} error={e.inclusions} rows={4} hint="한 줄에 하나씩 적어요. 최대 20줄" />
+        <Field name="startingPrice" label={hall ? "예약할 때 결제하는 계약금 (원)" : "기본 가격 (원)"} defaultValue={defaults.startingPrice} error={e.startingPrice} inputMode="numeric" placeholder="300000" hint={hall ? "고객은 예약할 때 이 금액과 고른 옵션만 결제합니다. 대관료와 식대는 웨딩홀 정보에 따로 적어 주세요." : "고객이 이 가격에 옵션을 더해 예약합니다. 상담 상품이면 상담 비용을 적어 주세요."} />
+        <Field name="priceNote" label="추가 비용이 생기는 경우 (선택)" defaultValue={defaults.priceNote} error={e.priceNote} maxLength={PRODUCT_LIMITS.priceNote} placeholder="예: 식장 거리와 시간에 따라 달라집니다" />
+        <TextareaField name="inclusions" label="포함 내용 (선택)" defaultValue={defaults.inclusions} error={e.inclusions} rows={4} hint="한 줄에 하나씩 적습니다. 최대 20줄" />
       </fieldset>
 
       {services.some((s) => s.slug === HALL) && <input type="hidden" name="hall" value={hall ? "1" : "0"} />}
@@ -146,7 +146,7 @@ export function ProductForm({
         <SubmitButton pending={pending} by={by} label="임시 저장하기" name="intent" value="save" className="flex-1 basis-0" variant="outline" data-testid="product-save" />
         <SubmitButton pending={pending} by={by} label="심사 요청하기" name="intent" value="submit" className="flex-1 basis-0" data-testid="product-submit" />
       </div>
-      <p className="text-xs text-muted-foreground">심사를 요청하면 운영팀이 확인하는 동안 내용을 바꿀 수 없어요. 요청은 취소할 수 있어요.</p>
+      <p className="text-xs text-muted-foreground">심사를 요청하면 운영팀이 확인하는 동안 내용을 바꿀 수 없습니다. 요청은 취소할 수 있습니다.</p>
     </form>
   );
 }

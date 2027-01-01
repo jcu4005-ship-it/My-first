@@ -4,6 +4,9 @@ export function formatPrice(won: number): string {
   return won === 0 ? "무료" : `${won.toLocaleString("ko-KR")}원`;
 }
 
+/** 목록과 카드의 금액: 만원으로 나누어떨어지면 만원 단위, 아니면 원 단위. 상세, 예약, 결제는 formatPrice 를 쓴다 */
+export const formatShort = (won: number): string => (won > 0 && won % 10_000 === 0 ? `${(won / 10_000).toLocaleString("ko-KR")}만원` : formatPrice(won));
+
 /** 11월 8일 (토) */
 export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, month: "long", day: "numeric", weekday: "short" }).format(

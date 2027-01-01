@@ -9,8 +9,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Photo = { path: string; alt: string };
 
 /**
- * 상품 사진 여러 장 올리기: 고르면 바로 본인 폴더(사용자id/)에 올리고, 폼의 저장·심사 요청 버튼을 눌러야 반영돼요.
- * 첫 번째 사진이 대표 사진이에요. 촬영 위치 같은 숨은 정보는 지운 뒤 올려요.
+ * 상품 사진 여러 장 올리기: 고르면 바로 본인 폴더(사용자id/)에 올리고, 폼의 저장·심사 요청 버튼을 눌러야 반영됩니다.
+ * 첫 번째 사진이 대표 사진입니다. 촬영 위치 같은 숨은 정보는 지운 뒤 올립니다.
  */
 export function MultiPhotoField({
   bucket,
@@ -35,7 +35,7 @@ export function MultiPhotoField({
     if (files.length === 0) return;
     setProblem(null);
     const room = max - photos.length;
-    if (room <= 0) return setProblem(`사진은 최대 ${max}장까지 올릴 수 있어요.`);
+    if (room <= 0) return setProblem(`사진은 최대 ${max}장까지 올릴 수 있습니다.`);
     setBusy(true);
     const added: Photo[] = [];
     let failed = false;
@@ -57,8 +57,8 @@ export function MultiPhotoField({
     }
     setPhotos((prev) => [...prev, ...added]);
     setBusy(false);
-    if (failed) setProblem("일부 사진을 올리지 못했어요. jpg, png, webp 5MB 이하 사진만 올릴 수 있어요.");
-    else if (files.length > room) setProblem(`사진은 최대 ${max}장까지라 일부만 올렸어요.`);
+    if (failed) setProblem("일부 사진을 올리지 못했습니다. jpg, png, webp 5MB 이하 사진만 올릴 수 있습니다.");
+    else if (files.length > room) setProblem(`사진은 최대 ${max}장까지라 일부만 올렸습니다.`);
   }
 
   const move = (i: number, to: number) =>
@@ -110,7 +110,7 @@ export function MultiPhotoField({
           <input type="file" accept={IMAGE_TYPES.join(",")} multiple className="sr-only" onChange={onFiles} disabled={busy} data-testid="product-photos-input" />
         </label>
       )}
-      <p className="text-xs text-muted-foreground">jpg, png, webp · 한 장당 5MB 이하 · 첫 번째 사진이 대표 사진이에요.</p>
+      <p className="text-xs text-muted-foreground">jpg, png, webp · 한 장당 5MB 이하 · 첫 번째 사진이 대표 사진입니다.</p>
       {(problem || error) && <p className="text-sm text-destructive" role="alert" data-testid="product-photos-error">{problem ?? error}</p>}
     </div>
   );

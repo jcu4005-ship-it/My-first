@@ -16,7 +16,7 @@ export function Toaster() {
   }, []);
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-5">
-      {text && <p className="bg-[#e5f0ea] px-4 py-3 text-[15px] text-[#1e5a40]" data-testid="toast">{text}</p>}
+      {text && <p className="bg-[#e5f0ea] px-4 py-3 text-[16px] text-[#1e5a40]" data-testid="toast">{text}</p>}
     </div>
   );
 }

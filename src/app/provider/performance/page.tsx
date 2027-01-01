@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { AppBar } from "@/components/layout/app-bar";
+import { MatePage } from "@/components/mate/mate-page";
+import { Go } from "@/components/ui/go";
+import { requireActiveMember } from "@/lib/auth/guards";
+import { formatShort } from "@/lib/format";
+import { byMonth, replyText, score } from "@/lib/products/performance";
+import { getMyProducts } from "@/lib/products/queries";
+import { getMyPayments, getProviderReservations, getProviderReviews } from "@/lib/products/reservations";
+import { getMyProviderProfile } from "@/lib/providers/queries";
+
+export const metadata: Metadata = { title: "성과" };
+export const instant = false;
+
+const won = (n: number) => (n === 0 ? "0원" : formatShort(n)); // 금액이 없으면 "무료"가 아니라 0원
+
+/** 메이트의 성과: 요청이 확정으로 얼마나 이어졌는지, 어떤 상품이 일을 가져오는지. 실제 예약 기록만 쓴다 */
+export default async function PerformancePage() {
+  const member = await requireActiveMember("/provider/performance");
+  if (!(await getMyProviderProfile(member.id))) redirect("/provider/apply");
+  const [rows, payments, allReviews, products] = await Promise.all([getProviderReservations(), getMyPayments(), getProviderReviews(), getMyProducts()]);
+  const reviews = allReviews.filter((r) => !r.is_hidden);
+  const all = score(rows, payments, reviews);
+  const months = byMonth(rows, payments);
+  const top = Math.max(1, ...months.map((m) => m.amount));
+  const steps = [["받은 요청", all.requests], ["확정된 예약", all.confirmed], ["받은 후기", all.reviews]] as const;
+  const perProduct = products.map((p) => ({ p, s: score(rows.filter((r) => r.product_id === p.product_id), payments, reviews.filter((r) => r.product_title === p.published_title)) })).sort((a, b) => b.s.amount - a.s.amount || b.s.requests - a.s.requests);
+
+  return (
+    <MatePage testId="provider-performance" className="px-5">
+      <AppBar back="/provider" title="성과" />
+      {all.requests === 0 ? (
+        <section className="border-t border-foreground py-7">
+          <p className="text-[20px] font-semibold! break-keep">아직 받은 예약 요청이 없습니다</p>
+          <p className="m-body mt-2 break-keep text-muted-foreground">요청이 들어오면 확정된 비율, 답변 시간, 상품별 금액을 여기에서 볼 수 있습니다.</p>
+          <Link href="/provider/schedule" className="btn btn-1 m-btn mt-5">예약 받을 날짜 열기</Link>
+        </section>
+      ) : (
+        <>
+          <section className="border-t border-foreground pt-5" aria-label="전체">
+            <p className="m-body text-muted-foreground">지금까지 확정된 금액</p>
+            <p className="m-num">{won(all.amount)}</p>
+            <p className="m-note mt-1">지난 예약도 포함합니다. 입금액은 아닙니다.</p>
+            <ol className="funnel mt-6" aria-label="요청에서 후기까지">
+              {steps.map(([label, n]) => <li key={label}><span className="text-muted-foreground">{label}</span><strong>{n}건</strong><span aria-hidden className="funnel-bar"><i style={{ width: `${(n / Math.max(1, all.requests)) * 100}%` }} /></span></li>)}
+            </ol>
+            <dl className="ledger mt-6">
+              <div><dt>결과가 나온 요청 가운데 확정</dt><dd>{all.rate === null ? "아직 없음" : `${all.rate}%`}</dd></div>
+              <div><dt>보통 답하는 데 걸린 시간</dt><dd>{all.replyHours === null ? "아직 없음" : replyText(all.replyHours)}</dd></div>
+              <div><dt>답이나 결제를 기다리는 예약</dt><dd>{all.waiting}건</dd></div>
+              <div><dt>거절, 취소</dt><dd>{all.declined}건, {all.cancelled}건</dd></div>
+              <div><dt>후기 평균</dt><dd>{all.avg === null ? "아직 없음" : `${all.avg}점`}</dd></div>
+            </dl>
+          </section>
+
+          {months.length > 0 && (
+            <section className="m-sec" data-testid="performance-months">
+              <h2>행사 달별 확정 금액</h2>
+              <table className="bars mt-3"><thead className="sr-only"><tr><th>달</th><th>금액</th><th>건수</th></tr></thead>
+                <tbody>{months.map((m) => <tr key={m.month}><th scope="row">{Number(m.month.slice(5))}월<span className="block text-[14px] font-normal text-muted-foreground">{m.month.slice(0, 4)}</span></th><td className="bars-cell"><span aria-hidden className="bars-track"><i style={{ width: `${(m.amount / top) * 100}%` }} /></span></td><td className="text-right tabular-nums">{won(m.amount)}<span className="block text-[14px] text-muted-foreground">{m.count}건</span></td></tr>)}</tbody>
+              </table>
+            </section>
+          )}
+        </>
+      )}
+
+      {perProduct.length > 0 && (
+        <section className="m-sec" data-testid="performance-products">
+          <h2>상품별 성과</h2>
+          <ul className="mt-3">
+            {perProduct.map(({ p, s }) => (
+              <li key={p.product_id} className="border-t border-border">
+                <Link href={`/provider/products/${p.product_id}`} className="row py-4" data-testid="performance-product">
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-3"><span className="truncate text-[18px] font-semibold!">{p.published_title || p.open_title || "(제목 없음)"}</span><span className="shrink-0 text-[18px] font-semibold! tabular-nums">{won(s.amount)}</span></span>
+                    <span className="mt-1 block text-[16px] text-muted-foreground">요청 {s.requests}건, 확정 {s.confirmed}건{s.rate !== null && ` (${s.rate}%)`}{s.avg !== null && `, 후기 ${s.avg}점`}</span>
+                  </span><Go />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="m-note mt-8 border-l-[3px] border-[var(--brand)] pl-3" data-testid="performance-note">조회 수, 저장 수, 들어온 경로는 아직 모으지 않습니다. 그래서 숫자를 적지 않았습니다.</p>
+    </MatePage>
+  );
+}

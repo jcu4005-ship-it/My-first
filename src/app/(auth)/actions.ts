@@ -43,7 +43,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   if (settings.invite_only) {
     const { data: inviteOk } = await supabase.rpc("invite_code_valid", { p_code: input.inviteCode });
     if (!inviteOk) {
-      return { status: "error", fieldErrors: { inviteCode: "사용할 수 없는 초대 코드예요. 받은 코드를 다시 확인해 주세요." }, values };
+      return { status: "error", fieldErrors: { inviteCode: "사용할 수 없는 초대 코드입니다. 받은 코드를 다시 확인해 주세요." }, values };
     }
   }
 
@@ -86,14 +86,14 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     }
     // 이메일 인증을 끈 설정에서는 이미 가입된 이메일이 이 오류로 돌아옴 (인증을 켠 설정에서는 이 오류가 없음)
     if (error.code === "user_already_exists") {
-      return { status: "error", fieldErrors: { email: "이미 가입된 이메일이에요. 로그인하거나 비밀번호를 재설정해 주세요." }, values };
+      return { status: "error", fieldErrors: { email: "이미 가입된 이메일입니다. 로그인하거나 비밀번호를 재설정해 주세요." }, values };
     }
     if (error.code === "over_email_send_rate_limit" || error.status === 429) {
       return { status: "error", message: "요청이 많습니다. 잠시 후 다시 시도해 주세요.", values };
     }
     // 초대 코드를 확인한 사이 다른 사람이 마지막 사용 횟수를 쓴 경우 등
     if (settings.invite_only && error.message?.includes("Database error")) {
-      return { status: "error", message: "가입하지 못했어요. 초대 코드와 닉네임을 다시 확인해 주세요.", values };
+      return { status: "error", message: "가입하지 못했습니다. 초대 코드와 닉네임을 다시 확인해 주세요.", values };
     }
     // 동시에 같은 닉네임이 가입된 경우 등 DB 규칙 위반
     if (error.message?.includes("Database error")) {
@@ -167,7 +167,7 @@ export async function resendMailAction(_prev: FormState, formData: FormData): Pr
   const parsed = resetRequestSchema.safeParse(values);
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
   const jar = await cookies();
-  if (jar.has("mail_wait")) return { status: "error", message: "방금 요청했어요. 1분 뒤에 다시 눌러 주세요.", values };
+  if (jar.has("mail_wait")) return { status: "error", message: "방금 요청했습니다. 1분 뒤에 다시 눌러 주세요.", values };
   jar.set("mail_wait", "1", { maxAge: RESEND_WAIT, httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   const supabase = await createSupabaseServerClient();
   const origin = await requestOrigin();
@@ -175,7 +175,7 @@ export async function resendMailAction(_prev: FormState, formData: FormData): Pr
     ? await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${origin}/auth/callback?flow=recovery` })
     : await supabase.auth.resend({ type: "signup", email: parsed.data.email, options: { emailRedirectTo: `${origin}/auth/callback?flow=signup&next=%2Fme` } });
   if (error) console.error("mail resend failed", error.code ?? error.status); // 주소는 남기지 않는다
-  return { status: "success", message: "요청을 받았어요. 메일이 필요한 주소라면 곧 도착해요. 스팸함도 확인해 주세요.", values };
+  return { status: "success", message: "요청을 받았습니다. 메일이 필요한 주소라면 곧 도착합니다. 스팸함도 확인해 주세요.", values };
 }
 
 export async function updatePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -247,7 +247,7 @@ export async function completeSocialSignupAction(_prev: FormState, formData: For
   if (error) {
     const m = error.message ?? "";
     if (m.includes("invite_required")) {
-      return { status: "error", fieldErrors: { inviteCode: "사용할 수 없는 초대 코드예요. 받은 코드를 다시 확인해 주세요." }, values };
+      return { status: "error", fieldErrors: { inviteCode: "사용할 수 없는 초대 코드입니다. 받은 코드를 다시 확인해 주세요." }, values };
     }
     if (m.includes("nickname_unavailable") || m.includes("nickname_required")) {
       return { status: "error", fieldErrors: { nickname: "이미 사용 중이거나 사용할 수 없는 닉네임입니다." }, values };

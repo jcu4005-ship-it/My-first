@@ -18,9 +18,9 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
   const email = businessInfoRows().find((r) => r.key === "csEmail")?.value;
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-20" data-testid="error-page">
-      <h1 className="mt-3 text-[30px] leading-[1.3] font-light break-keep sm:text-[40px]">잠시 문제가 생겼어요.</h1>
+      <h1 className="mt-3 text-[26px] leading-[1.3] font-light break-keep sm:text-[40px]">잠시 문제가 생겼습니다.</h1>
       <p className="mt-5 leading-relaxed text-muted-foreground">
-        화면을 불러오다가 오류가 났어요. 입력하신 내용은 저장되지 않았을 수 있어요. 잠시 뒤에 다시 시도해 주세요.
+        화면을 불러오다가 오류가 났습니다. 입력하신 내용은 저장되지 않았을 수 있습니다. 잠시 뒤에 다시 시도해 주세요.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Button type="button" onClick={() => retry()}>다시 불러오기</Button>

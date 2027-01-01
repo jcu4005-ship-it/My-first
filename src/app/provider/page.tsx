@@ -12,7 +12,8 @@ import { formatMonthDay, formatPrice } from "@/lib/format";
 import { getProviderEventInvites } from "@/lib/plans/queries";
 import { getMyProductDays, getMyProducts } from "@/lib/products/queries";
 import { CHANGE_KIND_LABEL, getMyPayments, getProviderChanges, getProviderReservations } from "@/lib/products/reservations";
-import { kstToday } from "@/lib/products/schedule";
+import { replyText, score } from "@/lib/products/performance";
+import { addDays, kstToday } from "@/lib/products/schedule";
 import { getMyTeamInvites } from "@/lib/products/teams";
 import { getMyBusinessStatus, getMyProviderProfile, listMyPortfolio } from "@/lib/providers/queries";
 import { workPhotoPath } from "@/lib/storage/images";
@@ -52,6 +53,10 @@ export default async function ProviderHomePage() {
   const events = invites.filter((i) => i.response === "pending" && i.plan_status === "open").length;
   const teams = teamInvites.filter((t) => t.status === "invited").length;
   const price = (id: string) => { const a = payments.get(id)?.amount; return a == null ? "" : `, ${formatPrice(a)}`; };
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const marks = new Map<string, "ok" | "wait">();
+  for (const r of allRes) if (r.status === "accepted") marks.set(r.event_day, "ok"); else if ((r.status === "requested" || r.status === "awaiting_payment") && !marks.has(r.event_day)) marks.set(r.event_day, "wait");
+  const all = score(allRes, payments, []);
   const steps = [
     { href: "/provider/profile#work", icon: ImagePlus, label: "작업 사진 3장 이상 올리기", done: portfolio.filter((p) => workPhotoPath(p.url)).length >= 3 },
     { href: "/provider/products", icon: Tag, label: "상품 만들고 심사 받기", done: live.length > 0 },
@@ -66,6 +71,9 @@ export default async function ProviderHomePage() {
         <span className="relative m-body w5">다음 예약</span>
         <h1 className="relative m-hero mt-1.5 flex items-center gap-2">{next ? formatMonthDay(next.event_day) : "아직 없습니다"}<Go /></h1>
         <span className="relative m-body mt-2 truncate">{next ? `${next.product_title}, ${next.customer_nickname}님` : "예약 받을 날짜를 열어 두면 요청이 들어옵니다."}</span>
+      </Link>
+      <Link href="/provider/schedule" className="fortnight card" aria-label={`앞으로 2주 일정 보기: 확정 ${days.filter((d) => marks.get(d) === "ok").length}일, 답변 대기 ${days.filter((d) => marks.get(d) === "wait").length}일`} data-testid="mate-fortnight">
+        {days.map((d) => <span key={d} aria-hidden data-tone={marks.get(d)} data-today={d === today || undefined}><small>{"일월화수목금토"[new Date(`${d}T00:00:00Z`).getUTCDay()]}</small>{Number(d.slice(8))}</span>)}
       </Link>
       <div className="px-5">
         {profile.status === "suspended" && <p className="m-note mt-7 bg-notice px-4 py-3" data-testid="provider-suspended">활동이 일시 중지된 상태입니다. 자세한 내용은 알림이나 1:1 문의로 확인해 주세요.</p>}
@@ -96,6 +104,12 @@ export default async function ProviderHomePage() {
           <h2 className="m-h2">지금까지 확정된 금액</h2>
           <p className="m-num mt-[11px]">{amount.toLocaleString("ko-KR")}원</p>
           <p className="m-note mt-[5px]" data-testid="provider-upcoming-count">확정 예약 {confirmed.length}건의 합계입니다(지난 예약 포함). 입금액은 아닙니다.</p>
+          <dl className="ledger mt-4">
+            <div><dt>받은 요청</dt><dd>{all.requests}건</dd></div>
+            <div><dt>결과가 나온 요청 가운데 확정</dt><dd>{all.rate === null ? "아직 없음" : `${all.rate}%`}</dd></div>
+            <div><dt>보통 답하는 데 걸린 시간</dt><dd>{all.replyHours === null ? "아직 없음" : replyText(all.replyHours)}</dd></div>
+          </dl>
+          <Link href="/provider/performance" className="row border-b border-border" data-testid="to-performance">상품별 성과 보기<Go /></Link>
         </section>
       </div>
     </MatePage>

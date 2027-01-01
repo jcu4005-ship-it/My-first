@@ -96,7 +96,7 @@ export async function saveProductAction(_prev: FormState, formData: FormData): P
   revalidatePath(`/provider/products/${productId}`);
   return {
     status: "success",
-    message: intent === "submit" ? "심사를 요청했어요. 운영팀이 확인한 뒤 결과를 알려 드릴게요." : "임시 저장했어요. 언제든 이어서 쓸 수 있어요.",
+    message: intent === "submit" ? "심사를 요청했습니다. 운영팀이 확인한 뒤 결과를 알려 드리겠습니다." : "임시 저장했습니다. 언제든 이어서 쓸 수 있습니다.",
     values,
   };
 }
@@ -116,16 +116,16 @@ async function simple(formData: FormData, run: (supabase: Awaited<ReturnType<typ
 
 /** 심사 요청 취소 (심사 대기 → 작성 중) */
 export async function withdrawProductVersionAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  return simple(formData, (s, id) => s.rpc("provider_withdraw_product_version", { p_version_id: id }), "심사 요청을 취소했어요. 다시 고칠 수 있어요.");
+  return simple(formData, (s, id) => s.rpc("provider_withdraw_product_version", { p_version_id: id }), "심사 요청을 취소했습니다. 다시 고칠 수 있습니다.");
 }
 
-/** 수정본 만들기: 공개 중인 내용을 복사해 새 초안을 만든다. 승인 전까지 기존 공개 상품은 그대로 보여요 */
+/** 수정본 만들기: 공개 중인 내용을 복사해 새 초안을 만든다. 승인 전까지 기존 공개 상품은 그대로 보입니다 */
 export async function startProductRevisionAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  return simple(formData, (s, id) => s.rpc("provider_start_product_revision", { p_product_id: id }), "수정본을 만들었어요. 승인되기 전까지 기존 상품이 그대로 공개돼요.");
+  return simple(formData, (s, id) => s.rpc("provider_start_product_revision", { p_product_id: id }), "수정본을 만들었습니다. 승인되기 전까지 기존 상품이 그대로 공개됩니다.");
 }
 
 /** 상품 보관·보관 해제 */
 export async function setProductArchivedAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const archive = formValue(formData, "archive") === "1";
-  return simple(formData, (s, id) => s.rpc("provider_set_product_archived", { p_product_id: id, p_archived: archive }), archive ? "상품을 보관했어요. 고객에게 보이지 않아요." : "보관을 해제했어요.");
+  return simple(formData, (s, id) => s.rpc("provider_set_product_archived", { p_product_id: id, p_archived: archive }), archive ? "상품을 보관했습니다. 고객에게 보이지 않습니다." : "보관을 해제했습니다.");
 }

@@ -60,7 +60,7 @@ test("사업자 상품: 만들기 → 임시 저장 → 사진 → 심사 요청
   await expect(page.getByTestId("product-photo-item")).toHaveCount(1, { timeout: 20_000 });
 
   await page.getByTestId("product-save").click();
-  await expect(page.getByTestId("form-success")).toContainText("임시 저장했어요");
+  await expect(page.getByTestId("form-success")).toContainText("임시 저장했습니다");
 
   // 새로고침해도 저장된 내용이 그대로
   await page.reload();

@@ -53,7 +53,7 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   const [{ id: productId, slug }] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, 'emcee') returning id, slug", [provider.id]);
   const [{ id: versionId }] = await dbQuery<{ id: string }>(
     `insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, price_note, inclusions, cancellation_policy)
-     values ($1, 1, $2, '하객 눈높이에 맞춘 진행', E'결혼식 사회 8년 경력의 사회자가 식 전체 흐름을 책임집니다.\\n사전 미팅 1회, 큐시트 작성, 식 당일 진행을 포함합니다.', 'wedding', '{서울,경기}', 300000, '거리·시간에 따라 조정될 수 있어요', '{사전 미팅 1회,큐시트 작성,당일 진행}', '행사 7일 전까지 무료 취소') returning id`,
+     values ($1, 1, $2, '하객 눈높이에 맞춘 진행', E'결혼식 사회 8년 경력의 사회자가 식 전체 흐름을 책임집니다.\\n사전 미팅 1회, 큐시트 작성, 식 당일 진행을 포함합니다.', 'wedding', '{서울,경기}', 300000, '거리·시간에 따라 조정될 수 있습니다', '{사전 미팅 1회,큐시트 작성,당일 진행}', '행사 7일 전까지 무료 취소') returning id`,
     [productId, title],
   );
   await dbQuery("insert into public.product_version_options (version_id, position, name, extra_price) values ($1, 0, '리허설 추가', 50000)", [versionId]);

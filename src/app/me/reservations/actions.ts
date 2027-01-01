@@ -20,7 +20,7 @@ export async function cancelReservationAction(_prev: FormState, formData: FormDa
   const { error } = await supabase.rpc("customer_cancel_reservation", { p_id: id });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/reservations");
-  return { status: "success", message: "요청을 취소했어요." };
+  return { status: "success", message: "요청을 취소했습니다." };
 }
 
 /** 확정된 예약의 취소·날짜 변경 요청 (사업자 승인 필요, 환불은 처리하지 않음) */
@@ -53,7 +53,7 @@ export async function withdrawChangeAction(_prev: FormState, formData: FormData)
   const { error } = await supabase.rpc("customer_withdraw_reservation_change", { p_request_id: id });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/reservations");
-  return { status: "success", message: "요청을 철회했어요." };
+  return { status: "success", message: "요청을 철회했습니다." };
 }
 
 /** 메이트가 제안한 최종 금액 수락/거절 */
@@ -67,5 +67,5 @@ export async function respondQuoteAction(_prev: FormState, formData: FormData): 
   const { error } = await supabase.rpc("customer_respond_quote", { p_quote_id: id, p_action: action });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/reservations");
-  return { status: "success", message: action === "accept" ? "금액을 수락했어요." : "금액을 거절했어요." };
+  return { status: "success", message: action === "accept" ? "금액을 수락했습니다." : "금액을 거절했습니다." };
 }

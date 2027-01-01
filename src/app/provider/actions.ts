@@ -19,7 +19,7 @@ export async function setBookingCapacityAction(_prev: FormState, formData: FormD
   const { error } = await supabase.rpc("provider_set_booking_capacity", { p_capacity: capacity });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider", "layout");
-  return { status: "success", message: `이제 하루 ${capacity}건까지 확정할 수 있어요.` };
+  return { status: "success", message: `이제 하루 ${capacity}건까지 확정할 수 있습니다.` };
 }
 
 /** 활동할 행사 바꾸기. 고를 수 있는 행사인지는 DB 함수가 확인한다 */
@@ -30,5 +30,5 @@ export async function setEventTypesAction(_prev: FormState, formData: FormData):
   const { data, error } = await supabase.rpc("provider_set_event_types", { p_events: formData.getAll("events").map(String) });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider", "layout");
-  return { status: "success", message: `활동할 행사 ${data}개를 저장했어요.` };
+  return { status: "success", message: `활동할 행사 ${data}개를 저장했습니다.` };
 }

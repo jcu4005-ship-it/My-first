@@ -32,7 +32,7 @@ type Tab = keyof typeof EMPTY;
 function Head({ badge, tone, day, title }: { badge: string; tone?: string; day: string; title: string }) {
   return <><span className="m-badge" data-tone={tone}>{badge}</span><h2 className="m-date mt-3.5">{formatMonthDay(day)}</h2><p className="m-body mt-1 break-keep">{title}</p></>;
 }
-const Line = ({ badge, tone, day, name }: { badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[15px]">{name}님</span></span><span className="m-badge" data-tone={tone}>{badge}</span></>;
+const Line = ({ badge, tone, day, name }: { badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[16px]">{name}님</span></span><span className="m-badge" data-tone={tone}>{badge}</span></>;
 
 /** 고객·금액처럼 이름과 값이 나란한 줄 */
 function Row({ label, strong, children, testId }: { label: string; strong?: boolean; children: React.ReactNode; testId?: string }) {
@@ -97,7 +97,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
                 {r.customer_note && <Row label="요청" testId="provider-reservation-note">{r.customer_note}</Row>}
                 {r.provider_note && <Row label="내 메모">{r.provider_note}</Row>}
               </dl>
-              {packageSizes.has(r.id) && <p className="m-note mt-3" data-testid="package-badge">행사 구성 예약의 일부예요 (고객이 {packageSizes.get(r.id)}개 상품을 함께 예약했어요)</p>}
+              {packageSizes.has(r.id) && <p className="m-note mt-3" data-testid="package-badge">행사 구성 예약의 일부입니다 (고객이 {packageSizes.get(r.id)}개 상품을 함께 예약했습니다)</p>}
               <PaymentLine payment={pay} />
               {r.status === "requested" && (
                 <>
@@ -113,11 +113,11 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
               )}
               {(r.status === "accepted" || r.status === "awaiting_payment") && (
                 <>
-                  {pay?.payment_due_at && <p className="mt-4 rounded-2xl bg-notice px-4 py-3 text-[15px] text-notice-foreground" data-testid="pay-due">고객이 <strong>{formatDateTime(pay.payment_due_at)}까지</strong> 결제하면 확정돼요. 그때까지 이 날짜를 잡아 둬요. 결제하지 않으면 날짜가 다시 열려요.</p>}
+                  {pay?.payment_due_at && <p className="mt-4 rounded-2xl bg-notice px-4 py-3 text-[16px] text-notice-foreground" data-testid="pay-due">고객이 <strong>{formatDateTime(pay.payment_due_at)}까지</strong> 결제하면 확정됩니다. 그때까지 이 날짜를 잡아 둡니다. 결제하지 않으면 날짜가 다시 열립니다.</p>}
                   <div className="mt-5 flex">{chat}</div>
                   <div className="mt-6 border-t border-border pt-5" data-testid="quote-block" data-status={q?.status ?? "none"}>
                     {q ? <p className="m-body m-strong">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p> : <p className="m-note">등록한 가격과 달라지면 최종 금액을 제안해 주세요.</p>}
-                    {plans.get(r.id) && <p className="m-note mt-1" data-testid="payment-plan">정산 금액: 수수료 정책이 정해지면 안내해 드려요</p>}
+                    {plans.get(r.id) && <p className="m-note mt-1" data-testid="payment-plan">정산 금액: 수수료 정책이 정해지면 안내해 드립니다</p>}
                     {q?.status === "proposed" && <ActionForm action={withdrawQuoteAction} hidden={{ id: q.quote_id }} label="금액 제안 취소하기" variant="danger" testId="quote-withdraw-form" className="mt-3" buttonClassName="m-btn" />}
                     {(!q || q.status === "rejected") && !r.is_past && (pay?.payment_status ?? "unpaid") === "unpaid" && <ActionForm action={proposeQuoteAction} hidden={{ id: r.id }} label="금액 제안하기" note={{ name: "amount", placeholder: "최종 금액(원), 예: 450000" }} testId="quote-propose-form" className="mt-2 gap-3" buttonClassName="m-btn" />}
                   </div>
@@ -125,7 +125,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
                   {!r.is_past && (
                     <details className="mt-6">
                       <summary className="btn btn-red m-btn">예약 취소하기</summary>
-                      <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소하기" variant="danger" done="예약을 취소했습니다" confirmText="예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3 gap-3" buttonClassName="m-btn" />
+                      <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소하기" variant="danger" done="예약을 취소했습니다" confirmText="예약을 취소할까요? 고객에게 알림이 갑니다." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보입니다)" }} testId="provider-cancel-form" className="mt-3 gap-3" buttonClassName="m-btn" />
                     </details>
                   )}
                   {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="btn m-btn mt-2" data-testid="dispute-link">문제 신고하기</Link>}

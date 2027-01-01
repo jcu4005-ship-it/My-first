@@ -67,7 +67,7 @@ const regionsField = z
   .string()
   .transform((v) => [...new Set(splitList(v, /[,\n]/).map(normalizeRegion))])
   .superRefine((arr, ctx) => {
-    if (arr.length > PRODUCT_LIMITS.regions) ctx.addIssue({ code: "custom", message: `활동 지역은 최대 ${PRODUCT_LIMITS.regions}곳까지예요.` });
+    if (arr.length > PRODUCT_LIMITS.regions) ctx.addIssue({ code: "custom", message: `활동 지역은 최대 ${PRODUCT_LIMITS.regions}곳까지입니다.` });
     if (arr.some((r) => r.length > PRODUCT_LIMITS.regionLength)) ctx.addIssue({ code: "custom", message: `지역 이름은 ${PRODUCT_LIMITS.regionLength}자 이내로 입력해 주세요.` });
   });
 
@@ -75,12 +75,12 @@ const inclusionsField = z
   .string()
   .transform((v) => splitList(v, /\n/))
   .superRefine((arr, ctx) => {
-    if (arr.length > PRODUCT_LIMITS.inclusions) ctx.addIssue({ code: "custom", message: `포함 내용은 최대 ${PRODUCT_LIMITS.inclusions}줄까지예요.` });
+    if (arr.length > PRODUCT_LIMITS.inclusions) ctx.addIssue({ code: "custom", message: `포함 내용은 최대 ${PRODUCT_LIMITS.inclusions}줄까지입니다.` });
     if (arr.some((r) => r.length > PRODUCT_LIMITS.inclusionLength)) ctx.addIssue({ code: "custom", message: `한 줄은 ${PRODUCT_LIMITS.inclusionLength}자 이내로 입력해 주세요.` });
   });
 
 /** 여러 개 고른 값 (쉼표로 이어 온다). 고를 수 있는 값인지는 DB 함수가 확인한다 */
-const slugs = (max: number, label: string) => z.string().transform(splitSlugs).pipe(z.array(z.string().max(30)).max(max, `${label} 최대 ${max}개까지 고를 수 있어요.`));
+const slugs = (max: number, label: string) => z.string().transform(splitSlugs).pipe(z.array(z.string().max(30)).max(max, `${label} 최대 ${max}개까지 고를 수 있습니다.`));
 
 /** 임시 저장: 길이·형식만 확인 (빈 칸 허용) */
 export const productDraftSchema = z.object({

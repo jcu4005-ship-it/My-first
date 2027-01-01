@@ -20,7 +20,7 @@ export async function writeReviewAction(_prev: FormState, formData: FormData): P
   if (!UUID.test(id)) return { status: "error", message: "예약을 찾을 수 없습니다." };
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { status: "error", message: "별점을 골라 주세요." };
   if (body.length < 10) return { status: "error", message: "후기는 10자 이상 적어 주세요." };
-  if (body.length > 1000) return { status: "error", message: "후기는 1000자까지 적을 수 있어요." };
+  if (body.length > 1000) return { status: "error", message: "후기는 1000자까지 적을 수 있습니다." };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("customer_write_product_review", { p_reservation_id: id, p_rating: rating, p_body: body });
   if (error) return { status: "error", message: rpcErrorMessage(error) };

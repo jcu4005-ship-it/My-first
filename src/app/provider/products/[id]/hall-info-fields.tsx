@@ -23,8 +23,8 @@ export function HallInfoFields({ info, errors: e }: { info: HallInfo | null; err
       </div>
       <div aria-live="polite">
         {blank.length > 0
-          ? <p className="border border-[#77736d] bg-notice px-4 py-3 text-[15px] leading-[1.6] break-keep" data-testid="hall-missing"><strong className="font-semibold!">고객에게 예상 총액이 보이지 않습니다.</strong> 비어 있는 칸: {blank.join(", ")}</p>
-          : <p className="text-sm text-muted-foreground">이 세 가지로 고객에게 예상 총액을 보여 줍니다. 예약 금액에는 더해지지 않아요.</p>}
+          ? <p className="border border-[#77736d] bg-notice px-4 py-3 text-[16px] leading-[1.6] break-keep" data-testid="hall-missing"><strong className="font-semibold!">고객에게 예상 총액이 보이지 않습니다.</strong> 비어 있는 칸: {blank.join(", ")}</p>
+          : <p className="text-sm text-muted-foreground">이 세 가지로 고객에게 예상 총액을 보여 줍니다. 예약 금액에는 더해지지 않습니다.</p>}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <SelectField name="hallRegion" label="위치 (시·도)" options={[none, ...BUSINESS_REGIONS.map((r) => ({ value: r, label: r }))]} defaultValue={info?.region ?? ""} error={e.hallRegion} />
@@ -34,7 +34,7 @@ export function HallInfoFields({ info, errors: e }: { info: HallInfo | null; err
         <Field name="hallInterval" label="예식 간격 (분)" inputMode="numeric" defaultValue={info?.interval_min ?? ""} error={e.hallInterval} placeholder="120" />
         <SelectField name="hallMealType" label="식사 종류" options={[none, ...MEAL_TYPES.map(([value, label]) => ({ value, label }))]} defaultValue={info?.meal_type ?? ""} />
       </div>
-      <p className="text-sm text-muted-foreground">비워 둔 칸은 고객 화면에 나오지 않아요.</p>
+      <p className="text-sm text-muted-foreground">비워 둔 칸은 고객 화면에 나오지 않습니다.</p>
     </fieldset>
   );
 }

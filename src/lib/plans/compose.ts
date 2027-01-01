@@ -104,8 +104,8 @@ export function budgetNote(total: number, budget: number | null): { text: string
   if (budget === null) return null;
   const left = budget - total;
   const won = `${Math.abs(left).toLocaleString("ko-KR")}원`;
-  if (left === 0) return { text: "예산과 같아요", over: false };
-  return left > 0 ? { text: `예산에서 ${won} 남아요`, over: false } : { text: `예산보다 ${won} 많아요`, over: true };
+  if (left === 0) return { text: "예산과 같습니다", over: false };
+  return left > 0 ? { text: `예산에서 ${won} 남습니다`, over: false } : { text: `예산보다 ${won} 많습니다`, over: true };
 }
 
 export function selectionTotal(selection: { slug: string; options: string[] }[], candidates: PlanCandidate[]): number {

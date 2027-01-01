@@ -10,7 +10,7 @@ import { rpcErrorMessage } from "@/lib/rpc-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DONE = { open: "예약 받을 수 있는 날로 표시했어요.", closed: "예약 받지 않는 날로 표시했어요.", clear: "표시를 지웠어요." } as const;
+const DONE = { open: "예약 받을 수 있는 날로 표시했습니다.", closed: "예약 받지 않는 날로 표시했습니다.", clear: "표시를 지웠습니다." } as const;
 
 type Picked = { state: "open" | "closed" | "clear"; days: string[] };
 /** 폼에서 고른 상태와 날짜. 잘못됐으면 오류 문구 */
@@ -19,7 +19,7 @@ function picked(formData: FormData): Picked | string {
   const state = raw === "open" || raw === "closed" || raw === "clear" ? raw : null;
   if (!state) return "열기·닫기·지우기 중 하나를 눌러 주세요.";
   const days = pickValidDays(formData.getAll("days").map(String), kstToday());
-  if (days.length === 0) return "날짜를 하나 이상 골라 주세요. (오늘부터 1년 안의 날짜만 가능해요)";
+  if (days.length === 0) return "날짜를 하나 이상 골라 주세요. (오늘부터 1년 안의 날짜만 가능합니다)";
   if (days.length > MAX_DAYS_PER_CHANGE) return `한 번에 최대 ${MAX_DAYS_PER_CHANGE}일까지 바꿀 수 있어요.`;
   return { state, days };
 }
@@ -46,11 +46,11 @@ export async function setAllProductDaysAction(_prev: FormState, formData: FormDa
   const p = picked(formData);
   if (typeof p === "string") return { status: "error", message: p };
   const products = (await getMyProducts()).filter((x) => x.status === "active");
-  if (products.length === 0) return { status: "error", message: "날짜를 열 수 있는 상품이 아직 없어요." };
+  if (products.length === 0) return { status: "error", message: "날짜를 열 수 있는 상품이 아직 없습니다." };
   const supabase = await createSupabaseServerClient();
   const results = await Promise.all(products.map((x) => supabase.rpc("provider_set_product_days", { p_product_id: x.product_id, p_days: p.days, p_state: p.state })));
   revalidatePath("/provider", "layout");
   const failed = results.flatMap((r, i) => (r.error ? [{ title: products[i].published_title || products[i].open_title || "제목 없는 상품", error: r.error }] : []));
-  if (failed.length > 0) return { status: "error", message: `상품 ${products.length}개 중 ${failed.length}개를 바꾸지 못했어요 (${failed.map((f) => f.title).join(", ")}). ${rpcErrorMessage(failed[0].error)}` };
+  if (failed.length > 0) return { status: "error", message: `상품 ${products.length}개 중 ${failed.length}개를 바꾸지 못했습니다 (${failed.map((f) => f.title).join(", ")}). ${rpcErrorMessage(failed[0].error)}` };
   return { status: "success", message: `상품 ${products.length}개 · ${p.days.length}일 · ${DONE[p.state]}` };
 }

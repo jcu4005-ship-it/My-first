@@ -25,7 +25,7 @@ export function CompleteSignupForm({ inviteOnly, initialInviteCode, next }: { in
             required
             defaultValue={state.values?.inviteCode ?? initialInviteCode}
             error={e.inviteCode}
-            hint="지금은 초대받은 분만 가입할 수 있는 비공개 베타예요. 받은 초대 코드를 입력해 주세요."
+            hint="지금은 초대받은 분만 가입할 수 있는 비공개 베타입니다. 받은 초대 코드를 입력해 주세요."
           />
         </div>
       )}

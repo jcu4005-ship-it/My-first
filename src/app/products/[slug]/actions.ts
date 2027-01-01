@@ -40,5 +40,5 @@ export async function toggleFavoriteAction(_prev: FormState, formData: FormData)
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath(`/products/${slug}`);
   revalidatePath("/me/favorites");
-  return { status: "success", message: data ? "관심 상품에 저장했어요." : "관심 상품에서 뺐어요." };
+  return { status: "success", message: data ? "관심 상품에 저장했습니다." : "관심 상품에서 뺐습니다." };
 }

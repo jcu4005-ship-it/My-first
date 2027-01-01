@@ -16,7 +16,7 @@ describe("예산 구성 계산", () => {
     const pool = [c("mc", ["emcee"], 500_000), c("ph", ["photo"], 1_000_000), c("si", ["singer"], 300_000)];
     expect(buildPlanTable(pool, NEED).missing).toEqual([]);
     expect(pick(pool, NEED, 2_000_000)).toMatchObject({ total: 1_800_000, over: false });
-    expect(budgetNote(1_800_000, 2_000_000)?.text).toBe("예산에서 200,000원 남아요");
+    expect(budgetNote(1_800_000, 2_000_000)?.text).toBe("예산에서 200,000원 남습니다");
     expect([shortWon(200_000), shortWon(12_345)]).toEqual(["20만원", "12,345원"]);
   });
 

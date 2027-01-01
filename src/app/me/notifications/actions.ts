@@ -12,5 +12,5 @@ export async function markAllReadAction(): Promise<FormState> {
   const supabase = await createSupabaseServerClient();
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", member.id).is("read_at", null);
   revalidatePath("/me/notifications");
-  return { status: "success", message: "모두 읽음으로 표시했어요." };
+  return { status: "success", message: "모두 읽음으로 표시했습니다." };
 }

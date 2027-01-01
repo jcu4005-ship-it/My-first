@@ -8,8 +8,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 const MAX_SIDE = 2000;
 
 /**
- * 개인정보 보호: 휴대폰 사진에는 촬영 위치(GPS)·기기 정보(EXIF)가 숨어 있어요.
- * 사진을 화면에 다시 그려(재인코딩) 이런 정보를 모두 지운 뒤 올립니다. 너무 큰 사진은 줄여요.
+ * 개인정보 보호: 휴대폰 사진에는 촬영 위치(GPS)·기기 정보(EXIF)가 숨어 있습니다.
+ * 사진을 화면에 다시 그려(재인코딩) 이런 정보를 모두 지운 뒤 올립니다. 너무 큰 사진은 줄입니다.
  * 다시 그리기에 실패하면 원본을 올리지 않고 멈춥니다 (원본 유출 방지).
  */
 export async function stripMetadata(file: File): Promise<Blob> {
@@ -63,21 +63,21 @@ export function ImageUploadField({
     e.target.value = "";
     if (!file) return;
     setError(null);
-    if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) return setError("jpg, png, webp 사진만 올릴 수 있어요.");
-    if (file.size > IMAGE_MAX_BYTES) return setError("사진은 5MB 이하만 올릴 수 있어요.");
+    if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) return setError("jpg, png, webp 사진만 올릴 수 있습니다.");
+    if (file.size > IMAGE_MAX_BYTES) return setError("사진은 5MB 이하만 올릴 수 있습니다.");
     setBusy(true);
     let clean: Blob;
     try {
       clean = await stripMetadata(file);
     } catch {
       setBusy(false);
-      return setError("사진을 처리하지 못했어요. 다른 사진으로 시도해 주세요.");
+      return setError("사진을 처리하지 못했습니다. 다른 사진으로 시도해 주세요.");
     }
     const ext = clean.type === "image/png" ? "png" : clean.type === "image/webp" ? "webp" : "jpg";
     const next = `${userId}/${filePrefix}-${Date.now()}.${ext}`;
     const { error: upErr } = await createSupabaseBrowserClient().storage.from(bucket).upload(next, clean, { contentType: clean.type, upsert: false });
     setBusy(false);
-    if (upErr) return setError("사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요.");
+    if (upErr) return setError("사진을 올리지 못했습니다. 잠시 후 다시 시도해 주세요.");
     setPath(next);
   }
 

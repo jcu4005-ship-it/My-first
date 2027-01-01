@@ -22,7 +22,7 @@ export function HeartButton({ product, name, saved, loginHref, plain, className,
     const data = new FormData();
     data.set("slug", product);
     const r = await toggleFavoriteAction({ status: "idle" }, data).catch(() => null);
-    if (r?.status === "success") { setOn(!on); setError(""); } else setError(r?.message ?? "저장하지 못했어요. 다시 눌러 주세요.");
+    if (r?.status === "success") { setOn(!on); setError(""); } else setError(r?.message ?? "저장하지 못했습니다. 다시 눌러 주세요.");
   });
   return (
     <>

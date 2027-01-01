@@ -13,7 +13,8 @@ import { VenueCheck } from "@/components/layout/venue-check";
 import { needsVenueCheck } from "@/config/wedding";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
-import { formatDate, formatPrice } from "@/lib/format";
+import { BudgetBar, Programme, share } from "@/components/plans/programme";
+import { formatPrice } from "@/lib/format";
 import { budgetNote } from "@/lib/plans/compose";
 import { PLAN_STATUS_LABEL, RESPONSE_LABEL, RESPONSE_TONE, getMyEventPlans } from "@/lib/plans/queries";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -40,57 +41,53 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
       <SiteHeader pcOnly />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="plan-detail" data-status={p.status}>
         <AppBar back="/me/plans" title={`${p.event_type_name} 구성`}><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></AppBar>
-        {sp.saved === "1" && p.status === "open" && <p className="mt-5 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="plan-saved">구성을 저장했어요. 아직 예약된 것은 아니에요. 아래에서 확인하고 예약해 주세요.</p>}
+        {sp.saved === "1" && p.status === "open" && <p className="mt-5 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="plan-saved">구성을 저장했습니다. 아직 예약된 것은 아닙니다. 아래에서 확인하고 예약해 주세요.</p>}
 
-        <dl className="pane mt-4 p-4 grid grid-cols-[5rem_1fr] gap-y-2 text-[15px]">
-          <dt className="text-muted-foreground">날짜</dt><dd>{formatDate(p.event_day)}</dd>
-          <dt className="text-muted-foreground">장소</dt><dd>{p.region}{p.venue ? ` · ${p.venue}` : ""}</dd>
-          <dt className="text-muted-foreground">서비스</dt><dd>{p.categories.join(", ")}</dd>
-          {p.styles.length > 0 && <><dt className="text-muted-foreground">분위기</dt><dd>{p.styles.join(", ")}</dd></>}
-          {p.budget && <><dt className="text-muted-foreground">예산</dt><dd>{formatPrice(p.budget)}</dd></>}
-          {p.note && <><dt className="text-muted-foreground">요청사항</dt><dd className="whitespace-pre-line">{p.note}</dd></>}
-        </dl>
-
-        <ul className="mt-5 flex flex-col gap-3">
-          {p.items.map((i) => (
-            <li key={i.slug} data-testid="plan-detail-item">
-              <Link href={`/products/${i.slug}`} className="pane flex items-center gap-4 p-3">
-                <span className="relative block size-[92px] shrink-0 overflow-hidden rounded-2xl bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" service={tree.services.find((s) => s.name === i.category_name)?.slug} sizes="112px" /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-muted-foreground">{i.category_name}</span>
-                  <span className="block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{i.title}</span>
-                  <span className="block text-sm text-muted-foreground">{i.provider_name}{i.options.length > 0 ? ` · 옵션 ${i.options.join(", ")}` : ""}</span>
-                  <span className="mt-1 flex flex-wrap items-center gap-2 text-sm"><strong className="text-[15px]">{formatPrice(i.price)}</strong>
-                    {p.status === "open" && <StatusPill tone={i.open ? "ok" : "warn"}>{i.open ? "날짜 예약 가능" : "예약 마감"}</StatusPill>}
-                    {i.response && i.response !== "pending" && <StatusPill tone={RESPONSE_TONE[i.response]}>{RESPONSE_LABEL[i.response]}</StatusPill>}</span>
-                  {i.response_note && <span className="mt-1 block text-sm">메이트 메모: {i.response_note}</span>}
-                </span>
-                <Go />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div data-hue="rose" className="hue mt-5 rounded-2xl p-5 flex flex-wrap items-end justify-between gap-2">
-          <p><span className="block text-sm">예상 금액</span><strong className="text-[32px] leading-tight font-semibold tracking-[-0.035em] tabular-nums" data-testid="plan-detail-total">{formatPrice(total)}</strong></p>
-          {note && <p className={note.over ? "text-sm font-semibold text-destructive" : "text-sm"}>{note.text}</p>}
-        </div>
+        <Programme day={p.event_day} place={[p.region, p.venue].filter(Boolean).join(", ")} title={`${p.event_type_name} 구성`} className="mt-4">
+          <BudgetBar parts={p.items.map((i) => ({ key: i.slug, price: i.price }))} budget={p.budget} />
+          {(p.styles.length > 0 || p.note) && <div className="mt-3 text-center text-[16px] leading-[1.6]">{p.styles.length > 0 && <p>{p.styles.join(", ")}</p>}{p.note && <p className="whitespace-pre-line text-muted-foreground">{p.note}</p>}</div>}
+          <ul className="mt-4">
+            {p.items.map((i) => (
+              <li key={i.slug} className="programme-line" data-testid="plan-detail-item">
+                <p className="programme-label"><span>{i.category_name}</span><span className="tabular-nums">{formatPrice(i.price)}<span className="ml-2 inline-block min-w-9 text-right text-[14px] font-normal text-muted-foreground">{share(i.price, total)}</span></span></p>
+                <Link href={`/products/${i.slug}`} className="row gap-4! py-2">
+                  <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" service={tree.services.find((s) => s.name === i.category_name)?.slug} sizes="72px" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[18px] leading-[1.4] font-semibold! break-keep">{i.title}</span>
+                    <span className="block text-[16px] text-muted-foreground">{i.provider_name}{i.options.length > 0 ? `, 옵션 ${i.options.join(", ")}` : ""}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-2">
+                      {p.status === "open" && <StatusPill tone={i.open ? "ok" : "warn"}>{i.open ? "날짜 예약 가능" : "예약 마감"}</StatusPill>}
+                      {i.response && i.response !== "pending" && <StatusPill tone={RESPONSE_TONE[i.response]}>{RESPONSE_LABEL[i.response]}</StatusPill>}
+                    </span>
+                    {i.response_note && <span className="mt-1 block text-[16px]">메이트 메모: {i.response_note}</span>}
+                  </span>
+                  <Go />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-[var(--brand)] pt-3">
+            <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">합계</span><strong className="text-[26px] leading-tight tabular-nums" data-testid="plan-detail-total">{formatPrice(total)}</strong></p>
+            {note && <p className={note.over ? "text-[16px] font-semibold text-destructive" : "text-[16px] text-muted-foreground"}>{note.text}</p>}
+          </div>
+        </Programme>
 
         {p.responses.length > 0 && (
           <section className="pane mt-5 p-4 text-sm" data-testid="plan-responses">
             <h2 className="text-[16px]! font-semibold">다른 메이트의 답변</h2>
-            {others.length === 0 ? <p className="mt-2 text-muted-foreground">아직 다른 메이트의 답변이 없어요.</p> : (
+            {others.length === 0 ? <p className="mt-2 text-muted-foreground">아직 다른 메이트의 답변이 없습니다.</p> : (
               <ul className="mt-2">{others.map((r) => <li key={r.product_slug}><Link href={`/products/${r.product_slug}`} className="row border-t border-border text-[16px]"><span><span className="font-semibold!">{r.provider_name}</span> · {RESPONSE_LABEL[r.response]}{r.note ? ` · ${r.note}` : ""}</span><Go /></Link></li>)}</ul>
             )}
             {waiting > 0 && <p className="mt-2 text-muted-foreground">답변을 기다리는 메이트 {waiting}명</p>}
-            <p className="mt-2 text-muted-foreground">참여 가능 답변은 예약 확정이 아니에요.</p>
+            <p className="mt-2 text-muted-foreground">참여 가능 답변은 예약 확정이 아닙니다.</p>
           </section>
         )}
 
         {p.status === "open" && (
           <div className="mt-8 flex flex-col gap-4">
-            {closedItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">그사이 예약이 마감된 상품이 있어요. 다시 구성해 주세요.</p> : (
+            {closedItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">그사이 예약이 마감된 상품이 있습니다. 다시 구성해 주세요.</p> : (
               <>
-                <p className="text-sm leading-relaxed text-muted-foreground">예약하면 메이트마다 따로 예약이 만들어져요. 각 상품의 취소·변경 정책도 메이트마다 달라요. 상품 상세에서 꼭 확인해 주세요.</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">예약하면 메이트마다 따로 예약이 만들어집니다. 각 상품의 취소·변경 정책도 메이트마다 다릅니다. 상품 상세에서 꼭 확인해 주세요.</p>
                 {needsVenueCheck(p.event_type_slug, p.category_slugs) && <VenueCheck />}
                 <ActionForm action={bookPlanAction} hidden={{ id: p.id }} label="이 구성으로 예약하기" variant="default" testId="plan-book-form" className="[&_button]:w-full" />
               </>

@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
 import { MEAL_TYPES } from "@/lib/products/hall-info";
 import { HALL_ITEMS, type HallTerm } from "@/lib/products/hall-terms";
 
-const GROUPS = [["included", "포함되어 있어요"], ["partner_only", "지정 업체만 가능해요"], ["extra", "추가 비용이 있어요"], ["outside_ok", "따로 준비하세요"]] as const;
+const GROUPS = [["included", "포함되어 있습니다"], ["partner_only", "지정 업체만 가능합니다"], ["extra", "추가 비용이 있습니다"], ["outside_ok", "따로 준비하세요"]] as const;
 
 /** 웨딩홀 항목별 조건을 묶음으로 보여 준다. 빈 묶음은 숨기고, 적지 않은 항목은 맨 아래 한 줄로 모은다 */
 export function HallTerms({ terms, mealType, event = "wedding" }: { terms: HallTerm[]; mealType?: string; event?: string }) {

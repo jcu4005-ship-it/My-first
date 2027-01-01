@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CalendarCheck, CalendarX, Hourglass, TriangleAlert } from "lucide-react";
 
 import { StatusPill } from "@/components/forms/controls";
+import { AdminSearch, hit, readQ } from "@/components/shell/admin-search";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Help } from "@/components/shell/help";
 import { Dot } from "@/components/layout/dot";
@@ -26,9 +27,12 @@ const TABS = [
 
 export default async function AdminReservationsPage({ searchParams }: PageProps<"/admin/reservations">) {
   await requireAdmin("/admin/reservations");
-  const sp = (await searchParams) as { status?: string };
+  const sp = (await searchParams) as { status?: string; q?: string };
+  const q = readQ(sp.q);
   const status = TABS.find((t) => t.key === sp.status)?.key ?? "";
-  const [rows, issues] = await Promise.all([listReservationsForAdmin(status || undefined), listConsistencyIssues()]);
+  const [found, issues] = await Promise.all([listReservationsForAdmin(status || undefined), listConsistencyIssues()]);
+  const rows = found.filter((r) => hit(q, r.product_title, r.customer_nickname, r.provider_name, r.event_day, formatDate(r.event_day)));
+  const at = (key: string) => { const p = new URLSearchParams([...(key ? [["status", key]] : []), ...(q ? [["q", q]] : [])]).toString(); return p ? `/admin/reservations?${p}` : "/admin/reservations"; };
   return (
     <div data-testid="admin-reservations">
       <h1 className="mb-6">예약 조회</h1>
@@ -43,9 +47,10 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
           </ul>
         </details>
       )}
-      <AdminTabs label="예약 상태" items={TABS.map((t) => ({ href: t.key ? `/admin/reservations?status=${t.key}` : "/admin/reservations", name: t.label, on: status === t.key }))} />
+      <AdminSearch action="/admin/reservations" q={q} label="예약 검색" placeholder="상품, 고객, 메이트, 행사일" keep={{ status }} />
+      <AdminTabs label="예약 상태" items={TABS.map((t) => ({ href: at(t.key), name: t.label, on: status === t.key }))} />
       {rows.length === 0 ? (
-        <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-reservations-empty">예약이 없어요.</p>
+        <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-reservations-empty">{q ? `"${q}"에 맞는 예약이 없습니다.` : "예약이 없습니다."}</p>
       ) : (
         <ul className="line-list">
           {rows.map((r) => (

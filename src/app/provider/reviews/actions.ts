@@ -21,5 +21,5 @@ export async function replyReviewAction(_prev: FormState, formData: FormData): P
   const { error } = await supabase.rpc("provider_reply_product_review", { p_review_id: id, p_reply: reply });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider/reviews");
-  return { status: "success", message: "답글을 등록했어요." };
+  return { status: "success", message: "답글을 등록했습니다." };
 }

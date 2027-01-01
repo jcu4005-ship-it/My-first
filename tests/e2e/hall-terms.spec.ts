@@ -43,11 +43,11 @@ test("웨딩홀 상품: 정보와 항목별 조건을 적고, 고객에게 그�
   await page.locator("#hallPolicy_flower").selectOption({ label: "추가 비용" });
   await page.getByTestId("product-save").click();
   await expect(page.locator("#hallPrice_flower-error")).toContainText("금액을 입력"); // 추가 비용은 금액이 있어야 한다
-  await expect(page.locator("#hallMaxGuests-error")).toContainText("좌석 수보다 적을 수 없어요");
+  await expect(page.locator("#hallMaxGuests-error")).toContainText("좌석 수보다 적을 수 없습니다");
   await page.locator("#hallSeats").fill("220");
   await page.locator("#hallPrice_flower").fill("500,000");
   await page.getByTestId("product-save").click();
-  await expect(page.getByTestId("form-success")).toContainText("임시 저장했어요");
+  await expect(page.getByTestId("form-success")).toContainText("임시 저장했습니다");
   await page.reload();
   await expect(page.locator("#hallPolicy_photo")).toHaveValue("partner_only");
   await expect(page.locator("#hallPrice_emcee")).toHaveValue("200000");

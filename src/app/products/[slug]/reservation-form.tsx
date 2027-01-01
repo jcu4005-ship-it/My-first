@@ -38,8 +38,8 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
           const open = new Set(g.days);
           return (
             <div key={g.month} className="mt-5">
-              <p className="text-center text-[17px] font-semibold">{y}년 {m}월</p>
-              <div aria-hidden className="mt-3 grid grid-cols-7 text-center text-[13px] text-muted-foreground">{WEEKDAY.map((w) => <span key={w}>{w}</span>)}</div>
+              <p className="text-center text-[18px] font-semibold">{y}년 {m}월</p>
+              <div aria-hidden className="mt-3 grid grid-cols-7 text-center text-[14px] text-muted-foreground">{WEEKDAY.map((w) => <span key={w}>{w}</span>)}</div>
               <div className="mt-1 grid grid-cols-7 gap-y-1">
                 {Array.from({ length: new Date(Date.UTC(y, m - 1, 1)).getUTCDay() }, (_, i) => <span key={`b${i}`} />)}
                 {Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => {
@@ -48,7 +48,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
                     <label key={d} className="day" data-testid="reservation-day" data-day={d}>
                       <span><input type="radio" name="day" value={d} required aria-label={label(d)} onChange={() => setDay(d)} /><span aria-hidden className="tabular-nums">{i + 1}</span></span>
                     </label>
-                  ) : <span key={d} aria-hidden className="flex min-h-12 items-center justify-center text-[15px] text-[#a9a198] tabular-nums">{i + 1}</span>;
+                  ) : <span key={d} aria-hidden className="flex min-h-12 items-center justify-center text-[16px] text-[#a9a198] tabular-nums">{i + 1}</span>;
                 })}
               </div>
             </div>
@@ -74,15 +74,15 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
         <textarea id="reservation-note" name="note" rows={4} maxLength={1000} placeholder="행사 장소, 인원, 원하는 분위기 등을 적어 주세요" className="mt-2 w-full py-3 text-sm" />
       </div>
       <div className="text-sm leading-relaxed text-muted-foreground">
-        <p>{payNow ? "지금은 결제하지 않아요. 메이트가 수락하면 24시간 안에 결제하고, 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인해요."} 연락처는 보내지 않아요.</p>
+        <p>{payNow ? "지금은 결제하지 않습니다. 메이트가 수락하면 24시간 안에 결제하고, 결제하면 예약이 확정됩니다." : "지금은 결제 없이 예약을 신청합니다. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인합니다."} 연락처는 보내지 않습니다.</p>
         <a href="#cancellation" className="btn mt-3">취소·변경 정책 보기</a>
       </div>
       {venueCheck && <VenueCheck />}
       {/* 날짜를 고르면 다음에 누를 버튼이 늘 화면 아래에 보이게 붙여 둔다 */}
       <div className="sticky bottom-0 z-10 -mx-5 flex flex-col gap-2 border-t border-border bg-background px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:px-0">
         <div className="flex items-end justify-between gap-3">
-          <span className="min-w-0 text-[15px]">{day ? <strong className="font-semibold!">{label(day)}</strong> : (priceName ?? "합계")}{day && priceName && <span className="block text-[13px] text-muted-foreground">{priceName}</span>}{picked.length > 0 && <span className="block text-[13px] text-muted-foreground">옵션 {picked.length}개 포함</span>}</span>
-          <strong className="text-[22px] leading-none font-semibold! tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong>
+          <span className="min-w-0 text-[16px]">{day ? <strong className="font-semibold!">{label(day)}</strong> : (priceName ?? "합계")}{day && priceName && <span className="block text-[14px] text-muted-foreground">{priceName}</span>}{picked.length > 0 && <span className="block text-[14px] text-muted-foreground">옵션 {picked.length}개 포함</span>}</span>
+          <strong className="text-[20px] leading-none font-semibold! tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong>
         </div>
         <SubmitButton pending={pending} label="예약 신청하기" busyLabel="예약 신청 중…" disabled={!day} className="w-full" aria-describedby={day ? undefined : "reservation-why"} data-testid="reservation-submit" />
         {!day && <p id="reservation-why" className="text-[14px]">날짜를 먼저 골라 주세요.</p>}

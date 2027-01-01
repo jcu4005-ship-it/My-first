@@ -22,7 +22,7 @@ export async function saveMateProfileAction(_prev: FormState, formData: FormData
   const { error } = await (await createSupabaseServerClient()).rpc("update_my_provider_profile", { p_headline: v.headline, p_bio: v.bio, p_career: v.career, p_regions: v.regions, p_style_tags: v.styleTags, p_instagram: v.instagram });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider", "layout");
-  return { status: "success", message: "저장했어요. 고객에게 바로 보여요." };
+  return { status: "success", message: "저장했습니다. 고객에게 바로 보입니다." };
 }
 
 /** 방금 올린 작업 사진을 포트폴리오에 더한다. 본인 폴더의 사진만 받는다 */
@@ -53,7 +53,7 @@ export async function addWorkLinkAction(_prev: FormState, formData: FormData): P
   const { error } = await (await createSupabaseServerClient()).rpc("add_provider_portfolio_item", { p_kind: "case", p_url: parsed.data.url, p_title: parsed.data.title, p_caption: "" });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider", "layout");
-  return { status: "success", message: "링크를 더했어요." };
+  return { status: "success", message: "링크를 더했습니다." };
 }
 
 /** 작업 사진·링크 지우기. 본인 것인지는 DB 규칙이 확인한다 */
@@ -68,5 +68,5 @@ export async function deleteWorkAction(_prev: FormState, formData: FormData): Pr
   const path = workPhotoPath(item?.url);
   if (path?.startsWith(`${member.id}/work-`)) await supabase.storage.from("product-photos").remove([path]);
   revalidatePath("/provider", "layout");
-  return { status: "success", message: "지웠어요." };
+  return { status: "success", message: "지웠습니다." };
 }

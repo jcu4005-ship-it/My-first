@@ -4,11 +4,11 @@ import { LEGAL_DOCUMENTS, type LegalDocumentKey } from "@/config/legal";
 export function LegalSection({ no, title, children, id }: { no: number; title: string; children: React.ReactNode; id?: string }) {
   return (
     <section className="mt-10 scroll-mt-20" id={id}>
-      <h2 className="flex items-baseline gap-3 border-t-2 border-foreground pt-3 text-[19px] font-bold tracking-[-0.01em]">
-        <span className="text-[13px] font-bold text-brand tabular-nums">{String(no).padStart(2, "0")}</span>
+      <h2 className="flex items-baseline gap-3 border-t-2 border-foreground pt-3 text-[20px] font-bold tracking-[-0.01em]">
+        <span className="text-[14px] font-bold text-brand tabular-nums">{String(no).padStart(2, "0")}</span>
         {title}
       </h2>
-      <div className="mt-3 flex flex-col gap-2.5 text-[15px] leading-relaxed break-keep text-foreground/85">{children}</div>
+      <div className="mt-3 flex flex-col gap-2.5 text-[16px] leading-relaxed break-keep text-foreground/85">{children}</div>
     </section>
   );
 }
@@ -29,7 +29,7 @@ export function DraftNote({ testId }: { testId: string }) {
 export function ReviewNote({ doc, children }: { doc: LegalDocumentKey; children: React.ReactNode }) {
   if (!LEGAL_DOCUMENTS[doc].isDraft) return null;
   return (
-    <p className="border-l-2 border-[#9a3a14] bg-[#f6e7d9]/60 px-3 py-2 text-[13px] leading-relaxed text-[#7a2e10]" data-testid="review-note">
+    <p className="border-l-2 border-[#9a3a14] bg-[#f6e7d9]/60 px-3 py-2 text-[14px] leading-relaxed text-[#7a2e10]" data-testid="review-note">
       <b>법률 검토 필요</b> · {children}
     </p>
   );
@@ -52,12 +52,12 @@ export function LegalMeta({ doc }: { doc: LegalDocumentKey }) {
         <dt className="text-muted-foreground">시행일</dt>
         <dd data-testid="legal-effective">{d.effectiveAt ? formatDay(d.effectiveAt) : <span className="text-muted-foreground">확정 후 표시</span>}</dd>
         <dt className="text-muted-foreground">버전</dt>
-        <dd className="font-mono text-[13px]">{d.version}</dd>
+        <dd className="font-mono text-[14px]">{d.version}</dd>
       </dl>
       {history.length > 0 && (
         <details className="mt-3">
           <summary className="btn">이전 버전 보기 ({history.length})</summary>
-          <ul className="mt-2 flex flex-col gap-1.5 text-[13px] text-muted-foreground" data-testid="legal-history">
+          <ul className="mt-2 flex flex-col gap-1.5 text-[14px] text-muted-foreground" data-testid="legal-history">
             {history.map((h) => (
               <li key={h.version}>
                 {h.version} · 개정 {formatDay(h.revisedAt)} · 시행 {formatDay(h.effectiveAt)} — {h.summary}

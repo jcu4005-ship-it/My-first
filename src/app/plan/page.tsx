@@ -44,8 +44,11 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const slugs = services.map((c) => c.slug);
   const today = kstToday();
   const undecided = sp.budget === "none";
-  const asked = [sp.c ?? []].flat().filter((c) => slugs.includes(c));
   const popular = POPULAR.filter((c) => slugs.includes(c));
+  // add: 목록이나 상품 상세에서 온 직군. 그 직군을 맨 앞에 두고 나머지는 많이 찾는 직군으로 채운다
+  const add = [sp.add ?? []].flat().filter((c) => slugs.includes(c));
+  const pins = [sp.pin ?? []].flat().filter((s) => /^[a-z0-9-]{1,80}$/.test(s)).slice(0, PLAN_MAX_CATEGORIES);
+  const asked = add.length > 0 ? [...new Set([...add, ...popular])] : [sp.c ?? []].flat().filter((c) => slugs.includes(c));
   const picked = (asked.length > 0 ? asked : popular.length > 0 ? popular : slugs).slice(0, PLAN_MAX_CATEGORIES);
   const { input, errors } = parsePlanInput({ ...sp, event: event?.slug, c: picked, budget: undecided ? "" : sp.budget }, { eventTypes: eventTypes.map((e) => e.slug), categories: slugs }, today);
   const started = sp.day !== undefined || sp.region !== undefined;
@@ -59,7 +62,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
         <SiteHeader />
         <main className="flex-1 overflow-x-clip" data-testid="plan-page">
           <h1 className="sr-only">예산으로 구성하기</h1>
-          <PlanBuilder key={`${input.eventType}|${input.day}|${input.region}|${excluded.join()}`} input={{ ...input, budget: input.budget ?? (undecided ? null : DEFAULT_BUDGET) }} services={services.map(({ slug, name, image_path }) => ({ slug, name, photo: homeServicePhoto(slug, image_path) }))} excluded={needed.filter((c) => excluded.includes(c.slug)).map(({ slug, name }) => ({ slug, name }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} candidates={candidates} loggedIn={member?.status === "active"} />
+          <PlanBuilder key={`${input.eventType}|${input.day}|${input.region}|${excluded.join()}|${pins.join()}`} input={{ ...input, budget: input.budget ?? (undecided ? null : DEFAULT_BUDGET) }} services={services.map(({ slug, name, image_path }) => ({ slug, name, photo: homeServicePhoto(slug, image_path) }))} excluded={needed.filter((c) => excluded.includes(c.slug)).map(({ slug, name }) => ({ slug, name }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} candidates={candidates} pinned={pins} loggedIn={member?.status === "active"} />
         </main>
         <SiteFooter />
       </Blue>
@@ -79,6 +82,8 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
           <form action="/plan" method="get" className="mt-7 flex flex-col gap-6" data-testid="plan-form">
             {event && <input type="hidden" name="event" value={event.slug} />}
             {asked.slice(0, PLAN_MAX_CATEGORIES).map((c) => <input key={c} type="hidden" name="c" value={c} />)}
+            {pins.map((s) => <input key={s} type="hidden" name="pin" value={s} />)}
+            {pins.length > 0 && <p className="border-l-[3px] border-[var(--brand)] pl-3 text-[16px] leading-[1.6] break-keep" data-testid="plan-pinned">고른 상품을 정해 두고 나머지 직군을 맞춥니다.</p>}
             {typeof sp.budget === "string" && <input type="hidden" name="budget" value={sp.budget} />}
             {included.length > 0 && <HallQuestion items={included.map((x) => ({ ...x, photo: homeServicePhoto(x.slug, tree.services.find((n) => n.slug === x.slug)?.image_path) }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} included={excluded} />}
             <div>
@@ -92,7 +97,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
                 {BUSINESS_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
             </div>
-            {started && errors.length > 0 && <ul className="text-[15px] text-destructive" role="alert" data-testid="plan-errors">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+            {started && sp.edit === undefined && errors.length > 0 && <ul className="text-[16px] text-destructive" role="alert" data-testid="plan-errors">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
             <Button type="submit" className="mt-2 w-full" data-testid="plan-submit">다음</Button>
           </form>
         </div>

@@ -37,11 +37,11 @@ export function WorkPhotoUpload({ userId, room }: { userId: string; room: number
       try {
         ({ added, message } = await addWorkPhotosAction(paths));
       } catch {
-        message = "연결이 끊겨 저장을 확인하지 못했어요. 새로고침해 주세요.";
+        message = "연결이 끊겨 저장을 확인하지 못했습니다. 새로고침해 주세요.";
       }
     }
     const missed = files.length - added;
-    setNote(missed === 0 ? { bad: false, text: `사진 ${added}장을 올렸어요.` } : { bad: true, text: message ?? `${added}장을 올렸고 ${missed}장은 올리지 못했어요. jpg, png, webp 5MB 이하 사진을 한 번에 ${max}장까지 올릴 수 있어요.` });
+    setNote(missed === 0 ? { bad: false, text: `사진 ${added}장을 올렸습니다.` } : { bad: true, text: message ?? `${added}장을 올렸고 ${missed}장은 올리지 못했습니다. jpg, png, webp 5MB 이하 사진을 한 번에 ${max}장까지 올릴 수 있습니다.` });
     setBusy(false);
   }
 
@@ -52,8 +52,8 @@ export function WorkPhotoUpload({ userId, room }: { userId: string; room: number
           {busy ? "올리는 중…" : "사진 추가하기"}
           <input type="file" accept={IMAGE_TYPES.join(",")} multiple className="sr-only" onChange={onFiles} disabled={busy} data-testid="work-photo-input" />
         </label>
-      ) : <p className="m-body text-muted-foreground">작품을 40개까지 올렸어요. 더 올리려면 지금 있는 작품을 지워 주세요.</p>}
-      <p className="m-note mt-2">직접 작업한 사진만 올려 주세요. 사진 속 분들의 동의도 필요해요.</p>
+      ) : <p className="m-body text-muted-foreground">작품을 40개까지 올렸습니다. 더 올리려면 지금 있는 작품을 지워 주세요.</p>}
+      <p className="m-note mt-2">직접 작업한 사진만 올려 주세요. 사진 속 분들의 동의도 필요합니다.</p>
       {note && <p role={note.bad ? "alert" : "status"} className={`mt-2 text-sm ${note.bad ? "text-destructive" : ""}`} data-testid="work-photo-note">{note.text}</p>}
     </div>
   );

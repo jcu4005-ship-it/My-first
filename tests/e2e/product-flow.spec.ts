@@ -55,7 +55,7 @@ test("상품 한 흐름: 등록 → 심사 요청 → 승인 전 비공개 → �
   await prov.getByTestId("product-photos-input").setInputFiles(PNG);
   await expect(prov.getByTestId("product-photo-item")).toHaveCount(1, { timeout: 20_000 });
   await prov.getByTestId("product-save").click();
-  await expect(prov.getByTestId("form-success")).toContainText("임시 저장했어요");
+  await expect(prov.getByTestId("form-success")).toContainText("임시 저장했습니다");
   await prov.getByTestId("product-submit").click();
   await expect(prov.getByTestId("product-submitted")).toBeVisible();
 

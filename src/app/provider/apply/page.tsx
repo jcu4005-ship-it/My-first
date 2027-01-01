@@ -45,7 +45,7 @@ export default async function ProviderApplyPage() {
 
   return (
     <>
-      <PhotoTop photo="florals" at="78% 60%" title="메이트 입점 지원" sub="입점 비용은 없어요. 운영팀이 확인한 뒤 결과를 알려 드려요." />
+      <PhotoTop photo="florals" at="78% 60%" title="메이트 입점 지원" sub="입점 비용은 없습니다. 운영팀이 확인한 뒤 결과를 알려 드립니다." />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-7 pb-10 sm:px-8" data-testid="provider-apply-page">
 
         {profile?.status === "suspended" ? (
@@ -65,11 +65,11 @@ export default async function ProviderApplyPage() {
                 )}
                 {app.status === "rejected" && (
                   <p className="mt-4 text-sm text-muted-foreground">
-                    {app.review_note ? `반려 사유: ${app.review_note}` : "이번 지원은 반려되었어요."} 내용을 보완해 새로 지원할 수 있어요.
+                    {app.review_note ? `반려 사유: ${app.review_note}` : "이번 지원은 반려되었습니다."} 내용을 보완해 새로 지원할 수 있습니다.
                   </p>
                 )}
                 {(app.status === "submitted" || app.status === "reviewing") && (
-                  <p className="mt-4 text-sm text-muted-foreground">심사 중이에요. 결과는 알림과 이 화면에서 확인할 수 있어요.</p>
+                  <p className="mt-4 text-sm text-muted-foreground">심사 중입니다. 결과는 알림과 이 화면에서 확인할 수 있습니다.</p>
                 )}
               </section>
             )}

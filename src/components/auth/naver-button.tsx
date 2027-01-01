@@ -8,7 +8,7 @@ export function NaverButton({ invite, next, label = "네이버로 시작하기" 
     <a
       href={`/auth/naver/start${q.size ? `?${q.toString()}` : ""}`}
       data-testid="naver-login"
-      className="flex h-12 w-full items-center justify-center gap-2 bg-[#03C75A] text-[15px] font-bold text-white hover:brightness-95"
+      className="flex h-12 w-full items-center justify-center gap-2 bg-[#03C75A] text-[16px] font-bold text-white hover:brightness-95"
     >
       <svg aria-hidden viewBox="0 0 20 20" className="size-4" fill="#fff">
         <path d="M13.56 10.7 6.17 0H0v20h6.44V9.3L13.83 20H20V0h-6.44z" />

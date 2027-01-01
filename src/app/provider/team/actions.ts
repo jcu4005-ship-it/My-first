@@ -25,19 +25,19 @@ export async function inviteTeamMemberAction(_prev: FormState, formData: FormDat
   const slug = formValue(formData, "slug").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop() ?? "";
   if (!UUID.test(productId)) return { status: "error", message: "상품을 찾을 수 없습니다." };
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(slug)) return { status: "error", message: "메이트 프로필 주소를 넣어 주세요." };
-  return run("provider_invite_team_member", { p_product_id: productId, p_provider_slug: slug, p_role_note: formValue(formData, "role") }, "초대했어요. 상대 메이트가 수락하면 고객에게 보여요.", [`/provider/products/${productId}`]);
+  return run("provider_invite_team_member", { p_product_id: productId, p_provider_slug: slug, p_role_note: formValue(formData, "role") }, "초대했습니다. 상대 메이트가 수락하면 고객에게 보입니다.", [`/provider/products/${productId}`]);
 }
 
 export async function respondTeamInviteAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const id = formValue(formData, "id");
   if (!UUID.test(id)) return { status: "error", message: "초대를 찾을 수 없습니다." };
   const accept = formValue(formData, "accept") === "1";
-  return run("provider_respond_team_invite", { p_id: id, p_accept: accept }, accept ? "팀 상품에 참여해요." : "초대를 거절했어요.", ["/provider/team"]);
+  return run("provider_respond_team_invite", { p_id: id, p_accept: accept }, accept ? "팀 상품에 참여합니다." : "초대를 거절했어요.", ["/provider/team"]);
 }
 
 export async function removeTeamMemberAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const id = formValue(formData, "id");
   const productId = formValue(formData, "productId");
   if (!UUID.test(id)) return { status: "error", message: "구성원을 찾을 수 없습니다." };
-  return run("provider_remove_team_member", { p_id: id }, "팀 구성에서 뺐어요.", ["/provider/team", ...(UUID.test(productId) ? [`/provider/products/${productId}`] : [])]);
+  return run("provider_remove_team_member", { p_id: id }, "팀 구성에서 뺐습니다.", ["/provider/team", ...(UUID.test(productId) ? [`/provider/products/${productId}`] : [])]);
 }
