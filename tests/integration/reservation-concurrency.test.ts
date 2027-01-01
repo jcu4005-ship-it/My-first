@@ -428,4 +428,54 @@ describe("예약 동시성", () => {
       await dbQuery("update public.app_settings set email_notifications_enabled = false where id");
     }
   });
+
+  it("메일을 보내다 서버가 계속 멈춰도, 여러 곳에서 겹쳐 가져가도 시도는 5번까지다", async () => {
+    const m = await createMember("ccfive");
+    const [{ id }] = await dbQuery<{ id: string }>("insert into public.notifications (user_id, kind, title, body, link) values ($1, 'support_reply', '제목', '', '/me') returning id", [m.id]);
+    await dbQuery("insert into public.notification_emails (notification_id, user_id, kind, expires_at) values ($1, $2, 'support_reply', now() + interval '1 hour')", [id, m.id]);
+    await dbQuery("update public.app_settings set email_notifications_enabled = true where id");
+    try {
+      let given = 0;
+      for (let round = 0; round < 8; round++) {
+        const got = await Promise.all([1, 2, 3].map(() => dbQuery<{ address: string }>("select address from public.claim_notification_emails(50, 100000)")));
+        given += got.flat().filter((x) => x.address === m.email).length;
+        await dbQuery("update public.notification_emails set claimed_at = now() - interval '11 minutes' where user_id = $1 and status = 'sending'", [m.id]); // 결과를 적지 못하고 멈춤
+      }
+      expect(given).toBe(5);
+      expect(await dbQuery("select status, attempts, error from public.notification_emails where user_id = $1", [m.id])).toEqual([{ status: "failed", attempts: 5, error: "gave_up" }]);
+    } finally {
+      await dbQuery("update public.app_settings set email_notifications_enabled = false where id");
+    }
+  });
+
+  it("판매 중지와 문의가 겹쳐도, 멈춘 상품에 답을 기다리는 문의가 남지 않는다", async () => {
+    for (let round = 0; round < 4; round++) {
+      const { provider, productId, slug } = await seed();
+      const customers = await Promise.all([1, 2, 3].map((i) => createMember(`ccstop${round}${i}`)));
+      const ask = (c: Member) => c.client.rpc("ask_product_inquiry", { p_slug: slug, p_question: "야외에서도 진행하시나요?" });
+      await Promise.all([ask(customers[0]), ask(customers[1]), provider.client.rpc("provider_set_product_archived", { p_product_id: productId, p_archived: true }), ask(customers[2])]);
+      const all = await dbQuery<{ status: string; closed_reason: string; told: string }>(
+        "select q.status, q.closed_reason, (select count(*) from public.notifications n where n.user_id = q.customer_id and n.kind = 'inquiry.closed') as told from public.product_inquiries q where q.product_id = $1", [productId]);
+      expect(all.every((q) => q.status === "closed" && q.closed_reason === "stopped" && Number(q.told) === 1)).toBe(true);
+      expect((await ask(await createMember(`ccstopz${round}`))).error?.message).toContain("판매하지 않는 상품");
+    }
+  });
+
+  it("판매 중지와 예약 요청·수락이 겹쳐도, 확정된 예약은 남고 멈춘 상품은 더 확정되지 않는다", async () => {
+    for (let round = 0; round < 3; round++) {
+      const { provider, productId, slug, day } = await seed(), next = addDays(day, 1);
+      await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, next]);
+      const [a, b] = await Promise.all([1, 2].map((i) => createMember(`ccsell${round}${i}`)));
+      const ask = (c: Member, d: string) => c.client.rpc("customer_request_reservation", { p_slug: slug, p_day: d, p_note: "", p_option_names: [] });
+      const first = (await ask(a, day)).data as string;
+      const accept = (id: string) => provider.client.rpc("provider_respond_reservation", { p_id: id, p_action: "accept", p_note: "" });
+      const [accepted] = await Promise.all([accept(first), provider.client.rpc("provider_set_product_archived", { p_product_id: productId, p_archived: true }), ask(b, next)]);
+      const [{ status }] = await dbQuery<{ status: string }>("select status from public.product_reservations where id = $1", [first]);
+      expect(status).toBe(accepted.error ? "requested" : "accepted");
+      for (const r of await dbQuery<{ id: string }>("select id from public.product_reservations where product_id = $1 and status = 'requested'", [productId])) {
+        expect((await accept(r.id)).error?.message).toContain("수락할 수 없어요");
+      }
+      expect((await ask(b, next)).error).not.toBeNull();
+    }
+  });
 });

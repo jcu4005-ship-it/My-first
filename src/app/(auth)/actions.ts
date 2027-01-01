@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { BUSINESS_INFO } from "@/config/business";
 import { LEGAL_DOCUMENTS } from "@/config/legal";
 import { formValue, type FormState } from "@/lib/forms";
 import { roleHome } from "@/lib/auth/role-home";
@@ -94,7 +95,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     // 메일을 보낼 수 없는 상태 (발송 서비스 미연결·장애). 다시 눌러도 낫지 않으므로 따로 알린다
     if (error.code === "email_address_not_authorized" || error.message?.includes("sending confirmation")) {
       console.error("signup mail failed", error.code ?? error.status); // 주소는 남기지 않는다
-      return { status: "error", message: "지금 인증 메일을 보낼 수 없어 가입을 마치지 못했습니다. 고객센터로 알려 주세요.", values };
+      return { status: "error", message: `지금 인증 메일을 보낼 수 없어 가입하지 못했습니다. 적은 정보는 저장되지 않았으니 나중에 다시 가입해 주세요.${BUSINESS_INFO.csEmail ? ` 문의: ${BUSINESS_INFO.csEmail}` : ""}`, values };
     }
     // 초대 코드를 확인한 사이 다른 사람이 마지막 사용 횟수를 쓴 경우 등
     if (settings.invite_only && error.message?.includes("Database error")) {

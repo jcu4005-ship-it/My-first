@@ -54,7 +54,7 @@ test("상품 문의: 로그인 전 → 질문 → 답변 → 예약하러 가기
   const form = cust.getByTestId("inquiry-form");
   await form.locator("textarea").fill("010-1234-5678로 연락 주세요");
   await form.getByRole("button").click();
-  await expect(form).toContainText("연락처나 링크는 적을 수 없어요");
+  await expect(form).toContainText("전화번호로 보이는 숫자가 있어요");
   await form.locator("textarea").fill("야외 예식도 진행하시나요?");
   await form.getByRole("button").click();
   await cust.waitForURL(/\/me\/inquiries\?sent=1/);

@@ -126,4 +126,22 @@ describe("환경변수 검증", () => {
       expect(JSON.stringify(status)).not.toContain("sb_publishable_abc");
     }
   });
+
+  it("운영 DB 주소는 승인된 운영 배포에서만 받고, 미리보기와 내 컴퓨터에서는 빌드를 막는다", () => {
+    const db = { NEXT_PUBLIC_SUPABASE_URL: "https://ogjeexbjjxtlrcyhljwt.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_abc", SUPABASE_SECRET_KEY: "sb_secret_abc", NEXT_PUBLIC_SITE_URL: "https://test.local" };
+    const live = { ...db, NEXT_PUBLIC_APP_ENV: "production", ALLOW_PRODUCTION_DEPLOY: "approved", VERCEL_ENV: "production" };
+    expect(parseEnv(live).ok).toBe(true);
+    for (const bad of [db, { ...db, NEXT_PUBLIC_APP_ENV: "staging", VERCEL_ENV: "preview" }, { ...live, VERCEL_ENV: "preview" }, { ...live, ALLOW_PRODUCTION_DEPLOY: undefined, VERCEL_ENV: undefined }]) {
+      expect(errorsOf(bad).join()).toContain("운영 DB는 운영 사이트에서만");
+    }
+    expect(errorsOf({ ...db, NEXT_PUBLIC_SUPABASE_URL: "https://jgfjsvwlhfqommszeiqk.supabase.co", NEXT_PUBLIC_APP_ENV: "staging", VERCEL_ENV: "preview" })).toEqual([]);
+  });
+
+  it("운영이 아닌 곳에서는 시험 주소를 정해야 메일 키를 쓸 수 있다", () => {
+    expect(errorsOf({ EMAIL_API_KEY: "k" }).join()).toContain("EMAIL_TEST_TO");
+    expect(parseEnv({ EMAIL_API_KEY: "k", EMAIL_TEST_TO: "me@test.local" }).ok).toBe(true);
+    for (const v of ["0", "-1", "abc"]) expect(parseEnv({ EMAIL_DAILY_CAP: v }).ok).toBe(false);
+    const r = parseEnv({ EMAIL_DAILY_CAP: "80" });
+    expect(r.ok && r.env.EMAIL_DAILY_CAP).toBe(80);
+  });
 });

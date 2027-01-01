@@ -37,8 +37,8 @@ select throws_ok($$ select public.ask_product_inquiry('x', '질문입니다 다�
 select pg_temp.login_as(:'a');
 select throws_ok('select * from public.product_inquiries', '42501', null, '문의 표를 직접 볼 수 없다');
 select throws_ok($$ select public.ask_product_inquiry(pg_temp.s(1), '짧음') $$, '22023', null, '너무 짧은 질문은 받지 않는다');
-select throws_like($$ select public.ask_product_inquiry(pg_temp.s(1), '010-1234-5678로 전화 주세요') $$, '연락처나 링크%', '전화번호는 적을 수 없다');
-select throws_like($$ select public.ask_product_inquiry(pg_temp.s(1), 'https://spam.test 보세요') $$, '연락처나 링크%', '링크는 적을 수 없다');
+select throws_like($$ select public.ask_product_inquiry(pg_temp.s(1), '010-1234-5678로 전화 주세요') $$, '전화번호로 보이는%', '전화번호는 적을 수 없다');
+select throws_like($$ select public.ask_product_inquiry(pg_temp.s(1), 'https://spam.test 보세요') $$, '인터넷 주소%', '링크는 적을 수 없다');
 select throws_ok($$ select public.ask_product_inquiry('none', '질문입니다 다섯자') $$, 'P0002', null, '없는 상품에는 문의할 수 없다');
 select public.ask_product_inquiry(pg_temp.s(1), '야외 예식도 진행하시나요?') as q \gset
 select throws_ok($$ select public.ask_product_inquiry(pg_temp.s(1), '답이 오기 전에 또 묻습니다') $$, '22023', '이 상품에는 답변을 기다리는 문의가 이미 있어요', '답변 전에는 같은 상품에 하나만');
@@ -56,7 +56,7 @@ select throws_ok(format($$ select public.answer_product_inquiry(%L, '제가 답�
 select is((select count(*)::int from public.my_inquiries()) + (select count(*)::int from public.provider_inquiries()), 0, '남의 문의는 보이지 않는다');
 select pg_temp.login_as(:'p');
 select is((select customer_nickname || ':' || status from public.provider_inquiries()), '고객가:waiting', '메이트는 닉네임과 질문을 본다');
-select throws_like(format($$ select public.answer_product_inquiry(%L, '메일 a@b.com 주세요') $$, :'q'), '연락처나 링크%', '답변에도 연락처를 적을 수 없다');
+select throws_like(format($$ select public.answer_product_inquiry(%L, '메일 a@b.com 주세요') $$, :'q'), '이메일 주소%', '답변에도 연락처를 적을 수 없다');
 select public.answer_product_inquiry(:'q', '네, 합니다');
 select throws_ok(format($$ select public.answer_product_inquiry(%L, '두 번째 답') $$, :'q'), '22023', null, '답변은 한 번만');
 select pg_temp.login_as(:'a');

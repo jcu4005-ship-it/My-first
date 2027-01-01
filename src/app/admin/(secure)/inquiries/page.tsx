@@ -6,16 +6,17 @@ import { Facts } from "@/components/shell/facts";
 import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/format";
-import { listReportedInquiries } from "@/lib/products/inquiries";
+import { getInquiryBlocks, listReportedInquiries } from "@/lib/products/inquiries";
 
 import { handleInquiryReportAction } from "./actions";
 
 export const metadata: Metadata = { title: "상품 문의 신고" };
+const WHY = { phone: "전화번호", email: "이메일 주소", messenger: "메신저", link: "인터넷 주소" } as const;
 export const instant = false;
 
 export default async function AdminInquiriesPage() {
   await requireAdmin("/admin/inquiries");
-  const rows = await listReportedInquiries();
+  const [rows, blocks] = await Promise.all([listReportedInquiries(), getInquiryBlocks()]);
   return (
     <div data-testid="admin-inquiries">
       <h1 className="mb-3">상품 문의 신고</h1>
@@ -36,6 +37,11 @@ export default async function AdminInquiriesPage() {
           ))}
         </ul>
       )}
+      <section className="mt-10" data-testid="inquiry-blocks">
+        <h2 className="mb-3 font-semibold">막은 연락처 (최근 30일)</h2>
+        {blocks.length === 0 ? <p className="text-sm text-muted-foreground">막은 글이 없습니다.</p> : <Facts items={blocks.map((b) => [WHY[b.reason], `고객 ${b.customer}번, 메이트 ${b.provider}번`])} />}
+        <p className="mt-2 text-sm text-muted-foreground">횟수만 셉니다. 글과 회원은 기록하지 않습니다.</p>
+      </section>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formValue, type FormState } from "@/lib/forms";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
+import { createSupabaseServiceClient, serviceClientAvailable } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -17,7 +18,12 @@ async function call(fn: string, args: Record<string, string>, done: string): Pro
   if ("p_id" in args && !UUID.test(args.p_id)) return { status: "error", message: "문의를 찾을 수 없습니다." };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc(fn, args);
-  if (error) return { status: "error", message: rpcErrorMessage(error) };
+  if (error) {
+    const reason = /^contact_(phone|email|messenger|link)$/.exec(error.hint ?? "")?.[1];
+    // 무엇이 얼마나 막히는지만 센다 (글과 회원은 남기지 않는다)
+    if (reason && serviceClientAvailable()) await createSupabaseServiceClient().rpc("record_inquiry_block", { p_side: fn === "answer_product_inquiry" ? "provider" : "customer", p_reason: reason });
+    return { status: "error", message: rpcErrorMessage(error) };
+  }
   revalidatePath("/me/inquiries");
   revalidatePath("/provider/inquiries");
   return { status: "success", message: done };

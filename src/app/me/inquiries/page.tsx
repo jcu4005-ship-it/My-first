@@ -37,7 +37,10 @@ export default async function MyInquiriesPage({ searchParams }: PageProps<"/me/i
                   <p className="text-[14px] text-muted-foreground">{q.provider_name}, {formatDateTime(q.asked_at)}</p>
                   <p className="mt-3 text-[16px] leading-[1.6] whitespace-pre-line [overflow-wrap:anywhere]">{q.question}</p>
                   {q.answer && <div className="mt-4 rounded-2xl bg-muted px-4 py-3" data-testid="inquiry-answer"><p className="text-[14px] text-muted-foreground">메이트 답변{q.answered_at && `, ${formatDateTime(q.answered_at)}`}</p><p className="mt-1 text-[16px] leading-[1.6] whitespace-pre-line [overflow-wrap:anywhere]">{q.answer}</p></div>}
+                  {q.status === "closed" && q.closed_reason !== "customer" && <p className="mt-3 text-[16px] break-keep text-muted-foreground" data-testid="inquiry-closed-why">{q.closed_reason === "no_answer" ? "14일 동안 답변이 없어 닫혔습니다." : "이 상품을 더 판매하지 않아 답변을 받을 수 없습니다."}</p>}
+                  {q.status === "answered" && !q.product_public && !q.has_reservation && <p className="mt-3 text-[16px] break-keep text-muted-foreground" data-testid="inquiry-not-sold">지금은 판매하지 않는 상품입니다.</p>}
                   <div className="mt-4 flex flex-col gap-2 empty:hidden">
+                    {!q.product_public && !q.has_reservation && q.status !== "waiting" && <Link href="/providers" className="btn w-full">다른 메이트 찾기</Link>}
                     {q.has_reservation ? <Link href="/me/reservations" className="btn w-full">내 예약 보기</Link> : q.product_public && q.status === "answered" && <Link href={`/products/${q.product_slug}#reservation`} className="btn btn-1 w-full" data-testid="inquiry-to-booking">날짜 골라 예약하기</Link>}
                     {q.product_public && q.status !== "waiting" && <Link href={`/me/inquiries/new?product=${q.product_slug}`} className="btn w-full">다시 물어보기</Link>}
                     {q.status === "waiting" && <ActionForm action={closeInquiryAction} hidden={{ id: q.id }} label="문의 취소하기" variant="danger" confirmText="문의를 취소할까요?" done="문의를 취소했습니다" testId="inquiry-close-form" buttonClassName="w-full" />}

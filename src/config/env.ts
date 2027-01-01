@@ -58,6 +58,10 @@ const envSchema = z.object({
   EMAIL_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
   EMAIL_TEST_TO: optionalString,
+  // 알림이 하루에 쓸 수 있는 통수 (비우면 50). 가입 메일과 같은 계정을 쓰면 계정 한도보다 넉넉히 작게
+  EMAIL_DAILY_CAP: optionalString.pipe(z.string().regex(/^[1-9]\d{0,4}$/, "1 이상의 숫자여야 합니다.").transform(Number).optional()),
+  // 반송·수신 거부 소식을 확인하는 비밀값 (비우면 소식을 받지 않음)
+  EMAIL_WEBHOOK_SECRET: optionalString.pipe(z.string().startsWith("whsec_").optional()),
   NOTIFY_SECRET: optionalString.pipe(z.string().min(32, "32자 이상이어야 합니다.").optional()),
 });
 
@@ -66,6 +70,9 @@ export type Env = z.infer<typeof envSchema>;
 export type EnvResult =
   | { ok: true; env: Env }
   | { ok: false; errors: string[] };
+
+/** 운영 DB의 번호 (브라우저에도 보이는 공개 주소의 일부라 비밀이 아니다) */
+const PRODUCTION_DB = "ogjeexbjjxtlrcyhljwt";
 
 /** 이름에 이런 단어가 있으면 브라우저로 노출되면 안 되는 비밀값으로 봅니다. */
 const SECRET_NAME_PATTERN = /(SECRET|SERVICE_ROLE|PRIVATE|PASSWORD)/i;
@@ -134,6 +141,15 @@ export function parseEnv(source: Record<string, string | undefined>): EnvResult 
     errors.push(
       "VERCEL_ENV: 운영(Production) 배포는 아직 허용되지 않습니다. 스테이징(Preview)으로만 배포하세요.",
     );
+  }
+
+  // 4-1) 운영 DB는 승인된 운영 배포에서만 쓴다. 미리보기에 운영 DB 주소가 들어가 있으면 빌드가 실패해 사이트가 만들어지지 않는다
+  if (env.NEXT_PUBLIC_SUPABASE_URL?.includes(PRODUCTION_DB)
+      && (env.NEXT_PUBLIC_APP_ENV !== "production" || source.ALLOW_PRODUCTION_DEPLOY !== "approved" || (source.VERCEL_ENV ?? "production") !== "production")) {
+    errors.push("NEXT_PUBLIC_SUPABASE_URL: 운영 DB는 운영 사이트에서만 연결할 수 있습니다. 시험용 DB 주소를 넣으세요.");
+  }
+  if (env.EMAIL_API_KEY && env.NEXT_PUBLIC_APP_ENV !== "production" && !env.EMAIL_TEST_TO) {
+    errors.push("EMAIL_TEST_TO: 운영이 아닌 곳에서 메일을 보내려면 시험 주소를 정해야 합니다.");
   }
 
   // 5) 스테이징·운영은 Supabase 연결과 서버 비밀키(결제 확정·환불 기록용)가 필수.
