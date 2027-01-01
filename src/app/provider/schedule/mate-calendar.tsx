@@ -2,17 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { FormMessage } from "@/components/forms/field";
 import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { MonthNav } from "@/components/mate/month-nav";
 import { MoreMenu } from "@/components/mate/more-menu";
+import { ScheduleBar } from "@/components/mate/schedule-bar";
 import { monthGrid } from "@/lib/products/schedule";
 
 import { setAllProductDaysAction } from "../products/[id]/schedule/actions";
 
 const LEGEND = [["예약 받는 날", "#decfca"], ["요청", "#ebc987"], ["확정", "#9cc7b1"]] as const;
-const SHOW = 5; // 고른 날짜를 글로 다 적는 최대 개수
 
 type Props = { month: string; today: string; last: string; /** 날짜별로 열린 상품 수 */ open: Record<string, number>; products: number; booked: Record<string, number>; requested: Record<string, number>; capacity: number };
 
@@ -37,7 +36,6 @@ export function MateCalendar({ month, today, last, open, products, booked, reque
     sync();
   };
   const m = month.slice(5);
-  const names = picked.slice(0, SHOW).map((d) => Number(d.slice(8))).join(", ");
 
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} onChange={sync} data-testid="schedule-form">
@@ -74,18 +72,12 @@ export function MateCalendar({ month, today, last, open, products, booked, reque
       <button type="button" onClick={pickWeekends} className="btn m-btn mt-5" data-testid="schedule-weekends">이 달 주말 모두 고르기</button>
       <p className="m-note mt-2">날짜를 고르면 아래에 예약 받기 버튼이 나옵니다.</p>
       {(picked.length > 0 || state.message) && (
-        <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 border-t border-border bg-background lg:bottom-0" data-testid="schedule-bar">
-          <div className="mx-auto w-full max-w-[640px] px-5 py-3">
-            {picked.length > 0 ? <p className="m-body m-strong" aria-live="polite">{Number(m)}월 {names}일{picked.length > SHOW ? ` 외 ${picked.length - SHOW}일` : ""} 선택</p> : null}
-            {(picked.length === 0 || state.status === "error") && <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />}
-            {picked.length > 0 && (
-              <div className="mt-[9px] flex gap-2">
-                <SubmitButton pending={pending} by={by} label="예약 받기" busyLabel="저장 중…" name="state" value="open" className="flex-1 basis-0" data-testid="schedule-open" />
-                <SubmitButton pending={pending} by={by} label="받지 않기" busyLabel="저장 중…" name="state" value="closed" variant="outline" className="flex-1 basis-0" data-testid="schedule-close" />
-              </div>
-            )}
+        <ScheduleBar month={month} picked={picked} state={state}>
+          <div className="mt-[9px] flex gap-2">
+            <SubmitButton pending={pending} by={by} label="예약 받기" busyLabel="저장 중…" name="state" value="open" className="flex-1 basis-0" data-testid="schedule-open" />
+            <SubmitButton pending={pending} by={by} label="받지 않기" busyLabel="저장 중…" name="state" value="closed" variant="outline" className="flex-1 basis-0" data-testid="schedule-close" />
           </div>
-        </div>
+        </ScheduleBar>
       )}
     </form>
   );

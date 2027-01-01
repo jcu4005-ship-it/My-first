@@ -61,9 +61,11 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   await page.goto(`/provider/products/${productId}/schedule?month=${month}`);
   await page.waitForLoadState("networkidle");
 
-  // 날짜를 고르기 전에는 누를 수 없고, 이유가 바로 아래에 보인다
-  for (const id of ["schedule-open", "schedule-close", "schedule-clear"]) await expect(page.getByTestId(id)).toBeDisabled();
-  await expect(page.getByTestId("schedule-form")).toContainText("날짜를 먼저 골라 주세요");
+  // 날짜를 고르기 전에는 버튼이 없고, 하루 예약 수 안내는 눌러야 보인다 (H1)
+  for (const id of ["schedule-open", "schedule-close", "schedule-clear"]) await expect(page.getByTestId(id)).toHaveCount(0);
+  await expect(page.getByTestId("schedule-capacity")).toBeHidden();
+  await page.getByTestId("schedule-capacity-open").click();
+  await expect(page.getByTestId("schedule-capacity")).toContainText("하루 1건");
 
   // 두 날짜 열기
   await page.locator(day(d1)).click();

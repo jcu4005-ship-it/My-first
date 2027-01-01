@@ -67,7 +67,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
 
   return (
     <>
-    <PhotoTop photo="banquet" at="50% 46%" className="h-[300px]!" title={<span className="flex items-center gap-3.5"><span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-[26px] text-[var(--brand)]">{[...(profile?.nickname ?? "?")][0]}</span><span className="min-w-0"><span data-testid="me-nickname">{profile?.nickname}</span>님</span></span>} sub={<div className="pb-9">
+    <PhotoTop photo="banquet" at="50% 46%" className="h-[300px]!" title={<span className="flex items-center gap-3.5"><span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-[26px] text-[var(--brand)]">{[...(profile?.nickname ?? "?")][0]}</span><span className="flex min-w-0 items-baseline"><span className="truncate" data-testid="me-nickname" title={profile?.nickname}>{shortName(profile?.nickname ?? "")}</span><span className="shrink-0">님</span></span></span>} sub={<div className="pb-9">
       <p>{member.roles.map((r) => ROLE_LABEL[r]).join(", ")}{joined && `, ${joinedLabel(joined)} 가입`}</p>
       {member.email && <p className="truncate" data-testid="me-email">{member.email}</p>}
     </div>} />
@@ -161,6 +161,15 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
     </main>
     </>
   );
+}
+
+/** 긴 이름은 "님"이 바로 옆에 붙도록 글자 수로 줄인다 (한글은 영문·숫자보다 두 배 넓다) */
+function shortName(name: string) {
+  const wide = (c: string) => (/[\u1100-\uffff]/.test(c) ? 2 : 1);
+  const chars = [...name];
+  if (chars.reduce((n, c) => n + wide(c), 0) <= 16) return name;
+  let used = 0;
+  return `${chars.filter((c) => (used += wide(c)) <= 14).join("")}…`;
 }
 
 export default async function Page() {

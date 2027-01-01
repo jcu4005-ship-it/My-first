@@ -34,9 +34,12 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
         <BackLink href={`/provider/products/${id}`} label="상품 관리" />
         <h1 className="m-h1 mt-1">예약 가능 날짜</h1>
         <p className="m-body break-keep">{product.published_title || product.open_title || "새 상품"}</p>
-        <p className="m-note mt-3">이 상품의 날짜만 따로 바꿔요. 받는 날로 표시한 날만, 공개 중인 상품일 때 고객에게 보여요.</p>
-        <p className="m-note mt-1" data-testid="schedule-capacity">지금은 하루 {capacity}건까지 확정할 수 있고, 다 찬 날은 모든 상품에서 자동으로 마감돼요.</p>
-        <Link href="/provider/profile#capacity" className="btn m-btn mt-3">하루 예약 수 바꾸기</Link>
+        <p className="m-note mt-3">이 상품의 날짜만 바뀝니다.</p>
+        <details className="mt-3">
+          <summary className="btn m-btn" data-testid="schedule-capacity-open">하루 예약 수 바꾸기</summary>
+          <p className="m-note mt-3" data-testid="schedule-capacity">지금은 하루 {capacity}건까지 확정할 수 있습니다. 다 찬 날은 모든 상품에서 자동으로 마감됩니다.</p>
+          <Link href="/provider/profile#capacity" className="ulink mt-2 inline-flex min-h-11 items-center">내 소개에서 바꾸기</Link>
+        </details>
 
         {suspended ? (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="schedule-suspended">운영팀이 판매를 중지한 상품이라 날짜를 바꿀 수 없어요.</p>

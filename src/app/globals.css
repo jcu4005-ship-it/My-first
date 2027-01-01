@@ -541,6 +541,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .no-photo svg * { vector-effect: non-scaling-stroke; }
 /* 그림 메뉴 */
 .look .icon-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.look .icon-menu-2 { grid-template-columns: repeat(2, 1fr); }
 .theme-blue.look .icon-menu > a { display: flex; min-height: 116px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 4px; border-radius: 20px; background: var(--h, #fff); color: var(--tap); font-size: 16px; font-weight: 600; line-height: 1.35; text-align: center; word-break: keep-all; }
 .look .icon-menu > a:active { background: #f0d5de; }
 /* 별점: 별을 눌러 고른다 */
