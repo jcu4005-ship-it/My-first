@@ -18,6 +18,7 @@ export const instant = false;
 const TABS = [
   { key: "", label: "전체" },
   { key: "requested", label: "응답 대기" },
+  { key: "awaiting_payment", label: "결제 대기" },
   { key: "accepted", label: "확정" },
   { key: "declined", label: "거절" },
   { key: "cancelled", label: "취소" },
@@ -48,7 +49,7 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
       ) : (
         <ul className="line-list">
           {rows.map((r) => (
-            <LineRow key={r.reservation_id} href={`/admin/reservations/${r.reservation_id}`} name={r.product_title} face={<Dot icon={r.status === "accepted" ? CalendarCheck : r.status === "requested" ? Hourglass : CalendarX} hue={r.status === "accepted" ? "sage" : r.status === "requested" ? "butter" : "peach"} />} data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}
+            <LineRow key={r.reservation_id} href={`/admin/reservations/${r.reservation_id}`} name={r.product_title} face={<Dot icon={r.status === "accepted" ? CalendarCheck : r.status === "requested" || r.status === "awaiting_payment" ? Hourglass : CalendarX} hue={r.status === "accepted" ? "sage" : r.status === "requested" ? "butter" : "peach"} />} data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}
               status={<><StatusPill tone={RESERVATION_TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>{r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}</>}
               sub={[formatDate(r.event_day), r.customer_nickname, r.provider_name]} />
           ))}

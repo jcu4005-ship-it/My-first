@@ -7,7 +7,7 @@ import { AppBar } from "@/components/layout/app-bar";
 import { Steps } from "@/components/layout/steps";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatPrice } from "@/lib/format";
+import { formatDateTime, formatPrice } from "@/lib/format";
 import { basePriceLabel, isHall } from "@/lib/products/hall-quote";
 import { getPublicProduct } from "@/lib/products/public-queries";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -25,8 +25,8 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
   const r = reservations.find((x) => x.id === id);
   if (!r) notFound();
   const pay = payments.get(id);
-  // 결제가 꺼진 환경(운영)이나 이미 끝난 예약이면 예약 목록으로
-  if (!enabled || !pay || pay.payment_status !== "unpaid" || (r.status !== "requested" && r.status !== "accepted")) redirect("/me/reservations");
+  // 결제가 꺼진 환경(운영), 메이트가 아직 수락하지 않은 예약, 이미 끝난 예약이면 예약 목록으로
+  if (!enabled || !pay || pay.payment_status !== "unpaid" || (r.status !== "awaiting_payment" && r.status !== "accepted")) redirect("/me/reservations");
   const product = await getPublicProduct(r.product_slug);
   const listed = (r.starting_price ?? 0) + r.selected_options.reduce((n, o) => n + o.extra_price, 0);
   return (
@@ -34,8 +34,9 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
       <SiteHeader tabBar={false} pcOnly />
       <main className="mx-auto w-full max-w-lg flex-1 px-5 pb-16" data-testid="pay-page">
         <AppBar back="/me/reservations" title="결제 확인" />
-        <Steps now={3} labels={["날짜", "정보", "결제"]} />
+        <Steps now={3} labels={["요청", "수락", "결제"]} />
         <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제예요.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않아요.</p>
+        {pay.payment_due_at && <p className="mt-3 text-[16px]" data-testid="pay-due"><strong className="font-semibold!">{formatDateTime(pay.payment_due_at)}까지</strong> 결제하면 예약이 확정돼요.</p>}
         <BookingHead thumb={product ? { src: publicImageUrl("product-photos", product.photos[0]?.path), service: product.category_slug } : undefined} title={r.product_title} sub={r.provider_name} day={r.event_day} />
         <section className="pane mt-3 p-5">
           <dl className="grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
@@ -53,7 +54,7 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
           <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{product?.cancellation_policy ?? "상품 상세의 취소·변경 정책을 확인해 주세요."}</p>
         </section>
         <PayForm id={id} />
-        <Link href="/me/reservations?requested=1" className="btn mt-3 w-full" data-testid="pay-later">결제하지 않고 기다리기</Link>
+        <Link href="/me/reservations" className="btn mt-3 w-full" data-testid="pay-later">나중에 결제하기</Link>
       </main>
     </>
   );

@@ -32,8 +32,8 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
   // "일부" 표시는 고객에게 공개 중인 상품끼리 비교한다 (작성 중인 상품은 예약을 받지 않는다). 공개 상품이 없으면 전체로 본다
   const live = products.some((p) => p.is_public) ? products.filter((p) => p.is_public) : products;
   for (const d of days.filter((_, i) => live.includes(products[i])).flat()) if (d.state === "open") open[d.day] = (open[d.day] ?? 0) + 1;
-  const mine = reservations.filter((r) => (r.status === "accepted" || r.status === "requested") && r.event_day >= from && r.event_day <= to).sort((a, b) => a.event_day.localeCompare(b.event_day));
-  for (const r of mine) if (r.status === "requested") requested[r.event_day] = (requested[r.event_day] ?? 0) + 1;
+  const mine = reservations.filter((r) => (r.status === "accepted" || r.status === "awaiting_payment" || r.status === "requested") && r.event_day >= from && r.event_day <= to).sort((a, b) => a.event_day.localeCompare(b.event_day));
+  for (const r of mine) if (r.status !== "accepted") requested[r.event_day] = (requested[r.event_day] ?? 0) + 1;
 
   return (
     <MatePage testId="mate-schedule-page" className="px-5 pt-[11px] pb-40">
@@ -48,7 +48,7 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
         <h2 className="m-h2">{Number(month.slice(5))}월 예약</h2>
         {mine.length === 0 ? <p className="m-body mt-2 text-muted-foreground">이 달에는 예약이 없습니다.</p> : (
           <ul className="mt-3">
-            {mine.map((r) => <li key={r.id} className="border-t border-border"><Link href={`/provider/reservations?tab=${r.event_day < today ? "past" : r.status === "accepted" ? "confirmed" : "requests"}#r-${r.id}`} className="row py-4" data-status={r.status}><span className="min-w-0 flex-1"><span className="m-body m-strong block">{formatMonthDay(r.event_day)}</span><span className="m-body block break-keep">{r.product_title}, {r.customer_nickname}님</span></span><span className="m-badge shrink-0" data-tone={r.status === "accepted" ? "ok" : "wait"}>{r.status === "accepted" ? "확정" : "답변 대기"}</span><Go /></Link></li>)}
+            {mine.map((r) => <li key={r.id} className="border-t border-border"><Link href={`/provider/reservations?tab=${r.event_day < today ? "past" : r.status === "requested" ? "requests" : "confirmed"}#r-${r.id}`} className="row py-4" data-status={r.status}><span className="min-w-0 flex-1"><span className="m-body m-strong block">{formatMonthDay(r.event_day)}</span><span className="m-body block break-keep">{r.product_title}, {r.customer_nickname}님</span></span><span className="m-badge shrink-0" data-tone={r.status === "accepted" ? "ok" : "wait"}>{r.status === "accepted" ? "확정" : r.status === "awaiting_payment" ? "결제 대기" : "답변 대기"}</span><Go /></Link></li>)}
           </ul>
         )}
       </section>

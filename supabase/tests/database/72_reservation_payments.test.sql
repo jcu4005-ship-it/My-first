@@ -1,8 +1,8 @@
--- 결제 상태(테스트 결제): 서버 금액 계산, 즉시 확정, 중복 방지, 취소 시 환불 검토, 운영에서는 꺼짐
+-- 결제 상태(테스트 결제): 서버 금액 계산, 수락 후 결제, 중복 방지, 취소 시 환불 검토, 운영에서는 꺼짐
 -- 대상 테이블: public.reservation_payments, public.reservation_payment_events
 begin;
 \ir _helpers.psql
-select plan(25);
+select plan(27);
 
 create or replace function pg_temp.make_provider(p_user uuid, p_cat text, p_name text, p_number text, p_admin uuid, p_slug text, p_styles text[] default '{}')
 returns void language sql as $$
@@ -58,8 +58,14 @@ select is((select count(*)::int from public.my_reservation_payments()), 0, '남�
 select set_config('t.r2', public.customer_request_reservation(:'sa', :'day', '{}', '')::text, false);
 select pg_temp.logout();
 select pg_temp.login_as(:'c');
+select throws_ok(format($$ select public.customer_test_pay_reservation(%L) $$, current_setting('t.r')), '22023', '메이트가 수락하면 결제할 수 있어요', '수락 전에는 결제할 수 없다');
+select pg_temp.logout();
+select pg_temp.login_as(:'a');
+select is(public.provider_respond_reservation(current_setting('t.r')::uuid, 'accept', ''), 'awaiting_payment', '수락하면 결제 대기가 된다');
+select pg_temp.logout();
+select pg_temp.login_as(:'c');
 select lives_ok(format($$ select public.customer_test_pay_reservation(%L) $$, current_setting('t.r')), '테스트 결제를 한다');
-select is((select status from public.my_reservations()), 'accepted', '결제하면 예약이 바로 확정된다');
+select is((select status from public.my_reservations()), 'accepted', '결제하면 예약이 확정된다');
 select throws_ok(format($$ select public.customer_test_pay_reservation(%L) $$, current_setting('t.r')), '22023', '이미 결제한 예약이에요', '두 번 결제할 수 없다');
 select pg_temp.logout();
 select is((select status from public.product_reservations where id = current_setting('t.r2')::uuid), 'declined', '같은 날 다른 요청은 마감된다');

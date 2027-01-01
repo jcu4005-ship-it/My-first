@@ -11,7 +11,7 @@ import { monthGrid } from "@/lib/products/schedule";
 
 import { setAllProductDaysAction } from "../products/[id]/schedule/actions";
 
-const LEGEND = [["예약 받는 날", "#decfca"], ["요청", "#ebc987"], ["확정", "#9cc7b1"]] as const;
+const LEGEND = [["예약 받는 날", "#decfca"], ["답변·결제 대기", "#ebc987"], ["확정", "#9cc7b1"]] as const;
 
 type Props = { month: string; today: string; last: string; /** 날짜별로 열린 상품 수 */ open: Record<string, number>; products: number; booked: Record<string, number>; requested: Record<string, number>; capacity: number };
 
@@ -54,7 +54,7 @@ export function MateCalendar({ month, today, last, open, products, booked, reque
                 const ok = booked[d] ?? 0, wait = requested[d] ?? 0, opened = open[d] ?? 0;
                 const tone = ok >= capacity || (ok > 0 && !wait) ? "ok" : wait ? "wait" : opened ? "open" : undefined;
                 const count = tone === "ok" ? ok : wait;
-                const label = tone === "ok" || tone === "wait" ? `${tone === "ok" ? "확정" : "요청"}${count > 1 ? ` ${count}` : ""}` : opened && opened < products ? "일부" : "";
+                const label = tone === "ok" || tone === "wait" ? `${tone === "ok" ? "확정" : "대기"}${count > 1 ? ` ${count}` : ""}` : opened && opened < products ? "일부" : "";
                 return (
                   <td key={d} className="p-0">
                     <label className="day" data-whole data-tone={tone} data-testid="schedule-day" data-day={d}>

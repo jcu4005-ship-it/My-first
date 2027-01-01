@@ -140,6 +140,14 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await expect(page.getByTestId("schedule-capacity")).toContainText("하루 1건");
   await expect(page.locator(day(dayValue))).toContainText("마감");
 
+  // 확정 예약이 있는 날짜는 지울 수 없고, 이유를 알려 준다
+  await page.goto(`/provider/products/${productId}/schedule?month=${dayValue.slice(0, 7)}`);
+  await page.waitForLoadState("networkidle");
+  await page.locator(day(dayValue)).click();
+  await page.getByTestId("schedule-clear").click();
+  await expect(page.getByTestId("schedule-bar")).toContainText("예약이 있어 지울 수 없어요");
+  expect(await dbQuery("select 1 from public.product_availability where product_id = $1 and day = $2", [productId, dayValue])).toHaveLength(1);
+
   // 여러 팀을 운영하는 메이트는 직접 늘린다
   await page.goto("/provider/profile");
   await page.waitForLoadState("networkidle");
