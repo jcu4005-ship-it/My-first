@@ -38,7 +38,7 @@ export async function EventHome({ tree, event }: { tree: CategoryTree; event: Ca
   const q = `event=${slug}`;
 
   return (
-    <Blue className="cust [&_footer]:mt-0">
+    <Blue className="cust cream [&_footer]:mt-0">
       <SiteHeader />
       <main className="flex-1 overflow-x-clip">
         <section className="mx-auto w-full max-w-6xl px-5 pb-7" aria-label={`${event.name}에 필요한 직군`}>

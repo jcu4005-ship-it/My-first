@@ -4,7 +4,8 @@ import { expect, newContext, test } from "./fixtures";
 
 import { addDays, kstToday } from "../../src/lib/products/schedule";
 import { requireTestEnv } from "../support/env";
-import { PASSWORD, createMember, dbQuery } from "../support/fixtures";
+import { PASSWORD, createMember, dbQuery, grantRoleDirect, revokeRoleDirect } from "../support/fixtures";
+import { totp } from "../support/totp";
 
 test.beforeAll(requireTestEnv);
 test.setTimeout(120_000);
@@ -127,4 +128,87 @@ test("저장 → 나란히 비교 → 정해 둔 상품으로 행사 구성, 메
   await expect(mate.getByTestId("performance-product")).toContainText("요청 1건, 확정 0건");
   await expect(mate.getByTestId("performance-note")).toContainText("아직 모으지 않습니다");
   await expect(mate.getByTestId("performance-product")).not.toContainText(b.slug);
+});
+
+test("PC 목록은 조건을 늘 펼쳐 두고, 휴대폰은 눌러서 연다 (D-072)", async ({ page }) => {
+  for (const path of ["/providers?event=wedding&category=makeup", "/products?event=wedding"]) {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(path);
+    await expect(page.getByTestId("filter-price")).toBeHidden();
+    await page.getByLabel("최대 (만원)").fill("70");
+    await page.getByRole("button", { name: "가격 적용하기" }).click();
+    await expect(page).toHaveURL(/max=70/);
+    await page.getByTestId("filter-region-sheet").getByRole("link", { name: "제주" }).click();
+    await expect(page).toHaveURL(/region=/);
+    expect(new URL(page.url()).searchParams.get("max")).toBe("70");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByTestId("filter-region-sheet")).toBeHidden();
+    await expect(page.getByTestId("filter-region")).toHaveText("제주");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+});
+
+test("예산 구성: 남으면 더할 직군을, 넘으면 줄일 방법을 알려 주고, 저장한 구성은 예약과 이어진다 (D-072)", async ({ browser }) => {
+  const day = addDays(kstToday(), 200 + (Date.now() % 50)), tag = String(Date.now() % 100000).padStart(5, "0");
+  const low = await seed("plana", "emcee", `낮은사회 ${tag}`, 300_000, day), high = await seed("planb", "emcee", `높은사회 ${tag}`, 900_000, day), photo = await seed("planc", "photographer", `사진 ${tag}`, 1_000_000, day);
+  const cust = await createMember("plancust"), page = await login(browser, cust.email);
+  const url = (budget: number, rest = "") => `/plan?event=wedding&day=${day}&region=${encodeURIComponent("세종")}&c=emcee&budget=${budget}${rest}`;
+  await page.goto(url(200, `&pin=${low.slug}`));
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("plan-can-add")).toContainText("170만원 안에서 더할 수 있는 직군");
+  await page.getByTestId("plan-can-add").locator("[data-slug=photographer]").click();
+  await expect(page.getByTestId("plan-item")).toHaveCount(2);
+  await page.goto(url(100, `&pin=${high.slug}&c=photographer`));
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("plan-cheaper").getByRole("button").first().click();
+  await expect(page.locator(`[data-testid=plan-item][data-title="낮은사회 ${tag}"]`)).toBeVisible();
+  await page.getByTestId("plan-lowest").getByRole("button").click(); // 더 줄일 수 없으면 예산을 올린다
+  await expect(page.getByTestId("plan-lowest")).toHaveCount(0);
+  await expect(page.getByTestId("plan-left")).toHaveText("잔여 없음");
+
+  const [{ id: order }] = await dbQuery<{ id: string }>("insert into public.product_orders (customer_id, event_day) values ($1, $2) returning id", [cust.id, day]);
+  const [{ id: plan }] = await dbQuery<{ id: string }>("insert into public.event_plans (customer_id, event_type_slug, event_day, region, categories, selection, status, order_id, created_at) values ($1, 'wedding', $2, '세종', '{emcee,photographer}', $3, 'booked', $4, now() - interval '1 hour') returning id", [cust.id, day, JSON.stringify([low, photo].map((x) => ({ slug: x.slug, options: [] }))), order]);
+  for (const [p, st] of [[low, "declined"], [photo, "accepted"]] as const) await dbQuery("insert into public.product_reservations (product_id, version_id, customer_id, provider_id, event_day, status, product_title, responded_at) select p.id, p.published_version_id, $2, p.provider_id, $3, $4, 'x', now() from public.products p where p.id = $1", [p.productId, cust.id, day, st]);
+  await page.goto(`/me/plans/${plan}`);
+  await expect(page.getByTestId("plan-progress")).toContainText("2건 가운데 1건 확정, 거절·취소 1건");
+  const again = new URL((await page.getByTestId("plan-replace").getAttribute("href"))!, page.url()).searchParams;
+  expect([again.get("category"), again.get("day"), again.get("region")]).toEqual(["emcee", day, "세종"]);
+
+  // 메이트: 날짜를 모두 닫으면 다음 할 일로 알린다
+  await dbQuery("update public.product_availability set state = 'closed' where product_id = $1", [high.productId]);
+  const mate = await login(browser, high.email);
+  await mate.goto("/provider/performance");
+  await expect(mate.locator("[data-testid=next-step][data-key=closed]")).toHaveAttribute("href", `/provider/products/${high.productId}/schedule`);
+});
+
+test("관리자: 심사를 마치지 않고 다음 심사로 넘어가고, 문의와 신고를 검색한다 (D-072)", async ({ browser }) => {
+  const day = addDays(kstToday(), 120), tag = String(Date.now() % 100000).padStart(5, "0");
+  const m = await seed("revq", "emcee", `심사줄 ${tag}`, 300_000, day), cust = await createMember("revcust"), admin = await createMember("revadm");
+  for (const s of [`찾을 문의 ${tag}`, `다른 문의 ${tag}`]) await dbQuery("insert into public.support_tickets (user_id, category, subject) values ($1, 'other', $2)", [cust.id, s]);
+  const ids: string[] = [];
+  for (const n of [2, 3]) {
+    const product = n === 2 ? m.productId : (await seed("revq2", "emcee", `심사줄둘 ${tag}`, 300_000, day)).productId;
+    const [{ id }] = await dbQuery<{ id: string }>("insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, cancellation_policy) values ($1, 2, $2, '한 줄 요약', '시험용 상품 설명입니다.', 'wedding', '{세종}', 1000, '행사 7일 전까지 무료 취소') returning id", [product, `대기 ${n} ${tag}`]);
+    await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() - interval '300 days' where id = $1", [id]);
+    ids.push(id);
+  }
+  await grantRoleDirect(admin.id, "admin");
+  try {
+    const page = await login(browser, admin.email);
+    await page.goto("/admin/mfa");
+    await page.getByLabel(/6자리 코드/).fill(totp((await page.getByTestId("mfa-secret").textContent())!.trim()));
+    await page.getByRole("button", { name: "확인" }).click();
+    await page.waitForURL(/\/admin$/);
+    await page.goto(`/admin/products/${ids[0]}`);
+    await page.getByTestId("next-review").click();
+    await expect(page).toHaveURL(new RegExp(ids[1]));
+    await page.goto(`/admin/support?status=all&q=${encodeURIComponent(`찾을 ${tag}`)}`);
+    await expect(page.getByTestId("admin-ticket-row")).toHaveCount(1);
+    await page.goto("/admin/disputes?q=zzzz-none");
+    await expect(page.getByTestId("admin-disputes-empty")).toContainText("맞는 신고가 없습니다");
+    await page.goto(`/admin/members?q=${cust.nickname}`);
+    await expect(page.getByTestId("member-row")).toHaveCount(1);
+    await page.goto("/admin/members?page=1000");
+    await expect(page.getByTestId("empty-state")).toContainText("이 쪽에는 회원이 없습니다");
+  } finally { await revokeRoleDirect(admin.id, "admin"); }
 });

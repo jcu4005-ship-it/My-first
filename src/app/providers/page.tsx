@@ -93,7 +93,8 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             </>
           )}
 
-          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-1 pb-5 [scrollbar-width:none] sm:gap-2" data-testid="providers-filters">
+          <div className="browse">
+          <div className="filters -mx-5 flex gap-1.5 overflow-x-auto px-5 pt-1 pb-5 [scrollbar-width:none] sm:gap-2" data-testid="providers-filters">
             <Sheet label={dayLabel} title="행사 날짜" testId="filter-day" on={Boolean(day)}>
               <form action="/providers" method="get" className="flex flex-col gap-3 pb-1">
                 <Keep q={{ ...base, day: undefined }} />
@@ -129,6 +130,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
             </Sheet>
           </div>
 
+          <div className="min-w-0">
           {none && event?.slug === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} guests={guests} region={region} min={min === undefined ? undefined : min * 10_000} max={max === undefined ? undefined : max * 10_000} clearRegion={to({ region: undefined })} clearPrice={to({ min: undefined, max: undefined, sort: undefined })} /> : items.length === 0 ? (
             <EmptyPhoto testId="providers-empty" photo="garden" at="0% 50%" title="조건에 맞는 메이트가 아직 없습니다">
               <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
@@ -141,6 +143,8 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
               <span><span className="block text-[18px] font-semibold!">한 행사로 묶어 보기</span><span className="block text-[16px] text-muted-foreground">고른 날짜와 예산으로 필요한 직군을 함께 구성합니다</span></span><Go />
             </Link>
           )}
+          </div>
+          </div>
         </div>
       </main>
       <SiteFooter />

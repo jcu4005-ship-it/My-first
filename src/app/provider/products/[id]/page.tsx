@@ -49,7 +49,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
   const mismatched = editable && open ? open.events.filter((x) => tree.event_services[x.slug] && open.services.every((s) => linked.has(s.slug) && !tree.event_services[x.slug].includes(s.slug))).map((x) => x.name) : [];
 
   return (
-    <MatePage testId="provider-product-page" data-product-status={product.status} className="px-5 pt-[11px]">
+    <MatePage testId="provider-product-page" data-product-status={product.status} className="px-5 pt-[11px]" wide={editable}>
         <BackLink href="/provider/products" label="상품" />
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="m-h1 break-keep">{product.published_title || product.open_title || "새 상품"}</h1>

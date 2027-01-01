@@ -4,12 +4,15 @@ import { redirect } from "next/navigation";
 
 import { AppBar } from "@/components/layout/app-bar";
 import { MatePage } from "@/components/mate/mate-page";
+import { NextSteps } from "@/components/mate/next-steps";
+import { Rating } from "@/components/media/rating";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { formatShort } from "@/lib/format";
-import { byMonth, replyText, score } from "@/lib/products/performance";
-import { getMyProducts } from "@/lib/products/queries";
+import { byMonth, nextSteps, replyText, score } from "@/lib/products/performance";
+import { getMyProductDays, getMyProducts } from "@/lib/products/queries";
 import { getMyPayments, getProviderReservations, getProviderReviews } from "@/lib/products/reservations";
+import { kstToday } from "@/lib/products/schedule";
 import { getMyProviderProfile } from "@/lib/providers/queries";
 
 export const metadata: Metadata = { title: "성과" };
@@ -22,6 +25,9 @@ export default async function PerformancePage() {
   const member = await requireActiveMember("/provider/performance");
   if (!(await getMyProviderProfile(member.id))) redirect("/provider/apply");
   const [rows, payments, allReviews, products] = await Promise.all([getProviderReservations(), getMyPayments(), getProviderReviews(), getMyProducts()]);
+  const live = products.filter((p) => p.is_public), today = kstToday();
+  const open = await Promise.all(live.map((p) => getMyProductDays(p.product_id, today)));
+  const tips = nextSteps(live.map((p, i) => ({ product_id: p.product_id, title: p.published_title ?? "", is_public: true, openDays: open[i].filter((d) => d.state === "open").length })), rows, allReviews.filter((r) => !r.is_hidden && !r.provider_reply).length).slice(0, 4);
   const reviews = allReviews.filter((r) => !r.is_hidden);
   const all = score(rows, payments, reviews);
   const months = byMonth(rows, payments);
@@ -30,8 +36,11 @@ export default async function PerformancePage() {
   const perProduct = products.map((p) => ({ p, s: score(rows.filter((r) => r.product_id === p.product_id), payments, reviews.filter((r) => r.product_title === p.published_title)) })).sort((a, b) => b.s.amount - a.s.amount || b.s.requests - a.s.requests);
 
   return (
-    <MatePage testId="provider-performance" className="px-5">
+    <MatePage testId="provider-performance" className="px-5" wide>
       <AppBar back="/provider" title="성과" />
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-x-16">
+      <div>
+      {tips.length > 0 && <div className="pb-9"><NextSteps tips={tips} /></div>}
       {all.requests === 0 ? (
         <section className="border-t border-foreground py-7">
           <p className="text-[20px] font-semibold! break-keep">아직 받은 예약 요청이 없습니다</p>
@@ -67,8 +76,17 @@ export default async function PerformancePage() {
         </>
       )}
 
+      </div>
+      <div>
+      {reviews.length > 0 && (
+        <section className="m-sec lg:mt-0! lg:border-foreground! lg:pt-5!" data-testid="performance-reviews">
+          <h2>고객 반응</h2>
+          <ul className="mt-3">{reviews.slice(0, 3).map((r) => <li key={r.review_id} className="border-t border-border py-4"><p className="flex items-center justify-between gap-3"><Rating value={r.rating} /><span className="truncate text-[14px] text-muted-foreground">{r.product_title}</span></p><p className="m-body mt-2 line-clamp-3 whitespace-pre-line">{r.body}</p></li>)}</ul>
+          <Link href="/provider/reviews" className="row border-y border-border">후기 모두 보기<Go /></Link>
+        </section>
+      )}
       {perProduct.length > 0 && (
-        <section className="m-sec" data-testid="performance-products">
+        <section className={reviews.length > 0 ? "m-sec" : "m-sec lg:mt-0! lg:border-foreground! lg:pt-5!"} data-testid="performance-products">
           <h2>상품별 성과</h2>
           <ul className="mt-3">
             {perProduct.map(({ p, s }) => (
@@ -85,6 +103,8 @@ export default async function PerformancePage() {
         </section>
       )}
       <p className="m-note mt-8 border-l-[3px] border-[var(--brand)] pl-3" data-testid="performance-note">조회 수, 저장 수, 들어온 경로는 아직 모으지 않습니다. 그래서 숫자를 적지 않았습니다.</p>
+      </div>
+      </div>
     </MatePage>
   );
 }

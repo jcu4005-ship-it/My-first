@@ -4,6 +4,7 @@ import { StatusPill } from "@/components/forms/controls";
 import { AdminSearch, hit, readQ } from "@/components/shell/admin-search";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Dot } from "@/components/layout/dot";
+import { LineHead } from "@/components/shell/line-head";
 import { LineRow } from "@/components/shell/line-row";
 import { SERVICE_ICON, serviceHue } from "@/config/service-icons";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -41,13 +42,14 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground" data-testid="empty-state">해당 상태의 상품이 없습니다.</p>
       ) : (
+        <><LineHead name="상품" cols={["메이트", "직군", "요청한 날"]} />
         <ul className="line-list" data-testid="product-review-list">
           {shown.map((r) => (
             <LineRow key={r.version_id} href={`/admin/products/${r.version_id}`} name={r.title || "(상품명 없음)"} face={<Dot icon={SERVICE_ICON[r.category_slug]} name={catName(r.category_slug)} hue={serviceHue(r.category_slug)} />} data-testid="product-review" data-title={r.title}
               status={<><StatusPill tone={r.status === "approved" ? "ok" : r.status === "rejected" ? "muted" : "warn"}>{VERSION_STATUS_LABEL[r.status]}</StatusPill>{r.is_revision && <StatusPill>수정본</StatusPill>}</>}
               sub={[r.provider_name, catName(r.category_slug), r.submitted_at && formatYmd(r.submitted_at)]} />
           ))}
-        </ul>
+        </ul></>
       )}
     </div>
   );

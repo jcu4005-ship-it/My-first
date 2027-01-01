@@ -6,6 +6,7 @@ import { AdminSearch, hit, readQ } from "@/components/shell/admin-search";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Help } from "@/components/shell/help";
 import { Dot } from "@/components/layout/dot";
+import { LineHead } from "@/components/shell/line-head";
 import { LineRow } from "@/components/shell/line-row";
 import { Go } from "@/components/ui/go";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -52,13 +53,14 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
       {rows.length === 0 ? (
         <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-reservations-empty">{q ? `"${q}"에 맞는 예약이 없습니다.` : "예약이 없습니다."}</p>
       ) : (
+        <><LineHead name="상품" cols={["행사일", "고객", "메이트"]} />
         <ul className="line-list">
           {rows.map((r) => (
             <LineRow key={r.reservation_id} href={`/admin/reservations/${r.reservation_id}`} name={r.product_title} face={<Dot icon={r.status === "accepted" ? CalendarCheck : r.status === "requested" || r.status === "awaiting_payment" ? Hourglass : CalendarX} hue={r.status === "accepted" ? "sage" : r.status === "requested" ? "butter" : "peach"} />} data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}
               status={<><StatusPill tone={RESERVATION_TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>{r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}</>}
               sub={[formatDate(r.event_day), r.customer_nickname, r.provider_name]} />
           ))}
-        </ul>
+        </ul></>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import { StatusPill } from "@/components/forms/controls";
 import { AdminSearch, hit, readQ } from "@/components/shell/admin-search";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Dot } from "@/components/layout/dot";
+import { LineHead } from "@/components/shell/line-head";
 import { LineRow } from "@/components/shell/line-row";
 import { SERVICE_ICON, serviceHue } from "@/config/service-icons";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -54,10 +55,11 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
       {shown.length === 0 ? (
         <p className="mb-10 text-sm text-muted-foreground" data-testid="empty-state">해당 상태의 지원서가 없습니다.</p>
       ) : (
+        <><LineHead name="메이트" cols={["직군", "한 줄 소개", "신청한 날"]} />
         <ul className="line-list mb-10">
           {shown.map((a) => <LineRow key={a.id} href={`/admin/providers/${a.id}`} name={a.display_name || "(이름 없음)"} face={<Dot icon={SERVICE_ICON[a.category_slug ?? ""]} name={a.display_name} hue={serviceHue(a.category_slug)} />} data-testid="provider-application" data-name={a.display_name}
             status={<StatusPill tone={a.status === "approved" ? "ok" : a.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[a.status]}</StatusPill>} sub={[catName(a.category_slug), a.headline, a.submitted_at && `${formatYmd(a.submitted_at)} 신청`]} />)}
-        </ul>
+        </ul></>
       )}
 
       <h2 className="mb-3 font-semibold">입점한 메이트 {approved.length}명</h2>

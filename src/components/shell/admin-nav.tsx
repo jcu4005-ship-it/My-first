@@ -25,7 +25,7 @@ export function AdminNav({ groups }: { groups: AdminNavGroup[] }) {
   return (
     <>
       <nav aria-label="관리자 메뉴" data-testid="admin-nav" className="hidden w-52 shrink-0 lg:block">
-        <div className="pane sticky top-6 mt-8 flex flex-col px-3 max-h-[calc(100dvh-1.5rem)] gap-5 overflow-y-auto pt-6 pb-6">
+        <div className="sticky top-0 flex max-h-dvh flex-col gap-4 overflow-y-auto border-r border-[var(--rule)] py-7 pr-3">
           {groups.map((g) => (
             <div key={g.title}>
               <p className="mb-1 px-3 text-[14px] text-muted-foreground">{g.title}</p>
@@ -38,7 +38,7 @@ export function AdminNav({ groups }: { groups: AdminNavGroup[] }) {
                         href={i.href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-12 items-center gap-2.5 rounded-xl px-3 text-[16px]",
+                          "flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-[16px]",
                           active ? "bg-[var(--brand)] font-bold text-white" : "hover:bg-[var(--brand-soft)]",
                         )}
                       >

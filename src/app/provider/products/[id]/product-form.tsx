@@ -15,6 +15,7 @@ import type { HallInfo } from "@/lib/products/hall-info";
 import type { HallTerm } from "@/lib/products/hall-terms";
 import { PRODUCT_LIMITS } from "@/lib/validation/product";
 
+import { ProductPreview, type Draft } from "./product-preview";
 import { HallInfoFields } from "./hall-info-fields";
 import { HallTermsFields } from "./hall-terms-fields";
 import { saveProductAction } from "../actions";
@@ -36,6 +37,11 @@ export type ProductFormDefaults = {
   photos: { path: string; alt: string }[];
   hallTerms: HallTerm[];
   hallInfo: HallInfo | null;
+};
+
+const read = (form: HTMLFormElement): Draft => {
+  const d = new FormData(form), get = (k: string) => String(d.get(k) ?? "");
+  return { title: get("title"), summary: get("summary"), description: get("description"), events: d.getAll("events").length, regions: get("regions"), startingPrice: get("startingPrice"), priceType: get("priceType"), cancellationPolicy: get("cancellationPolicy") };
 };
 
 /** 상품 등록·수정 폼: 임시 저장 / 심사 요청 (같은 폼, 버튼으로 구분) */
@@ -60,19 +66,22 @@ export function ProductForm({
   const [options, setOptions] = useState(defaults.options);
   const hallFirst = services[0]?.slug === HALL || defaults.services.includes(HALL); // 처음부터 웨딩홀 상품이면 가격과 사진을 맨 위에 둔다
   const [hall, setHall] = useState(hallFirst);
+  const [shots, setShots] = useState(defaults.photos);
+  const [now, setNow] = useState<Draft>({ title: defaults.title, summary: defaults.summary, description: defaults.description, events: defaults.events.length, regions: defaults.regions, startingPrice: defaults.startingPrice, priceType: defaults.priceType, cancellationPolicy: defaults.cancellationPolicy });
   const setOption = (i: number, key: "name" | "price" | "description", value: string) =>
     setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, [key]: value } : o)));
 
   const photos = (
-    <fieldset className="flex flex-col gap-5">
+    <fieldset id="photos" className="flex scroll-mt-20 flex-col gap-5">
         <legend >사진</legend>
         <p className="text-sm text-muted-foreground" data-testid="photo-rule">실제 작업 사진이 1장 이상 있어야 심사를 요청할 수 있습니다.{hall && " 웨딩홀은 3장 이상을 권합니다."}</p>
-        <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} />
+        <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} onPhotos={setShots} />
       </fieldset>
   );
 
   return (
-    <form {...formProps} className="m-groups flex flex-col gap-7" noValidate data-testid="product-form">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-14">
+    <form {...formProps} onInput={(ev) => setNow(read(ev.currentTarget))} className="m-groups flex flex-col gap-7" noValidate data-testid="product-form">
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="versionId" value={versionId} />
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
@@ -84,7 +93,7 @@ export function ProductForm({
         <legend >기본 정보</legend>
         <Field name="title" label="상품명" defaultValue={defaults.title} error={e.title} maxLength={PRODUCT_LIMITS.title} placeholder="예: 따뜻한 웨딩 사회 (하객 눈높이 진행)" />
         <Field name="summary" label="한 줄 소개" defaultValue={defaults.summary} error={e.summary} maxLength={PRODUCT_LIMITS.summary} hint="목록에 보입니다. 5자 이상" />
-        <EventChecks groups={events} selected={defaults.events} legend="어떤 행사에 맞는 상품인가요? (여러 개 선택)" hint="준비 중인 행사는 문을 열면 고객에게 보입니다." error={e.events} testId="product-event-checks" />
+        <div id="product-form-events" className="scroll-mt-20"><EventChecks groups={events} selected={defaults.events} legend="어떤 행사에 맞는 상품인가요? (여러 개 선택)" hint="준비 중인 행사는 문을 열면 고객에게 보입니다." error={e.events} testId="product-event-checks" /></div>
         <fieldset data-testid="product-service-checks">
           <legend className="text-sm font-medium">상품의 직군</legend>
           <p className="mt-1.5 text-xs text-muted-foreground">대표 직군은 상품을 만들 때 정해집니다. 한 상품에 여러 일이 들어 있으면 함께 골라 주세요 (최대 5개).</p>
@@ -148,5 +157,7 @@ export function ProductForm({
       </div>
       <p className="text-xs text-muted-foreground">심사를 요청하면 운영팀이 확인하는 동안 내용을 바꿀 수 없습니다. 요청은 취소할 수 있습니다.</p>
     </form>
+    <ProductPreview now={now} photos={shots} category={services[0]?.slug ?? ""} hall={hall} />
+    </div>
   );
 }

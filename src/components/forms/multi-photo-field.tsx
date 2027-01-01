@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { stripMetadata } from "@/components/forms/image-upload-field";
 import { IMAGE_MAX_BYTES, IMAGE_TYPES, publicImageUrl } from "@/lib/storage/images";
@@ -18,7 +18,10 @@ export function MultiPhotoField({
   initial,
   max,
   error,
+  onPhotos,
 }: {
+  /** 사진이 바뀔 때마다 알린다 (미리보기용) */
+  onPhotos?: (photos: Photo[]) => void;
   bucket: string;
   userId: string;
   initial: Photo[];
@@ -28,6 +31,7 @@ export function MultiPhotoField({
   const [photos, setPhotos] = useState<Photo[]>(initial);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => onPhotos?.(photos), [photos, onPhotos]);
 
   async function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);

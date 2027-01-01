@@ -104,7 +104,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         </div>
         <div className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12">
           <nav aria-label="직군으로 찾기"><ServicePicks rail on={category} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: category === c.slug ? undefined : c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} /></nav>
-          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-5 pb-6 [scrollbar-width:none] sm:gap-2" data-testid="product-filters">
+          <div className="browse">
+          <div className="filters -mx-5 flex gap-1.5 overflow-x-auto px-5 pt-5 pb-6 [scrollbar-width:none] sm:gap-2" data-testid="product-filters">
             <EventSwitch tree={tree} event={event} href={(s) => href(base, { event: s, category: undefined })} all={href(base, { event: undefined, category: undefined })} />
             <Sheet label={dayLabel} title="행사 날짜" testId="filter-day" on={Boolean(day)}>
               <form action="/products" method="get" className="flex flex-col gap-3 pb-1">
@@ -131,6 +132,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
             <Pick base={base} label={rating ? `${rating}점 이상` : "평점"} title="평점" testId="filter-rating" on={Boolean(rating)} items={[undefined, "3", "4", "4.5"].map((r) => ({ name: r ? `${r}점 이상` : "상관없음", change: { rating: r }, on: rating === r }))} />
             <Pick base={base} label={SORTS.find((s) => s.key === sort)!.label} title="보여 주는 순서" testId="filter-sort" on={sort !== "recent"} items={SORTS.map((s) => ({ name: s.label, change: { sort: s.key === "recent" ? undefined : s.key }, on: sort === s.key }))} />
           </div>
+          <div className="min-w-0">
           {readAs && !q && <p role="status" className="pb-5 text-[16px] leading-[1.6]" data-testid="search-read-as"><b>{readAs}</b> {items.length > 0 ? "조건으로 찾았습니다." : "조건에 맞는 실제 메이트는 아직 없습니다."}</p>}
           {items.length > 0 ? (
             <>
@@ -151,6 +153,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 </div></>}
             </EmptyPhoto>
           )}
+          </div>
+          </div>
         </div>
       </main>
       <SiteFooter />

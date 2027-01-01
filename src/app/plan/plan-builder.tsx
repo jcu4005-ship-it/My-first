@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import { FormMessage } from "@/components/forms/field";
@@ -14,7 +15,7 @@ import { HALL } from "@/config/wedding";
 import { BudgetBar, Programme, share } from "@/components/plans/programme";
 import { formatMonthDay, formatPrice } from "@/lib/format";
 import { isHall } from "@/lib/products/hall-quote";
-import { buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
+import { buildPlanTable, canAdd, cheaper, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
 import { MAN_MIN, SCALE_END, manToPos, posToMan, stepMan } from "@/lib/plans/budget-scale";
 import { PLAN_MAX_CATEGORIES, type PlanInput } from "@/lib/plans/input";
 import { publicImageUrl } from "@/lib/storage/images";
@@ -78,6 +79,10 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
   const nameOf = (slug: string) => services.find((s) => s.slug === slug)?.name ?? slug;
   const leftText = left === null ? "" : left === 0 ? "잔여 없음" : left > 0 ? `잔여 ${shortWon(left)}` : `초과 ${shortWon(-left)}`;
 
+  const empty = cats.filter((cat) => !chosen.some((c) => c.covers.includes(cat)));
+  const more = left !== null && left > 0 && cats.length < PLAN_MAX_CATEGORIES ? canAdd(candidates, cats, services.map((s) => s.slug), left).slice(0, 4) : [];
+  const less = left !== null && left < 0 ? cheaper(chosen, candidates, cats).slice(0, 3) : [];
+
   const query = new URLSearchParams([["event", input.eventType], ["day", input.day], ["region", input.region], ...(hall ? [["hall", hall]] : []), ...excluded.filter((x) => x.slug !== HALL).map((x) => ["inc", x.slug]), ...cats.map((c) => ["c", c]), ...input.styles.map((s) => ["style", s]), ...base.pinned.map((c) => ["pin", c.slug]), ["budget", budget === null ? "none" : String(man)]]).toString();
   useEffect(() => { // 새로고침하거나 로그인하고 돌아와도 고른 값이 남는다
     const t = setTimeout(() => window.history.replaceState(window.history.state, "", `/plan?${query}`), 400);
@@ -98,8 +103,8 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
   const costOf = (c: PlanCandidate) => selectionTotal([{ slug: c.slug, options: options[c.slug] ?? [] }], candidates);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 pb-16 lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pt-10">
-      <div className="lg:sticky lg:top-24 lg:self-start">
+    <div className="mx-auto w-full max-w-7xl px-5 pb-16 lg:grid lg:grid-cols-[272px_minmax(0,1fr)_288px] lg:items-start lg:gap-x-10 lg:pt-8">
+      <div className="lg:sticky lg:top-24">
         <p className="flex items-center justify-between gap-4 text-[16px]"><span className="text-[18px] font-semibold!" data-testid="plan-when">{formatMonthDay(input.day)}, {input.region}</span><Link href={`/plan?${query}&edit=1`} className="btn px-3!">조건 바꾸기</Link></p>
         {excluded.length > 0 && <p className="mt-2 text-[14px] leading-[1.6] text-muted-foreground" data-testid="plan-excluded">예식장에 있어서 뺀 직군: {excluded.map((x) => x.name).join(", ")}</p>}
 
@@ -122,7 +127,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
         <fieldset className="mt-4">
           <legend className="text-[18px] font-semibold">필요한 직군 <span className="text-[14px] font-normal text-muted-foreground">5개까지</span></legend>
           <p role="status" className="mt-1 text-[16px] text-muted-foreground empty:hidden">{full ? "바꾸려면 고른 직군을 한 번 더 누르세요." : cats.length === 1 ? "직군은 하나 이상 있어야 합니다." : ""}</p>
-          <div className="tiles pt-2" data-testid="plan-categories">
+          <div className="tiles pt-2 lg:grid-cols-3!" data-testid="plan-categories">
             {services.map((s) => {
               const on = cats.includes(s.slug);
               return <label key={s.slug} className="tile" data-slug={s.slug}><ServiceFace {...s}><input type="checkbox" checked={on} disabled={on ? cats.length === 1 : full} onChange={() => toggle(s.slug)} className="absolute top-1.5 left-1.5 z-10" /></ServiceFace></label>;
@@ -131,11 +136,12 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
         </fieldset>
       </div>
 
-      <div className="mt-6 lg:mt-0" data-testid="plan-result">
+      <div className="lg:contents" data-testid="plan-result">
+        <div className="mt-6 min-w-0 lg:mt-0">
         {lostPin && <p className="mb-3 border-l-[3px] border-[var(--brand)] pl-3 text-[16px] leading-[1.6] break-keep" role="status" data-testid="plan-pin-lost">골라 둔 상품은 이 날짜와 지역에 예약할 수 없어 뺐습니다.</p>}
         <Programme day={input.day} place={input.region} title={budget === null ? "구성안" : `${shortWon(budget)} 구성안`} titleId="plan-title">
         {chosen.length > 0 && <BudgetBar parts={chosen.map((c) => ({ key: c.slug, price: costOf(c) }))} budget={budget} />}
-        {chosen.length > 0 && <p className="mt-2 text-center text-[14px] leading-[1.6] break-keep text-muted-foreground" data-testid="plan-reason">{left !== null && left < 0 ? "예산 안에 드는 구성이 없어 가장 가까운 금액으로 보여 드립니다." : "후기와 예산을 기준으로 골랐습니다."}</p>}
+        {chosen.length > 0 && <p className="mt-2 text-center text-[14px] leading-[1.6] break-keep text-muted-foreground" data-testid="plan-reason">{left !== null && left < 0 ? "예산 안에 드는 구성이 없어 가장 가까운 금액으로 보여 드립니다." : chosen.every((c) => pins.includes(c.slug)) ? "직접 정한 상품으로 채웠습니다." : "후기와 예산을 기준으로 골랐습니다."}{empty.length > 0 && ` 아직 비어 있는 직군: ${empty.map(nameOf).join(", ")}.`}</p>}
         <ul className="mt-4" data-testid="plan-selected">
           {cats.map((cat) => {
             const c = chosen.find((x) => x.covers.includes(cat));
@@ -179,8 +185,36 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
             </div>
         )}
         </Programme>
+        </div>
         {chosen.length > 0 ? (
-          <>
+          <div className="mt-6 lg:sticky lg:top-24 lg:mt-0" data-testid="plan-side">
+            {/* PC에서는 식순지를 내려가며 봐도 예산이 어디에 쓰이는지 옆에 남는다. 휴대폰은 식순지의 각 줄에 같은 금액이 있다 */}
+            <section className="hidden lg:block" aria-label="예산 쓰임">
+              <h2>예산 쓰임</h2>
+              <dl className="ledger spend mt-2">
+                {chosen.map((c) => <div key={c.slug}><dt><i aria-hidden />{c.covers.map(nameOf).join(" + ")}</dt><dd>{shortWon(costOf(c))}</dd></div>)}
+                {empty.map((cat) => <div key={cat} data-empty><dt><i aria-hidden />{nameOf(cat)}</dt><dd>비어 있음</dd></div>)}
+                {left !== null && <div><dt className="font-semibold!">{left < 0 ? "예산을 넘은 금액" : "남은 예산"}</dt><dd className={left < 0 ? "text-destructive" : undefined}>{shortWon(Math.abs(left))}</dd></div>}
+              </dl>
+            </section>
+            {more.length > 0 && (
+              <section className="lg:mt-8" data-testid="plan-can-add">
+                <h2>{shortWon(left!)} 안에서 더할 수 있는 직군</h2>
+                <ul className="mt-2 border-t border-border">{more.map((m) => <li key={m.category} className="border-b border-border"><button type="button" className="row" onClick={() => toggle(m.category)} data-slug={m.category}><span className="min-w-0 flex-1"><span className="block font-semibold!">{nameOf(m.category)}</span><span className="block text-[16px] text-muted-foreground">{shortWon(m.from)}부터, {m.count}개</span></span><Plus aria-hidden className="size-5 shrink-0" /><span className="sr-only">구성에 더하기</span></button></li>)}</ul>
+              </section>
+            )}
+            {left !== null && left < 0 && less.length === 0 && (
+              <section className="lg:mt-8" data-testid="plan-lowest">
+                <p className="text-[16px] leading-[1.6] break-keep">이 직군들로는 가장 낮은 금액입니다. 직군을 하나 빼거나 예산을 올려 주세요.</p>
+                <button type="button" className="btn mt-3 w-full" onClick={() => setMan(Math.ceil(total / 10_000))}>예산을 {shortWon(Math.ceil(total / 10_000) * 10_000)}으로 올리기</button>
+              </section>
+            )}
+            {less.length > 0 && (
+              <section className="lg:mt-8" data-testid="plan-cheaper">
+                <h2>금액을 줄이려면</h2>
+                <ul className="mt-2 border-t border-border">{less.map(({ now, to, saving }) => <li key={now.slug} className="border-b border-border"><button type="button" className="row" onClick={() => pin(to)}><span className="min-w-0 flex-1"><span className="block font-semibold!">{shortWon(saving)} 줄이기</span><span className="block text-[16px] break-keep text-muted-foreground">{now.covers.map(nameOf).join(" + ")}, {to.provider_name} 선택</span></span><Go /></button></li>)}</ul>
+              </section>
+            )}
             <p className="mt-4 text-[14px] leading-[1.7] text-muted-foreground">메이트가 등록한 가격을 더한 금액입니다.{chosen.some(isHall) && <strong className="font-semibold!" data-testid="plan-hall-note"> 웨딩홀은 계약금만 더했습니다. 대관료와 식대는 따로 듭니다.</strong>} 거리나 진행 시간에 따라 상담 후 달라질 수 있습니다.</p>
             {loggedIn ? (
               <form {...formProps} className="mt-4 flex flex-col gap-5" data-testid="plan-save-form">
@@ -217,9 +251,9 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
             ) : (
               <Button asChild className="mt-5 w-full"><Link href={`/login?next=${encodeURIComponent(`/plan?${query}`)}`} data-testid="plan-login">로그인하고 예약하기</Link></Button>
             )}
-          </>
+          </div>
         ) : (
-          <div className="pt-6" data-testid="plan-missing">
+          <div className="pt-6 lg:pt-0" data-testid="plan-missing">
             <p className="text-[18px] font-semibold">이 조건에 맞는 메이트가 아직 없습니다</p>
             <p className="mt-1.5 text-[16px] leading-[1.7] text-muted-foreground">날짜나 지역을 바꾸거나, 직군별 목록에서 먼저 둘러보세요.</p>
             <div className="mt-5 flex flex-col gap-2">

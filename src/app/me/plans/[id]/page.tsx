@@ -17,6 +17,8 @@ import { BudgetBar, Programme, share } from "@/components/plans/programme";
 import { formatPrice } from "@/lib/format";
 import { budgetNote } from "@/lib/plans/compose";
 import { PLAN_STATUS_LABEL, RESPONSE_LABEL, RESPONSE_TONE, getMyEventPlans } from "@/lib/plans/queries";
+import { planSteps, planSummary } from "@/lib/plans/progress";
+import { RESERVATION_STATUS_LABEL, getMyReservations } from "@/lib/products/reservations";
 import { publicImageUrl } from "@/lib/storage/images";
 
 export const metadata: Metadata = { title: "행사 구성 확인" };
@@ -26,7 +28,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
   const { id } = await params;
   await requireActiveMember(`/me/plans/${id}`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [[p], tree] = await Promise.all([getMyEventPlans(id), getCategoryTree()]);
+  const [[p], tree, reservations] = await Promise.all([getMyEventPlans(id), getCategoryTree(), getMyReservations().catch(() => [])]);
   if (!p) notFound();
   const sp = await searchParams;
   const total = p.items.reduce((n, i) => n + i.price, 0);
@@ -35,6 +37,9 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
   const inPlan = new Set(p.items.map((i) => i.slug));
   const others = p.responses.filter((r) => !inPlan.has(r.product_slug) && r.response !== "pending");
   const waiting = p.responses.filter((r) => r.response === "pending").length;
+  const steps = p.status === "booked" ? planSteps(p, reservations) : [];
+  const sum = planSummary(steps);
+  const gone = p.items.flatMap((i) => { const at = steps.find((s) => s.slug === i.slug)?.status; return at === "declined" || at === "cancelled" ? [i] : []; });
   const again = `/plan?${new URLSearchParams([["event", p.event_type_slug], ["day", p.event_day], ["region", p.region], ...p.category_slugs.map((c) => ["c", c]), ...p.styles.map((s) => ["style", s]), ...(p.budget ? [["budget", String(Math.floor(p.budget / 10_000))]] : [])] as [string, string][])}`;
   return (
     <>
@@ -43,6 +48,13 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
         <AppBar back="/me/plans" title={`${p.event_type_name} 구성`}><StatusPill tone={p.status === "booked" ? "ok" : "muted"}>{PLAN_STATUS_LABEL[p.status]}</StatusPill></AppBar>
         {sp.saved === "1" && p.status === "open" && <p className="mt-5 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="plan-saved">구성을 저장했습니다. 아직 예약된 것은 아닙니다. 아래에서 확인하고 예약해 주세요.</p>}
 
+        {sum && (
+          <section className="mt-3" data-testid="plan-progress" aria-label="예약 진행">
+            <p className="text-[20px] leading-[1.45] font-semibold! break-keep">{sum}</p>
+            <div aria-hidden className="stages mt-3">{steps.map((s) => <i key={s.slug} data-at={s.status ?? undefined} />)}</div>
+            {gone.map((i) => <Link key={i.slug} href={`/providers?${new URLSearchParams([["event", p.event_type_slug], ["category", tree.services.find((s) => s.name === i.category_name)?.slug ?? ""], ["day", p.event_day], ["region", p.region]])}`} className="row mt-2 border-b border-border" data-testid="plan-replace"><span><span className="block font-semibold!">다른 {i.category_name} 찾기</span><span className="block text-[16px] text-muted-foreground">같은 날짜와 지역으로 봅니다</span></span><Go /></Link>)}
+          </section>
+        )}
         <Programme day={p.event_day} place={[p.region, p.venue].filter(Boolean).join(", ")} title={`${p.event_type_name} 구성`} className="mt-4">
           <BudgetBar parts={p.items.map((i) => ({ key: i.slug, price: i.price }))} budget={p.budget} />
           {(p.styles.length > 0 || p.note) && <div className="mt-3 text-center text-[16px] leading-[1.6]">{p.styles.length > 0 && <p>{p.styles.join(", ")}</p>}{p.note && <p className="whitespace-pre-line text-muted-foreground">{p.note}</p>}</div>}
@@ -57,6 +69,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
                     <span className="block text-[16px] text-muted-foreground">{i.provider_name}{i.options.length > 0 ? `, 옵션 ${i.options.join(", ")}` : ""}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-2">
                       {p.status === "open" && <StatusPill tone={i.open ? "ok" : "warn"}>{i.open ? "날짜 예약 가능" : "예약 마감"}</StatusPill>}
+                      {(() => { const s = steps.find((x) => x.slug === i.slug)?.status; return s && <StatusPill tone={s === "accepted" ? "ok" : s === "awaiting_payment" ? "warn" : s === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[s]}</StatusPill>; })()}
                       {i.response && i.response !== "pending" && <StatusPill tone={RESPONSE_TONE[i.response]}>{RESPONSE_LABEL[i.response]}</StatusPill>}
                     </span>
                     {i.response_note && <span className="mt-1 block text-[16px]">메이트 메모: {i.response_note}</span>}

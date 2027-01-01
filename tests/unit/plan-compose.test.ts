@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetNote, buildPlanTable, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
+import { budgetNote, buildPlanTable, canAdd, cheaper, pickPlan, selectionTotal, shortWon, splitByPins, type PlanCandidate } from "@/lib/plans/compose";
 import { parsePlanInput } from "@/lib/plans/input";
+import { planSteps, planSummary } from "@/lib/plans/progress";
 
 const c = (slug: string, covers: string[], price: number, extra: Partial<PlanCandidate> = {}): PlanCandidate => ({
   slug, covers, starting_price: price, title: slug, summary: "", price_note: "", price_type: "fixed", service_duration: "", style_hits: 0, review_count: 0, rating_avg: null,
@@ -80,4 +81,28 @@ describe("행사 조건 입력", () => {
   it("처음 열었을 때는 오류를 보이지 않는다", () => {
     expect(parsePlanInput({}, allowed, "2027-01-01")).toMatchObject({ submitted: false, errors: [] });
   });
+});
+
+describe("예산이 남거나 넘을 때 (D-072)", () => {
+  const pool = [c("mc", ["emcee"], 500_000), c("mc2", ["emcee"], 350_000), c("ph", ["photo"], 900_000), c("ph2", ["photo"], 1_500_000), c("talk", ["singer"], 50_000, { price_type: "consult" }), c("hall", ["wedding_hall"], 100_000), c("team", ["emcee", "florist"], 200_000)];
+  it("남은 금액 안에 드는 직군만 권하고, 상담·웨딩홀 계약금·겹치는 팀 상품은 뺀다", () => {
+    const order = ["emcee", "photo", "singer", "wedding_hall", "florist"];
+    expect(canAdd(pool, ["emcee"], order, 1_000_000)).toEqual([{ category: "photo", from: 900_000, count: 1 }]);
+    expect(canAdd(pool, ["emcee"], order, 800_000)).toEqual([]);
+  });
+  it("같은 일을 맡는 더 낮은 금액의 상품만, 많이 줄어드는 순서로 권한다", () => {
+    expect(cheaper([pool[0], pool[3]], pool, ["emcee", "photo"]).map((x) => [x.now.slug, x.to.slug, x.saving])).toEqual([["ph2", "ph", 600_000], ["mc", "team", 300_000]]);
+    expect(cheaper([pool[5]], pool, ["wedding_hall"])).toEqual([]);
+  });
+});
+
+describe("저장한 구성과 예약 잇기", () => {
+  const plan = { created_at: "2027-01-02T00:00:00Z", items: [{ slug: "a" }, { slug: "b" }, { slug: "c" }] };
+  const r = (id: string, product_slug: string, status: "requested" | "accepted" | "declined", requested_at: string) => ({ id, product_slug, status, requested_at });
+  it("구성을 저장한 뒤의 가장 최근 예약만 잇는다", () => {
+    const steps = planSteps(plan, [r("1", "a", "declined", "2027-01-01T00:00:00Z"), r("2", "a", "accepted", "2027-01-03T00:00:00Z"), r("3", "b", "declined", "2027-01-03T00:00:00Z"), r("4", "b", "requested", "2027-01-04T00:00:00Z")]);
+    expect(steps.map((s) => [s.slug, s.status, s.reservationId])).toEqual([["a", "accepted", "2"], ["b", "requested", "4"], ["c", null, null]]);
+    expect(planSummary(steps)).toBe("3건 가운데 1건 확정, 응답 대기 1건");
+  });
+  it("예약이 하나도 없으면 아무 말도 하지 않는다", () => expect(planSummary(planSteps(plan, []))).toBe(""));
 });

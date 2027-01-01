@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MessageCircle, PackageCheck, Receipt, Scale, UserCheck } from "lucide-react";
 
 import { StatusPill } from "@/components/forms/controls";
+import { LineHead } from "@/components/shell/line-head";
 import { LineRow } from "@/components/shell/line-row";
 import { requireAdmin } from "@/lib/auth/guards";
 import { formatYmd } from "@/lib/format";
@@ -62,9 +63,9 @@ export default async function Page() {
         </ul>
         <h2 className="mt-8">오래 기다린 순서</h2>
         {queue.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">심사와 분쟁 가운데 기다리는 건이 없습니다.</p> : (
-          <ul className="line-list mt-3" data-testid="admin-queue">
+          <><div className="mt-3"><LineHead face={false} name="이름" status="기다린 날" cols={["업무", "메이트", "접수한 날"]} /></div><ul className="line-list" data-testid="admin-queue">
             {queue.map((w) => <LineRow key={w.href} href={w.href} name={w.name} status={<StatusPill tone={w.days >= 3 ? "warn" : "muted"}>{w.days === 0 ? "오늘" : `${w.days}일째`}</StatusPill>} sub={[w.kind, w.who, `${formatYmd(w.at)} 접수`]} />)}
-          </ul>
+          </ul></>
         )}
       </section>
       {o ? (

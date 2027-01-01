@@ -20,6 +20,7 @@ import { publicImageUrl } from "@/lib/storage/images";
 
 import { Blue } from "@/components/layout/blue";
 import { Cover } from "@/components/media/cover";
+import { Photo } from "@/components/media/photo";
 import { DetailTop } from "@/components/products/detail-top";
 import { HeartButton } from "@/components/products/heart-button";
 import { VenueCheck } from "@/components/layout/venue-check";
@@ -86,14 +87,25 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const verified = <span className="mt-0.5 flex items-center gap-1 text-[14px] text-muted-foreground" data-testid="product-verified"><BadgeCheck aria-hidden className="size-[18px] fill-[#2f6fd0] text-white" />사업자 확인 완료</span>;
   const heart = <HeartButton key={saved ? "1" : "0"} product={slug} name={p.title} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(`/products/${slug}`)}`} plain={!photos[0]?.url} className={photos[0]?.url ? "absolute top-2 right-2" : ""} testId="favorite-button" />;
 
+  const mosaic = photos.filter((f) => f.url).length >= 3; // PC에서는 세 장을 한 면으로 펼친다
+  const top = <DetailTop src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} title={p.title} back={`/providers?event=${p.event_type_slug ?? "wedding"}&category=${p.category_slug}`} heart={heart} />;
+
   return (
     <Blue className="cust detail">
       <HallQuoteProvider info={hall ? p.hall_info : null}>
       <SiteHeader tabBar={false} pcOnly />
       <main className="flex-1" data-testid="product-detail">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pb-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14 lg:px-6 lg:pt-8">
+        {mosaic && (
+          <div className="mx-auto w-full max-w-6xl px-5 lg:px-6 lg:pt-6">
+            <div className="mosaic">
+              {top}
+              {photos.slice(1, 3).map((f, i) => <a key={i} href={f.url!} target="_blank" rel="noopener" className="relative hidden overflow-hidden bg-muted lg:block"><Photo src={f.url} alt={f.alt || `${p.title} 사진 ${i + 2}`} sizes="400px" fallback={null} /></a>)}
+            </div>
+          </div>
+        )}
+        <div className={`${mosaic ? "mosaic-on " : ""}mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pb-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14 lg:px-6 lg:pt-8`}>
           <div className="min-w-0">
-            <DetailTop src={photos[0]?.url} alt={photos[0]?.alt || `${p.title} 사진 1`} title={p.title} back={`/providers?event=${p.event_type_slug ?? "wedding"}&category=${p.category_slug}`} heart={heart} />
+            {!mosaic && top}
             {!photos[0]?.url && <div className="relative -mx-5 h-[200px] overflow-hidden lg:mx-0"><Cover alt="" service={p.category_slug} /></div>}
             <h1 className="mt-5 leading-[1.55]! break-keep" data-testid="product-title">{p.title}</h1>
             {hall ? hallLine(p.hall_info) && <p className="text-muted-foreground break-keep" data-testid="hall-line">{hallLine(p.hall_info)}</p> : (

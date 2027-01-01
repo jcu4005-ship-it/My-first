@@ -22,7 +22,7 @@ export function DetailTop({ src, alt, title, back, heart }: { src?: string | nul
     <>
       <div ref={photo} className="relative -mx-5 h-[320px] overflow-hidden bg-muted lg:mx-0 lg:h-auto lg:aspect-[4/3]" data-testid="detail-hero">
         <Photo src={src} alt={alt} priority sizes="(min-width: 1024px) 720px, 100vw" fallback={null} />
-        <Back href={back} className="absolute top-2 left-2 text-white drop-shadow-[0_0_2px_rgb(0_0_0/.6)]" />
+        <Back href={back} className="absolute top-2 left-2 rounded-full bg-black/35 text-white" />
         {heart}
       </div>
       {past && <div className={`fixed inset-x-0 top-0 ${bar}`} data-testid="detail-bar"><Back href={back} className="-ml-3" />{name}</div>}

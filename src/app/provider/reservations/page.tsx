@@ -55,7 +55,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
   const only = shown.length + asked.length === 1, first = asked[0]?.request_id ?? shown[0]?.id; // 맨 위 한 건만 펼친다
 
   return (
-    <MatePage testId="provider-reservations-page">
+    <MatePage testId="provider-reservations-page" wide>
       <div className="mt-[11px] flex h-9 items-center justify-between px-5">
         <h1 className="m-h1">예약</h1>
         <MoreMenu items={[{ label: "신고 내역 보기", href: "/me/disputes" }, { label: "참여 요청 확인하기", href: "/provider/events" }, { label: "하루 예약 수 바꾸기", href: "/provider/profile#capacity" }]} />
@@ -63,7 +63,7 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
       <nav aria-label="예약 나누어 보기" className="tabs mt-3 px-5">
         {([["requests", `요청 ${asks}`], ["confirmed", `확정 ${lists.confirmed.length}`], ["past", "지난 예약"]] as const).map(([k, label]) => <Link key={k} href={`?tab=${k}`} aria-current={k === tab ? "page" : undefined} className="tab" data-testid={`tab-${k}`}>{label}</Link>)}
       </nav>
-      <div className="px-5">
+      <div className="px-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16 lg:[&>div]:col-span-2">
         {asked.map((c) => (
           <article key={c.request_id} className="border-b border-border" data-testid="provider-change" data-kind={c.kind}>
             <Fold open={c.request_id === first} only={only} line={<Line badge={CHANGE_KIND_LABEL[c.kind]} tone="wait" day={c.event_day} name={c.customer_nickname} />} head={<Head badge={CHANGE_KIND_LABEL[c.kind]} tone="wait" day={c.event_day} title={c.product_title} />}>

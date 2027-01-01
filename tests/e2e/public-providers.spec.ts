@@ -53,6 +53,7 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=photographer/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
   // 날짜·가격 조건은 상품이 있는 메이트에게만 맞는다: 상품이 없는 시험 메이트는 빠지고, 조건을 지우면 다시 나온다
+  await page.setViewportSize({ width: 390, height: 844 }); // 휴대폰: 누르면 올라오는 판. PC에서는 늘 펼쳐져 있다 (D-072)
   await page.getByTestId("filter-price").click();
   await page.getByLabel("최대 (만원)").fill("50");
   await page.getByRole("button", { name: "가격 적용하기" }).click();
