@@ -36,7 +36,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
         </Link>
       </p>
       <ul className="mt-5 grid grid-cols-3 gap-2" aria-label="가입하면 할 수 있는 일">
-        {([[CalendarCheck, "날짜 보고 바로 예약", "rose"], [SlidersHorizontal, "예산 맞춤 구성", "butter"], [MessagesSquare, "메이트와 대화", "sky"]] as const).map(([Icon, text, hue]) => (
+        {([[CalendarCheck, "날짜 보고 예약\u00a0요청", "rose"], [SlidersHorizontal, "예산 맞춤 구성", "butter"], [MessagesSquare, "메이트와 대화", "sky"]] as const).map(([Icon, text, hue]) => (
           <li key={text} data-hue={hue} className="hue flex flex-col items-center gap-1.5 rounded-2xl px-1.5 py-3.5 text-center text-[14px] leading-[1.35] font-semibold! break-keep"><Icon aria-hidden className="size-7" strokeWidth={1.6} />{text}</li>
         ))}
       </ul>

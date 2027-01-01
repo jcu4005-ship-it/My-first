@@ -67,8 +67,13 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await anon.waitForLoadState("networkidle");
   await anon.getByTestId("plan-budget").fill("200");
   await expect(anon.getByTestId("plan-total")).toHaveText("1,900,000원");
-  await anon.getByTestId("plan-range").fill("180");
+  await anon.getByTestId("plan-range").fill("32");
   await expect(anon.getByTestId("plan-total")).toHaveText("1,800,000원");
+  // 키보드로 한 칸씩, 화면 읽기에는 실제 금액 (G4)
+  await anon.getByTestId("plan-range").press("ArrowRight");
+  await expect(anon.getByTestId("plan-range")).toHaveAttribute("aria-valuetext", "190만원");
+  await anon.getByTestId("plan-range").press("ArrowLeft");
+  await expect(anon.getByTestId("plan-range")).toHaveAttribute("aria-valuetext", "180만원");
   await anon.locator("[data-testid=plan-categories] [data-slug=singer]").click();
   await expect(anon.getByTestId("plan-total")).toHaveText("1,600,000원");
   await anon.locator("[data-testid=plan-categories] [data-slug=singer]").click();
@@ -216,6 +221,17 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(a.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(1);
   await c.goto("/me/reservations");
   await expect(mcItem.getByTestId("payment-line")).toHaveAttribute("data-status", "refund_required");
+
+  // 행사 구성으로 예약한 건도 수락 전이면 직접 취소한다. 나머지 예약은 그대로 남는다 (G1)
+  const waiting = c.locator("[data-testid=my-order-item][data-status=requested]");
+  await expect(waiting).toHaveCount(2);
+  const keep = await waiting.nth(1).getAttribute("data-title");
+  await c.waitForLoadState("networkidle");
+  await waiting.first().getByTestId("reservation-cancel-form").getByRole("button", { name: "요청 취소" }).click();
+  await expect(waiting).toHaveCount(1);
+  await expect(waiting).toHaveAttribute("data-title", keep!);
+  await expect(c.getByTestId("order-partial-notice")).toContainText("나머지 예약은 그대로");
+  await expect(c.getByTestId("my-order-item").first()).toHaveAttribute("data-status", "requested"); // 취소된 건은 아래로 내려간다
 
   // 팀 상품: 초대 → 수락 전에는 고객에게 보이지 않고, 수락하면 보인다
   const lead = other;

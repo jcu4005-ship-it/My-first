@@ -14,7 +14,7 @@ export function Fold({ id, only = false, open, line, head, children }: { id?: st
     const show = () => {
       const el = ref.current;
       if (!id || !el || window.location.hash !== `#${id}`) return;
-      el.open = true;
+      for (let d: HTMLDetailsElement | null = el; d; d = d.parentElement?.closest("details") ?? null) d.open = true; // 접힌 묶음 안에 있으면 바깥도 연다
       requestAnimationFrame(() => el.scrollIntoView());
     };
     show();

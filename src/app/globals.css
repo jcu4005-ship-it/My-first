@@ -448,12 +448,15 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .day > span { display: flex; align-items: center; gap: 3px; }
 .look .day input:not(.sr-only) { width: 14px; height: 14px; border-width: 1.25px; }
 .look .day small { font-size: 12px; line-height: 17px; font-weight: 500; }
-.look .day[data-tone] { background: #f0eeea; font-weight: 600; }
+.look .day[data-tone] { background: #decfca; font-weight: 600; }
 .theme-blue.look .day[data-tone="wait"] { background: #fbf0dc; color: #865300; }
 .theme-blue.look .day[data-tone="ok"] { background: #e5f0ea; color: #1e5a40; }
 .look .day:active { background: #f0d5de; }
 .theme-blue.look .day:has(:checked) { background: var(--brand); color: #fff; font-weight: 600; }
-.look .day input[type="checkbox"]:checked { border-color: #fff; background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%239b2c5e' stroke-width='3'%3E%3Cpath d='m4.5 10.5 3.7 3.7 7.3-8'/%3E%3C/svg%3E"); }
+/* 메이트 일정: 동그라미 없이 날짜 칸 전체를 누른다. 선택칸은 보이지 않게 칸을 덮는다 */
+.look .day[data-whole] { position: relative; }
+.theme-blue.look .day[data-whole] input:not(.sr-only) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.look .day[data-whole]:has(:focus-visible) { outline: 3px solid var(--tap); outline-offset: -3px; }
 .look .day input[type="radio"]:checked { border-color: #fff; }
 .theme-blue.look .day:has(:disabled) { cursor: default; opacity: .5; }
 .look .day input:disabled { display: none; }
@@ -538,6 +541,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .no-photo svg * { vector-effect: non-scaling-stroke; }
 /* 그림 메뉴 */
 .look .icon-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.look .icon-menu-2 { grid-template-columns: repeat(2, 1fr); }
 .theme-blue.look .icon-menu > a { display: flex; min-height: 116px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 4px; border-radius: 20px; background: var(--h, #fff); color: var(--tap); font-size: 16px; font-weight: 600; line-height: 1.35; text-align: center; word-break: keep-all; }
 .look .icon-menu > a:active { background: #f0d5de; }
 /* 별점: 별을 눌러 고른다 */
@@ -584,15 +588,10 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .theme-blue.look .line-row { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; color: var(--tap); }
 .theme-blue.look .line-row:is(:hover, :active) { background: var(--tap-down); }
 
-/* ── 색과 카드 (D-066) — 2026-01 대표 지시 "글씨만 있는 흑백 책 같다, 절대 단조로우면 안 된다" ──
- * 주요 색은 자두빛 하나(--brand), 나머지는 파스텔 여섯 가지(data-hue). 바탕은 옅은 살구빛, 내용은 둥근 흰 카드에 담는다.
- * --h 는 연한 바탕, --hi 는 그 위의 진한 그림·글자 색 (4.5:1 이상). */
-[data-hue="rose"] { --h: #fde3ea; --hi: #a0254d; }
-[data-hue="peach"] { --h: #ffe6d6; --hi: #97420d; }
-[data-hue="butter"] { --h: #fff0c4; --hi: #745200; }
-[data-hue="sage"] { --h: #def2e4; --hi: #1f5c3b; }
-[data-hue="sky"] { --h: #dcedfc; --hi: #1b5287; }
-[data-hue="lilac"] { --h: #eae4fc; --hi: #55399a; }
+/* ── 색과 카드 (D-066, 색은 D-068) — 절대 단조로우면 안 된다는 대표 지시에 맞춰 사진·그림·카드로 보여 준다 ──
+ * 색은 자두빛(--brand), 크림, 흰색만 쓴다 (2027-01-01 대표 결정). --h 는 연한 바탕, --hi 는 그 위의 그림·글자 색. */
+[data-hue] { --h: #f5ece1; --hi: #8a2452; }
+.look .tile-box[data-hue] { border: 1px solid var(--rule); background: #fff; color: var(--brand); }
 .look .hue { background: var(--h); color: var(--hi); }
 /* 둥근 그림 */
 .look .dot { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border-radius: 16px; background: var(--h); color: var(--hi); font-size: 18px; font-weight: 700; }
@@ -605,10 +604,10 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look a.pane:active, .look .pane > a:active { background: var(--tap-down); }
 .look .pane > details + details, .look .pane > .row + .row { border-top: 1px solid var(--rule); }
 /* 다음 일정 */
-.theme-blue.look .ticket { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 24px; background: linear-gradient(120deg, #8a2452, #b8456c 62%, #d9785f); color: #fff; box-shadow: 0 14px 30px rgb(122 30 72 / .28); }
+.theme-blue.look .ticket { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 24px; background: linear-gradient(120deg, #6f1c42, #9b2c5e); color: #fff; box-shadow: 0 14px 30px rgb(122 30 72 / .28); }
 .look .ticket:active { filter: brightness(.92); }
 /* 상품 검색 윗부분 */
-.look .search-band { --background: #fbe4ec; border-radius: 0 0 28px 28px; background: linear-gradient(160deg, #fbdfe8, #fde9dc 70%, #fdf1d3); }
+.look .search-band { --background: #f5ece1; border-radius: 0 0 28px 28px; background: #f5ece1; }
 .theme-blue.look main .pill-search { border: 2px solid var(--brand); border-radius: 99px; background: #fff; }
 .theme-blue.look .sel[data-on] { border-color: var(--brand); background: var(--brand); color: #fff; }
 .look .search-band .sticky { position: static; background: transparent; }
