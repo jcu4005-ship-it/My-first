@@ -40,7 +40,7 @@ export default function TermsPage() {
 
         <LegalSection no={3} title="서비스의 성격과 플랫폼의 역할">
           <p>플랫폼은 메이트와 고객을 연결하고, 상품 소개·예약 요청·일정 확인·후기·고객센터를 제공해요. 상품의 내용과 진행은 메이트가 책임지고, 계약의 당사자는 고객과 메이트예요. 플랫폼은 공개 전 사업자 확인·검수와 문제 발생 시 조정을 해요.</p>
-          <ReviewNote doc="terms">플랫폼의 법적 지위(통신판매중개 해당 여부 등)와 책임 범위는 아직 확정하지 않았어요. 실제 운영 방식과 결제·정산 구조를 확인한 뒤 메이트 검토로 표현을 확정합니다.</ReviewNote>
+          <ReviewNote doc="terms">플랫폼의 법적 지위(통신판매중개 해당 여부 등)와 책임 범위는 아직 확정하지 않았어요. 실제 운영 방식과 결제·정산 구조를 확인한 뒤 전문가 검토로 표현을 확정합니다.</ReviewNote>
         </LegalSection>
 
         <LegalSection no={4} title="약관의 효력과 개정" id="amend">

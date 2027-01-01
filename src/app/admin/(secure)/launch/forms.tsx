@@ -17,8 +17,8 @@ export function SettingsForm({ inviteOnly, paidBookings }: { inviteOnly: boolean
       <div className="sm:col-span-2"><FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} /></div>
       <SelectField name="inviteOnly" label="가입 방식" defaultValue={v.inviteOnly ?? String(inviteOnly)}
         options={[{ value: "true", label: "초대 코드가 있어야 가입 (비공개 베타)" }, { value: "false", label: "누구나 가입 (공개)" }]} />
-      <SelectField name="paidBookings" label="유료 프로그램 신청" defaultValue={v.paidBookings ?? String(paidBookings)}
-        options={[{ value: "false", label: "막기 (무료 프로그램만)" }, { value: "true", label: "허용 (결제 연결 후에만)" }]} />
+      <SelectField name="paidBookings" label="실제 결제 받기" defaultValue={v.paidBookings ?? String(paidBookings)}
+        options={[{ value: "false", label: "막기 (결제 없이 예약만)" }, { value: "true", label: "허용 (결제 연결 후에만)" }]} />
       <div className="sm:col-span-2">
         <Field name="reason" label="변경 사유" defaultValue={v.reason} error={e.reason} hint="감사 기록에 남아요. 예: 지인 대상 비공개 베타 시작" />
       </div>

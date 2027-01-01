@@ -19,6 +19,7 @@ import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { resolveEvent, servicesForEvent } from "@/lib/categories/tree";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
+import { readSearch } from "@/lib/products/search-words";
 import { listPublicProducts, type ProductSort } from "@/lib/products/public-queries";
 
 export const instant = false;
@@ -55,10 +56,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const tree = await getCategoryTree();
   const event = resolveEvent(tree, sp.event);
   const services = servicesForEvent(tree, event);
-  const category = services.find((s) => s.slug === sp.category)?.slug;
   const eventType = event?.slug;
-  const region = (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined;
-  const q = (typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "") || undefined;
+  const typed = (typeof sp.q === "string" ? sp.q.trim().slice(0, 40) : "") || undefined;
+  const picked = { category: services.find((s) => s.slug === sp.category)?.slug, region: (BUSINESS_REGIONS as readonly string[]).includes(sp.region ?? "") ? sp.region : undefined };
   const sort = (SORTS.find((s) => s.key === sp.sort)?.key ?? "recent") as ProductSort;
   const page = Math.max(1, Math.min(50, Number(sp.page) || 1));
   const won = (v: unknown) => { const n = Number(typeof v === "string" && v.trim() !== "" ? v.replace(/,/g, "") : NaN); return Number.isInteger(n) && n >= 0 && n <= 10_000 ? n : undefined; };
@@ -67,12 +67,20 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const today = kstToday();
   const day = typeof sp.day === "string" && isValidIsoDay(sp.day) && sp.day >= today ? sp.day : undefined;
   const rating = ["3", "4", "4.5"].includes(sp.rating ?? "") ? sp.rating : undefined;
+  const range = { minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000, minRating: rating ? Number(rating) : undefined };
+  const find = (c: string | undefined, r: string | undefined, query: string | undefined) => listPublicProducts({ category: c, eventType, region: r, query, sort, page, day, ...range });
+  // 검색어: 모르는 말이 섞여 있으면 상품명·메이트 이름부터 찾고, 없거나 아는 말뿐이면 직군·지역으로 찾는다 (F1)
+  const read = typed ? readSearch(typed, services) : undefined;
+  const known = Boolean(read && (read.category || read.region));
+  const literal = typed && (!known || read!.rest) ? await find(picked.category, picked.region, typed) : undefined;
+  const byWords = known && (!literal || (literal.items.length === 0 && page === 1)) ? read! : undefined;
+  const category = byWords?.category ?? picked.category;
+  const region = byWords?.region ?? picked.region;
+  const q = (byWords ? byWords.rest : typed) || undefined;
   const base: Search = { category, event: eventType, region, q, sort: sort === "recent" ? undefined : sort, min: min?.toString(), max: max?.toString(), day, rating };
   const names = new Map(services.map((s) => [s.slug, s.name]));
-  const { items, hasMore } = await listPublicProducts({
-    category, eventType, region, query: q, sort, page, day,
-    minPrice: min === undefined ? undefined : min * 10_000, maxPrice: max === undefined ? undefined : max * 10_000, minRating: rating ? Number(rating) : undefined,
-  });
+  const { items, hasMore } = literal && !byWords ? literal : await find(category, region, q);
+  const readAs = byWords && [byWords.region, byWords.category && names.get(byWords.category)].filter(Boolean).join(" ");
   const priced = min !== undefined || max !== undefined;
   const narrowed = Boolean(region || q || priced || day || rating);
   // 조건 때문에 빈 것이 아니라 상품이 하나도 없을 때만 예시를 보여 준다
@@ -92,7 +100,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
             <p className="mt-1 text-[24px] leading-[1.35] font-semibold! tracking-[-0.03em] break-keep">{event ? `${event.name}에` : "행사에"} 꼭 맞는 상품을 찾아보세요</p>
             <form action="/products" method="get" role="search" className="pill-search mt-4 flex h-[56px] items-center pr-1 pl-5 lg:max-w-xl" data-testid="product-search-form">
               {keep(["q"])}
-              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품이나 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[16px] placeholder:text-muted-foreground" data-testid="product-search-input" />
+              <input type="search" name="q" maxLength={40} defaultValue={typed ?? ""} placeholder="직군, 상품, 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[16px] placeholder:text-muted-foreground" data-testid="product-search-input" />
               <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white active:bg-[var(--brand-deep)]"><SearchIcon aria-hidden className="size-5" strokeWidth={2.2} /></button>
             </form>
           </div>
@@ -130,6 +138,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
             <Pick base={base} label={rating ? `${rating}점 이상` : "평점"} title="평점" testId="filter-rating" on={Boolean(rating)} items={[undefined, "3", "4", "4.5"].map((r) => ({ name: r ? `${r}점 이상` : "상관없음", change: { rating: r }, on: rating === r }))} />
             <Pick base={base} label={SORTS.find((s) => s.key === sort)!.label} title="보여 주는 순서" testId="filter-sort" on={sort !== "recent"} items={SORTS.map((s) => ({ name: s.label, change: { sort: s.key === "recent" ? undefined : s.key }, on: sort === s.key }))} />
           </div>
+          {readAs && !q && <p role="status" className="pb-5 text-[15px] leading-[1.6]" data-testid="search-read-as"><b>{readAs}</b> {items.length > 0 ? "조건으로 찾았습니다." : "조건에 맞는 실제 메이트는 아직 없습니다."}</p>}
           {items.length > 0 ? (
             <>
               <ProductList products={items} testId="product-list" />
@@ -141,8 +150,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               )}
             </>
           ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates grid category={category} names={names} /> : (
-            <EmptyPhoto testId="empty-state" photo="garden" at="0% 50%" title={q ? `"${q}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}>
-              {filtered && <><p className="mt-2 text-[15px] text-muted-foreground">다른 이름으로 찾거나 조건을 바꿔 보세요.</p><Link href={eventType ? `/products?event=${eventType}` : "/products"} className="btn btn-1 mt-5">조건 모두 지우기</Link></>}
+            <EmptyPhoto testId="empty-state" photo="garden" at="0% 50%" title={typed && q ? `"${typed}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}>
+              {filtered && <><p className="mt-2 text-[15px] text-muted-foreground">{q ? "직군 이름으로 찾아보세요. 예: 사회자, 서울 축가" : "조건을 바꿔 보세요."}</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {q && byWords && <Link href={href(base, { q: undefined })} className="btn btn-1" data-testid="search-known">{readAs} 모두 보기</Link>}
+                  <Link href={eventType ? `/products?event=${eventType}` : "/products"} className={q && byWords ? "btn" : "btn btn-1"}>조건 모두 지우기</Link>
+                </div></>}
             </EmptyPhoto>
           )}
         </div>

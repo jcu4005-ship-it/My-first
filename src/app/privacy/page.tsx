@@ -76,7 +76,7 @@ export default function PrivacyPage() {
         <LegalMeta doc="privacy" />
         <DraftNote testId="privacy-draft-note" />
         <p className="mt-6 leading-relaxed break-keep">
-          {brand.name}은(는) 서비스에 꼭 필요한 정보만 모으고, 볼 수 있는 사람을 최소한으로 줄이며, 필요가 끝나면 지웁니다.
+          {brand.name}는 서비스에 꼭 필요한 정보만 모으고, 볼 수 있는 사람을 최소한으로 줄이며, 필요가 끝나면 지웁니다.
         </p>
 
         <LegalSection no={1} title="모으는 정보와 이유, 보관 기간">

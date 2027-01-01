@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { LEGAL_DOCUMENTS } from "@/config/legal";
@@ -152,6 +153,29 @@ export async function requestPasswordResetAction(_prev: FormState, formData: For
   }
   // 가입 여부와 관계없이 같은 안내 (계정 존재 여부 노출 방지)
   redirect("/check-email?type=recovery");
+}
+
+const RESEND_WAIT = 60; // 초
+
+/**
+ * 메일 다시 받기 (가입 인증·비밀번호 재설정).
+ * 가입된 주소인지 알 수 없게, 형식 오류 말고는 결과와 관계없이 늘 같은 문구를 돌려준다.
+ * 이 기기에서는 1분에 한 번만 보낸다. 주소별·시간별 한도는 Supabase 설정이 한 번 더 막는다.
+ */
+export async function resendMailAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = { email: formValue(formData, "email") };
+  const parsed = resetRequestSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
+  const jar = await cookies();
+  if (jar.has("mail_wait")) return { status: "error", message: "방금 요청했어요. 1분 뒤에 다시 눌러 주세요.", values };
+  jar.set("mail_wait", "1", { maxAge: RESEND_WAIT, httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  const supabase = await createSupabaseServerClient();
+  const origin = await requestOrigin();
+  const { error } = formValue(formData, "type") === "recovery"
+    ? await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${origin}/auth/callback?flow=recovery` })
+    : await supabase.auth.resend({ type: "signup", email: parsed.data.email, options: { emailRedirectTo: `${origin}/auth/callback?flow=signup&next=%2Fme` } });
+  if (error) console.error("mail resend failed", error.code ?? error.status); // 주소는 남기지 않는다
+  return { status: "success", message: "요청을 받았어요. 메일이 필요한 주소라면 곧 도착해요. 스팸함도 확인해 주세요.", values };
 }
 
 export async function updatePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

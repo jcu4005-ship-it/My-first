@@ -68,6 +68,8 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await cust.getByTestId("change-link").first().click();
   await cust.waitForURL(/\/change$/);
   await cust.waitForLoadState("networkidle");
+  await expect(cust.getByTestId("change-submit")).toBeDisabled(); // 고르기 전에는 보낼 수 없다 (취소가 미리 골라져 있지 않음)
+  await expect(cust.getByTestId("change-why")).toBeVisible();
   await cust.getByTestId("change-kind-reschedule").check();
   await cust.getByTestId("change-day").selectOption(newDay);
   await cust.getByTestId("change-submit").click();
@@ -92,6 +94,7 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await cust.getByTestId("change-link").first().click();
   await cust.waitForURL(/\/change$/);
   await cust.waitForLoadState("networkidle");
+  await cust.getByTestId("change-kind-cancel").check();
   await cust.locator("#change-reason").fill("일정이 어려워졌어요");
   await cust.getByTestId("change-submit").click();
   await cust.waitForURL(/changed=1/);
@@ -108,6 +111,7 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await cust.getByTestId("change-link").first().click();
   await cust.waitForURL(/\/change$/);
   await cust.waitForLoadState("networkidle");
+  await cust.getByTestId("change-kind-cancel").check();
   await cust.getByTestId("change-submit").click();
   await cust.waitForURL(/changed=1/);
   await prov.goto("/provider/reservations");

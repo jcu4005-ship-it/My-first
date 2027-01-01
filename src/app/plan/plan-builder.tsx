@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { savePlanAction } from "./actions";
 import { MateSheet } from "./mate-sheet";
 
-const MIN = 100, MAX = 2000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범위(만원). 더 큰 금액은 숫자를 눌러 적는다
+const MIN = 100, MAX = 5000, STEP = 10, DEFAULT_MAN = 500; // 예산 선의 범위(만원). 더 큰 금액은 숫자를 눌러 적는다
 
 /** 메이트 한 줄. 누르면 소개와 포트폴리오가 열린다 */
 function Mate({ c, onOpen }: { c: PlanCandidate; onOpen: (c: PlanCandidate) => void }) {
@@ -62,6 +62,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
   const selection = chosen.map((c) => ({ slug: c.slug, options: options[c.slug] ?? [] }));
   const total = selectionTotal(selection, candidates);
   const left = budget === null ? null : budget - total;
+  const missing = cats.filter((cat) => !chosen.some((c) => c.covers.includes(cat)));
   const nameOf = (slug: string) => services.find((s) => s.slug === slug)?.name ?? slug;
   const leftText = left === null ? "" : left === 0 ? "잔여 없음" : left > 0 ? `잔여 ${shortWon(left)}` : `초과 ${shortWon(-left)}`;
 
@@ -102,7 +103,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
           </div>
           <input type="range" min={MIN} max={MAX} step={STEP} value={Math.min(MAX, Math.max(MIN, man))} onChange={(e) => { setMan(Number(e.target.value)); setDecided(true); }} aria-label="예산 조절" aria-valuetext={`${man.toLocaleString("ko-KR")}만원`} data-testid="plan-range"
             className="line-range mt-1" style={{ "--at": (Math.min(MAX, Math.max(MIN, man)) - MIN) / (MAX - MIN) } as React.CSSProperties} />
-          <p className="flex justify-between text-[13px] text-muted-foreground"><span>100만원</span><span>2,000만원</span></p>
+          <p className="flex justify-between text-[13px] text-muted-foreground"><span>100만원</span><span>5,000만원</span></p>
         </section>
 
         <fieldset className="mt-4">
@@ -121,14 +122,12 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
         <h2 className="text-[22px]!" data-testid="plan-title">{budget === null ? "구성안" : `${shortWon(budget)} 구성안`}</h2>
         {chosen.length > 0 && <p className="mt-1 text-[14px] leading-[1.7] text-muted-foreground" data-testid="plan-reason">{left !== null && left < 0 ? "예산 안에 드는 구성이 없어 가장 가까운 금액으로 보여 드립니다." : "후기와 예산을 기준으로 골랐습니다."}</p>}
 
+        {missing.length > 0 && chosen.length > 0 && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-[15px] leading-[1.6] text-notice-foreground" data-testid="plan-missing-some">아직 메이트가 없는 직군: {missing.map(nameOf).join(", ")}</p>}
         <ul className="mt-4" data-testid="plan-selected">
           {cats.map((cat) => {
             const c = chosen.find((x) => x.covers.includes(cat));
             const others = candidates.filter((o) => o.slug !== c?.slug && o.covers.includes(cat));
-            if (!c) return (
-              <li key={cat} className="flex min-h-[60px] items-center justify-between gap-4 border-t border-border text-[15px]" data-testid="plan-empty-slot"><span>{nameOf(cat)}</span><span className="text-muted-foreground">등록된 메이트 없음</span></li>
-            );
-            if (cats.find((x) => c.covers.includes(x)) !== cat) return null; // 팀 상품은 한 번만
+            if (!c || cats.find((x) => c.covers.includes(x)) !== cat) return null; // 팀 상품은 한 번만
             return (
               <li key={cat} className="border-t border-border pt-3 pb-2" data-testid="plan-item" data-title={c.title}>
                 <p className="text-[14px] text-muted-foreground">{c.covers.map(nameOf).join(" + ")}</p>
@@ -204,7 +203,17 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, logge
             )}
           </>
         ) : (
-          <p className="border-t border-border pt-5 text-[15px] leading-[1.7] text-muted-foreground" data-testid="plan-missing">이 날짜와 지역에 예약할 수 있는 메이트가 아직 없습니다. 날짜나 지역을 변경해 주세요.</p>
+          <div className="pane p-5" data-testid="plan-missing">
+            <p className="text-[17px] font-semibold">이 조건에 맞는 메이트가 아직 없습니다</p>
+            <p className="mt-1.5 text-[15px] leading-[1.7] text-muted-foreground">날짜나 지역을 바꾸거나, 직군별 목록에서 먼저 둘러보세요.</p>
+            <ul className="tiles mt-4" aria-label="고른 직군 둘러보기">
+              {services.filter((s) => cats.includes(s.slug)).map((s) => <li key={s.slug}><Link href={`/providers?event=${input.eventType}&category=${s.slug}`} className="tile" data-testid="plan-browse"><ServiceFace {...s} /></Link></li>)}
+            </ul>
+            <div className="mt-5 flex flex-col gap-2">
+              <Link href={`/providers?event=${input.eventType}`} className="btn btn-1 w-full" data-testid="plan-browse-all">직군 목록 보기</Link>
+              <Link href={`/plan?${query}&edit=1`} className="btn w-full">날짜·지역 바꾸기</Link>
+            </div>
+          </div>
         )}
       </div>
       {opened && <MateSheet key={opened.slug} c={opened} picked={chosen.some((x) => x.slug === opened.slug)} onPick={() => { setSwap(null); pin(opened); }} onClose={closeSheet} />}

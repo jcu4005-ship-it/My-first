@@ -37,5 +37,5 @@ export async function GET(request: NextRequest) {
     }
   }
   if (flow === "signup" && !params.get("error")) redirect("/login?notice=verified");
-  redirect("/auth-error");
+  redirect(`/auth-error?type=${flow}`);
 }

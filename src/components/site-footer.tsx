@@ -43,9 +43,12 @@ export function SiteFooter() {
           {POLICY_LINKS.map((l) => <Link key={l.href} href={l.href} className="ulink">{l.label}</Link>)}
           <Suspense><SignUpLink /></Suspense>
         </nav>
-        <BusinessInfoBlock compact testId="footer-business-info" hideEmpty={["intermediaryNotice"]} />
+        <details data-testid="footer-business">
+          <summary className="btn">사업자 정보 보기</summary>
+          <BusinessInfoBlock compact className="mt-4" testId="footer-business-info" hideEmpty={["intermediaryNotice"]} />
+        </details>
         <p className="border-t border-border pt-5 text-[13px] leading-relaxed text-muted-foreground">
-          {brand.name}은 웨딩·행사 메이트와 고객을 이어 주는 중개 플랫폼이며, 계약의 당사자는 고객과 메이트입니다.
+          {brand.name}는 웨딩·행사 메이트와 고객을 이어 주는 중개 플랫폼이며, 계약의 당사자는 고객과 메이트입니다.
         </p>
       </div>
     </footer>

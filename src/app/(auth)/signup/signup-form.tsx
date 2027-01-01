@@ -78,7 +78,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
         </p>
         <div className="my-2 rounded-2xl bg-notice p-4 text-[14px] leading-relaxed text-muted-foreground" data-testid="privacy-summary">
           <p><strong className="text-foreground">수집 항목</strong> 이메일, 비밀번호(암호화), 닉네임</p>
-          <p><strong className="text-foreground">이용 목적</strong> 회원 식별, 로그인, 프로그램 신청 관리, 알림</p>
+          <p><strong className="text-foreground">이용 목적</strong> 회원 식별, 로그인, 예약 관리, 알림</p>
           <p><strong className="text-foreground">보관 기간</strong> 탈퇴 시 즉시 삭제·익명화 (법령상 보관이 필요한 기록 제외)</p>
           <p>동의를 거부할 수 있지만, 필수 항목에 동의하지 않으면 가입할 수 없어요.</p>
         </div>

@@ -21,7 +21,7 @@ export default function RefundPolicyPage() {
         <LegalMeta doc="refund" />
         <DraftNote testId="refund-draft-note" />
         <p className="mt-6 leading-relaxed">
-          {brand.name}은 웨딩·행사 메이트와 고객을 이어 주는 중개 플랫폼이에요. 취소와 환불 기준은 메이트가 상품마다 정해 상품 화면의 &lsquo;취소·변경 정책&rsquo;에 적어 두고, 예약이 확정되면 그 기준이 적용돼요.
+          {brand.name}는 웨딩·행사 메이트와 고객을 이어 주는 중개 플랫폼이에요. 취소와 환불 기준은 메이트가 상품마다 정해 상품 화면의 &lsquo;취소·변경 정책&rsquo;에 적어 두고, 예약이 확정되면 그 기준이 적용돼요.
         </p>
 
         <LegalSection no={1} title="고객이 취소하거나 날짜를 바꿀 때">

@@ -22,11 +22,11 @@ export default async function AdminLaunchPage() {
     <div className="flex flex-col gap-10">
       <div>
         <h1>운영 설정</h1>
-        <Help lead="실제 결제가 연결되기 전에는 유료 신청을 허용하지 마세요." className="mt-2"><p>비공개 베타 동안에는 초대 코드가 있어야 가입할 수 있고, 유료 신청은 막혀 있습니다.</p></Help>
+        <Help lead="실제 결제가 연결되기 전에는 실제 결제를 허용하지 마세요." className="mt-2"><p>비공개 베타 동안에는 초대 코드가 있어야 가입할 수 있고, 실제 결제는 막혀 있습니다.</p></Help>
         <p className="mt-3 flex flex-wrap gap-2" data-testid="settings-state">
           <StatusPill tone={beta ? "warn" : "ok"}>{beta ? "비공개 베타" : "공개 운영"}</StatusPill>
           <StatusPill tone="muted">{settings.invite_only ? "초대제 가입" : "누구나 가입"}</StatusPill>
-          <StatusPill tone="muted">{settings.paid_bookings_enabled ? "유료 신청 허용" : "무료 프로그램만"}</StatusPill>
+          <StatusPill tone="muted">{settings.paid_bookings_enabled ? "실제 결제 허용" : "실제 결제 막음"}</StatusPill>
         </p>
       </div>
 
