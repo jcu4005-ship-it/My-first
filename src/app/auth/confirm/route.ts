@@ -23,5 +23,5 @@ export async function GET(request: NextRequest) {
       redirect(type === "recovery" ? "/reset-password" : safeNextPath(params.get("next")));
     }
   }
-  redirect("/auth-error");
+  redirect(`/auth-error?type=${type === "recovery" ? "recovery" : "signup"}`);
 }

@@ -76,6 +76,9 @@ test("사업자 정보·정책 링크: 모든 공개 화면 바닥글(홈·로�
       await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
     }
     const info = footer.getByTestId("footer-business-info");
+    await expect(info).toBeHidden(); // 접어 두고, 한 번 누르면 모두 보인다
+    await footer.getByText("사업자 정보 보기").click();
+    await expect(info).toBeVisible();
     await expect(info).toContainText("상호");
     await expect(info).toContainText("사업자등록번호");
     await expect(info).toContainText("통신판매업 신고번호");
@@ -174,4 +177,28 @@ test("가입 마무리 화면은 로그인 없이는 열 수 없고, 카카오 �
   await page.goto("/login");
   await expect(page.getByTestId("kakao-login")).toHaveCount(0);
   await expect(page.getByTestId("naver-login")).toHaveCount(0);
+});
+
+test("상품 검색: 직군 이름·비슷한 말·지역을 알아듣는다", async ({ page }) => {
+  for (const [q, read] of [["사회자", "사회자"], ["MC", "사회자"], ["서울 축가", "서울 축가·연주"]] as const) {
+    await page.goto(`/products?q=${encodeURIComponent(q)}`);
+    await expect(page.getByTestId("search-read-as")).toContainText(read);
+    await expect(page.getByTestId("product-search-input")).toHaveValue(q);
+  }
+  await page.goto(`/products?q=${encodeURIComponent("없는말")}`);
+  await expect(page.getByTestId("search-read-as")).toHaveCount(0);
+  await expect(page.getByTestId("empty-state")).toContainText('"없는말" 검색 결과가 없습니다');
+});
+
+test("메일 다시 받기: 가입 여부를 드러내지 않고, 1분 안에는 다시 보내지 않는다", async ({ page }) => {
+  await page.goto("/auth/callback?flow=recovery&code=invalid-code");
+  const form = page.getByTestId("resend-mail");
+  await form.getByLabel("이메일").fill(`nobody-${Date.now()}@example.com`);
+  await form.getByRole("button", { name: "메일 다시 받기" }).click();
+  await expect(form.getByTestId("form-success")).toContainText("메일이 필요한 주소라면");
+  await expect(form.getByRole("button")).toBeDisabled();
+  await page.goto("/check-email?type=signup"); // 새로 열어도 서버가 막는다
+  await form.getByLabel("이메일").fill(`nobody-${Date.now()}@example.com`);
+  await form.getByRole("button", { name: "메일 다시 받기" }).click();
+  await expect(form.getByTestId("form-error")).toContainText("1분 뒤에");
 });

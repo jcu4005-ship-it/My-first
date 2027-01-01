@@ -81,7 +81,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await anon.goto(path.replace(day, addDays(kstToday(), 364)));
   await expect(anon.getByTestId("plan-missing")).toBeVisible();
   await expect(anon.getByTestId("plan-item")).toHaveCount(0);
-  await expect(anon.getByTestId("plan-empty-slot")).toHaveCount(3);
+  await expect(anon.getByTestId("plan-browse")).toHaveCount(3); // 막다른 길이 아니라 직군 목록으로 이어진다
   await expect(anon.getByTestId("plan-total")).toHaveCount(0);
   // 날짜와 지역을 먼저 받는다
   await anon.goto("/plan");
