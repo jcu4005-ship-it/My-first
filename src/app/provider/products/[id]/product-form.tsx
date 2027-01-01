@@ -66,7 +66,7 @@ export function ProductForm({
   const photos = (
     <fieldset className="flex flex-col gap-5">
         <legend >사진</legend>
-        {hall && <p className="text-sm text-muted-foreground">홀 사진을 3장 이상 올려 주세요. 사진이 없으면 목록 뒤쪽에 글자로만 보입니다.</p>}
+        <p className="text-sm text-muted-foreground" data-testid="photo-rule">실제 작업 사진이 1장 이상 있어야 심사를 요청할 수 있습니다.{hall && " 웨딩홀은 3장 이상을 권합니다."}</p>
         <MultiPhotoField bucket="product-photos" userId={userId} initial={defaults.photos} max={PRODUCT_LIMITS.photos} error={e.photos} />
       </fieldset>
   );

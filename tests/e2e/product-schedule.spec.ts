@@ -55,6 +55,8 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   await expect(customer.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없어요");
 
   const page = await loginPage(browser, provider.email);
+  await page.goto("/provider/products"); // 이미 공개된 사진 없는 상품은 내리지 않고 알려 준다 (Q7)
+  await expect(page.getByTestId("product-no-photo")).toContainText("계속 공개");
   await page.goto(`/provider/products/${productId}`);
   await page.getByRole("link", { name: "날짜 관리" }).click();
   await expect(page.getByTestId("provider-schedule-page")).toBeVisible();

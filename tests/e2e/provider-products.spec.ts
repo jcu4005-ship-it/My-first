@@ -42,6 +42,8 @@ test("사업자 상품: 만들기 → 임시 저장 → 사진 → 심사 요청
   // 필수 항목 없이 심사 요청 → 막힌다
   await page.getByTestId("product-submit").click();
   await expect(page.getByTestId("form-error")).toContainText("확인해 주세요");
+  await expect(page.getByTestId("photo-rule")).toContainText("1장 이상"); // 사진이 있어야 심사를 요청할 수 있다 (Q7)
+  await expect(page.getByText("사진을 1장 이상 올려 주세요.")).toBeVisible();
 
   await page.locator("#title").fill("따뜻한 웨딩 사회");
   await page.locator("#summary").fill("하객 눈높이에 맞춘 진행");
