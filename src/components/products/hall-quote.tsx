@@ -26,7 +26,7 @@ export function HallQuote({ total = false }: { /** 아래 고정 줄이 없는 �
   const { min, max } = guestRange(i);
   const known = hallTotal(i, guests) !== null;
   const people = (n: number) => `${n.toLocaleString("ko-KR")}명`;
-  const step = "grid size-11 place-items-center text-[22px] leading-none active:bg-[#e6e2da] disabled:text-[#b9b5ae]";
+  const step = "grid size-11 place-items-center text-[22px] leading-none active:bg-[#f6e6ea] disabled:text-[#b9b5ae]";
   const note = [
     i.min_guarantee && `최소 보증 ${people(i.min_guarantee)}. 하객이 더 적어도 ${people(i.min_guarantee)}분을 냅니다.`,
     i.max_guests && `최대\u00a0${people(i.max_guests)}까지\u00a0가능합니다.`,

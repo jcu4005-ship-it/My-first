@@ -32,11 +32,11 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
             문의를 보냈어요. 운영팀이 확인한 뒤 답변하고, 답변이 오면 알림으로 알려 드려요.
           </p>
         )}
-        <div className="mt-4 flex items-center gap-2">
+        <div className="pane mt-2 p-4"><div className="flex items-center gap-2">
           <StatusPill tone={SUPPORT_STATUS_TONE[ticket.status]}>{SUPPORT_STATUS_LABEL[ticket.status]}</StatusPill>
           <span className="text-xs text-muted-foreground">{SUPPORT_CATEGORY_LABEL[ticket.category]} · {formatShortDateTime(ticket.created_at)}</span>
         </div>
-        <h2 className="mt-2 break-keep" data-testid="ticket-subject">{ticket.subject}</h2>
+        <h2 className="mt-2 break-keep" data-testid="ticket-subject">{ticket.subject}</h2></div>
         <div className="mt-6">
           <SupportThread messages={messages} viewer="member" />
         </div>

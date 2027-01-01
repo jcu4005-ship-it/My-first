@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
+import { LockKeyhole, Mail } from "lucide-react";
 
 import { Field, FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -23,8 +24,8 @@ export function LoginForm() {
       {notice === "naver-existing" && !state.message && <FormMessage message="이 이메일은 이미 이메일·비밀번호로 가입돼 있어요. 아래에서 이메일로 로그인해 주세요." />}
       <FormMessage message={state.message} />
       <input type="hidden" name="next" value={next} />
-      <Field name="email" label="이메일" type="email" autoComplete="email" required defaultValue={state.values?.email} error={e.email} />
-      <Field name="password" label="비밀번호" type="password" autoComplete="current-password" required error={e.password} />
+      <Field icon={Mail} name="email" label="이메일" type="email" autoComplete="email" required defaultValue={state.values?.email} error={e.email} />
+      <Field icon={LockKeyhole} name="password" label="비밀번호" type="password" autoComplete="current-password" required error={e.password} />
       <SubmitButton pending={pending} label="로그인" />
     </form>
   );

@@ -30,10 +30,10 @@ export default async function AdminPaymentsPage() {
       <h1 className="mb-3">결제·거래</h1>
       <Help lead="실제 결제는 아직 연결되지 않았습니다."><p>아래 결제는 모두 테스트 기록이고, 실제 돈은 움직이지 않습니다.</p></Help>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="payments-overview">
-        <div className="border p-4"><dt className="text-sm text-muted-foreground">금액을 합의한 예약</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}건</dd></div>
-        <div className="border p-4"><dt className="text-sm text-muted-foreground">합의 총액</dt><dd className="mt-1 text-xl font-bold">{won(o?.gross_draft)}</dd></div>
-        <div className="border p-4"><dt className="text-sm text-muted-foreground">플랫폼 수수료</dt><dd className="mt-1 font-bold" data-testid="fee-state">{bps === null ? "추후 사업 결정 필요" : `${bps / 100}% (적용 전)`}</dd></div>
-        <div className="border p-4"><dt className="text-sm text-muted-foreground">메이트 정산</dt><dd className="mt-1 font-bold">추후 사업 결정 필요</dd></div>
+        <div data-hue="rose" className="hue rounded-2xl p-4"><dt className="text-sm">금액을 합의한 예약</dt><dd className="mt-1 text-xl font-bold">{Number(o?.plans_draft ?? 0)}건</dd></div>
+        <div data-hue="sage" className="hue rounded-2xl p-4"><dt className="text-sm">합의 총액</dt><dd className="mt-1 text-xl font-bold">{won(o?.gross_draft)}</dd></div>
+        <div data-hue="butter" className="hue rounded-2xl p-4"><dt className="text-sm">플랫폼 수수료</dt><dd className="mt-1 font-bold" data-testid="fee-state">{bps === null ? "추후 사업 결정 필요" : `${bps / 100}% (적용 전)`}</dd></div>
+        <div data-hue="lilac" className="hue rounded-2xl p-4"><dt className="text-sm">메이트 정산</dt><dd className="mt-1 font-bold">추후 사업 결정 필요</dd></div>
       </dl>
 
       <section className="mt-10">

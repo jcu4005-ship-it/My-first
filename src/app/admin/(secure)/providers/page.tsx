@@ -3,8 +3,10 @@ import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
 import { AdminTabs } from "@/components/shell/admin-tabs";
+import { Dot } from "@/components/layout/dot";
 import { Facts } from "@/components/shell/facts";
 import { Go } from "@/components/ui/go";
+import { SERVICE_ICON, serviceHue } from "@/config/service-icons";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { nameOf } from "@/lib/categories/tree";
@@ -52,6 +54,7 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
           {shown.map((a) => (
             <li key={a.id}>
               <Link href={`/admin/providers/${a.id}`} className="item" data-testid="provider-application" data-name={a.display_name}>
+                <Dot icon={SERVICE_ICON[a.category_slug ?? ""]} name={a.display_name} hue={serviceHue(a.category_slug)} />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2"><span className="item-name">{a.display_name || "(이름 없음)"}</span><StatusPill tone={a.status === "approved" ? "ok" : a.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[a.status]}</StatusPill></span>
                   <Facts items={[["직군", catName(a.category_slug)], ["한 줄 소개", a.headline], ["신청일", a.submitted_at && formatYmd(a.submitted_at)]]} />
@@ -66,8 +69,8 @@ export default async function AdminProvidersPage({ searchParams }: PageProps<"/a
       <h2 className="mb-3 font-semibold">입점한 메이트 {approved.length}명</h2>
       <ul className="flex flex-col gap-2 text-sm">
         {approved.map((p) => (
-          <li key={p.user_id} className="flex flex-wrap items-center justify-between gap-2 border px-4 py-3" data-testid="provider-row" data-name={p.display_name}>
-            <div className="min-w-0 flex-1"><p className="item-name">{p.display_name}</p><Facts items={[["직군", catName(p.category_slug)], ["검증", VERIFICATION_LABEL[p.verification_level]]]} /></div>
+          <li key={p.user_id} className="flex flex-wrap items-center justify-between gap-3.5 border px-4 py-3" data-testid="provider-row" data-name={p.display_name}>
+            <Dot icon={SERVICE_ICON[p.category_slug]} name={p.display_name} hue={serviceHue(p.category_slug)} /><div className="min-w-0 flex-1"><p className="item-name">{p.display_name}</p><Facts items={[["직군", catName(p.category_slug)], ["검증", VERIFICATION_LABEL[p.verification_level]]]} /></div>
             {appByUser.get(p.user_id) && (
               <Link href={`/admin/providers/${appByUser.get(p.user_id)}`} className="btn">관리하기</Link>
             )}

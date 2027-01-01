@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalendarCheck, MessagesSquare, SlidersHorizontal } from "lucide-react";
 
 import { KakaoButton } from "@/components/auth/kakao-button";
 import { NaverButton } from "@/components/auth/naver-button";
@@ -24,7 +25,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
     <section>
       <h1 className="text-3xl font-bold">회원가입</h1>
       {settings.invite_only && (
-        <p className="mt-3 inline-flex border border-foreground px-2 py-0.5 text-xs" data-testid="beta-badge">
+        <p className="mt-3 inline-flex rounded-full bg-[var(--brand-soft)] px-3 py-1 text-[14px] font-semibold text-[var(--brand-deep)]" data-testid="beta-badge">
           비공개 베타 · 초대받은 분만 가입할 수 있어요
         </p>
       )}
@@ -34,6 +35,11 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
           로그인
         </Link>
       </p>
+      <ul className="mt-5 grid grid-cols-3 gap-2" aria-label="가입하면 할 수 있는 일">
+        {([[CalendarCheck, "날짜 보고 바로 예약", "rose"], [SlidersHorizontal, "예산 맞춤 구성", "butter"], [MessagesSquare, "메이트와 대화", "sky"]] as const).map(([Icon, text, hue]) => (
+          <li key={text} data-hue={hue} className="hue flex flex-col items-center gap-1.5 rounded-2xl px-1.5 py-3.5 text-center text-[14px] leading-[1.35] font-semibold! break-keep"><Icon aria-hidden className="size-7" strokeWidth={1.6} />{text}</li>
+        ))}
+      </ul>
       {(kakaoLoginEnabled() || naverLoginEnabled()) && (
         <div className="mt-8 flex flex-col gap-2" data-testid="kakao-signup">
           {kakaoLoginEnabled() && <KakaoButton invite={invite} next={next} label="카카오로 3초 만에 시작하기" />}

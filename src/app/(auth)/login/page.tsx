@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Bell, CircleHelp, Store } from "lucide-react";
 
 import { KakaoButton } from "@/components/auth/kakao-button";
 import { NaverButton } from "@/components/auth/naver-button";
-import { Go } from "@/components/ui/go";
 import { naverLoginEnabled } from "@/lib/auth/naver";
 import { kakaoLoginEnabled } from "@/lib/auth/social";
 import { safeNextPath } from "@/lib/safe-redirect";
@@ -42,10 +42,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           비밀번호를 잊으셨나요?
         </Link>
       </p>
-      <nav aria-label="로그인 없이 보기" className="mt-8 border-b border-border" data-testid="guest-menu">
-        <Link href="/me/notifications" className="row border-t border-border">알림 보기<span className="ml-auto text-[14px] text-muted-foreground">로그인 필요</span><Go /></Link>
-        <Link href="/join" className="row border-t border-border">메이트 입점 안내 보기<Go /></Link>
-        <Link href="/help" className="row border-t border-border">고객센터<Go /></Link>
+      <nav aria-label="로그인 없이 보기" className="icon-menu mt-6" data-testid="guest-menu">
+        {([["/me/notifications", Bell, "알림 보기", "butter", "로그인 필요"], ["/join", Store, "메이트 입점 안내", "sage"], ["/help", CircleHelp, "고객센터", "sky"]] as const).map(([href, Icon, label, hue, sub]) => (
+          <Link key={href} href={href} data-hue={hue}><span aria-hidden className="bub"><Icon className="size-7" strokeWidth={1.6} /></span>{label}{sub && <span className="text-[14px] font-normal">{sub}</span>}</Link>
+        ))}
       </nav>
     </section>
   );

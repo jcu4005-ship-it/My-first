@@ -31,11 +31,11 @@ export default async function AdminReservationPage({ params }: PageProps<"/admin
         <StatusPill tone={RESERVATION_TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>
         {r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}
       </div>
-      {issues.filter((i) => i.reservation_id === r.reservation_id).map((i) => <p key={i.kind} className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground">{CONSISTENCY_LABEL[i.kind]}</p>)}
+      {issues.filter((i) => i.reservation_id === r.reservation_id).map((i) => <p key={i.kind} className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground">{CONSISTENCY_LABEL[i.kind]}</p>)}
       <Facts items={[["행사일", formatDate(r.event_day)], ["고객", r.customer_nickname], ["메이트", r.provider_name], ["요청한 때", formatDateTime(r.requested_at)], ["답변한 때", r.responded_at && formatDateTime(r.responded_at)],
         ["최종 금액", quote && <span data-testid="admin-reservation-quote">{formatPrice(quote.amount)} ({quote.status === "accepted" ? "합의됨" : quote.status === "declined" ? "다시 의논" : "고객 확인 전"})</span>]]} />
       {r.status === "accepted" && r.event_day >= kstToday() && (
-        <details className="mt-8 border-y" data-testid="admin-reservation-cancel">
+        <details className="pane mt-4 px-5" data-testid="admin-reservation-cancel">
           <summary className="row text-destructive">운영팀이 예약 취소하기<Go /></summary>
           <p className="mb-3 text-sm">고객과 메이트에게 사유가 보이고 알림이 갑니다. 환불과 정산은 하지 않습니다.</p>
           <ActionForm action={adminCancelAction} hidden={{ id: r.reservation_id }} label="운영 취소" variant="danger" className="pb-5"

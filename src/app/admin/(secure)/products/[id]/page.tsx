@@ -79,18 +79,18 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         메이트: {d.provider?.name ?? "-"}, 버전 {d.version_no}{d.submitted_at ? `, 요청 ${formatDateTime(d.submitted_at)}` : ""}
       </p>
       {d.provider && !d.provider.can_sell && (
-        <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-provider-cannot-sell">
+        <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-provider-cannot-sell">
           이 메이트는 지금 판매할 수 없는 상태예요(사업자 확인 전이거나 변경 심사 중). 이 상태에서는 승인할 수 없어요.
         </p>
       )}
-      {d.review_note && <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {d.review_note}</p>}
+      {d.review_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {d.review_note}</p>}
       {cur && (
         <p className="mt-3 text-sm text-muted-foreground" data-testid="product-is-revision">
           수정본이에요. 승인하면 현재 공개 중인 내용이 이 수정본으로 바뀌고, 반려하면 현재 공개 내용이 그대로 유지돼요. 아래에서 바뀐 항목에 표시해 뒀어요.
         </p>
       )}
 
-      <dl className="mt-6 flex flex-col text-sm" data-testid="product-review-content">
+      <dl className="pane mt-6 flex flex-col px-5 py-2 text-sm" data-testid="product-review-content">
         {rows.map(([k, v]) => {
           const before = curRows?.get(k);
           const changed = before !== undefined && before !== v;

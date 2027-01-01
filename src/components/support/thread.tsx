@@ -14,9 +14,9 @@ export function SupportThread({ messages, viewer }: { messages: SupportMessage[]
               {m.from_staff ? "운영팀" : viewer === "member" ? "나" : "회원"} · {formatShortDateTime(m.created_at)}
             </span>
             <p
+              data-mine={mine || undefined}
               className={cn(
-                "max-w-[85%] border px-4 py-3 text-sm leading-relaxed whitespace-pre-line",
-                mine && "border-transparent bg-muted",
+                "bubble max-w-[85%] px-4 py-3 text-sm leading-relaxed whitespace-pre-line",
               )}
             >
               {m.body}

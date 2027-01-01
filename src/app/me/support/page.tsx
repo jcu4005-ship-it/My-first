@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
+import { Dot } from "@/components/layout/dot";
 import { AppBar } from "@/components/layout/app-bar";
 import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { StatusPill } from "@/components/forms/controls";
@@ -29,10 +31,11 @@ export default async function MySupportPage() {
         {tickets.length === 0 ? (
           <EmptyPhoto testId="empty-state" photo="arch" at="100% 40%" title="아직 남긴 문의가 없어요"><Link href="/help" className="btn mt-4">자주 묻는 질문 보기</Link></EmptyPhoto>
         ) : (
-          <ul className="mt-6 border-b border-border">
+          <ul className="mt-5 flex flex-col gap-2.5">
             {tickets.map((t) => (
               <li key={t.id}>
-                <Link href={`/me/support/${t.id}`} className="row border-t border-border py-4" data-testid="ticket-row" data-status={t.status}>
+                <Link href={`/me/support/${t.id}`} className="pane flex items-center gap-3.5 p-4" data-testid="ticket-row" data-status={t.status}>
+                  <Dot icon={MessageCircle} hue={t.status === "answered" ? "sage" : t.status === "open" ? "butter" : "sky"} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>

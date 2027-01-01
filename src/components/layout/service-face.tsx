@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
 
-import { SERVICE_ICON } from "@/config/service-icons";
+import { SERVICE_ICON, serviceHue } from "@/config/service-icons";
 
 export type ServicePhoto = { src: string; at?: string } | null;
 
@@ -10,7 +10,7 @@ export function ServiceFace({ slug, name, photo, priority, children }: { slug: s
   const Icon = SERVICE_ICON[slug] ?? Sparkles;
   return (
     <>
-      <span className="tile-box">
+      <span className="tile-box" data-hue={serviceHue(slug)}>
         {photo
           ? <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 180px, 25vw" priority={priority} unoptimized={/^https?:/.test(photo.src)} className="object-cover" style={{ objectPosition: photo.at }} />
           : <Icon aria-hidden className="size-10" strokeWidth={1.1} />}

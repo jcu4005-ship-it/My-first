@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { StatusPill } from "@/components/forms/controls";
+import { Dot } from "@/components/layout/dot";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Help } from "@/components/shell/help";
 import { Go } from "@/components/ui/go";
+import { categoryIcon } from "@/config/mood";
+import { SERVICE_ICON, hueOf, serviceHue } from "@/config/service-icons";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTreeForAdmin, type AdminCategory } from "@/lib/categories/queries";
 import { CATEGORY_STATUS_LABEL, groupCategories, type CategoryNode } from "@/lib/categories/tree";
@@ -64,14 +67,15 @@ export default async function AdminCategoriesPage({ searchParams }: PageProps<"/
         )}
         </>
       ) : (
-        <ul className="border-t" data-testid="category-list">
+        <ul className="flex flex-col gap-3" data-testid="category-list">
           {tops.map((t) => {
             const children = rows.filter((c) => c.parent_slug === t.slug);
             const hidden = children.filter((c) => c.status === "hidden");
             return (
-              <li key={t.slug} className="border-b">
+              <li key={t.slug} className="pane px-4">
                 <details>
                   <summary className="row py-3">
+                    <Dot icon={SERVICE_ICON[children[0]?.slug] ?? categoryIcon(t.icon ?? "")} name={t.name} hue={SERVICE_ICON[children[0]?.slug] ? serviceHue(children[0].slug) : hueOf(t.name)} />
                     <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2"><span className="item-name">{t.name}</span><Status c={t} /><span className="w-full text-sm text-muted-foreground">세부 {children.length - hidden.length}개, 메이트 {t.mate_count}명, 상품 {t.product_count}개</span></span><Go />
                   </summary>
                   <div className="pb-4">

@@ -18,16 +18,16 @@ export function MateCards({ mates, region, saved, loginHref }: { mates: MateCard
         const bare = !m.cover;
         return (
           <li key={m.slug} className="relative">
-            <Link href={m.hall && m.product ? `/products/${m.product}` : `/providers/${m.slug}`} className={cn("card block leading-[1.55]!", bare ? "mb-4 flex items-center gap-4 border-t border-border pt-4" : "mb-[26px]")} data-testid="provider-card" data-name={m.name}>
-              {m.cover && <span className="relative -mx-5 mb-3.5 block h-[216px] overflow-hidden bg-muted sm:mx-0"><Photo src={m.cover} alt={`${m.name} 대표 사진`} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw" priority={i < 2} fallback={null} /></span>}
+            <Link href={m.hall && m.product ? `/products/${m.product}` : `/providers/${m.slug}`} className={cn("card block leading-[1.55]!", bare ? "pane mb-3 flex items-center gap-4 p-3" : "mb-[26px]")} data-testid="provider-card" data-name={m.name}>
+              {m.cover && <span className="relative mb-3.5 block h-[216px] overflow-hidden rounded-[20px] bg-muted"><Photo src={m.cover} alt={`${m.name} 대표 사진`} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw" priority={i < 2} fallback={null} /></span>}
               {bare && <Thumb service={m.service} size={96} />}
               <span className="block min-w-0 flex-1">
               <span className="flex items-center justify-between gap-2"><span className="truncate text-[19px] leading-[1.55]! font-semibold!">{m.name}</span><ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} /></span>
               <span className={cn("block truncate text-[16px] leading-[1.55]! text-muted-foreground", bare && "pr-12")}>{m.hall?.line || [region ?? m.regions.slice(0, 2).join("·"), m.title].filter(Boolean).join(", ")}</span>
-              {priceText(m) && <span className={cn("mt-1 block text-[16px] leading-[1.55]! font-semibold!", bare && "pr-12")}>{priceText(m)}</span>}
+              {priceText(m) && <span className={cn("mt-1 block text-[16px] leading-[1.55]! font-semibold! text-[var(--brand)]", bare && "pr-12")}>{priceText(m)}</span>}
               </span>
             </Link>
-            {m.product && <HeartButton key={`${m.product}|${saved.has(m.product)}`} product={m.product} name={m.name} saved={saved.has(m.product)} loginHref={loginHref} plain={bare} className={bare ? "absolute top-[54px] -right-2.5" : "absolute top-2 -right-3 sm:right-2"} />}
+            {m.product && <HeartButton key={`${m.product}|${saved.has(m.product)}`} product={m.product} name={m.name} saved={saved.has(m.product)} loginHref={loginHref} plain={bare} className={bare ? "absolute top-[46px] right-0" : "absolute top-2 right-2"} />}
           </li>
         );
       })}

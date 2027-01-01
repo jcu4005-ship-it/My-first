@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { CalendarCheck, CalendarX, Hourglass, TriangleAlert } from "lucide-react";
 
 import { StatusPill } from "@/components/forms/controls";
 import { AdminTabs } from "@/components/shell/admin-tabs";
 import { Help } from "@/components/shell/help";
+import { Dot } from "@/components/layout/dot";
 import { LineRow } from "@/components/shell/line-row";
 import { Go } from "@/components/ui/go";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -33,10 +35,10 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
         <p>예약을 받거나 거절하는 것은 메이트가 합니다.</p><p>신고 처리는 &lsquo;예약 분쟁&rsquo;에서 합니다.</p><p>확정된 예약은 상세 화면에서 사유를 적고 취소할 수 있습니다. 환불과 정산은 하지 않습니다.</p>
       </Help>
       {issues.length > 0 && (
-        <details className="mb-6 border-y" data-testid="consistency-issues">
+        <details className="pane mb-6 px-4" data-testid="consistency-issues">
           <summary className="row">확인이 필요한 예약 {issues.length}건<Go /></summary>
           <ul className="line-list border-b-0!">
-            {issues.map((i) => <LineRow key={`${i.kind}-${i.reservation_id}`} href={`/admin/reservations/${i.reservation_id}`} name={i.product_title} sub={[CONSISTENCY_LABEL[i.kind], formatDate(i.event_day)]} />)}
+            {issues.map((i) => <LineRow key={`${i.kind}-${i.reservation_id}`} href={`/admin/reservations/${i.reservation_id}`} name={i.product_title} face={<Dot icon={TriangleAlert} hue="butter" />} sub={[CONSISTENCY_LABEL[i.kind], formatDate(i.event_day)]} />)}
           </ul>
         </details>
       )}
@@ -46,7 +48,7 @@ export default async function AdminReservationsPage({ searchParams }: PageProps<
       ) : (
         <ul className="line-list">
           {rows.map((r) => (
-            <LineRow key={r.reservation_id} href={`/admin/reservations/${r.reservation_id}`} name={r.product_title} data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}
+            <LineRow key={r.reservation_id} href={`/admin/reservations/${r.reservation_id}`} name={r.product_title} face={<Dot icon={r.status === "accepted" ? CalendarCheck : r.status === "requested" ? Hourglass : CalendarX} hue={r.status === "accepted" ? "sage" : r.status === "requested" ? "butter" : "peach"} />} data-testid="admin-reservation" data-status={r.status} data-title={r.product_title}
               status={<><StatusPill tone={RESERVATION_TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill>{r.open_disputes > 0 && <StatusPill tone="warn">신고 {r.open_disputes}건</StatusPill>}</>}
               sub={[formatDate(r.event_day), r.customer_nickname, r.provider_name]} />
           ))}

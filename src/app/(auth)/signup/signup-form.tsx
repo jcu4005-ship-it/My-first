@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 
+import { LockKeyhole, Mail, UserRound } from "lucide-react";
+
 import { Field, FormMessage } from "@/components/forms/field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { initialFormState } from "@/lib/forms";
@@ -46,8 +48,9 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
           />
         </div>
       )}
-      <Field name="email" label="이메일" type="email" autoComplete="email" required defaultValue={state.values?.email} error={e.email} />
+      <Field icon={Mail} name="email" label="이메일" type="email" autoComplete="email" required defaultValue={state.values?.email} error={e.email} />
       <Field
+        icon={UserRound}
         name="nickname"
         label="닉네임"
         autoComplete="nickname"
@@ -57,6 +60,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
         hint="2~20자, 한글·영문·숫자·_·. 사용 가능. 대소문자·띄어쓰기만 다른 닉네임은 같은 닉네임으로 봅니다."
       />
       <Field
+        icon={LockKeyhole}
         name="password"
         label="비밀번호"
         type="password"
@@ -65,14 +69,14 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
         error={e.password}
         hint="10자 이상, 영문과 숫자를 모두 포함해 주세요."
       />
-      <Field name="passwordConfirm" label="비밀번호 확인" type="password" autoComplete="new-password" required error={e.passwordConfirm} />
+      <Field icon={LockKeyhole} name="passwordConfirm" label="비밀번호 확인" type="password" autoComplete="new-password" required error={e.passwordConfirm} />
 
-      <fieldset className="mt-2 flex flex-col gap-1 border-t border-border pt-5">
-        <legend className="px-1 text-sm font-medium">약관 동의</legend>
-        <p className="text-xs text-muted-foreground">
+      <fieldset className="pane mt-2 flex flex-col gap-1 p-4">
+        <legend className="float-left w-full text-[18px] font-semibold">약관 동의</legend>
+        <p className="clear-both text-[14px] text-muted-foreground">
           현재 약관·개인정보 처리 문구는 출시 전 법률 검토를 거쳐 확정될 임시 문안입니다.
         </p>
-        <div className="rounded-lg bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground" data-testid="privacy-summary">
+        <div className="my-2 rounded-2xl bg-notice p-4 text-[14px] leading-relaxed text-muted-foreground" data-testid="privacy-summary">
           <p><strong className="text-foreground">수집 항목</strong> 이메일, 비밀번호(암호화), 닉네임</p>
           <p><strong className="text-foreground">이용 목적</strong> 회원 식별, 로그인, 프로그램 신청 관리, 알림</p>
           <p><strong className="text-foreground">보관 기간</strong> 탈퇴 시 즉시 삭제·익명화 (법령상 보관이 필요한 기록 제외)</p>

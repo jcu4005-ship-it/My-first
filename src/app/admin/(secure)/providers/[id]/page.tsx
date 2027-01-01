@@ -76,9 +76,9 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
         <h1>{app.display_name || "(이름 없음)"}</h1>
         <StatusPill tone={app.status === "approved" ? "ok" : app.status === "rejected" ? "muted" : "warn"}>{PROVIDER_STATUS_LABEL[app.status]}</StatusPill>
       </div>
-      {app.review_note && <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {app.review_note}</p>}
+      {app.review_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {app.review_note}</p>}
 
-      <dl className="mt-6 flex flex-col text-sm">
+      <dl className="pane mt-6 flex flex-col px-5 py-2 text-sm">
         {rows.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]">
             <dt className="text-muted-foreground">{k}</dt>

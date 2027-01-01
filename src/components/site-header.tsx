@@ -14,7 +14,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { MobileTabBar } from "./mobile-tab-bar";
 
 const iconButton =
-  "relative inline-flex size-11 items-center justify-center text-foreground active:bg-[#e6e2da]/40";
+  "relative inline-flex size-11 items-center justify-center text-foreground active:bg-[#f6e6ea]/40";
 
 async function AccountNav() {
   const member = await getCurrentMember().catch(() => null);
@@ -64,7 +64,7 @@ async function UnreadBadge({ userId }: { userId: string }) {
     <Link href="/me/notifications" className={iconButton} aria-label={`알림 ${count ?? 0}개`} data-testid="nav-notifications">
       <Bell aria-hidden className="size-[22px]" strokeWidth={1.7} />
       {!!count && (
-        <span className="absolute top-1 right-1 min-w-4 bg-foreground px-1 text-center text-[11px] leading-4 text-background" data-testid="unread-count">
+        <span className="absolute top-1 right-1 min-w-4 rounded-full bg-[var(--brand)] px-1 text-center text-[11px] leading-4 text-white" data-testid="unread-count">
           {count > 9 ? "9+" : count}
         </span>
       )}

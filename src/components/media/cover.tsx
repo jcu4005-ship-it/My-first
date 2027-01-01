@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 
 import { Photo } from "@/components/media/photo";
-import { SERVICE_ICON } from "@/config/service-icons";
+import { SERVICE_ICON, serviceHue } from "@/config/service-icons";
 
 /**
  * 표지: 메이트가 올린 실제 사진이 있으면 사진, 없으면 직군 그림 (D-065).
@@ -11,7 +11,7 @@ export function Cover({ src, alt, service, sizes, priority, className }: { src?:
   const Icon = SERVICE_ICON[service ?? ""] ?? Sparkles;
   return (
     <Photo src={src} alt={alt} sizes={sizes} priority={priority} className={className} fallback={
-      <span aria-hidden className="no-photo absolute inset-0 grid place-items-center [container-type:size]"><Icon className="size-[38cqmin]" strokeWidth={1.4} /></span>
+      <span aria-hidden data-hue={serviceHue(service)} className="no-photo absolute inset-0 grid place-items-center [container-type:size]"><Icon className="size-[38cqmin]" strokeWidth={1.4} /></span>
     } />
   );
 }

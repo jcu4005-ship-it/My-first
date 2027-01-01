@@ -29,7 +29,7 @@ export function MobileTabBar() {
     <nav
       aria-label="주요 메뉴 (모바일)"
       data-tabbar
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e5e3df] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#ece2df] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid grid-cols-5">
         {TABS.map(({ href, label, icon, match }) => {
@@ -39,7 +39,7 @@ export function MobileTabBar() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex h-[71px] flex-col items-center justify-center gap-[3px] text-[12px] leading-[1.55] tracking-[-0.01em] whitespace-nowrap active:bg-[#e6e2da]", active ? "m-strong text-[#161514]" : "text-[#5a5752]")}
+                className={cn("flex h-[71px] flex-col items-center justify-center gap-[3px] text-[12px] leading-[1.55] tracking-[-0.01em] whitespace-nowrap active:bg-[#f6e6ea]", active ? "m-strong text-[var(--brand)]!" : "text-[#5a5752]")}
               >
                 <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={active ? 2.1 : 1.6} strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
                 {label}

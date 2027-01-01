@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Help } from "@/components/shell/help";
+import { Dot } from "@/components/layout/dot";
 import { LineRow } from "@/components/shell/line-row";
 import { StatusPill } from "@/components/forms/controls";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -36,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/members">
       </Help>
       <ul className="line-list" data-testid="member-list">
         {((data ?? []) as AdminMember[]).map((m) => (
-          <LineRow key={m.id} href={`/admin/members/${m.id}`} name={m.nickname} data-testid="member-row" data-nickname={m.nickname}
+          <LineRow key={m.id} href={`/admin/members/${m.id}`} name={m.nickname} face={<Dot name={m.nickname} />} data-testid="member-row" data-nickname={m.nickname}
             status={<StatusPill tone={MEMBER_STATUS_TONE[m.status]}>{MEMBER_STATUS_LABEL[m.status]}</StatusPill>} sub={[roleNames(m.roles), `${formatYmd(m.created_at)} 가입`]} />
         ))}
       </ul>

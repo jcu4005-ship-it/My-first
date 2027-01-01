@@ -46,8 +46,8 @@ function href(base: Search, change: Partial<Search>) {
 }
 
 /** 하나만 고르는 조건: 누르면 아래에서 목록이 올라온다 */
-const Pick = ({ base, label, title, testId, items }: { base: Search; label: string; title: string; testId: string; items: { name: string; change: Partial<Search>; on: boolean }[] }) => (
-  <Sheet label={label} title={title} testId={testId}><ul>{items.map((r) => <li key={r.name}><PickRow href={href(base, r.change)} on={r.on}>{r.name}</PickRow></li>)}</ul></Sheet>
+const Pick = ({ base, label, title, testId, on, items }: { base: Search; on: boolean; label: string; title: string; testId: string; items: { name: string; change: Partial<Search>; on: boolean }[] }) => (
+  <Sheet label={label} title={title} testId={testId} on={on}><ul>{items.map((r) => <li key={r.name}><PickRow href={href(base, r.change)} on={r.on}>{r.name}</PickRow></li>)}</ul></Sheet>
 );
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
@@ -86,20 +86,26 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     <Blue>
       <SiteHeader pcOnly />
       <main className="flex-1" data-testid="products-page">
-        <div className="mx-auto w-full max-w-6xl px-5 pb-12">
-          <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" />
-          <form action="/products" method="get" role="search" className="pill-search mt-1 flex h-[52px] items-center border border-[#77736d]! bg-white pl-3.5 lg:max-w-xl" data-testid="product-search-form">
-            {keep(["q"])}
-            <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품이나 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[16px] placeholder:text-muted-foreground" data-testid="product-search-input" />
-            <button type="submit" aria-label="검색" className="flex size-[50px] shrink-0 items-center justify-center active:bg-[#e6e2da]"><SearchIcon aria-hidden className="size-6" strokeWidth={1.6} /></button>
-          </form>
-          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-4 pb-5 [scrollbar-width:none] sm:gap-2" data-testid="product-filters">
+        <div className="search-band">
+          <div className="mx-auto w-full max-w-6xl px-5 pb-6">
+            <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" />
+            <p className="mt-1 text-[24px] leading-[1.35] font-semibold! tracking-[-0.03em] break-keep">{event ? `${event.name}에` : "행사에"} 꼭 맞는 상품을 찾아보세요</p>
+            <form action="/products" method="get" role="search" className="pill-search mt-4 flex h-[56px] items-center pr-1 pl-5 lg:max-w-xl" data-testid="product-search-form">
+              {keep(["q"])}
+              <input type="search" name="q" maxLength={40} defaultValue={q ?? ""} placeholder="상품이나 메이트 이름" aria-label="상품 검색" className="h-full min-w-0 flex-1 text-[16px] placeholder:text-muted-foreground" data-testid="product-search-input" />
+              <button type="submit" aria-label="검색" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white active:bg-[var(--brand-deep)]"><SearchIcon aria-hidden className="size-5" strokeWidth={2.2} /></button>
+            </form>
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-6xl px-5 pt-6 pb-12">
+          <nav aria-label="직군으로 찾기"><ServicePicks rail on={category} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: category === c.slug ? undefined : c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} /></nav>
+          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pt-5 pb-6 [scrollbar-width:none] sm:gap-2" data-testid="product-filters">
             <EventSwitch tree={tree} event={event} href={(s) => href(base, { event: s, category: undefined })} all={href(base, { event: undefined, category: undefined })} />
-            <Sheet label={category ? names.get(category)! : "직군"} title="직군" testId="filter-category">
+            <Sheet label={category ? names.get(category)! : "직군"} title="직군" testId="filter-category" on={Boolean(category)}>
               <ServicePicks on={category} testId={(s) => `pick-${s}`} items={services.map((c) => ({ slug: c.slug, name: c.name, href: href(base, { category: c.slug }), photo: homeServicePhoto(c.slug, c.image_path) }))} />
               {category && <Link href={href(base, { category: undefined })} className="btn mt-5 w-full">직군 상관없이 보기</Link>}
             </Sheet>
-            <Sheet label={dayLabel} title="행사 날짜" testId="filter-day">
+            <Sheet label={dayLabel} title="행사 날짜" testId="filter-day" on={Boolean(day)}>
               <form action="/products" method="get" className="flex flex-col gap-3 pb-1">
                 {keep(["day"])}
                 <label htmlFor="filter-day-input" className="text-[14px] text-muted-foreground">이 날짜에 예약할 수 있는 상품만 보여 드립니다.</label>
@@ -108,8 +114,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 {day && <Link href={href(base, { day: undefined })} className="btn w-full">날짜 지우기</Link>}
               </form>
             </Sheet>
-            <Pick base={base} label={region ?? "지역"} title="활동 지역" testId="filter-region" items={[undefined, ...BUSINESS_REGIONS].map((r) => ({ name: r ?? "전국", change: { region: r }, on: region === r }))} />
-            <Sheet label={priceLabel} title="가격" testId="filter-price">
+            <Pick base={base} label={region ?? "지역"} title="활동 지역" testId="filter-region" on={Boolean(region)} items={[undefined, ...BUSINESS_REGIONS].map((r) => ({ name: r ?? "전국", change: { region: r }, on: region === r }))} />
+            <Sheet label={priceLabel} title="가격" testId="filter-price" on={priced}>
               <form action="/products" method="get" className="flex flex-col gap-3 pb-1">
                 {keep(["min", "max"])}
                 <div className="flex items-end gap-2">
@@ -121,8 +127,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 {priced && <Link href={href(base, { min: undefined, max: undefined })} className="btn w-full">가격 조건 지우기</Link>}
               </form>
             </Sheet>
-            <Pick base={base} label={rating ? `${rating}점 이상` : "평점"} title="평점" testId="filter-rating" items={[undefined, "3", "4", "4.5"].map((r) => ({ name: r ? `${r}점 이상` : "상관없음", change: { rating: r }, on: rating === r }))} />
-            <Pick base={base} label={SORTS.find((s) => s.key === sort)!.label} title="보여 주는 순서" testId="filter-sort" items={SORTS.map((s) => ({ name: s.label, change: { sort: s.key === "recent" ? undefined : s.key }, on: sort === s.key }))} />
+            <Pick base={base} label={rating ? `${rating}점 이상` : "평점"} title="평점" testId="filter-rating" on={Boolean(rating)} items={[undefined, "3", "4", "4.5"].map((r) => ({ name: r ? `${r}점 이상` : "상관없음", change: { rating: r }, on: rating === r }))} />
+            <Pick base={base} label={SORTS.find((s) => s.key === sort)!.label} title="보여 주는 순서" testId="filter-sort" on={sort !== "recent"} items={SORTS.map((s) => ({ name: s.label, change: { sort: s.key === "recent" ? undefined : s.key }, on: sort === s.key }))} />
           </div>
           {items.length > 0 ? (
             <>
@@ -134,7 +140,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 </nav>
               )}
             </>
-          ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} /> : (
+          ) : none && eventType === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates grid category={category} names={names} /> : (
             <EmptyPhoto testId="empty-state" photo="garden" at="0% 50%" title={q ? `"${q}" 검색 결과가 없습니다` : filtered ? "조건에 맞는 상품이 없습니다" : "아직 공개된 상품이 없습니다"}>
               {filtered && <><p className="mt-2 text-[15px] text-muted-foreground">다른 이름으로 찾거나 조건을 바꿔 보세요.</p><Link href={eventType ? `/products?event=${eventType}` : "/products"} className="btn btn-1 mt-5">조건 모두 지우기</Link></>}
             </EmptyPhoto>

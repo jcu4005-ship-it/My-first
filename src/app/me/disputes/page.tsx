@@ -29,18 +29,18 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
         {items.length === 0 ? (
           <EmptyPhoto testId="my-disputes-empty" photo="magnolia" title="접수된 신고가 없어요" />
         ) : (
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mt-4 flex flex-col gap-3">
             {items.map((d) => (
-              <li key={d.dispute_id} className="border-t border-border pt-5" data-testid="my-dispute" data-status={d.status}>
+              <li key={d.dispute_id} className="pane p-4" data-testid="my-dispute" data-status={d.status}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold">{d.product_title}</span>
                   <StatusPill tone={TONE[d.status]}>{DISPUTE_STATUS_LABEL[d.status]}</StatusPill>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">행사일 {formatDate(d.event_day)} · {d.i_opened ? "내가 접수" : "상대방이 접수"} · {formatDateTime(d.created_at)}</p>
-                <p className="mt-3 text-sm font-medium">{DISPUTE_CATEGORY_LABEL[d.category]}</p>
+                <p className="hue mt-3 w-fit rounded-full px-3 py-0.5 text-sm font-semibold!" data-hue="peach">{DISPUTE_CATEGORY_LABEL[d.category]}</p>
                 <p className="mt-1 whitespace-pre-line text-sm">{d.body}</p>
-                {d.counter_statement && <p className="mt-3 border-l-2 pl-3 text-sm text-muted-foreground" data-testid="dispute-counter">{d.i_opened ? "상대방 의견" : "내 의견"}: {d.counter_statement}</p>}
-                {d.admin_note && <p className="mt-3 bg-notice px-3 py-2 text-sm text-notice-foreground" data-testid="dispute-admin-note">운영팀 처리 메모: {d.admin_note}</p>}
+                {d.counter_statement && <p className="mt-3 rounded-2xl bg-muted px-4 py-3 text-sm" data-testid="dispute-counter">{d.i_opened ? "상대방 의견" : "내 의견"}: {d.counter_statement}</p>}
+                {d.admin_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-admin-note">운영팀 처리 메모: {d.admin_note}</p>}
                 {!d.i_opened && !d.counter_statement && (d.status === "open" || d.status === "in_review") && (
                   <ActionForm action={respondDisputeAction} hidden={{ id: d.dispute_id }} label="의견 남기기" note={{ name: "statement", placeholder: "내 의견 (한 번만 남길 수 있어요)" }} testId="dispute-respond-form" className="mt-3" />
                 )}

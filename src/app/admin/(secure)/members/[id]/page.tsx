@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { StatusPill } from "@/components/forms/controls";
+import { Dot } from "@/components/layout/dot";
 import { BackLink } from "@/components/layout/back-link";
 import { Facts } from "@/components/shell/facts";
 import { requireAdmin } from "@/lib/auth/guards";
@@ -31,11 +32,11 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/memb
     <div className="max-w-3xl" data-testid="member-detail">
       <BackLink href="/admin/members" label="회원" />
       <div className="mt-1 flex flex-wrap items-center gap-3">
-        <h1>{m.nickname}</h1>
+        <Dot name={m.nickname} /><h1>{m.nickname}</h1>
         <StatusPill tone={MEMBER_STATUS_TONE[m.status]}>{MEMBER_STATUS_LABEL[m.status]}</StatusPill>
       </div>
       <Facts items={[["역할", <span key="r" data-testid="member-roles">{roleNames(m.roles)}</span>], ["가입일", formatYmd(m.created_at)]]} />
-      <section className="mt-6"><h2>이메일</h2><RevealForm action={revealMemberEmailAction} targetId={m.id} masked={m.email} label="이메일" testId="email-reveal" /></section>
+      <section className="pane mt-4 p-5"><h2>이메일</h2><RevealForm action={revealMemberEmailAction} targetId={m.id} masked={m.email} label="이메일" testId="email-reveal" /></section>
       {m.id !== admin.id && <MemberActions userId={m.id} roles={m.roles} status={m.status} />}
     </div>
   );

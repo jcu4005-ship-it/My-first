@@ -6,7 +6,7 @@ import { EmptyPhoto } from "@/components/layout/empty-photo";
 import { Cover } from "@/components/media/cover";
 import { Thumb } from "@/components/media/thumb";
 import { ActionForm } from "@/components/forms/action-form";
-import { DayMark } from "@/components/layout/day-mark";
+import { Flow } from "@/components/layout/flow";
 import { StatusPill } from "@/components/forms/controls";
 import { PaymentLine } from "@/components/payment-line";
 import { ContactBlock } from "@/components/contact-block";
@@ -32,11 +32,12 @@ function Booking({ thumb, id, day, title, slug, provider, status, open, only, ch
   return (
     <Fold id={`r-${id}`} open={open} only={only}
       line={<><Thumb {...thumb} size={56} /><span className="min-w-0 flex-1"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[15px]">{title}</span></span>{pill}</>}
-      head={<span className="flex items-start gap-4"><DayMark day={day} /><span className="min-w-0 flex-1">{pill}<span className="mt-1.5 block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{title}</span><span className="mt-0.5 block text-[15px] text-muted-foreground">{provider}</span></span></span>}>
-      <div className="flex flex-col gap-3 pt-4 pb-7">
-        {thumb?.src && <span className="relative -mx-5 block h-[200px] overflow-hidden bg-muted sm:mx-0"><Cover src={thumb.src} alt={`${title} 사진`} sizes="(min-width: 640px) 640px, 100vw" /></span>}
+      head={<span className="flex items-start gap-4"><Thumb {...thumb} size={84} /><span className="min-w-0 flex-1">{pill}<span className="mt-1.5 block text-[18px] leading-snug font-semibold! tracking-[-0.03em] break-keep">{title}</span><span className="mt-0.5 block text-[15px] text-muted-foreground">{provider}</span><span className="block text-[16px] font-semibold! text-[var(--brand)]">{formatDate(day)}</span></span></span>}>
+      <div className="flex flex-col gap-3 pt-4 pb-5">
+        <Flow status={status} past={day < kstToday()} />
+        {thumb?.src && <span className="relative block h-[190px] overflow-hidden rounded-2xl bg-muted"><Cover src={thumb.src} alt={`${title} 사진`} sizes="(min-width: 640px) 640px, 100vw" /></span>}
         {children}
-        <Link href={`/products/${slug}`} className="row border-y border-border">상품 상세 보기<Go /></Link>
+        <Link href={`/products/${slug}`} className="row border-t border-border">상품 상세 보기<Go /></Link>
       </div>
     </Fold>
   );
@@ -93,18 +94,18 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-reservations-page">
         <AppBar back="/me" title="내 예약"><Link href="/me/disputes" className="btn px-3!" data-testid="my-disputes-link">신고 내역 보기</Link></AppBar>
         {sp.requested === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-requested">
             예약을 요청했어요. 메이트가 수락하면 알림으로 알려 드려요. 아직 결제된 금액은 없어요.
           </p>
         )}
         {sp.paid === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-paid">테스트 결제를 마쳤고 예약이 확정됐어요. 실제 돈은 빠져나가지 않았어요.</p>
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="reservation-paid">테스트 결제를 마쳤고 예약이 확정됐어요. 실제 돈은 빠져나가지 않았어요.</p>
         )}
         {sp.reviewed === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="review-posted">후기를 등록했어요. 소중한 후기 감사합니다.</p>
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="review-posted">후기를 등록했어요. 소중한 후기 감사합니다.</p>
         )}
         {sp.ordered === "1" && (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-requested">
             메이트마다 예약을 따로 만들었어요. 아래에서 진행 상황을 확인해 주세요. 아직 결제된 금액은 없어요.
           </p>
         )}
@@ -113,19 +114,19 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
             <h2 className="font-semibold">행사 구성으로 예약</h2>
             <ul className="mt-4 flex flex-col gap-4">
               {orders.map((o) => (
-                <li key={o.order_id} className="border-t pt-5" data-testid="my-order" data-status={o.status}>
+                <li key={o.order_id} data-testid="my-order" data-status={o.status}>
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[17px] font-semibold!">{formatDate(o.event_day)}</p>
                     <StatusPill tone={o.status === "confirmed" ? "ok" : o.status === "pending" ? "accent" : o.status === "partial" ? "warn" : "muted"}>{ORDER_STATUS_LABEL[o.status]}</StatusPill>
                   </div>
                   {o.status === "partial" && (
-                    <p className="mt-2 bg-notice px-3 py-2 text-sm text-notice-foreground" data-testid="order-partial-notice">
+                    <p className="mt-2 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="order-partial-notice">
                       일부 메이트가 거절했어요. 확정된 예약은 그대로 유지돼요. 빠진 분야는 행사 맞춤 구성에서 다시 골라 예약해 주세요.
                     </p>
                   )}
-                  <ul className="mt-3 border-b border-border">
+                  <ul className="mt-3 flex flex-col gap-3">
                     {o.items.map((i) => (
-                      <li key={i.reservation_id} className="border-t border-border" data-testid="my-order-item" data-status={i.status}>
+                      <li key={i.reservation_id} className="pane px-4" data-testid="my-order-item" data-status={i.status}>
                         <Booking thumb={thumbs.get(i.product_slug)} id={i.reservation_id} day={o.event_day} title={i.product_title} slug={i.product_slug} provider={i.provider_name} status={i.status} open={i.reservation_id === first} only={only}>
                           <PaymentLine payment={payments.get(i.reservation_id)} />
                           {i.provider_note && <p className="text-sm">메이트 메모: {i.provider_note}</p>}
@@ -145,22 +146,22 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
         {items.length === 0 && orders.length > 0 ? null : items.length === 0 ? (
           <EmptyPhoto testId="my-reservations-empty" photo="aisle" at="100% 85%" title="아직 예약 요청이 없어요"><Link href="/providers" className="btn btn-1 mt-5">메이트 찾기</Link></EmptyPhoto>
         ) : (
-          <ul className="mt-6 border-b border-border" data-testid="my-reservation-list">
+          <ul className="mt-4 flex flex-col gap-4" data-testid="my-reservation-list">
             {items.map((r) => {
               const q = quoteOf.get(r.id), pay = payments.get(r.id), past = r.event_day < today, asked = r.status === "accepted" && q?.status === "proposed";
               return (
-                <li key={r.id} className="border-t border-border" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
+                <li key={r.id} className="pane px-4" data-testid="my-reservation" data-status={r.status} data-title={r.product_title}>
                   <Booking thumb={thumbs.get(r.product_slug)} id={r.id} day={r.event_day} title={r.product_title} slug={r.product_slug} provider={r.provider_name} status={r.status} open={r.id === first} only={only}>
                     <div className="flex flex-col gap-1.5 text-[15px] empty:hidden">
                       {r.selected_options.length > 0 && <p>옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>}
-                      {pay?.amount != null && <p className="text-[18px] font-semibold!" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
+                      {pay?.amount != null && <p className="text-[22px] font-semibold! text-[var(--brand)]" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
                       <PaymentLine payment={pay} />
                       {r.customer_note && <p className="whitespace-pre-line">내 요청: {r.customer_note}</p>}
                       {r.provider_note && <p className="whitespace-pre-line" data-testid="my-reservation-provider-note">메이트 메모: {r.provider_note}</p>}
                     </div>
                     {r.status === "accepted" && q && (
-                      <div className="border-l-2 pl-3 text-sm" data-testid="quote-block" data-status={q.status}>
-                        <p className="text-[16px]">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p>
+                      <div className="hue rounded-2xl p-4 text-sm" data-hue="butter" data-testid="quote-block" data-status={q.status}>
+                        <p className="text-[17px] font-semibold!">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p>
                         {q.note && <p className="mt-1 text-muted-foreground">{q.note}</p>}
                         {asked && (
                           <div className="mt-3 flex items-start gap-2">

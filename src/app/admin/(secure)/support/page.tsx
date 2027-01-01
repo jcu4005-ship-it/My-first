@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 
 import { StatusPill } from "@/components/forms/controls";
 import { AdminTabs } from "@/components/shell/admin-tabs";
+import { Dot } from "@/components/layout/dot";
 import { Facts } from "@/components/shell/facts";
 import { Go } from "@/components/ui/go";
 import { Help } from "@/components/shell/help";
@@ -40,6 +42,7 @@ export default async function AdminSupportPage({ searchParams }: PageProps<"/adm
           {tickets.map((t) => (
             <li key={t.id}>
               <Link href={`/admin/support/${t.id}`} className="item" data-testid="admin-ticket-row" data-subject={t.subject}>
+                <Dot icon={MessageCircle} hue={t.category === "safety" ? "peach" : t.status === "open" ? "butter" : "sky"} />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2"><span className="item-name break-keep">{t.subject}</span><StatusPill tone={SUPPORT_STATUS_TONE[t.status]}>{SUPPORT_STATUS_LABEL[t.status]}</StatusPill>{t.category === "safety" && <StatusPill tone="warn">우선 확인</StatusPill>}</span>
                   <Facts items={[["분야", SUPPORT_CATEGORY_LABEL[t.category]], ["보낸 사람", t.nickname], ["마지막 글", formatShortDateTime(t.last_message_at)]]} />

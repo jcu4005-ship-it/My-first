@@ -31,7 +31,7 @@ export function DetailTop({ src, alt, title, back, heart }: { src?: string | nul
     io.observe(photo.current);
     return () => io.disconnect();
   }, []);
-  const bar = "z-30 flex h-16 items-center gap-1 bg-white px-5 lg:hidden";
+  const bar = "z-30 flex h-16 items-center gap-1 bg-background px-5 lg:hidden";
   const name = <span className="min-w-0 truncate text-[20px] font-semibold!">{title}</span>;
   if (!src) return <div className={`sticky top-0 -mx-5 lg:static lg:mx-0 lg:flex! lg:px-0 ${bar}`} data-testid="detail-bar"><Back href={back} className="-ml-3" />{name}<span className="relative -mr-2.5 ml-auto">{heart}</span></div>;
   return (
