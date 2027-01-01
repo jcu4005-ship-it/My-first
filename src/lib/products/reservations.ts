@@ -2,9 +2,10 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export type ReservationStatus = "requested" | "accepted" | "declined" | "cancelled";
+export type ReservationStatus = "requested" | "awaiting_payment" | "accepted" | "declined" | "cancelled";
 export const RESERVATION_STATUS_LABEL: Record<ReservationStatus, string> = {
   requested: "응답 대기",
+  awaiting_payment: "결제 대기",
   accepted: "예약 확정",
   declined: "거절됨",
   cancelled: "취소됨",
@@ -58,7 +59,7 @@ export async function getProviderReservations(status?: ReservationStatus): Promi
 
 export type OrderStatus = "pending" | "confirmed" | "partial" | "closed";
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  pending: "응답 대기",
+  pending: "진행 중",
   confirmed: "모두 확정",
   partial: "일부 확정",
   closed: "모두 거절·취소",
@@ -185,7 +186,7 @@ export async function getProviderPaymentPlans(): Promise<Map<string, PaymentPlan
   return new Map(((data ?? []) as PaymentPlan[]).filter((p) => p.status === "draft").map((p) => [p.reservation_id, p]));
 }
 
-export type ReservationContact = { reservation_id: string; mine: string | null; theirs: string | null };
+export type ReservationContact = { reservation_id: string; mine: string | null; theirs: string | null; /** 행사 30일이 지나 가려졌다 */ hidden?: boolean };
 export async function getMyContacts(): Promise<Map<string, ReservationContact>> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("my_reservation_contacts");
@@ -194,7 +195,7 @@ export async function getMyContacts(): Promise<Map<string, ReservationContact>> 
 
 export type PaymentStatus = "unpaid" | "approved" | "refund_required" | "refunded";
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = { unpaid: "결제 전", approved: "테스트 결제 완료", refund_required: "환불 검토 중", refunded: "테스트 환불 완료" };
-export type ReservationPayment = { reservation_id: string; amount: number | null; payment_status: PaymentStatus; mode: string | null; paid_amount: number | null; refunded_amount: number | null; paid_at: string | null };
+export type ReservationPayment = { reservation_id: string; amount: number | null; payment_status: PaymentStatus; mode: string | null; paid_amount: number | null; refunded_amount: number | null; paid_at: string | null; /** 결제 대기일 때만 */ payment_due_at?: string | null };
 
 /** 내가 고객이거나 메이트인 예약의 금액·결제 상태 (금액은 DB가 계산) */
 export async function getMyPayments(): Promise<Map<string, ReservationPayment>> {

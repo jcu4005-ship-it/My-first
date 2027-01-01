@@ -186,6 +186,14 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
 
   // 테스트 결제: 테스트임을 분명히 알리고, 결제하면 그 예약만 확정된다. 금액은 서버가 계산한 값
   const mcItem = c.getByTestId("my-order-item").filter({ hasText: `구성사회B ${tag}` });
+  await expect(c.getByTestId("pay-link")).toHaveCount(0); // 메이트가 수락하기 전에는 결제할 수 없다
+  await a.goto("/provider/reservations");
+  await a.waitForLoadState("networkidle");
+  await a.getByTestId("reservation-accept-form").getByRole("button", { name: "수락" }).click();
+  await expect(a.locator("[data-testid=provider-reservation][data-status=awaiting_payment]")).toHaveCount(1);
+  await c.reload();
+  await expect(mcItem).toHaveAttribute("data-status", "awaiting_payment");
+  await expect(c.getByTestId("pay-link")).toHaveCount(1); // 수락한 메이트만 먼저 결제한다
   await mcItem.getByTestId("pay-link").click();
   await expect(c.getByTestId("pay-test-notice")).toContainText("실제 돈이 빠져나가지 않아요");
   await expect(c.getByTestId("pay-amount")).toHaveText("650,000원");

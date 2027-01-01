@@ -150,7 +150,7 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   await c.waitForLoadState("networkidle");
   await c.locator(`[data-testid=reservation-day][data-day="${day}"]`).click();
   await c.getByTestId("reservation-submit").click();
-  await c.waitForURL(/\/pay$/);
+  await c.waitForURL(/requested=1/);
   await p.goto(`/provider/schedule?month=${day.slice(0, 7)}`);
   await expect(cell).toHaveAttribute("data-tone", "wait");
   await expect(p.getByTestId("mate-schedule-list")).toContainText(`센터사진 ${tag}`);

@@ -30,7 +30,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
   return (
     <form ref={ref} action={action} onSubmit={onSubmit} data-testid="reservation-form" className="mt-4 flex flex-col gap-5">
       <input type="hidden" name="slug" value={slug} />
-      <Steps now={day ? 2 : 1} labels={payNow ? ["날짜", "정보", "결제"] : ["날짜", "정보", "신청"]} />
+      <Steps now={day ? 2 : 1} labels={["날짜", "정보", "신청"]} />
       <fieldset>
         <legend className="text-sm font-semibold">날짜를 골라 주세요</legend>
         {groupByMonth(days.slice(0, 60)).map((g) => {
@@ -74,7 +74,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
         <textarea id="reservation-note" name="note" rows={4} maxLength={1000} placeholder="행사 장소, 인원, 원하는 분위기 등을 적어 주세요" className="mt-2 w-full py-3 text-sm" />
       </div>
       <div className="text-sm leading-relaxed text-muted-foreground">
-        <p>{payNow ? "다음 화면에서 금액을 확인하고 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인해요."} 연락처는 보내지 않아요.</p>
+        <p>{payNow ? "지금은 결제하지 않아요. 메이트가 수락하면 24시간 안에 결제하고, 결제하면 예약이 확정돼요." : "지금은 결제 없이 예약을 신청해요. 메이트가 수락하면 확정되고, 최종 금액은 메이트와 확인해요."} 연락처는 보내지 않아요.</p>
         <a href="#cancellation" className="btn mt-3">취소·변경 정책 보기</a>
       </div>
       {venueCheck && <VenueCheck />}
@@ -84,7 +84,7 @@ export function ReservationForm({ slug, days, options, basePrice, payNow, venueC
           <span className="min-w-0 text-[15px]">{day ? <strong className="font-semibold!">{label(day)}</strong> : (priceName ?? "합계")}{day && priceName && <span className="block text-[13px] text-muted-foreground">{priceName}</span>}{picked.length > 0 && <span className="block text-[13px] text-muted-foreground">옵션 {picked.length}개 포함</span>}</span>
           <strong className="text-[22px] leading-none font-semibold! tabular-nums" data-testid="reservation-total" aria-live="polite">{formatPrice(total)}</strong>
         </div>
-        <SubmitButton pending={pending} label={payNow ? "예약하고 결제하기" : "예약 신청하기"} busyLabel="예약 신청 중…" disabled={!day} className="w-full" aria-describedby={day ? undefined : "reservation-why"} data-testid="reservation-submit" />
+        <SubmitButton pending={pending} label="예약 신청하기" busyLabel="예약 신청 중…" disabled={!day} className="w-full" aria-describedby={day ? undefined : "reservation-why"} data-testid="reservation-submit" />
         {!day && <p id="reservation-why" className="text-[14px]">날짜를 먼저 골라 주세요.</p>}
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       </div>

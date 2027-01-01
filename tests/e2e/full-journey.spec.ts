@@ -5,6 +5,7 @@ import { expect, newContext, test } from "./fixtures";
 import { addDays, kstToday } from "../../src/lib/products/schedule";
 import { requireTestEnv } from "../support/env";
 import { PASSWORD, createMember, dbQuery, grantRoleDirect } from "../support/fixtures";
+import { payFirst } from "../support/pay";
 import { totp } from "../support/totp";
 
 test.beforeAll(requireTestEnv);
@@ -91,8 +92,6 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await cust.locator("#reservation-note").fill("봄 야외 결혼식이에요. 하객은 100명 정도예요.");
   await shot(cust, "07-reservation-form");
   await cust.getByTestId("reservation-submit").click();
-  await cust.waitForURL(/\/pay$/); // 테스트 결제가 켜진 환경: 결제 확인 화면이 먼저 나온다
-  await cust.getByTestId("pay-later").click();
   await cust.waitForURL(/\/me\/reservations\?requested=1/);
   await expect(cust.getByTestId("reservation-requested")).toBeVisible();
   await shot(cust, "08-my-reservations-requested");
@@ -105,7 +104,8 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await prov.goto("/provider/reservations");
   await shot(prov, "10-provider-reservations-requested");
   await prov.getByTestId("reservation-accept-form").getByRole("button", { name: "수락" }).click();
-  await expect(prov.locator("[data-testid=provider-reservation][data-status=accepted]")).toHaveCount(1);
+  await expect(prov.locator("[data-testid=provider-reservation][data-status=awaiting_payment]")).toHaveCount(1); // 수락하면 결제를 기다린다
+  await expect(prov.getByTestId("contact-block")).toHaveCount(0); // 결제 전에는 연락처를 주고받지 않는다
   await prov.getByTestId("quote-propose-form").locator("input[name=amount]").fill("350000");
   await prov.getByTestId("quote-propose-form").getByRole("button", { name: "금액 제안" }).click();
   await expect(prov.getByTestId("quote-block")).toHaveAttribute("data-status", "proposed");
@@ -122,9 +122,12 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
 
   // 4) 고객: 확정 확인 → 금액 수락 → 마이페이지
   await cust.goto("/me/reservations");
-  await expect(cust.locator("[data-testid=my-reservation]")).toHaveAttribute("data-status", "accepted");
+  await expect(cust.locator("[data-testid=my-reservation]")).toHaveAttribute("data-status", "awaiting_payment");
+  await expect(cust.getByTestId("pay-due")).toContainText("까지");
   await cust.getByTestId("quote-accept-form").getByRole("button", { name: "금액 수락" }).click();
   await expect(cust.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
+  await payFirst(cust);
+  await expect(cust.locator("[data-testid=my-reservation]")).toHaveAttribute("data-status", "accepted");
   await shot(cust, "12-my-reservations-accepted");
   // 수수료는 정해지지 않았으므로 사업자 화면에 수수료·정산 금액을 지어내지 않는다
   // 확정 후 연락처 교환: 고객이 남기면 사업자만 본다

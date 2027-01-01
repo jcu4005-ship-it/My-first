@@ -41,7 +41,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
   ]);
   const today = kstToday();
   const upcoming = reservations
-    .filter((r) => (r.status === "requested" || r.status === "accepted") && r.event_day >= today)
+    .filter((r) => (r.status === "requested" || r.status === "awaiting_payment" || r.status === "accepted") && r.event_day >= today)
     .sort((a, b) => a.event_day.localeCompare(b.event_day));
   const next = upcoming[0];
   const daysLeft = (day: string) => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);

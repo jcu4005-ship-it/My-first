@@ -9,7 +9,7 @@ import { MoreMenu } from "@/components/mate/more-menu";
 import { PaymentLine } from "@/components/payment-line";
 import { Fold } from "@/components/ui/fold";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatMonthDay, formatPrice } from "@/lib/format";
+import { formatDateTime, formatMonthDay, formatPrice } from "@/lib/format";
 import { CHANGE_KIND_LABEL, QUOTE_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, type ProviderReservation } from "@/lib/products/reservations";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ import { cancelByProviderAction, proposeQuoteAction, respondChangeAction, respon
 export const metadata: Metadata = { title: "예약" };
 export const instant = false;
 
-const BADGE = { requested: ["답변 대기", "wait"], accepted: ["예약 확정", "ok"], declined: ["거절됨", undefined], cancelled: ["취소됨", undefined] } as const;
+const BADGE = { requested: ["답변 대기", "wait"], awaiting_payment: ["결제 대기", "wait"], accepted: ["예약 확정", "ok"], declined: ["거절됨", undefined], cancelled: ["취소됨", undefined] } as const;
 /** 지난 날짜는 행사가 실제로 진행됐는지 알 수 없어 "완료"라고 하지 않는다 */
 const badgeOf = (r: ProviderReservation) => r.is_past && r.status === "accepted" ? (["지난 행사", undefined] as const) : r.is_past && r.status === "requested" ? (["답변 없이 지남", undefined] as const) : BADGE[r.status];
 const EMPTY = {
@@ -111,8 +111,9 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
                   </details>
                 </>
               )}
-              {r.status === "accepted" && (
+              {(r.status === "accepted" || r.status === "awaiting_payment") && (
                 <>
+                  {pay?.payment_due_at && <p className="mt-4 rounded-2xl bg-notice px-4 py-3 text-[15px] text-notice-foreground" data-testid="pay-due">고객이 <strong>{formatDateTime(pay.payment_due_at)}까지</strong> 결제하면 확정돼요. 그때까지 이 날짜를 잡아 둬요. 결제하지 않으면 날짜가 다시 열려요.</p>}
                   <div className="mt-5 flex">{chat}</div>
                   <div className="mt-6 border-t border-border pt-5" data-testid="quote-block" data-status={q?.status ?? "none"}>
                     {q ? <p className="m-body m-strong">최종 금액 {formatPrice(q.amount)} · {QUOTE_STATUS_LABEL[q.status]}</p> : <p className="m-note">등록한 가격과 달라지면 최종 금액을 제안해 주세요.</p>}
@@ -120,14 +121,14 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
                     {q?.status === "proposed" && <ActionForm action={withdrawQuoteAction} hidden={{ id: q.quote_id }} label="금액 제안 취소하기" variant="danger" testId="quote-withdraw-form" className="mt-3" buttonClassName="m-btn" />}
                     {(!q || q.status === "rejected") && !r.is_past && (pay?.payment_status ?? "unpaid") === "unpaid" && <ActionForm action={proposeQuoteAction} hidden={{ id: r.id }} label="금액 제안하기" note={{ name: "amount", placeholder: "최종 금액(원), 예: 450000" }} testId="quote-propose-form" className="mt-2 gap-3" buttonClassName="m-btn" />}
                   </div>
-                  <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="고객" />
+                  {r.status === "accepted" && <ContactBlock reservationId={r.id} contact={contacts.get(r.id)} otherLabel="고객" past={r.is_past} />}
                   {!r.is_past && (
                     <details className="mt-6">
                       <summary className="btn btn-red m-btn">예약 취소하기</summary>
-                      <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소하기" variant="danger" done="예약을 취소했습니다" confirmText="확정된 예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3 gap-3" buttonClassName="m-btn" />
+                      <ActionForm action={cancelByProviderAction} hidden={{ id: r.id }} label="예약 취소하기" variant="danger" done="예약을 취소했습니다" confirmText="예약을 취소할까요? 고객에게 알림이 가요." note={{ name: "reason", placeholder: "취소 사유 (필수, 고객에게 보여요)" }} testId="provider-cancel-form" className="mt-3 gap-3" buttonClassName="m-btn" />
                     </details>
                   )}
-                  <Link href={`/me/disputes/new?reservation=${r.id}`} className="btn m-btn mt-2" data-testid="dispute-link">문제 신고하기</Link>
+                  {r.status === "accepted" && <Link href={`/me/disputes/new?reservation=${r.id}`} className="btn m-btn mt-2" data-testid="dispute-link">문제 신고하기</Link>}
                 </>
               )}
               </div>

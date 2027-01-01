@@ -34,7 +34,10 @@ select pg_temp.login_as(:'e', 'aal2');
 select is((select count(*)::int from public.admin_reservation_consistency() where kind = 'double_accepted'), 2, '하루 예약 가능 수를 넘긴 확정이 잡힌다');
 select pg_temp.logout();
 update public.product_reservations set status = 'cancelled', responded_at = now() where id = :'r2'::uuid;
+-- 예전에 지워진 날짜를 흉내 낸다 (지금은 지울 수 없다)
+alter table public.product_availability disable trigger product_availability_keep_booked;
 delete from public.product_availability where product_id = :'pa'::uuid;
+alter table public.product_availability enable trigger product_availability_keep_booked;
 select pg_temp.login_as(:'e', 'aal2');
 select is((select kind from public.admin_reservation_consistency()), 'accepted_day_missing', '일정 행이 없으면 잡힌다');
 select pg_temp.logout();

@@ -19,11 +19,11 @@ export async function respondReservationAction(_prev: FormState, formData: FormD
   const note = formValue(formData, "note");
   if (note.length > 500) return { status: "error", message: "메모는 500자까지 적을 수 있어요." };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("provider_respond_reservation", { p_id: id, p_action: action, p_note: note });
+  const { data: to, error } = await supabase.rpc("provider_respond_reservation", { p_id: id, p_action: action, p_note: note });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider/reservations");
   revalidatePath("/provider/products");
-  return { status: "success", message: action === "accept" ? "예약을 확정했어요. 하루 예약 가능 수가 다 차면 그날 남은 요청은 자동으로 거절돼요." : "요청을 거절했어요." };
+  return { status: "success", message: to === "awaiting_payment" ? "요청을 수락했어요. 고객이 기한 안에 결제하면 확정돼요." : action === "accept" ? "예약을 확정했어요. 하루 예약 가능 수가 다 차면 그날 남은 요청은 자동으로 거절돼요." : "요청을 거절했어요." };
 }
 
 /** 고객의 취소·날짜 변경 요청 승인/거절 (날짜 열림/닫힘 처리와 알림은 DB가 한다) */
