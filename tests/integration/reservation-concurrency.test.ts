@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { addDays, kstToday } from "../../src/lib/products/schedule";
 import { requireTestEnv } from "../support/env";
-import { createMember, dbQuery } from "../support/fixtures";
+import { createMember, dbQuery, type TestMember as Member } from "../support/fixtures";
 
 /**
  * 동시성: 같은 날짜에 대기 중인 여러 요청을 메이트가 동시에 수락해도 확정은 1건뿐이어야 한다.
@@ -58,7 +58,7 @@ describe("예약 동시성", () => {
     const byStatus = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)]));
     expect(byStatus).toEqual({ awaiting_payment: 1, requested: 4 }); // 결제될 때까지 나머지 요청은 남는다
     const { data: open } = await customers[0].client.rpc("public_product_open_days", { p_slug: slug });
-    expect(open as string[]).not.toContain(day); // 고객에게는 마감으로 보인다
+    expect((open as { day: string }[]).map((d) => d.day)).not.toContain(day); // 고객에게는 마감으로 보인다
   });
 
   it("같은 고객이 같은 날짜를 동시에 여러 번 요청해도 대기 요청은 1건이다", async () => {
@@ -172,5 +172,99 @@ describe("예약 동시성", () => {
        select p.id, p.published_version_id, p.provider_id, $2, $3, '직접', 'accepted', now() from public.products p where p.id = $1`, [id, customer.id, day]);
     const results = await Promise.allSettled([productId, other.productId, productId, other.productId].map(insert));
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  });
+
+  // ── 달력과 예약이 어긋나지 않는지 (4차 점검) ──
+  const ask = async (m: Member, slug: string, day: string) => (await m.client.rpc("customer_request_reservation", { p_slug: slug, p_day: day, p_option_names: [], p_note: "" })).data as string;
+  const accept = (p: Member, id: string) => p.client.rpc("provider_respond_reservation", { p_id: id, p_action: "accept", p_note: "" });
+  const confirm = async (p: Member, m: Member, slug: string, day: string) => {
+    const id = await ask(m, slug, day);
+    expect((await accept(p, id)).error).toBeNull();
+    expect((await m.client.rpc("customer_test_pay_reservation", { p_id: id })).error).toBeNull();
+    return id;
+  };
+  const move = async (m: Member, id: string, day: string) => (await m.client.rpc("customer_request_reservation_change", { p_reservation_id: id, p_kind: "reschedule", p_new_day: day, p_reason: "" })).data as string;
+  const approve = (p: Member, id: string) => p.client.rpc("provider_respond_reservation_change", { p_request_id: id, p_action: "approve", p_note: "" });
+  const setDays = (p: Member, product: string, day: string, state: string) => p.client.rpc("provider_set_product_days", { p_product_id: product, p_days: [day], p_state: state });
+  const isOpen = async (m: Member, slug: string, day: string) => ((await m.client.rpc("public_product_open_days", { p_slug: slug })).data as { day: string }[]).some((d) => d.day === day);
+  const status = async (id: string) => (await dbQuery<{ status: string }>("select status::text from public.product_reservations where id = $1", [id]))[0].status;
+  const two = () => Promise.all([createMember("ccx"), createMember("ccy")]);
+
+  it("거절하면 날짜는 계속 열려 있고, 확정하면 닫히고, 취소하면 다시 열린다", async () => {
+    const { provider, slug, day } = await seed();
+    const [a, b] = await two();
+    await provider.client.rpc("provider_respond_reservation", { p_id: await ask(a, slug, day), p_action: "decline", p_note: "" });
+    expect(await isOpen(a, slug, day)).toBe(true);
+    const id = await confirm(provider, b, slug, day);
+    expect(await isOpen(a, slug, day)).toBe(false);
+    expect((await provider.client.rpc("provider_cancel_reservation", { p_reservation_id: id, p_reason: "개인 사정으로 취소합니다" })).error).toBeNull();
+    expect(await isOpen(a, slug, day)).toBe(true);
+  });
+
+  it("확정이 2건인 날의 한도를 1건으로 줄이면 예약은 남고, 1건이 취소돼도 더 받지 않는다", async () => {
+    const { provider, slug, day } = await seed();
+    const [a, b] = await two();
+    await provider.client.rpc("provider_set_booking_capacity", { p_capacity: 2 });
+    const ids = [await confirm(provider, a, slug, day), await confirm(provider, b, slug, day)];
+    expect((await provider.client.rpc("provider_set_booking_capacity", { p_capacity: 1 })).error).toBeNull();
+    expect(await Promise.all(ids.map(status))).toEqual(["accepted", "accepted"]);
+    const cancel = (id: string) => provider.client.rpc("provider_cancel_reservation", { p_reservation_id: id, p_reason: "개인 사정으로 취소합니다" });
+    await cancel(ids[0]);
+    expect(await isOpen(a, slug, day)).toBe(false);
+    await cancel(ids[1]);
+    expect(await isOpen(a, slug, day)).toBe(true);
+  });
+
+  it("메이트가 닫은 날: 확정 예약은 그대로, 대기 요청은 수락할 수 없고, 취소돼도 저절로 열리지 않는다", async () => {
+    const { provider, productId, slug, day } = await seed();
+    const [a, b] = await two();
+    await provider.client.rpc("provider_set_booking_capacity", { p_capacity: 2 });
+    const held = await confirm(provider, a, slug, day), waiting = await ask(b, slug, day);
+    expect((await setDays(provider, productId, day, "closed")).error).toBeNull();
+    expect(await status(held)).toBe("accepted");
+    expect((await accept(provider, waiting)).error?.message).toContain("더 이상 열려 있지 않아요");
+    expect((await setDays(provider, productId, day, "open")).error).toBeNull();
+    expect((await setDays(provider, productId, day, "clear")).error?.message).toContain("지울 수 없어요");
+    await setDays(provider, productId, day, "closed");
+    await provider.client.rpc("provider_cancel_reservation", { p_reservation_id: held, p_reason: "개인 사정으로 취소합니다" });
+    expect(await isOpen(a, slug, day)).toBe(false);
+  });
+
+  it("날짜를 옮기면 옛 날짜는 열리고 새 날짜는 닫힌다. 새 날짜가 그 사이 닫혔으면 옮기지 않는다", async () => {
+    const { provider, productId, slug, day } = await seed();
+    const [a] = await two(), to = addDays(day, 5), shut = addDays(day, 6);
+    await setDays(provider, productId, to, "open");
+    await setDays(provider, productId, shut, "open");
+    const id = await confirm(provider, a, slug, day);
+    expect((await approve(provider, await move(a, id, to))).error).toBeNull();
+    expect([await isOpen(a, slug, day), await isOpen(a, slug, to)]).toEqual([true, false]);
+    const c = await move(a, id, shut);
+    await setDays(provider, productId, shut, "closed");
+    expect((await approve(provider, c)).error?.message).toContain("열려 있지 않아요");
+    expect(await isOpen(a, slug, to)).toBe(false);
+  });
+
+  it("날짜 변경 승인과 다른 상품의 수락이 같은 날에 겹쳐도 한 건만 잡힌다", async () => {
+    const { provider, productId, slug, day } = await seed();
+    const [a, b] = await two(), to = addDays(day, 5);
+    await setDays(provider, productId, to, "open");
+    const other = await seedProduct(provider.id, "동시성 상품 C", [to]);
+    const change = await move(a, await confirm(provider, a, slug, day), to), request = await ask(b, other.slug, to);
+    const results = await Promise.all([approve(provider, change), accept(provider, request)]);
+    expect(results.filter((r) => !r.error)).toHaveLength(1);
+    const [{ n }] = await dbQuery<{ n: string }>("select count(*)::text as n from public.product_reservations where provider_id = $1 and event_day = $2 and status in ('accepted', 'awaiting_payment')", [provider.id, to]);
+    expect(Number(n)).toBe(1);
+  });
+
+  it("수락과 날짜 닫기, 수락과 고객 취소가 겹쳐도 상태가 어긋나지 않는다", async () => {
+    for (const other of ["close", "cancel"] as const) {
+      const { provider, productId, slug, day } = await seed();
+      const [a] = await two(), id = await ask(a, slug, day);
+      const [took] = await Promise.all([accept(provider, id), other === "close" ? setDays(provider, productId, day, "closed") : a.client.rpc("customer_cancel_reservation", { p_id: id })]);
+      const now = await status(id);
+      if (other === "close") expect(now).toBe(took.error ? "requested" : "awaiting_payment");
+      else expect(now).toBe("cancelled");
+      expect(await isOpen(a, slug, day)).toBe(other === "cancel");
+    }
   });
 });
