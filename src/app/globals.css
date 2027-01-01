@@ -541,6 +541,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .no-photo svg * { vector-effect: non-scaling-stroke; }
 /* 그림 메뉴 */
 .look .icon-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.look .icon-menu-2 { grid-template-columns: repeat(2, 1fr); }
 .theme-blue.look .icon-menu > a { display: flex; min-height: 116px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 4px; border-radius: 20px; background: var(--h, #fff); color: var(--tap); font-size: 16px; font-weight: 600; line-height: 1.35; text-align: center; word-break: keep-all; }
 .look .icon-menu > a:active { background: #f0d5de; }
 /* 별점: 별을 눌러 고른다 */
@@ -624,6 +625,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .flow li > span[aria-hidden] { position: absolute; z-index: 1; top: 0; left: calc(50% - 12px); display: grid; width: 24px; height: 24px; place-items: center; border: 3px solid #eadfe2; border-radius: 50%; background: #fff; }
 .look .flow li[data-done] { color: var(--brand); font-weight: 600; }
 .look .flow li[data-done] > span[aria-hidden] { border-color: var(--brand); background: var(--brand); color: #fff; }
+.look .flow[data-n="4"] li { font-size: 13px; letter-spacing: -.04em; white-space: nowrap; }
 /* 말풍선 */
 .look .bubble { border-radius: 20px 20px 20px 6px; background: #fff; box-shadow: 0 1px 3px rgb(74 24 48 / .1); }
 .look .bubble[data-mine] { border-radius: 20px 20px 6px; background: var(--brand); color: #fff; box-shadow: none; }

@@ -32,7 +32,7 @@ function Todo({ title, n, unit = "대기", date, body, href, cta, main, testId }
   );
 }
 
-/** 메이트 센터 홈: 다음 예약, 답변할 요청, 확정 거래 금액 */
+/** 메이트 센터 홈: 다음 예약, 답변할 요청, 지금까지 확정된 금액 */
 export default async function ProviderHomePage() {
   const member = await requireActiveMember("/provider");
   const profile = await getMyProviderProfile(member.id);
@@ -93,9 +93,9 @@ export default async function ProviderHomePage() {
         {events > 0 && <Todo title="행사 참여 요청" n={events} href="/provider/events" cta="참여 요청 확인하기" main={waiting.length + changes.length === 0} />}
         {teams > 0 && <Todo title="팀 상품 초대" n={teams} href="/provider/team" cta="초대 확인하기" main={waiting.length + changes.length + events === 0} />}
         <section className="pt-7" data-testid="provider-stats">
-          <h2 className="m-h2">확정 거래 금액</h2>
+          <h2 className="m-h2">지금까지 확정된 금액</h2>
           <p className="m-num mt-[11px]">{amount.toLocaleString("ko-KR")}원</p>
-          <p className="m-note mt-[5px]" data-testid="provider-upcoming-count">확정 예약 {confirmed.length}건의 합계이며, 입금액은 아닙니다.</p>
+          <p className="m-note mt-[5px]" data-testid="provider-upcoming-count">확정 예약 {confirmed.length}건의 합계입니다(지난 예약 포함). 입금액은 아닙니다.</p>
         </section>
       </div>
     </MatePage>

@@ -64,6 +64,7 @@ export default async function ProviderProductsPage() {
                 <h2 className="m-date mt-3.5 break-keep">{p.published_title || p.open_title || "(제목 없음)"}</h2>
                 {p.published_price != null && <p className="m-body mt-1">{isHall(p) ? "계약금" : "기본 가격"} <span className="m-strong">{formatPrice(p.published_price)}</span></p>}
                 {p.open_status === "revision_requested" && p.open_review_note && <p className="m-note mt-3 bg-notice px-4 py-3">운영팀 요청: {p.open_review_note}</p>}
+                {p.is_public && !thumbs.get(p.slug)?.src && <p className="m-note mt-3 bg-notice px-4 py-3" data-testid="product-no-photo">사진이 없는 상품입니다. 지금처럼 계속 공개되지만, 작업 사진을 올리면 고객이 알아보기 쉽습니다.</p>}
                 <div className="mt-5 flex gap-2">
                   <Link href={`/provider/products/${p.product_id}`} className="btn m-btn flex-1 basis-0">상품 관리</Link>
                   <Link href={`/provider/products/${p.product_id}/schedule`} className="btn m-btn flex-1 basis-0">날짜 관리</Link>

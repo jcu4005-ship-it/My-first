@@ -1,4 +1,4 @@
--- 메이트 수락 후 결제, 확정된 날짜 지우기 막기, 지난 예약의 연락처 가림 (D-069)
+-- 메이트 수락 후 결제, 확정된 날짜 지우기 막기, 지난 예약의 연락처 가림 (D-070)
 -- 대상 테이블: public.product_reservations, public.product_availability, public.reservation_contacts
 begin;
 \ir _helpers.psql

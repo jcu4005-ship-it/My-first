@@ -55,15 +55,19 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   await expect(customer.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없어요");
 
   const page = await loginPage(browser, provider.email);
+  await page.goto("/provider/products"); // 이미 공개된 사진 없는 상품은 내리지 않고 알려 준다 (Q7)
+  await expect(page.getByTestId("product-no-photo")).toContainText("계속 공개");
   await page.goto(`/provider/products/${productId}`);
   await page.getByRole("link", { name: "날짜 관리" }).click();
   await expect(page.getByTestId("provider-schedule-page")).toBeVisible();
   await page.goto(`/provider/products/${productId}/schedule?month=${month}`);
   await page.waitForLoadState("networkidle");
 
-  // 날짜를 고르기 전에는 누를 수 없고, 이유가 바로 아래에 보인다
-  for (const id of ["schedule-open", "schedule-close", "schedule-clear"]) await expect(page.getByTestId(id)).toBeDisabled();
-  await expect(page.getByTestId("schedule-form")).toContainText("날짜를 먼저 골라 주세요");
+  // 날짜를 고르기 전에는 버튼이 없고, 하루 예약 수 안내는 눌러야 보인다 (H1)
+  for (const id of ["schedule-open", "schedule-close", "schedule-clear"]) await expect(page.getByTestId(id)).toHaveCount(0);
+  await expect(page.getByTestId("schedule-capacity")).toBeHidden();
+  await page.getByTestId("schedule-capacity-open").click();
+  await expect(page.getByTestId("schedule-capacity")).toContainText("하루 1건");
 
   // 두 날짜 열기
   await page.locator(day(d1)).click();
@@ -135,6 +139,14 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await page.goto(`/provider/products/${second}/schedule?month=${dayValue.slice(0, 7)}`);
   await expect(page.getByTestId("schedule-capacity")).toContainText("하루 1건");
   await expect(page.locator(day(dayValue))).toContainText("마감");
+
+  // 확정 예약이 있는 날짜는 지울 수 없고, 이유를 알려 준다
+  await page.goto(`/provider/products/${productId}/schedule?month=${dayValue.slice(0, 7)}`);
+  await page.waitForLoadState("networkidle");
+  await page.locator(day(dayValue)).click();
+  await page.getByTestId("schedule-clear").click();
+  await expect(page.getByTestId("schedule-bar")).toContainText("예약이 있어 지울 수 없어요");
+  expect(await dbQuery("select 1 from public.product_availability where product_id = $1 and day = $2", [productId, dayValue])).toHaveLength(1);
 
   // 여러 팀을 운영하는 메이트는 직접 늘린다
   await page.goto("/provider/profile");

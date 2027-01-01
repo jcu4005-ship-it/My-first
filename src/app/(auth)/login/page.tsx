@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, CircleHelp, Store } from "lucide-react";
+import { CircleHelp, Store } from "lucide-react";
 
 import { KakaoButton } from "@/components/auth/kakao-button";
 import { NaverButton } from "@/components/auth/naver-button";
@@ -42,9 +42,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           비밀번호를 잊으셨나요?
         </Link>
       </p>
-      <nav aria-label="로그인 없이 보기" className="icon-menu mt-6" data-testid="guest-menu">
-        {([["/me/notifications", Bell, "알림 보기", "butter", "로그인 필요"], ["/join", Store, "메이트 입점 안내", "sage"], ["/help", CircleHelp, "고객센터", "sky"]] as const).map(([href, Icon, label, hue, sub]) => (
-          <Link key={href} href={href} data-hue={hue}><span aria-hidden className="bub"><Icon className="size-7" strokeWidth={1.6} /></span>{label}{sub && <span className="text-[14px] font-normal">{sub}</span>}</Link>
+      <nav aria-label="로그인 없이 보기" className="icon-menu icon-menu-2 mt-6" data-testid="guest-menu">
+        {([["/join", Store, "메이트 입점 안내", "sage"], ["/help", CircleHelp, "고객센터", "sky"]] as const).map(([href, Icon, label, hue]) => (
+          <Link key={href} href={href} data-hue={hue}><span aria-hidden className="bub"><Icon className="size-7" strokeWidth={1.6} /></span>{label}</Link>
         ))}
       </nav>
     </section>

@@ -25,7 +25,7 @@ export async function requestReservationAction(_prev: FormState, formData: FormD
   const { error } = await supabase.rpc("customer_request_reservation", { p_slug: slug, p_day: day, p_option_names: options, p_note: note });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/reservations");
-  // 결제는 메이트가 수락한 뒤에 한다 (D-069)
+  // 결제는 메이트가 수락한 뒤에 한다 (D-070)
   redirect("/me/reservations?requested=1");
 }
 
