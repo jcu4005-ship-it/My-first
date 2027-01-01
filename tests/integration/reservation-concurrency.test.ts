@@ -462,6 +462,8 @@ describe("예약 동시성", () => {
   });
 
   it("판매 중지와 예약 요청·수락이 겹쳐도, 확정된 예약은 남고 멈춘 상품은 더 확정되지 않는다", async () => {
+    // 결제를 받는 환경에서는 수락하면 확정이 아니라 결제 대기가 된다
+    const [{ on }] = await dbQuery<{ on: boolean }>("select test_payments_enabled as on from public.app_settings where id");
     for (let round = 0; round < 3; round++) {
       const { provider, productId, slug, day } = await seed(), next = addDays(day, 1);
       await dbQuery("insert into public.product_availability (product_id, day, state) values ($1, $2, 'open')", [productId, next]);
@@ -471,7 +473,7 @@ describe("예약 동시성", () => {
       const accept = (id: string) => provider.client.rpc("provider_respond_reservation", { p_id: id, p_action: "accept", p_note: "" });
       const [accepted] = await Promise.all([accept(first), provider.client.rpc("provider_set_product_archived", { p_product_id: productId, p_archived: true }), ask(b, next)]);
       const [{ status }] = await dbQuery<{ status: string }>("select status from public.product_reservations where id = $1", [first]);
-      expect(status).toBe(accepted.error ? "requested" : "accepted");
+      expect(status).toBe(accepted.error ? "requested" : on ? "awaiting_payment" : "accepted");
       for (const r of await dbQuery<{ id: string }>("select id from public.product_reservations where product_id = $1 and status = 'requested'", [productId])) {
         expect((await accept(r.id)).error?.message).toContain("수락할 수 없어요");
       }

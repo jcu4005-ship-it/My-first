@@ -71,21 +71,31 @@ export type EnvResult =
   | { ok: true; env: Env }
   | { ok: false; errors: string[] };
 
-/** 운영 DB의 번호 (브라우저에도 보이는 공개 주소의 일부라 비밀이 아니다) */
-const PRODUCTION_DB = "ogjeexbjjxtlrcyhljwt";
+/** 시험용 DB의 번호 (브라우저에도 보이는 공개 주소의 일부라 비밀이 아니다) */
+const STAGING_DB = "jgfjsvwlhfqommszeiqk";
+
+/**
+ * 승인된 운영 배포가 아니면 시험용 DB와 내 컴퓨터의 DB만 연결할 수 있다.
+ * 막을 주소를 적는 대신 허용할 주소만 적는다. 그래서 운영 DB를 대문자, 부호, 다른 도메인으로 바꿔 적어도 통과하지 못한다.
+ */
+function isTestDatabase(url: string, onVercel: boolean): boolean {
+  const { origin, username, password, hostname } = new URL(url); // 주소를 해석하면 대소문자와 부호가 하나로 정리된다
+  if (username || password) return false;
+  return origin === `https://${STAGING_DB}.supabase.co` || (!onVercel && ["127.0.0.1", "localhost"].includes(hostname));
+}
 
 /** 이름에 이런 단어가 있으면 브라우저로 노출되면 안 되는 비밀값으로 봅니다. */
 const SECRET_NAME_PATTERN = /(SECRET|SERVICE_ROLE|PRIVATE|PASSWORD)/i;
 
-/** JWT 형태의 Supabase 키에서 role 값을 꺼냅니다(구형 anon/service_role 키 대비). */
-function jwtRole(token: string): string | undefined {
+/** JWT 형태의 Supabase 키에서 role(권한)이나 ref(어느 DB의 키인지) 값을 꺼냅니다(구형 anon/service_role 키 대비). */
+function jwtClaim(token: string, claim: "role" | "ref"): string | undefined {
   const parts = token.split(".");
   if (parts.length !== 3) return undefined;
   try {
-    const payload = JSON.parse(
+    const value = (JSON.parse(
       Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"),
-    ) as { role?: unknown };
-    return typeof payload.role === "string" ? payload.role : undefined;
+    ) as Record<string, unknown>)[claim];
+    return typeof value === "string" ? value : undefined;
   } catch {
     return undefined;
   }
@@ -115,7 +125,7 @@ export function parseEnv(source: Record<string, string | undefined>): EnvResult 
   // 2) 공개용 Supabase 키 자리에 비밀키가 들어간 경우 차단
   const publishable = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (publishable) {
-    if (publishable.startsWith("sb_secret_") || jwtRole(publishable) === "service_role") {
+    if (publishable.startsWith("sb_secret_") || jwtClaim(publishable, "role") === "service_role") {
       errors.push(
         "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 비밀키(secret/service_role)가 들어 있습니다. 공개용(publishable/anon) 키를 넣으세요.",
       );
@@ -143,10 +153,17 @@ export function parseEnv(source: Record<string, string | undefined>): EnvResult 
     );
   }
 
-  // 4-1) 운영 DB는 승인된 운영 배포에서만 쓴다. 미리보기에 운영 DB 주소가 들어가 있으면 빌드가 실패해 사이트가 만들어지지 않는다
-  if (env.NEXT_PUBLIC_SUPABASE_URL?.includes(PRODUCTION_DB)
-      && (env.NEXT_PUBLIC_APP_ENV !== "production" || source.ALLOW_PRODUCTION_DEPLOY !== "approved" || (source.VERCEL_ENV ?? "production") !== "production")) {
-    errors.push("NEXT_PUBLIC_SUPABASE_URL: 운영 DB는 운영 사이트에서만 연결할 수 있습니다. 시험용 DB 주소를 넣으세요.");
+  // 4-1) 승인된 운영 배포가 아니면 시험용 DB만 쓴다. 다른 주소가 들어가 있으면 빌드가 실패해 사이트가 만들어지지 않는다
+  const approvedProduction = env.NEXT_PUBLIC_APP_ENV === "production" && source.ALLOW_PRODUCTION_DEPLOY === "approved" && source.VERCEL_ENV === "production";
+  if (!approvedProduction) {
+    const onVercel = Boolean(source.VERCEL || source.VERCEL_ENV);
+    if (env.NEXT_PUBLIC_SUPABASE_URL && !isTestDatabase(env.NEXT_PUBLIC_SUPABASE_URL, onVercel)) {
+      errors.push("NEXT_PUBLIC_SUPABASE_URL: 운영 사이트가 아닌 곳에서는 시험용 DB만 연결할 수 있습니다. 시험용 DB 주소를 넣으세요.");
+    }
+    for (const name of ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"] as const) {
+      const ref = env[name] && jwtClaim(env[name], "ref");
+      if (ref && ref !== STAGING_DB) errors.push(`${name}: 시험용 DB의 키가 아닙니다.`);
+    }
   }
   if (env.EMAIL_API_KEY && env.NEXT_PUBLIC_APP_ENV !== "production" && !env.EMAIL_TEST_TO) {
     errors.push("EMAIL_TEST_TO: 운영이 아닌 곳에서 메일을 보내려면 시험 주소를 정해야 합니다.");
