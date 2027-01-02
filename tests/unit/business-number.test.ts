@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidBusinessNumber, maskBusinessNumber, normalizeBusinessNumber } from "@/lib/business/business-number";
+import { isValidBusinessNumber, maskBusinessNumber, normalizeBusinessNumber, startsWithRegion } from "@/lib/business/business-number";
 
 describe("사업자등록번호", () => {
   it("하이픈·공백을 없애 숫자만 남긴다", () => {
@@ -19,6 +19,15 @@ describe("사업자등록번호", () => {
     expect(isValidBusinessNumber("")).toBe(false);
     expect(isValidBusinessNumber("12345")).toBe(false);
     expect(isValidBusinessNumber("10000000090")).toBe(false);
+  });
+
+  it("모두 0인 번호는 거부한다", () => {
+    expect(isValidBusinessNumber("000-00-00000")).toBe(false);
+  });
+
+  it("주소는 시·도부터 시작해야 한다", () => {
+    for (const x of ["서울 강남구 1", "충북 청주시", "충청남도 천안시", "전북특별자치도 전주시", "경상남도 창원시", "경기도 광주시"]) expect(startsWithRegion(x)).toBe(true);
+    for (const x of ["강남구 1", "충주시", "경주시", ""]) expect(startsWithRegion(x)).toBe(false);
   });
 
   it("앞 3자리만 보이게 가린다", () => {

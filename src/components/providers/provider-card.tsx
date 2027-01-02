@@ -25,6 +25,7 @@ export function ProviderList({ providers, testId, rail = false }: { providers: P
             <span className="block truncate text-[14px] text-muted-foreground">{p.category_name}{p.regions.length > 0 ? ` · ${p.regions.slice(0, 2).join("·")}` : ""}</span>
             {p.avg != null && <span className="mt-0.5 flex items-center gap-1 text-[14px]"><Star aria-hidden className="size-3.5 fill-[#f0a92e] text-[#f0a92e]" />{p.avg} <span className="text-muted-foreground">(후기 {p.review_count}개)</span></span>}
             {p.starting_price != null && <span className="price mt-0.5 block text-[16px] font-semibold!">{formatShort(p.starting_price)}부터</span>}
+            {p.has_product === false && <span className="mt-0.5 block text-[16px]">상품 준비 중</span>}
           </Link>
         </li>
       ))}

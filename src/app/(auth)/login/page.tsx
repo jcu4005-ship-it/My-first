@@ -20,6 +20,7 @@ const WHY: [RegExp, string][] = [
   [/^\/me\/plans(\/|\?|$)|^\/plan(\?|$)/, "로그인하면 행사 구성을 저장할 수 있습니다."],
   [/^\/me(\/reservations)?(\/|\?|$)/, "로그인하면 내 예약을 볼 수 있습니다."],
   [/^\/products\//, "로그인하면 날짜를 골라 예약을 요청할 수 있습니다."],
+  [/^\/provider\/apply(\/|\?|$)/, "로그인하면 입점 신청을 이어서 할 수 있습니다."],
   [/^\/provider(\/|\?|$)/, "로그인하면 메이트 센터를 쓸 수 있습니다."],
 ];
 
@@ -32,7 +33,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {why && <p className="mt-2 text-[18px] break-keep" data-testid="login-why">{why}</p>}
       <p className="mt-2 text-[16px] text-muted-foreground">
         처음이신가요?{" "}
-        <Link href="/signup" className="ulink ml-1">
+        <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="ulink ml-1">
           회원가입
         </Link>
       </p>

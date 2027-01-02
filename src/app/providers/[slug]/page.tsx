@@ -80,7 +80,7 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
 
           <section id="products" className="mt-12 scroll-mt-20" data-testid="provider-public-products">
             <h2>예약할 수 있는 상품</h2>
-            {p.products.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">공개된 상품이 아직 없습니다.</p> : (
+            {p.products.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">상품을 준비하고 있습니다. 상품이 올라오면 날짜를 골라 예약을 요청할 수 있습니다.</p> : (
               <ul className="mt-4 border-b border-border lg:grid lg:grid-cols-2 lg:gap-x-10">
                 {p.products.map((x) => (
                   <li key={x.slug}>

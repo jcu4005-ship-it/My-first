@@ -5,7 +5,7 @@ export const VIDEO_MAX_BYTES = 50 * 1024 * 1024; // 저장소 mate-videos 의 �
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime"] as const;
 /** 입점 지원서에 올리는 개수 (DB 함수도 같은 규칙으로 확인) */
 export const WORK_PHOTOS_MAX = 10;
-export const WORK_VIDEOS_MAX = 1;
+export const WORK_VIDEOS_MAX = 3;
 
 /** 저장 위치(사용자id/파일명) → 공개 주소. 없으면 null */
 export function publicImageUrl(bucket: string, path: string | null | undefined): string | null {

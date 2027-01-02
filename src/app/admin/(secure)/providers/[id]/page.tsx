@@ -166,6 +166,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
             현재 검증 수준: <strong>{VERIFICATION_LABEL[provider.verification_level]}</strong>, 상태: {provider.status === "approved" ? "활동 중" : "활동 중지"}
           </p>
           <Help lead="검증 수준은 실제로 확인한 만큼만 올려 주세요."><p>확인한 내용을 사유에 적어 주세요.</p><p>서로 다른 인증으로 표현하지 않습니다.</p></Help>
+          {provider.status === "approved" && <p className="text-sm">메이트 찾기 목록에 나옵니다. 승인된 상품이 없으면 &lsquo;상품 준비 중&rsquo;으로 보이고, 상품을 승인하면 예약을 받을 수 있습니다.</p>}
           {linked && (
             <ProviderCategoriesForm userId={provider.user_id} primaryName={nameOf(tree.services, linked.primary)} linked={linked}
               services={groupCategories(tree.services, ["open", "coming_soon"], linked.services)} events={groupCategories(tree.events, ["open", "coming_soon"], linked.events)} />

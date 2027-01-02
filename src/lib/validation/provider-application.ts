@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BUSINESS_REGIONS, isValidBusinessNumber, normalizeBusinessNumber } from "@/lib/business/business-number";
+import { BUSINESS_REGIONS, isValidBusinessNumber, normalizeBusinessNumber, startsWithRegion } from "@/lib/business/business-number";
 import { WORK_PHOTOS_MAX, WORK_VIDEOS_MAX, workFile } from "@/lib/storage/images";
 
 import { normalizeSnsLink } from "./sns-link";
@@ -56,7 +56,7 @@ function requireBusiness(
   need(v.documentPath !== "", "documentPath", "사업자등록증 파일을 올려 주세요.");
 }
 
-/** 입점 지원서 임시 저장: 길이·형식만 확인 (빈 칸 허용). 사업자등록증에 적힌 내용은 운영팀이 심사하면서 옮겨 적는다 (D-081) */
+/** 입점 지원서 임시 저장: 길이·형식만 확인 (빈 칸 허용). 사업자 유형과 시·도는 번호와 주소로 DB가 안다 (D-083) */
 export const providerDraftSchema = z.object({
   category: z.string().trim().max(30),
   displayName: t(30, "활동 이름"),
@@ -67,6 +67,9 @@ export const providerDraftSchema = z.object({
     .refine((v) => { const n = v.filter((u) => workFile(u)?.video).length; return n <= WORK_VIDEOS_MAX && v.length - n <= WORK_PHOTOS_MAX; }, `사진은 ${WORK_PHOTOS_MAX}장, 영상은 ${WORK_VIDEOS_MAX}개까지 올릴 수 있습니다.`),
   consent: z.enum(["on", ""]).default(""),
   businessNumber: businessFields.businessNumber,
+  legalName: businessFields.legalName,
+  representativeName: businessFields.representativeName,
+  businessAddress: businessFields.businessAddress,
   documentPath: businessFields.documentPath,
 });
 
@@ -79,11 +82,16 @@ export const providerSubmitSchema = providerDraftSchema.superRefine((v, ctx) => 
   need(v.bio.length >= 20, "bio", "소개를 20자 이상 적어 주세요.");
   need(v.works.length >= 1, "works", "작업 사진이나 영상을 하나 이상 올려 주세요.");
   need(isValidBusinessNumber(v.businessNumber), "businessNumber", "사업자등록번호를 정확히 입력해 주세요.");
+  need(v.legalName.length >= 1, "legalName", "상호를 적어 주세요.");
+  need(v.representativeName.length >= 1, "representativeName", "대표자 이름을 적어 주세요.");
+  need(v.businessAddress.length >= 5 && startsWithRegion(v.businessAddress), "businessAddress", "주소를 서울, 경기처럼 시·도부터 적어 주세요.");
   need(v.documentPath !== "", "documentPath", "사업자등록증 파일을 올려 주세요.");
   need(v.consent === "on", "consent", "심사와 공개에 동의해 주세요.");
 });
 
-export const PROVIDER_KEYS = ["category", "displayName", "regions", "bio", "works", "businessNumber", "documentPath", "consent"] as const;
+export const PROVIDER_KEYS = ["category", "displayName", "regions", "bio", "works", "businessNumber", "legalName", "representativeName", "businessAddress", "documentPath", "consent"] as const;
+/** 두 번째 단계(사업자 확인)에 있는 칸 */
+export const PROVIDER_SECOND: readonly string[] = ["businessNumber", "legalName", "representativeName", "businessAddress", "documentPath", "consent"];
 
 export const BUSINESS_KEYS = [
   "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",

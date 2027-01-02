@@ -11,6 +11,7 @@ const has = (list: readonly string[], type: string) => list.includes(type);
 
 /** 한 개 올리기. 촬영 위치를 지우고, 큰 사진은 줄여서 본인 폴더에 올린다. 못 올리면 이유를 돌려준다 */
 async function upload(file: File, userId: string): Promise<{ url: string } | { why: string }> {
+  if (file.type.startsWith("audio/") || /\.(mp3|m4a|wav|aac|flac|ogg)$/i.test(file.name)) return { why: "노래 파일은 올릴 수 없습니다. 노래하는 영상을 올려 주세요." };
   const video = has(VIDEO_TYPES, file.type);
   if (!video && !has(IMAGE_TYPES, file.type)) return { why: "사진은 jpg, png, webp, 영상은 mp4, mov만 올릴 수 있습니다." };
   if (video && file.size > VIDEO_MAX_BYTES) return { why: `영상이 50MB보다 큽니다 (지금 ${Math.ceil(file.size / 1024 / 1024)}MB). 잘 나온 부분만 짧게 잘라 올려 주세요.` };
@@ -28,7 +29,7 @@ async function upload(file: File, userId: string): Promise<{ url: string } | { w
 }
 
 /** 작업 사진·영상: 휴대폰에서 바로 골라 올린다. 첫 사진이 대표 사진이 된다. 저장된 것(saved)이 아니면 뺄 때 파일도 지운다 */
-export function WorksField({ userId, initial, saved, error, onBusy }: { userId: string; initial: string[]; saved: string[]; error?: string; onBusy: (busy: boolean) => void }) {
+export function WorksField({ userId, initial, saved, error, onBusy, ask }: { userId: string; initial: string[]; saved: string[]; error?: string; onBusy: (busy: boolean) => void; /** 직군에 맞춘 안내 */ ask?: string }) {
   const [urls, setUrls] = useState(initial);
   const [now, setNow] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -88,7 +89,8 @@ export function WorksField({ userId, initial, saved, error, onBusy }: { userId: 
         <span role="status">{now ?? (urls.length > 0 ? "더 올리기" : "사진·영상 올리기")}</span>
         <input type="file" accept={[...IMAGE_TYPES, ...VIDEO_TYPES].join(",")} multiple className="sr-only" onChange={onFiles} disabled={now !== null} data-testid="works-input" />
       </label>
-      <p className="text-xs text-muted-foreground">직접 작업한 사진 10장, 영상 1개(50MB)까지. 사진 속 분들의 동의도 받아 주세요. 첫 사진이 대표 사진이 됩니다.</p>
+      {ask && <p className="text-[16px] break-keep" data-testid="works-ask">{ask}</p>}
+      <p className="text-xs text-muted-foreground">직접 작업한 사진 {WORK_PHOTOS_MAX}장, 영상 {WORK_VIDEOS_MAX}개(하나에 50MB)까지. 사진 속 분들의 동의도 받아 주세요. 첫 사진이 대표 사진이 됩니다.</p>
       {(problem || error) && <p className="text-sm text-destructive" role="alert" data-testid="works-error">{problem ?? error}</p>}
       <input type="hidden" name="works" value={urls.join(",")} />
     </div>

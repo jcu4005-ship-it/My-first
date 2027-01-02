@@ -40,8 +40,8 @@ export function SampleRequest() {
       <dl className="mx-4 border-t border-[#ece2df] [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&>div]:border-b [&>div]:border-[#ece2df] [&>div]:py-2">
         <div><dt className="text-muted-foreground">고객</dt><dd>예시 고객</dd></div>
         <div><dt className="text-muted-foreground">날짜</dt><dd>5월 22일</dd></div>
-        <div><dt className="text-muted-foreground">상품</dt><dd>본식 사진 촬영</dd></div>
-        <div><dt className="text-muted-foreground">금액</dt><dd>900,000원 (예시)</dd></div>
+        <div><dt className="text-muted-foreground">상품</dt><dd>축가 1곡</dd></div>
+        <div><dt className="text-muted-foreground">금액</dt><dd>300,000원 (예시)</dd></div>
       </dl>
       <span className="mt-4 grid grid-cols-2 gap-2 px-4 text-center text-[16px] font-semibold!"><span className="rounded-xl border border-[#b9b5ae] py-2.5">거절하기</span><span className="rounded-xl bg-[var(--brand)] py-2.5 text-white">수락하기</span></span>
     </Frame>

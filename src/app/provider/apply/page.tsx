@@ -24,7 +24,7 @@ export const instant = false;
 
 const toDefaults = (a: ProviderApplicationRow | null, b: ApplicationBusiness | null): Record<string, string> => a ? {
   category: a.category_slug ?? "", displayName: a.display_name, bio: a.bio, regions: a.regions.join(", "), works: a.work_urls.join(","),
-  businessNumber: b?.business_number ?? "", documentPath: b?.document_path ?? "", consent: a.consented_at ? "on" : "",
+  businessNumber: b?.business_number ?? "", legalName: b?.legal_name ?? "", representativeName: b?.representative_name ?? "", businessAddress: b?.business_address ?? "", documentPath: b?.document_path ?? "", consent: a.consented_at ? "on" : "",
 } : {};
 
 export default async function ProviderApplyPage() {
@@ -62,7 +62,7 @@ export default async function ProviderApplyPage() {
                   </p>
                 )}
                 {(app.status === "submitted" || app.status === "reviewing") && (
-                  <p className="mt-4 text-sm text-muted-foreground">심사 중입니다. 결과는 알림과 이 화면에서 확인할 수 있습니다.</p>
+                  <p className="mt-4 text-sm text-muted-foreground">심사 중입니다. 심사가 끝나면 바로 알림으로 알려 드리고, 이 화면에도 결과가 나옵니다.</p>
                 )}
               </section>
             )}

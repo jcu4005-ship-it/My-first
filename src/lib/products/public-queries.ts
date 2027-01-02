@@ -192,6 +192,8 @@ export type PublicProviderCard = {
   slug: string;
   /** 입점 시각. 20270115000100 이전 DB에서는 없다 */
   joined_at?: string;
+  /** 예약할 상품이 있는지. 20270117000100 이전 DB에서는 없다 */
+  has_product?: boolean;
   name: string;
   headline: string;
   category_slug: string;
