@@ -482,6 +482,7 @@ describe("예약 동시성", () => {
   });
 
   it("기한이 끝나는 순간 수락과 자동 마감이 겹쳐도 결과는 하나이고, 알림은 그 결과와 맞는다", async () => {
+    await dbQuery("update public.app_settings set answer_deadline_enabled = true where id"); // 운영 기본값은 꺼짐 (D-078)
     for (const left of [0, 150, 300, 450]) { // 기한까지 남은 시간(ms). 수락은 0~300ms 사이에 들어간다
       const { provider, productId, day } = await seed();
       const customer = await createMember("ccdue");
