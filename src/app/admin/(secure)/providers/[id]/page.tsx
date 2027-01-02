@@ -9,9 +9,10 @@ import { WorkVideo } from "@/components/media/work-video";
 import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree, getProviderCategoriesForAdmin } from "@/lib/categories/queries";
+import { HALL } from "@/config/wedding";
 import { groupCategories, nameOf } from "@/lib/categories/tree";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatPrice } from "@/lib/format";
 import { workFile } from "@/lib/storage/images";
 import {
   PROVIDER_STATUS_LABEL,
@@ -57,6 +58,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
   const linked = provider ? await getProviderCategoriesForAdmin(provider.user_id) : null;
 
   const works = app.work_urls.flatMap((u) => workFile(u) ?? []);
+  const opens = app.kind === "new" && app.category_slug !== HALL && app.product_title !== "" && Boolean(app.product_price) && works.some((w) => !w.video); // 첫 상품까지 공개되는지 (D-084, DB가 다시 확인)
   const rows: [string, string | null][] = [
     ["지원 분야 (대표)", nameOf(tree.services, app.category_slug) || null],
     ["함께 하는 직군", app.service_slugs.filter((s) => s !== app.category_slug).map((s) => nameOf(tree.services, s)).join(", ")],
@@ -72,6 +74,9 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
     ["영상", app.video_url],
     ["인스타그램", app.instagram_handle ? `@${app.instagram_handle}` : null],
     ["제공 서비스", app.service_intro],
+    ["첫 상품", app.product_title],
+    ["시작 가격", app.product_price === null ? null : formatPrice(app.product_price)],
+    ["취소·변경 정책", app.product_policy],
     ["자료 이용 동의", app.consented_at ? formatDateTime(app.consented_at) : "미동의"],
   ];
 
@@ -145,6 +150,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-review-actions">
           <p className="item-name">심사</p>
           {!checked && <p id="approve-why" className="text-sm text-destructive" data-testid="approve-why">아직 승인할 수 없습니다. 위 &lsquo;사업자 확인&rsquo; 4항목을 모두 확인하고 저장해 주세요.</p>}
+          {app.kind === "new" && <p className="text-sm" data-testid="approve-product">{opens ? `승인하면 메이트와 첫 상품 "${app.product_title}"(${formatPrice(app.product_price!)}부터)이 바로 공개됩니다. 상품을 따로 심사하지 않습니다.` : "승인하면 메이트만 공개됩니다. 첫 상품은 칸이나 작업 사진이 없어 승인 뒤에 메이트가 따로 올립니다."}</p>}
           <div className="flex flex-wrap items-start gap-4">
             {app.status === "submitted" && (
               <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "start_review", note: "" }} label="심사 시작" testId="provider-start-review" />

@@ -1,8 +1,10 @@
 import { z } from "zod";
 
+import { HALL } from "@/config/wedding";
 import { BUSINESS_REGIONS, isValidBusinessNumber, normalizeBusinessNumber, startsWithRegion } from "@/lib/business/business-number";
 import { WORK_PHOTOS_MAX, WORK_VIDEOS_MAX, workFile } from "@/lib/storage/images";
 
+import { PRODUCT_LIMITS, normalizePrice } from "./product";
 import { normalizeSnsLink } from "./sns-link";
 
 const t = (max: number, label: string) => z.string().trim().max(max, `${label}은(는) ${max}자 이내로 입력해 주세요.`);
@@ -65,6 +67,11 @@ export const providerDraftSchema = z.object({
   works: list(WORK_PHOTOS_MAX + WORK_VIDEOS_MAX + 1)
     .refine((v) => v.every((u) => workFile(u)), "직접 올린 사진과 영상만 넣을 수 있습니다.")
     .refine((v) => { const n = v.filter((u) => workFile(u)?.video).length; return n <= WORK_VIDEOS_MAX && v.length - n <= WORK_PHOTOS_MAX; }, `사진은 ${WORK_PHOTOS_MAX}장, 영상은 ${WORK_VIDEOS_MAX}개까지 올릴 수 있습니다.`),
+  // 첫 상품 (D-084). "30만원"을 30원으로 읽지 않도록 숫자와 쉼표만 받는다
+  productTitle: t(PRODUCT_LIMITS.title, "상품 이름"),
+  productPrice: z.string().trim().refine((v) => /^[\d,\s]*원?$/.test(v), "가격은 300000처럼 숫자로만 적어 주세요.").transform(normalizePrice)
+    .refine((v) => Number(v) <= PRODUCT_LIMITS.maxPrice, "가격은 1억 원 이하로 적어 주세요."),
+  productPolicy: t(PRODUCT_LIMITS.cancellationPolicy, "취소·변경 정책"),
   consent: z.enum(["on", ""]).default(""),
   businessNumber: businessFields.businessNumber,
   legalName: businessFields.legalName,
@@ -81,6 +88,11 @@ export const providerSubmitSchema = providerDraftSchema.superRefine((v, ctx) => 
   need(v.regions.length >= 1, "regions", "활동 지역을 하나 이상 골라 주세요.");
   need(v.bio.length >= 20, "bio", "소개를 20자 이상 적어 주세요.");
   need(v.works.length >= 1, "works", "작업 사진이나 영상을 하나 이상 올려 주세요.");
+  if (v.category !== HALL) { // 웨딩홀은 식대와 대관료가 따로 있어 승인 뒤에 상품을 만든다
+    need(v.productTitle.length >= 2, "productTitle", "상품 이름을 2자 이상 적어 주세요.");
+    need(Number(v.productPrice) > 0, "productPrice", "시작 가격을 적어 주세요.");
+    need(v.productPolicy.length >= 10, "productPolicy", "취소·변경 정책을 10자 이상 적어 주세요.");
+  }
   need(isValidBusinessNumber(v.businessNumber), "businessNumber", "사업자등록번호를 정확히 입력해 주세요.");
   need(v.legalName.length >= 1, "legalName", "상호를 적어 주세요.");
   need(v.representativeName.length >= 1, "representativeName", "대표자 이름을 적어 주세요.");
@@ -89,9 +101,10 @@ export const providerSubmitSchema = providerDraftSchema.superRefine((v, ctx) => 
   need(v.consent === "on", "consent", "심사와 공개에 동의해 주세요.");
 });
 
-export const PROVIDER_KEYS = ["category", "displayName", "regions", "bio", "works", "businessNumber", "legalName", "representativeName", "businessAddress", "documentPath", "consent"] as const;
-/** 두 번째 단계(사업자 확인)에 있는 칸 */
-export const PROVIDER_SECOND: readonly string[] = ["businessNumber", "legalName", "representativeName", "businessAddress", "documentPath", "consent"];
+export const PROVIDER_KEYS = ["category", "displayName", "regions", "bio", "works", "productTitle", "productPrice", "productPolicy", "businessNumber", "legalName", "representativeName", "businessAddress", "documentPath", "consent"] as const;
+/** 칸이 있는 단계: 1 나의 소개, 2 첫 상품, 3 사업자 확인 */
+export const providerStepOf = (key: string): number =>
+  key.startsWith("product") ? 2 : ["businessNumber", "legalName", "representativeName", "businessAddress", "documentPath", "consent"].includes(key) ? 3 : 1;
 
 export const BUSINESS_KEYS = [
   "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",

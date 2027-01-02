@@ -8,9 +8,9 @@ import { notifyFounderNewApplication } from "@/lib/notify/founder";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
-import { PROVIDER_KEYS, PROVIDER_SECOND, providerDraftSchema, providerSubmitSchema } from "@/lib/validation/provider-application";
+import { PROVIDER_KEYS, providerDraftSchema, providerStepOf, providerSubmitSchema } from "@/lib/validation/provider-application";
 
-/** 메이트 입점 지원서: intent=save(임시 저장) | next(저장하고 첫 단계 확인) | submit(제출). 상태 변경·필수 검사는 DB 함수가 다시 확인 */
+/** 메이트 입점 지원서: intent=save(임시 저장) | next(저장하고 지금 단계 확인) | submit(제출). 상태 변경·필수 검사는 DB 함수가 다시 확인 */
 export async function providerApplicationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
@@ -34,6 +34,9 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
     p_legal_name: v.legalName,
     p_representative: v.representativeName,
     p_address: v.businessAddress,
+    p_product_title: v.productTitle,
+    p_product_price: v.productPrice === "" ? null : Number(v.productPrice),
+    p_product_policy: v.productPolicy,
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
   if (intent === "submit") {
@@ -43,9 +46,10 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
   }
   revalidatePath("/provider/apply");
   revalidatePath("/provider");
-  if (formValue(formData, "intent") === "next") { // 적은 것은 저장하고, 첫 단계에 빠진 칸이 있으면 넘어가지 않는다 (받은함 8차 M1)
+  if (formValue(formData, "intent") === "next") { // 적은 것은 저장하고, 지금 단계에 빠진 칸이 있으면 넘어가지 않는다 (받은함 8차 M1)
+    const now = Number(formValue(formData, "step")) || 1;
     const all = providerSubmitSchema.safeParse(values);
-    const missing = all.success ? [] : Object.entries(fieldErrors(all.error)).filter(([k]) => !PROVIDER_SECOND.includes(k));
+    const missing = all.success ? [] : Object.entries(fieldErrors(all.error)).filter(([k]) => providerStepOf(k) <= now);
     if (missing.length > 0) return { status: "error", message: "적은 내용은 저장했습니다. 표시된 칸을 채우면 다음으로 넘어갑니다.", fieldErrors: Object.fromEntries(missing), values: { ...values, saved: "1" } };
   }
   return {

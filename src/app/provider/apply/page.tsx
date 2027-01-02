@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { groupCategories, nameOf, type CategoryNode } from "@/lib/categories/tree";
+import { formatPrice } from "@/lib/format";
 import {
   PROVIDER_STATUS_LABEL,
   getMyApplicationBusiness,
@@ -24,6 +25,7 @@ export const instant = false;
 
 const toDefaults = (a: ProviderApplicationRow | null, b: ApplicationBusiness | null): Record<string, string> => a ? {
   category: a.category_slug ?? "", displayName: a.display_name, bio: a.bio, regions: a.regions.join(", "), works: a.work_urls.join(","),
+  productTitle: a.product_title, productPrice: a.product_price === null ? "" : String(a.product_price), productPolicy: a.product_policy,
   businessNumber: b?.business_number ?? "", legalName: b?.legal_name ?? "", representativeName: b?.representative_name ?? "", businessAddress: b?.business_address ?? "", documentPath: b?.document_path ?? "", consent: a.consented_at ? "on" : "",
 } : {};
 
@@ -80,6 +82,7 @@ export default async function ProviderApplyPage() {
                       ["활동 지역", app.regions.join(", ")],
                       ["소개", app.bio],
                       ["작업 사진·영상", app.work_urls.length > 0 ? `${app.work_urls.length}개` : ""],
+                      ["첫 상품", app.product_title && app.product_price !== null ? `${app.product_title}, ${formatPrice(app.product_price)}부터` : ""],
                       ["사업자 확인", business ? "제출 완료 (운영팀 확인 대기)" : ""],
                     ] as const).filter(([, val]) => val).map(([k, val]) => (
                       <div key={k} className="border-b py-3">

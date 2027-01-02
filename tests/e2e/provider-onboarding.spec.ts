@@ -66,7 +66,7 @@ async function readiness(page: Page): Promise<string> {
 
 /** 입점 지원서 필수 항목 (항목 이름만 다룬다. 값은 읽어도 "입력 여부"만 계산하고 어디에도 기록하지 않는다) */
 const REQUIRED_FIELDS = [
-  "category", "displayName", "regions", "works", "bio", "businessNumber", "legalName", "representativeName", "businessAddress", "documentPath",
+  "category", "displayName", "regions", "works", "bio", "productTitle", "productPrice", "productPolicy", "businessNumber", "legalName", "representativeName", "businessAddress", "documentPath",
 ] as const;
 
 /** 필수 항목 중 지금 비어 있는 항목 이름 목록 (동의는 체크 여부). 값 자체는 반환하지 않는다 */
@@ -86,9 +86,9 @@ async function missingRequired(page: Page): Promise<string[]> {
 }
 
 /** "저장하고 다음"으로 단계를 옮긴다. 넘어갈 때마다 임시 저장된다 (J11) */
-async function nextStep(page: Page) {
+async function nextStep(page: Page, to: number) {
   await page.getByTestId("application-next").click();
-  await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "2");
+  await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", String(to));
 }
 
 /** 지정한 항목이 지금 채워져 있어야 한다. 비어 있으면 항목 이름과 시점만 알리고 실패시킨다 (값은 기록하지 않는다) */
@@ -176,12 +176,26 @@ test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장
     // 올린 영상에서 촬영 위치가 지워졌다
     const clip = await form.getByTestId("works-list").locator("video").getAttribute("src");
     expect(await (await page.request.get(clip!.split("#")[0])).text()).toContain("+00.0000+000.0000/");
-    await nextStep(page);
+    await nextStep(page, 2);
 
-    // 두 번째 단계에서 빠진 칸은 그 자리에서 알린다
+    // 첫 상품 (D-084): 세 칸만 적는다. "30만원"을 30원으로 읽지 않는다
+    await expect(form.getByTestId("application-photo-note")).toHaveCount(0);
+    await form.getByLabel("시작 가격 (원)").fill("30만원");
+    await page.getByTestId("application-next").click();
+    await expect(form.getByText("숫자로만 적어 주세요")).toBeVisible();
+    await form.getByLabel("시작 가격 (원)").fill("300,000");
+    await page.getByTestId("application-next").click();
+    for (const t of ["상품 이름을 2자 이상", "취소·변경 정책을 10자 이상"]) await expect(form.getByText(t)).toBeVisible();
+    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "2");
+    await expect(form.getByText("300,000원부터로 보입니다")).toBeVisible();
+    await form.getByLabel("상품 이름").fill(`${name} 사회`);
+    await form.getByLabel("취소·변경 정책").fill("행사 7일 전까지 무료 취소, 그 뒤에는 협의합니다.");
+    await nextStep(page, 3);
+
+    // 마지막 단계에서 빠진 칸은 그 자리에서 알린다
     await form.getByRole("button", { name: "입점 지원서 제출하기" }).click();
     for (const t of ["동의해 주세요", "사업자등록증 파일을 올려 주세요", "상호를 적어 주세요", "대표자 이름을 적어 주세요", "시·도부터"]) await expect(form.getByText(t)).toBeVisible();
-    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "2");
+    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "3");
     await form.getByLabel("상호", { exact: true }).fill(`${name} 스튜디오`);
     await form.getByLabel("대표자 이름", { exact: true }).fill("김대표");
     await form.getByLabel("사업장 주소", { exact: true }).fill("서울특별시 강남구 테헤란로 1");
@@ -191,9 +205,9 @@ test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장
     await form.getByLabel("사업자등록번호", { exact: true }).fill("1000000010");
     await form.getByRole("button", { name: "임시 저장" }).click();
     await expect(form.getByText("사업자등록번호를 확인해 주세요")).toBeVisible();
-    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "2");
+    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "3");
     // 오류가 난 뒤에도 입력한 값이 그대로 남아 있어야 한다
-    await expectFilled(page, ["category", "displayName", "regions", "works", "bio", "businessNumber"], "오류 화면이 다시 그려진 직후");
+    await expectFilled(page, ["category", "displayName", "regions", "works", "bio", "productTitle", "productPrice", "productPolicy", "businessNumber"], "오류 화면이 다시 그려진 직후");
     await form.getByLabel("사업자등록번호", { exact: true }).fill(withDashes(BUSINESS_NUMBER));
     await form.getByTestId("business-document-input").setInputFiles(PDF);
     await expect(form.getByTestId("business-document-status")).toBeVisible({ timeout: 20_000 });
@@ -211,7 +225,8 @@ test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장
     await expect(reloaded.getByTestId("works-list").locator("li")).toHaveCount(2);
     await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue(BUSINESS_NUMBER);
     await page.waitForLoadState("networkidle");
-    await nextStep(page);
+    await nextStep(page, 2);
+    await nextStep(page, 3);
     await expect(page.getByTestId("business-document-status")).toBeVisible();
     const before1 = await readiness(page);
     const missing1 = await missingRequired(page);
@@ -246,7 +261,8 @@ test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장
     const form2 = page.getByTestId("provider-application-form");
     await page.waitForLoadState("networkidle");
     await form2.getByTestId("application-regions").getByLabel("인천", { exact: true }).check();
-    await nextStep(page);
+    await nextStep(page, 2);
+    await nextStep(page, 3);
     const before2 = await readiness(page);
     const missing2 = await missingRequired(page);
     await form2.getByRole("button", { name: "입점 지원서 제출하기" }).click();
@@ -282,6 +298,7 @@ test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장
     await check.getByTestId("business-check-statusOk").check();
     await check.getByTestId("business-check-save").click();
     await expect(check.getByTestId("form-success")).toContainText("이제 승인할 수 있습니다");
+    await expect(detail2.getByTestId("approve-product")).toContainText("300,000원부터"); // 승인 전에 함께 공개될 상품을 본다
     await detail2.getByTestId("provider-approve").getByRole("button", { name: "승인" }).click();
     await expect(admin.getByTestId("provider-application-detail")).toHaveAttribute("data-status", "approved");
     await expect(admin.getByTestId("provider-business")).toContainText("사업자 확인 완료");
@@ -307,6 +324,22 @@ test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장
     await expect(page.getByTestId("provider-business-summary")).toContainText("사업자 확인 완료");
     await page.goto("/provider/apply");
     await expect(page).toHaveURL(/\/provider$/); // 이미 입점했으면 지원 화면 대신 메이트 공간
+
+    // 한 번의 승인으로 첫 상품까지 공개되어 목록과 상품 화면에 바로 나온다 (D-084). 날짜를 열기 전에는 예약할 수 없다
+    await page.goto("/provider/products");
+    await expect(page.getByText(`${name} 사회`).first()).toBeVisible();
+    const guest = await (await newContext(browser)).newPage();
+    await guest.goto("/providers?event=wedding&category=emcee");
+    const card = guest.getByTestId("provider-card").filter({ hasText: name });
+    await expect(card).toContainText("30만원");
+    await expect(card).not.toContainText("상품 준비 중");
+    await card.click();
+    await expect(guest.getByTestId("provider-public-page")).toContainText(`${name} 사회`);
+    await guest.getByText(`${name} 사회`).first().click();
+    await expect(guest).toHaveURL(/\/products\//);
+    await expect(guest.getByText("행사 7일 전까지 무료 취소").first()).toBeVisible();
+    await expect(guest.locator("[data-testid=reservation-day]")).toHaveCount(0);
+    await guest.context().close();
 
     // 6. 사업자 정보 변경 신청: 심사 중에는 새 판매가 멈춘다는 안내
     await page.goto("/provider/business");
