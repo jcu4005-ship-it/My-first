@@ -1,9 +1,12 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
 /**
- * 사진 자리. src가 있으면 사진을 꽉 채워 보여 주고, 없으면 fallback(타이포그래피 표지)을 보여 줍니다.
+ * 사진 자리. src가 있으면 사진을 꽉 채워 보여 주고, 없거나 불러오지 못하면 fallback(직군 그림)을 보여 줍니다.
  * - 원격 사진(프로그램 대표 사진 https 주소)은 최적화 서버를 거치지 않고 그대로 표시합니다.
  * - 부모 요소가 크기(aspect-*, h-*)를 정해야 합니다.
  */
@@ -22,7 +25,8 @@ export function Photo({
   sizes?: string;
   className?: string;
 }) {
-  if (!src) return <>{fallback}</>;
+  const [broken, setBroken] = useState<string | null>(null); // 불러오지 못한 주소
+  if (!src || src === broken) return <>{fallback}</>;
   return (
     <Image
       src={src}
@@ -30,6 +34,7 @@ export function Photo({
       fill
       priority={priority}
       sizes={sizes}
+      onError={() => setBroken(src)}
       unoptimized={/^https?:\/\//.test(src)}
       className={cn("object-cover", className)}
     />

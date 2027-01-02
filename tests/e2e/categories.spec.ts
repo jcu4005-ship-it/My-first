@@ -152,7 +152,7 @@ test("관리자: 행사를 열고 닫고, 세부 직군을 추가하고, 메이�
     await page.waitForLoadState("networkidle");
     await page.getByLabel("공개 상태").selectOption({ label });
     await page.getByTestId("category-form").getByRole("button", { name: "저장" }).click();
-    await expect(page.getByTestId("form-success")).toContainText("저장했어요");
+    await expect(page.getByTestId("form-success")).toContainText("저장했습니다");
     await guest.goto("/");
     await expect(guest.locator('[data-testid=home-event][data-slug="brand"]')).toHaveAttribute("data-status", label === "열림" ? "open" : "coming_soon");
   };
@@ -165,7 +165,7 @@ test("관리자: 행사를 열고 닫고, 세부 직군을 추가하고, 메이�
       const form = page.getByTestId("event-services-form");
       await form.getByRole("checkbox", { name: "인플루언서" }).setChecked(on, { force: true });
       await form.getByRole("button", { name: "직군 저장" }).click();
-      await expect(form.getByTestId("form-success")).toContainText("보여 줘요");
+      await expect(form.getByTestId("form-success")).toContainText("보여 줍니다");
       await guest.goto("/events/brand");
       await expect(guest.getByTestId("event-service").filter({ hasText: "인플루언서" })).toHaveCount(on ? 1 : 0);
       await expect(guest.getByTestId("event-service").filter({ hasText: "모델" })).toHaveCount(1);
@@ -184,7 +184,7 @@ test("관리자: 행사를 열고 닫고, 세부 직군을 추가하고, 메이�
   await form.getByLabel("이름", { exact: true }).fill("시험 장식");
   await form.getByLabel("공개 상태").selectOption({ label: "숨김" }); // 다른 시험 화면에 보이지 않게
   await form.getByRole("button", { name: "저장" }).click();
-  await expect(form.getByTestId("form-success")).toContainText("저장했어요");
+  await expect(form.getByTestId("form-success")).toContainText("저장했습니다");
   await page.goto("/admin/categories?kind=service");
   await expect(page.locator(`[data-testid=admin-category][data-slug="${slug}"]`)).toHaveAttribute("data-status", "hidden");
   await expect(page.getByTestId("category-list").getByRole("button", { name: /삭제/ })).toHaveCount(0);

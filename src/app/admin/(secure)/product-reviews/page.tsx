@@ -22,7 +22,7 @@ export default async function AdminProductReviewsPage({ searchParams }: PageProp
       <h1 className="mb-6">상품 후기</h1>
       <AdminTabs label="후기 상태" items={[{ href: "/admin/product-reviews", name: "공개 중", on: !hidden }, { href: "/admin/product-reviews?tab=hidden", name: "숨김", on: hidden }]} />
       {rows.length === 0 ? (
-        <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-product-reviews-empty">{hidden ? "숨긴 후기가 없어요." : "공개 중인 후기가 없어요."}</p>
+        <p className="border border-dashed p-8 text-center text-sm text-muted-foreground" data-testid="admin-product-reviews-empty">{hidden ? "숨긴 후기가 없습니다." : "공개 중인 후기가 없습니다."}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((r) => (

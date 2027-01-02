@@ -15,41 +15,24 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
   const intent = formValue(formData, "intent") === "submit" ? "submit" : "save";
-  const values = Object.fromEntries(PROVIDER_KEYS.map((k) => [k, k === "consent" ? (formData.get(k) === "on" ? "on" : "") : k === "services" || k === "events" ? formData.getAll(k).join(",") : formValue(formData, k)]));
+  const values = Object.fromEntries(PROVIDER_KEYS.map((k) => [k, k === "consent" ? (formData.get(k) === "on" ? "on" : "") : formValue(formData, k)]));
   const parsed = (intent === "submit" ? providerSubmitSchema : providerDraftSchema).safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: intent === "submit" ? "제출 전에 표시된 항목을 확인해 주세요." : "입력 내용을 확인해 주세요.", fieldErrors: fieldErrors(parsed.error), values };
   }
   const v = parsed.data;
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("save_provider_application", {
+  const { error } = await supabase.rpc("save_mate_application", {
     p_category: v.category,
     p_display_name: v.displayName,
-    p_headline: v.headline,
     p_bio: v.bio,
-    p_career: v.career,
     p_regions: v.regions,
-    p_style_tags: v.styleTags,
-    p_portfolio_url: v.portfolioUrl,
-    p_video_url: v.videoUrl,
-    p_instagram: v.instagram,
-    p_service_intro: v.serviceIntro,
+    p_works: v.works,
+    p_number: v.businessNumber,
+    p_document_path: v.documentPath,
     p_consent: v.consent === "on",
-    p_services: v.services,
-    p_events: v.events,
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
-  const { error: bizError } = await supabase.rpc("save_provider_business", {
-    p_type: v.businessType,
-    p_number: v.businessNumber,
-    p_legal_name: v.legalName,
-    p_representative: v.representativeName,
-    p_address: v.businessAddress,
-    p_region: v.businessRegion,
-    p_item: v.businessItem,
-    p_document_path: v.documentPath,
-  });
-  if (bizError) return { status: "error", message: rpcErrorMessage(bizError), values };
   if (intent === "submit") {
     const { error: submitError } = await supabase.rpc("submit_provider_application");
     if (submitError) return { status: "error", message: rpcErrorMessage(submitError), values };

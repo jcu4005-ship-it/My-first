@@ -12,6 +12,7 @@ export type MateInfo = {
   styles: string[];
   trust: { completed: number; review_count: number; avg: number | null };
   photos: { path: string; alt: string }[];
+  videos: string[];
   links: { url: string; title: string; caption: string }[];
   product: { summary: string; description: string; duration: string; inclusions: string[]; hallTerms: HallTerm[] | null; hallInfo: HallInfo | null };
   reviews: { rating: number; body: string; author: string }[];

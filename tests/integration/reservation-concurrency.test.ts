@@ -487,8 +487,8 @@ describe("예약 동시성", () => {
       const { provider, productId, day } = await seed();
       const customer = await createMember("ccdue");
       const [{ id }] = await dbQuery<{ id: string }>(
-        `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, requested_at)
-         select id, published_version_id, provider_id, $2, $3, '기한 시험', now() - interval '48 hours' + $4 * interval '1 millisecond' from public.products where id = $1 returning id`,
+        `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, starting_price, requested_at)
+         select id, published_version_id, provider_id, $2, $3, '기한 시험', 100000, now() - interval '48 hours' + $4 * interval '1 millisecond' from public.products where id = $1 returning id`,
         [productId, customer.id, day, left],
       );
       const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));

@@ -10,7 +10,7 @@ import { getProductThumbs, getPublicOpenDays } from "@/lib/products/public-queri
 
 import { ChangeForm } from "./change-form";
 
-export const metadata: Metadata = { title: "예약 취소·변경 요청" };
+export const metadata: Metadata = { title: "날짜 변경 요청" };
 export const instant = false;
 
 export default async function ChangePage({ params }: PageProps<"/me/reservations/[id]/change">) {
@@ -26,7 +26,7 @@ export default async function ChangePage({ params }: PageProps<"/me/reservations
     <>
       <SiteHeader pcOnly />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="change-page">
-        <AppBar back="/me/reservations" title="예약 취소·변경 요청" />
+        <AppBar back="/me/reservations" title="날짜 변경 요청" />
         <BookingHead thumb={thumbs.get(r.product_slug)} title={r.product_title} sub={r.provider_name} day={r.event_day} />
         {pending ? (
           <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있습니다. 메이트의 확인을 기다리고 있습니다.</p>

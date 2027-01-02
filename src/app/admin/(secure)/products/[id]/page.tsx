@@ -87,13 +87,13 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
       </p>
       {d.provider && !d.provider.can_sell && (
         <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-provider-cannot-sell">
-          이 메이트는 지금 판매할 수 없는 상태예요(사업자 확인 전이거나 변경 심사 중). 이 상태에서는 승인할 수 없어요.
+          이 메이트는 지금 판매할 수 없는 상태예요(사업자 확인 전이거나 변경 심사 중). 이 상태에서는 승인할 수 없습니다.
         </p>
       )}
       {d.review_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground">최근 메모: {d.review_note}</p>}
       {cur && (
         <p className="mt-3 text-sm text-muted-foreground" data-testid="product-is-revision">
-          수정본이에요. 승인하면 현재 공개 중인 내용이 이 수정본으로 바뀌고, 반려하면 현재 공개 내용이 그대로 유지돼요. 아래에서 바뀐 항목에 표시해 뒀어요.
+          수정본입니다. 승인하면 현재 공개 중인 내용이 이 수정본으로 바뀌고, 반려하면 현재 공개 내용이 그대로 유지됩니다. 아래에서 바뀐 항목에 표시해 뒀습니다.
         </p>
       )}
 
@@ -133,9 +133,9 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
           <h2>심사</h2>
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "approve" }} label="승인" variant="default" testId="product-approve" />
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "request_revision" }} label="수정 요청"
-            note={{ name: "note", placeholder: "수정 요청 내용 (2자 이상, 메이트에게 보여요)" }} testId="product-request-revision" />
+            note={{ name: "note", placeholder: "수정 요청 내용 (2자 이상, 메이트에게 보입니다)" }} testId="product-request-revision" />
           <ActionForm action={reviewProductVersionAction} hidden={{ versionId: d.version_id, action: "reject" }} label="반려" variant="danger"
-            note={{ name: "note", placeholder: "반려 사유 (2자 이상, 메이트에게 보여요)" }} testId="product-reject" />
+            note={{ name: "note", placeholder: "반려 사유 (2자 이상, 메이트에게 보입니다)" }} testId="product-reject" />
         </section>
       )}
 
@@ -143,10 +143,10 @@ export default async function AdminProductReviewPage({ params }: PageProps<"/adm
         <section className="mt-8 flex flex-col gap-3 border-t border-foreground pt-4 first:lg:mt-3" data-testid="product-suspension">
           <h2>판매 중지</h2>
           <p className="text-xs text-muted-foreground">
-            {d.product_status === "suspended" ? "지금 판매가 중지된 상품이에요. 풀면 다시 공개돼요." : "중지하면 고객에게 바로 보이지 않아요. 사유는 메이트에게 알림으로 가요."}
+            {d.product_status === "suspended" ? "지금 판매가 중지된 상품입니다. 풀면 다시 공개됩니다." : "중지하면 고객에게 바로 보이지 않습니다. 사유는 메이트에게 알림으로 가요."}
           </p>
           <ActionForm action={setProductSuspensionAction} hidden={{ productId: d.product_id, versionId: d.version_id, suspend: d.product_status === "suspended" ? "0" : "1" }}
-            label={d.product_status === "suspended" ? "판매 중지 풀기" : "판매 중지"} variant={d.product_status === "suspended" ? "outline" : "danger"} note={{ name: "note", placeholder: "사유 (2자 이상, 기록돼요)" }} testId="product-suspension-form" />
+            label={d.product_status === "suspended" ? "판매 중지 풀기" : "판매 중지"} variant={d.product_status === "suspended" ? "outline" : "danger"} note={{ name: "note", placeholder: "사유 (2자 이상, 기록됩니다)" }} testId="product-suspension-form" />
         </section>
       )}
       <p className="mt-8 border-t border-foreground pt-3">{waiting.length > 0 ? <Link href={`/admin/products/${waiting[0].version_id}`} className="row" data-testid="next-review"><span className="min-w-0"><span className="block text-sm text-muted-foreground">다음 심사, {waiting.length}건 남음</span><span className="block truncate font-semibold">{waiting[0].title || "(상품명 없음)"}</span></span><Go /></Link> : <span className="text-sm text-muted-foreground">기다리는 다른 심사가 없습니다.</span>}</p>

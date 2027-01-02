@@ -58,7 +58,7 @@ select is(public.customer_respond_quote(current_setting('t.q2')::uuid, 'accept')
 select throws_ok(format($$ select public.customer_respond_quote(%L, 'reject') $$, current_setting('t.q2')), '22023', '이미 처리된 제안이에요', '처리된 제안은 다시 응답할 수 없다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
-select throws_ok(format($$ select public.provider_propose_quote(%L, 470000) $$, :'r1'), '22023', '이미 금액이 합의된 예약이에요', '합의된 뒤에는 새 제안 불가');
+select throws_ok(format($$ select public.provider_propose_quote(%L, 470000) $$, :'r1'), '22023', '금액이 확정된 예약이에요. 확정한 뒤에는 금액을 바꿀 수 없어요', '합의된 뒤에는 새 제안 불가');
 select pg_temp.logout();
 select throws_ok(format($$ update public.reservation_quotes set amount = 1000 where id = %L $$, current_setting('t.q2')), '23514', null, '제안 금액은 바꿀 수 없다');
 select throws_ok(format($$ delete from public.reservation_quotes where id = %L $$, current_setting('t.q2')), '42501', null, '제안은 삭제할 수 없다');

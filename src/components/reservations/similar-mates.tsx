@@ -17,12 +17,12 @@ async function find(r: Missed): Promise<MateCard[]> {
   return [...new Map(found.flatMap((f) => f.items).filter((m) => m.slug !== r.provider_slug).map((m) => [m.slug, m])).values()].slice(0, SHOWN);
 }
 
-/** 답변 없이 마감된 요청: 무슨 일이 있었는지와 바로 이어서 할 일 */
+/** 메이트 쪽 사정으로 끝난 예약: 무슨 일이 있었는지와 바로 이어서 할 일 */
 export async function SimilarMates({ r }: { r: Missed }) {
   const mates = await find(r);
   return (
     <section className="rounded-2xl bg-notice px-4 py-4 text-notice-foreground" data-testid="similar-mates" data-title={r.product_title}>
-      <h2 className="text-[18px] leading-snug font-semibold! break-keep">{r.provider_name}님의 답이 없어 요청이 마감되었습니다</h2>
+      <h2 className="text-[18px] leading-snug font-semibold! break-keep">{r.expired_at ? `${r.provider_name}님의 답이 없어 요청이 마감되었습니다` : r.ended_by === "admin" ? `${r.provider_name}님의 예약이 운영팀에서 취소되었습니다` : `${r.provider_name}님이 예약을 취소했습니다`}</h2>
       <p className="mt-1 text-[16px] break-keep">{formatMonthDay(r.event_day)}, {r.product_title}</p>
       {mates.length > 0 ? (
         <>

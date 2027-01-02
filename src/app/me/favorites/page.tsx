@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getCategoryTree } from "@/lib/categories/queries";
-import { nameOf } from "@/lib/categories/tree";
+import { eventNamer, nameOf } from "@/lib/categories/tree";
 import { formatShort } from "@/lib/format";
 import { getHallSlugs, getMyFavorites, getProductThumbs } from "@/lib/products/public-queries";
 
@@ -21,6 +21,7 @@ export default async function FavoritesPage() {
   const items = await getMyFavorites();
   const slugs = items.map((f) => f.slug);
   const [halls, thumbs, tree] = await Promise.all([getHallSlugs(slugs), getProductThumbs(slugs), getCategoryTree()]);
+  const name = eventNamer(tree, null); // 웨딩에서 부르는 이름으로 (J13)
   const groups = new Map<string, typeof items>();
   for (const f of items) { const s = thumbs.get(f.slug)?.service ?? ""; groups.set(s, [...(groups.get(s) ?? []), f]); }
   return (
@@ -35,18 +36,18 @@ export default async function FavoritesPage() {
             {[...groups].map(([service, rows]) => (
               <section key={service} className="pt-7 first-of-type:pt-3" data-testid="favorite-group" data-service={service}>
                 <div className="flex min-h-11 items-center justify-between gap-3">
-                  <h2>{nameOf(tree.services, service) || "그 밖의 상품"} 후보 {rows.length}</h2>
+                  <h2>{name(nameOf(tree.services, service)) || "그 밖의 상품"} 후보 {rows.length}</h2>
                   {rows.length > 1 && <Link href={`/me/compare?service=${service}`} className="btn" data-testid="compare-link">나란히 비교하기</Link>}
                 </div>
                 <ul className="mt-2 border-t border-foreground">
                   {rows.map((f) => (
                     <li key={f.slug} className="border-b border-border">
                       <Link href={`/products/${f.slug}`} className="row gap-4! py-3" data-testid="favorite-item">
-                        <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden bg-muted"><Cover src={thumbs.get(f.slug)?.src} alt="" service={service} sizes="72px" /></span>
+                        <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-muted"><Cover src={thumbs.get(f.slug)?.src} alt="" service={service} sizes="72px" /></span>
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 text-[18px] leading-[1.4] font-semibold! break-keep">{f.title}</span>
                           <span className="block truncate text-[16px] text-muted-foreground">{f.provider_name}</span>
-                          {f.starting_price != null && <span className="block text-[16px] font-semibold! tabular-nums">{halls.has(f.slug) ? `계약금 ${formatShort(f.starting_price)}` : `${formatShort(f.starting_price)}부터`}</span>}
+                          {f.starting_price != null && <span className="price block text-[16px] font-semibold! tabular-nums">{halls.has(f.slug) ? `계약금 ${formatShort(f.starting_price)}` : `${formatShort(f.starting_price)}부터`}</span>}
                         </span>
                         <Go />
                       </Link>

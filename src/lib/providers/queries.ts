@@ -36,6 +36,7 @@ export type ProviderApplicationRow = {
   video_url: string | null;
   instagram_handle: string | null;
   service_intro: string;
+  work_urls: string[];
   consented_at: string | null;
   review_note: string | null;
   reviewed_at: string | null;
@@ -45,7 +46,7 @@ export type ProviderApplicationRow = {
 };
 
 const APP_SELECT =
-  "id, applicant_id, kind, status, category_slug, service_slugs, event_slugs, display_name, headline, bio, career, regions, style_tags, portfolio_url, video_url, instagram_handle, service_intro, consented_at, review_note, reviewed_at, submitted_at, created_at";
+  "id, applicant_id, kind, status, category_slug, service_slugs, event_slugs, display_name, headline, bio, career, regions, style_tags, portfolio_url, video_url, instagram_handle, service_intro, work_urls, consented_at, review_note, reviewed_at, submitted_at, created_at";
 
 /** 내 지원서: 진행 중인 것 우선, 없으면 가장 최근 것 (RLS: 본인 것만) */
 export async function getMyProviderApplication(userId: string): Promise<ProviderApplicationRow | null> {

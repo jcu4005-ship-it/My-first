@@ -330,11 +330,13 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
  * 색 네 가지, 직각 모서리, 얇은 명조 제목 + Pretendard 400. 굵기 500(.w5)은 한 화면에 한 곳.
  * 검은 면은 마지막 예약 버튼(.final)에만. 그림자·유리 효과 없음. 사진 위 글자 자리의 어두운 막만 예외. */
 .theme-blue.look {
-  --paper: #fff; --ink-1: #241a20; --ink-2: #5a4d54; --rule: #e8e2e1;
-  --background: var(--paper); --cream: var(--paper); --card: #fff; --field: #fff; --foreground: var(--ink-1); --ink: var(--ink-1); --muted: #f5f1f0; --muted-foreground: var(--ink-2);
+  --paper: #fbf6f4; --ink-1: #241a20; --ink-2: #5a4d54; --rule: #ece2df;
+  --background: var(--paper); --cream: var(--paper); --card: #fff; --field: #fff; --foreground: var(--ink-1); --ink: var(--ink-1); --muted: #f5ecea; --muted-foreground: var(--ink-2);
   --secondary: #f5ecea; --linen: #f5ecea; --notice: #fdeef0; --notice-foreground: var(--ink-1); --border: var(--rule); --brand-green: var(--ink-1); --navy: var(--ink-1); --forest: var(--ink-1); --ring: var(--ink-1);
   background-color: var(--paper); color: var(--ink-1); font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
 }
+/* 고객 화면은 웨딩 홈과 같은 크림색 바탕에 흰 입력칸과 정보 상자 (Q9, 2027-01-02 대표 결정). 메이트 센터와 관리자는 흰 바탕 그대로 */
+.theme-blue.look:is(.mate-ui, .plain) { --paper: #fff; --rule: #e8e2e1; --muted: #f5f1f0; }
 /* 2026-12-31 대표 지시로 모든 화면을 앱처럼: 흰 바탕, 제목은 Pretendard 600, 명조는 쓰지 않는다 (D-060) */
 .look :is(h1, h2, h3, strong, b, .serif), .theme-blue.look main :is(h1, h2, h3) { font-weight: 600; }
 .theme-blue.look main h1 { font: 600 26px/1.35 var(--font-sans); letter-spacing: -0.03em; }
@@ -451,6 +453,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .day[data-tone] { background: #decfca; font-weight: 600; }
 .theme-blue.look .day[data-tone="wait"] { background: #fbf0dc; color: #865300; }
 .theme-blue.look .day[data-tone="ok"] { background: #e5f0ea; color: #1e5a40; }
+.look a.day:is([aria-current], :has([data-on])) { background: var(--brand); color: #fff; font-weight: 600; }
 .look .day:active { background: #f0d5de; }
 .theme-blue.look .day:has(:checked) { background: var(--brand); color: #fff; font-weight: 600; }
 /* 메이트 일정: 동그라미 없이 날짜 칸 전체를 누른다. 선택칸은 보이지 않게 칸을 덮는다 */
@@ -487,7 +490,7 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .theme-blue.look details > summary.btn { display: flex; }
 
 /* ── 고객 홈·메이트 목록 (.cust) — 2026-12-31 대표 기준 견본 docs/design/home/home.html 값 그대로 (D-055) ── */
-.theme-blue.look.cust { --paper: #fff; --ink-1: #241a20; --ink-2: #5a4d54; --rule: #e8e2e1; --muted: #f5f1f0; --notice: #fdeef0; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.theme-blue.look.cust { --notice: #fdeef0; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .theme-blue.look.cust main h1 { font: 600 26px/1.3 var(--font-sans); letter-spacing: -0.03em; }
 .theme-blue.look.cust main h1.bar-title { font-size: 20px; line-height: 1.55; letter-spacing: -0.02em; }
 .theme-blue.look.cust main h2 { font: 600 18px/1.55 var(--font-sans); letter-spacing: -0.02em; }
@@ -532,8 +535,8 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .photo-veil { position: absolute; inset: 0; background: linear-gradient(rgb(22 17 13 / .38), rgb(22 17 13 / .12) 40%, rgb(22 17 13 / .78)); }
 /* 화면 맨 위의 큰 사진 */
 .look [data-on-photo] header[data-overlay] :is(.tab, .ulink) { color: inherit; }
-.look .photo-top { position: relative; height: 280px; flex: none; overflow: hidden; background: #1f1813; color: #fff; }
-@media (width >= 64rem) { .look .photo-top { height: 360px; } }
+.look .photo-top { position: relative; height: 220px; border-radius: 20px; flex: none; overflow: hidden; background: #1f1813; color: #fff; }
+@media (width >= 64rem) { .look .photo-top { height: 300px; } }
 .look .photo-text { position: absolute; inset: auto 0 0; width: 100%; max-width: 72rem; margin-inline: auto; padding: 0 20px 22px; overflow-wrap: anywhere; }
 .theme-blue.look .photo-text h1 { font: 600 30px/1.3 var(--font-sans); letter-spacing: -0.03em; }
 /* 사진이 없는 메이트: 직군 그림 */
@@ -607,10 +610,8 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .theme-blue.look .ticket { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 24px; background: linear-gradient(120deg, #6f1c42, #9b2c5e); color: #fff; box-shadow: 0 14px 30px rgb(122 30 72 / .28); }
 .look .ticket:active { filter: brightness(.92); }
 /* 상품 검색 윗부분 */
-.look .search-band { --background: #f5ece1; border-radius: 0 0 28px 28px; background: #f5ece1; }
 .theme-blue.look main .pill-search { border: 2px solid var(--brand); border-radius: 99px; background: #fff; }
 .theme-blue.look .sel[data-on] { border-color: var(--brand); background: var(--brand); color: #fff; }
-.look .search-band .sticky { position: static; background: transparent; }
 /* 입력칸 앞의 그림 */
 .look .with-icon { position: relative; }
 .look .with-icon > svg { position: absolute; top: 16px; left: 14px; width: 20px; height: 20px; color: var(--brand); pointer-events: none; }
@@ -630,7 +631,6 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .bubble { border-radius: 20px 20px 20px 6px; background: #fff; box-shadow: 0 1px 3px rgb(74 24 48 / .1); }
 .look .bubble[data-mine] { border-radius: 20px 20px 6px; background: var(--brand); color: #fff; box-shadow: none; }
 /* 로그인·가입 */
-@media (width < 64rem) { .look .auth-panel { position: relative; z-index: 1; margin-top: -32px; border-radius: 28px 28px 0 0; background: var(--paper); } }
 /* 관리자 */
 .look .admin-head { background: linear-gradient(120deg, #4a1836, #8a2b57); color: #fff; }
 .theme-blue.look .admin-head .btn { border-color: rgb(255 255 255 / .5); background: transparent; color: #fff; }
@@ -653,17 +653,18 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
  * 웨딩 홈(크림색)은 대표가 확정한 화면이라 여기 규칙이 닿지 않는다. 관리자(main[data-admin])는 .pane 을 그대로 쓴다. */
 :root { --s1: #9b2c5e; --s2: #d792ae; --s3: #6f1c42; --s4: #bd6088; }
 
-/* 고객·메이트 화면의 흰 카드는 없애고 위아래 줄로만 나눈다 */
-.theme-blue.look main:not([data-admin]) .pane { padding-inline: 0; border: 0; border-block: 1px solid #d9cbc8; border-radius: 0; background: transparent; box-shadow: none; }
-.theme-blue.look main:not([data-admin]) .pane.row, .theme-blue.look main:not([data-admin]) .pane > .row:only-child { border-radius: 0; }
-.theme-blue.look main:not([data-admin]) .pane + .pane { border-top: 0; }
+/* 메이트 센터의 흰 카드는 없애고 위아래 줄로만 나눈다 */
+.theme-blue.look.mate-ui main .pane { padding-inline: 0; border: 0; border-block: 1px solid #d9cbc8; border-radius: 0; background: transparent; box-shadow: none; }
+.theme-blue.look.mate-ui main .pane.row, .theme-blue.look.mate-ui main .pane > .row:only-child { border-radius: 0; }
+.theme-blue.look.mate-ui main .pane + .pane { border-top: 0; }
+/* 고객 화면의 정보 상자: 흰 바탕, 가는 줄, 둥근 모서리 */
+.theme-blue.look:not(.mate-ui) main:not([data-admin]) .pane { border: 1px solid var(--rule); box-shadow: none; }
 .theme-blue.look main:not([data-admin]) .text-xs { font-size: 14px; }
 .theme-blue.look main:not([data-admin]) .text-sm { font-size: 14px; }
 .theme-blue.look .pick-row { font-size: 18px; }
 .theme-blue.look main:not([data-admin]) .photo-text h1 { font-size: 26px; }
-.look .search-band { border-radius: 0; }
 
-/* ── 목록: 넓은 사진 / 밀착 인화지 / 글이 먼저 ── */
+/* ── 목록 ── */
 .look .mates .card { display: block; width: 100%; color: var(--tap); text-align: left; cursor: pointer; }
 .look .mate-photo-box { position: relative; display: block; overflow: hidden; background: var(--muted); }
 .look .mate-text { display: block; }
@@ -673,44 +674,32 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
 .look .mate-text > .mate-sub.flex { display: flex; }
 .look .mate-price { margin-top: 2px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .look .mate-heart { position: absolute; top: 4px; right: 4px; }
-.look .mates-wide { display: grid; gap: 36px; margin-inline: -20px; }
-.look .mates-wide .mate-photo-box { aspect-ratio: 3 / 2; }
-.look .mates-wide .mate-text { padding: 12px 20px 0; }
-.look .mates-wide [data-bare] .mate-photo-box { aspect-ratio: 3 / 1; }
-.look .mates-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 3px; margin-inline: -20px; }
-.look .mates-sheet .mate-photo-box { aspect-ratio: 3 / 4; }
-.look .mates-sheet .mate-text { padding: 10px 10px 0 20px; }
-.look .mates-sheet li:nth-child(even) .mate-text { padding-inline: 10px 20px; }
-.look .mates-sheet .mate-sub { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.look .mates-lines { border-top: 1px solid var(--ink-1); }
-.look .mates-lines > li { border-bottom: 1px solid #d9cbc8; }
-.look .mates-lines .card { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 16px; padding-block: 20px; }
-.look .mates-lines .mate-photo-box { grid-column: 2; grid-row: 1; aspect-ratio: 4 / 5; align-self: start; }
-.look .mates-lines .mate-text { grid-column: 1; grid-row: 1; }
-.look .mate-line { margin-bottom: 10px; font-size: 20px; line-height: 1.45; font-weight: 600; letter-spacing: -0.03em; word-break: keep-all; }
-.look .mates-lines .mate-name { font-size: 16px; }
-.look .mates-lines .mate-heart { top: 20px; right: 0; }
+/* 직군과 상관없이 늘 같은 짜임: 휴대폰 두 줄, PC 네 줄 (Q9) */
+.look .mates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+.look .mate-photo-box { aspect-ratio: 1; border-radius: 20px; }
+.look .mate-text { padding-top: 10px; }
+.look .mates .mate-name, .look .mates .mate-price { font-size: 16px; }
+.look .mates .mate-sub { display: -webkit-box; overflow: hidden; font-size: 14px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.look .mate-price, .look .price { color: var(--brand); }
+@media (width >= 48rem) { .look .mates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (width >= 64rem) {
-  .look .mates-wide { grid-template-columns: repeat(2, 1fr); gap: 48px 24px; margin-inline: 0; }
-  .look .mates-sheet { grid-template-columns: repeat(4, 1fr); gap: 40px 4px; margin-inline: 0; }
-  .look .mates-wide .mate-text { padding-inline: 0; }
-  .look .mates-sheet .mate-text, .look .mates-sheet li:nth-child(even) .mate-text { padding-inline: 0 12px; }
-  .look .mates-lines { max-width: 46rem; }
+  .look .mates { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
+  .look .browse .mates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .look .mates .mate-name, .look .mates .mate-price { font-size: 18px; }
 }
 
 /* ── 상품 상세 ── */
 .look .detail-sec { margin-top: 32px; padding-top: 28px; border-top: 1px solid #d9cbc8; }
 .look [data-testid="product-story"] { margin-top: 28px; }
 .look [data-testid="product-story"] > .detail-sec:first-child { margin-top: 0; }
-.look .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-inline: -20px; }
-@media (width >= 64rem) { .look .gallery { margin-inline: 0; } }
+.look .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.look .gallery a { border-radius: 20px; }
 .look .gallery a:active { opacity: .7; }
 
 /* ── 식순지 ── */
 .look .programme { position: relative; padding: 28px 18px 18px; border: 1px solid #cdb9b6; background: #fff; color: var(--ink-1); }
 .look .programme::before { content: ""; position: absolute; inset: 5px; border: 1px solid #ece2df; pointer-events: none; }
 .look .programme > * { position: relative; }
-.look .programme .row > span[class*="rounded"] { border-radius: 0; }
 .look .programme-head { padding-bottom: 18px; text-align: center; }
 .look .programme-day { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px; }
 .look .programme-day strong { font-size: 32px; line-height: 1.25; font-weight: 600; letter-spacing: -0.04em; }
@@ -783,16 +772,14 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
   .look .line-sub > span:not(:last-child)::after { content: none; }
 }
 
-/* ═══ 2차 고도화 (D-072, 2027-01-01) ═══
- * 바탕은 흰색. 크림은 행사를 처음 고르는 자리(첫 화면과 웨딩 홈)에만 남긴다. 자두빛은 누를 것과 고른 것에만 쓴다. */
-.theme-blue.look.cream { --paper: #fbf6f4; --rule: #ece2df; --muted: #f5ecea; }
+/* ═══ 2차 고도화 (D-072, 2027-01-01) ═══ 자두빛은 누를 것, 고른 것, 대표 금액에만 쓴다. */
 
 /* ── PC 목록: 왼쪽에 조건을 늘 펼쳐 두고 오른쪽에 사진 ── 휴대폰의 올라오는 판(dialog)을 같은 것 그대로 펼친다 */
 @media (width >= 64rem) {
   .look .browse { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 12px; }
   .theme-blue.look .filters { display: block; margin: 0; padding: 0; overflow: visible; }
   .look .filters > .sel { display: none; }
-  .theme-blue.look .filters dialog.sheet { position: static; display: block; width: auto; max-width: none; margin: 0; border-top: 1px solid var(--ink-1); border-radius: 0; animation: none; }
+  .theme-blue.look .filters dialog.sheet { position: static; display: block; width: auto; max-width: none; margin: 0; border-top: 1px solid var(--ink-1); border-radius: 0; background: transparent; animation: none; }
   .look .filters dialog.sheet + .sel + dialog.sheet { margin-top: 24px; }
   .look .filters dialog.sheet > div { max-height: none; padding: 0; }
   .look .filters dialog.sheet > div > div:first-child { height: 48px; }
@@ -802,18 +789,10 @@ footer.site-footer :is(.text-forest, .text-brand) { color: #fff; }
   .look .filters dialog[data-testid="event-switch-sheet"] ul { grid-template-columns: 1fr; }
   .theme-blue.look .filters .pick-row { height: 40px; border: 0; font-size: 16px; }
   .theme-blue.look .filters .btn-1 { border: 1px solid var(--tap-line); background: #fff; color: var(--tap); }
-  .look .browse .mates-sheet { grid-template-columns: repeat(3, 1fr); gap: 40px 6px; }
-  .look .browse .mates-sheet li:first-child:nth-last-child(n + 6) { grid-column: span 2; grid-row: span 2; }
-  .look .browse .mates-sheet li:first-child:nth-last-child(n + 6) .mate-photo-box { aspect-ratio: auto; height: calc(100% - 92px); }
-  .look .browse .mates-sheet li:first-child:nth-last-child(n + 6) .card { height: 100%; }
-  .look .browse .mates-lines { max-width: none; }
-  .look .browse .mates-lines .card { grid-template-columns: minmax(0, 1fr) 200px; gap: 40px; padding-block: 28px; }
-  .look .browse .mate-line { font-size: 24px; }
-
   /* ── PC 상세: 사진이 세 장 이상이면 맨 위에 한 면으로 펼친다 ── */
-  .look .mosaic { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, 236px); gap: 6px; }
+  .look .mosaic { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, 236px); gap: 12px; }
   .look .mosaic > [data-testid="detail-hero"] { grid-row: span 2; aspect-ratio: auto; height: 100%; }
-  .look .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .look .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .look .gallery > li { grid-column: auto; }
   .look .gallery > li > a { aspect-ratio: 4 / 5; }
   .look .mosaic-on [data-testid="product-photos"] .gallery > li:nth-child(-n + 2) { display: none; }

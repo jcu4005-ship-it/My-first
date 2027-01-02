@@ -1,7 +1,7 @@
 import { expect, newContext, test } from "./fixtures";
 
 import { requireTestEnv } from "../support/env";
-import { createMember, dbQuery } from "../support/fixtures";
+import { createMember, dbQuery, giveProduct } from "../support/fixtures";
 
 test.beforeAll(requireTestEnv);
 test.setTimeout(120_000);
@@ -21,6 +21,7 @@ async function seedProvider(name: string, category: "emcee" | "singer" | "photog
       [m.id, number, `${m.id}/biz.pdf`],
     );
   }
+  await giveProduct(m.id, category, 600_000);
   if (photo) await dbQuery("insert into public.provider_portfolio_items (provider_id, kind, url, title) values ($1, 'photo', $2, '대표')", [m.id, photo]);
   return slug;
 }
@@ -52,7 +53,7 @@ test("메이트 찾기: 분야를 누르면 그 분야 메이트 프로필만 �
   await page.getByTestId("event-service").filter({ hasText: "사진작가" }).click();
   await expect(page).toHaveURL(/\/providers\?event=wedding&category=photographer/);
   await expect(card(page, `시험작가 ${tag}`)).toBeVisible();
-  // 날짜·가격 조건은 상품이 있는 메이트에게만 맞는다: 상품이 없는 시험 메이트는 빠지고, 조건을 지우면 다시 나온다
+  // 시작 가격이 60만원인 메이트는 50만원 이하 조건에서 빠지고, 조건을 지우면 다시 나온다
   await page.setViewportSize({ width: 390, height: 844 }); // 휴대폰: 누르면 올라오는 판. PC에서는 늘 펼쳐져 있다 (D-072)
   await page.getByTestId("filter-price").click();
   await page.getByLabel("최대 (만원)").fill("50");

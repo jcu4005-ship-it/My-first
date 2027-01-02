@@ -49,6 +49,7 @@ test("예약 분쟁: 고객 신고 → 사업자 의견 → 운영팀 처리 →
   // 고객: 확정된 예약에서 "문제 신고"
   const cust = await loginPage(browser, customer.email);
   await cust.goto("/me/reservations");
+  await cust.getByTestId("manage").locator("summary").click();
   await cust.getByTestId("dispute-link").click();
   await cust.waitForURL(/\/me\/disputes\/new\?reservation=/);
   await cust.waitForLoadState("networkidle");
@@ -67,7 +68,7 @@ test("예약 분쟁: 고객 신고 → 사업자 의견 → 운영팀 처리 →
   await cust.locator("#dispute-category").selectOption("other");
   await cust.locator("#dispute-body").fill("같은 예약으로 한 번 더 신고해 봅니다 중복입니다");
   await cust.getByTestId("dispute-submit").click();
-  await expect(cust.getByTestId("dispute-form")).toContainText("이미 접수한 신고가 처리 중이에요");
+  await expect(cust.getByTestId("dispute-form")).toContainText("이미 접수한 신고가 처리 중입니다");
 
   // 당사자가 아닌 회원은 신고 화면에 들어갈 수 없다
   const other = await loginPage(browser, stranger.email);

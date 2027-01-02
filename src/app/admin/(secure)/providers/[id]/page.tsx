@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { BackLink } from "@/components/layout/back-link";
 import { StatusPill } from "@/components/forms/controls";
+import { Photo } from "@/components/media/photo";
+import { WorkVideo } from "@/components/media/work-video";
 import { Help } from "@/components/shell/help";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getCategoryTree, getProviderCategoriesForAdmin } from "@/lib/categories/queries";
 import { groupCategories, nameOf } from "@/lib/categories/tree";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
 import { formatDateTime } from "@/lib/format";
+import { workFile } from "@/lib/storage/images";
 import {
   PROVIDER_STATUS_LABEL,
   VERIFICATION_EVENT_LABEL,
@@ -47,10 +50,13 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
     listVerificationEvents(app.applicant_id), getAdminProviderBusiness(app.applicant_id),
   ]);
   const open = app.status === "submitted" || app.status === "reviewing";
+  const check = business?.check_result as Record<string, boolean> | null | undefined; // 저장한 확인 결과. DB도 승인할 때 다시 확인한다 (J7)
+  const checked = Boolean(check && ["number_matches", "name_matches", "document_ok", "business_status_ok"].every((k) => check[k]));
   const provider = app.status === "approved" ? providers.find((p) => p.user_id === app.applicant_id) : undefined;
 
   const linked = provider ? await getProviderCategoriesForAdmin(provider.user_id) : null;
 
+  const works = app.work_urls.flatMap((u) => workFile(u) ?? []);
   const rows: [string, string | null][] = [
     ["지원 분야 (대표)", nameOf(tree.services, app.category_slug) || null],
     ["함께 하는 직군", app.service_slugs.filter((s) => s !== app.category_slug).map((s) => nameOf(tree.services, s)).join(", ")],
@@ -58,7 +64,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
     ["활동 행사", app.event_slugs.map((s) => nameOf(tree.events, s)).join(", ")],
     ["활동 이름", app.display_name],
     ["한 줄 소개", app.headline],
-    ["자기소개", app.bio],
+    ["소개", app.bio],
     ["경력", app.career],
     ["활동 지역", app.regions.join(", ")],
     ["스타일 키워드", app.style_tags.join(", ")],
@@ -87,8 +93,21 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
             </dd>
           </div>
         ))}
-        {rows.some(([, v]) => !v) && <div className="grid gap-1 border-b py-3 sm:grid-cols-[10rem_1fr]"><dt className="text-muted-foreground">적지 않은 칸</dt><dd className="break-keep">{rows.filter(([, v]) => !v).map(([k]) => k).join(", ")}</dd></div>}
       </dl>
+
+      {works.length > 0 && (
+        <section className="mt-8" data-testid="provider-application-works">
+          <p className="item-name mb-3">작업 사진·영상 {works.length}개</p>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {works.map((w, i) => (
+              <li key={w.path} className={w.video ? "col-span-full" : undefined}>
+                {w.video ? <WorkVideo src={w.src} label="지원자가 올린 영상" /> : <a href={w.src} target="_blank" rel="noopener" className="relative block aspect-square overflow-hidden rounded-xl bg-muted"><Photo src={w.src} alt={`지원자가 올린 사진 ${i + 1}`} sizes="240px" fallback={null} /></a>}
+                {w.video && <a href={w.src} target="_blank" rel="noopener" className="btn mt-2">영상이 안 나오면 새 창에서 열기</a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-8 flex flex-col gap-4 border p-5" data-testid="provider-business">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -98,12 +117,8 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
         {business ? (
           <>
             <dl className="facts" data-testid="provider-business-info">
-              <div><dt>유형</dt><dd>{business.business_type ? BUSINESS_TYPE_LABEL[business.business_type] : "-"}</dd></div>
               <div><dt>사업자등록번호</dt><dd><span data-testid="provider-business-masked">{business.masked_number ?? "-"}</span></dd></div>
-              <div><dt>상호</dt><dd>{business.legal_name || "-"}</dd></div>
-              <div><dt>대표자</dt><dd>{business.representative_name || "-"}</dd></div>
-              <div><dt>주소</dt><dd>{business.business_address || "-"} ({business.business_region ?? "-"})</dd></div>
-              <div><dt>업태·종목</dt><dd>{business.business_item || "-"}</dd></div>
+              {([["유형", business.business_type && BUSINESS_TYPE_LABEL[business.business_type]], ["상호", business.legal_name], ["대표자", business.representative_name], ["주소", business.business_address], ["업태·종목", business.business_item]] as const).map(([k, v]) => v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
               <div>
                 <dt>사업자등록증</dt><dd>
                 {business.has_document ? (
@@ -111,35 +126,36 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
                     파일 보기
                   </a>
                 ) : "없음"}
-                {business.has_document && <span className="block text-xs text-muted-foreground">열람 기록이 남아요</span>}</dd>
+                {business.has_document && <span className="block text-xs text-muted-foreground">열람 기록이 남습니다</span>}</dd>
               </div>
             </dl>
             <ActionForm action={revealBusinessNumberAction} hidden={{ applicationId: app.id }} label="번호 원문 보기"
-              note={{ name: "note", placeholder: "열람 사유 (5자 이상, 기록돼요)" }} testId="provider-reveal-business-number" />
-            {open && <BusinessCheckForm applicationId={app.id} saved={business.check_result as Record<string, boolean> | null} />}
+              note={{ name: "note", placeholder: "열람 사유 (5자 이상, 기록됩니다)" }} testId="provider-reveal-business-number" />
+            {open && <BusinessCheckForm applicationId={app.id} saved={business.check_result as Record<string, boolean> | null} info={{ type: business.business_type ?? "", legalName: business.legal_name, representative: business.representative_name, address: business.business_address }} />}
             {!open && business.check_result && (
               <p className="text-xs text-muted-foreground">확인 항목 기록: {business.checked_at ? formatDateTime(business.checked_at) : ""}</p>
             )}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">사업자 정보가 없어요.</p>
+          <p className="text-sm text-muted-foreground">사업자 정보가 없습니다.</p>
         )}
       </section>
 
       {open && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-review-actions">
           <p className="item-name">심사</p>
-          <p className="text-xs text-muted-foreground">승인하려면 위 사업자 확인 4항목을 모두 확인하고 저장해야 해요.</p>
+          {!checked && <p id="approve-why" className="text-sm text-destructive" data-testid="approve-why">아직 승인할 수 없습니다. 위 &lsquo;사업자 확인&rsquo; 4항목을 모두 확인하고 저장해 주세요.</p>}
           <div className="flex flex-wrap items-start gap-4">
             {app.status === "submitted" && (
               <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "start_review", note: "" }} label="심사 시작" testId="provider-start-review" />
             )}
-            <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "approve", note: "" }} label="승인" variant="default" testId="provider-approve" />
+            {checked ? <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "approve", note: "" }} label="승인" variant="default" testId="provider-approve" />
+              : <button type="button" disabled className="btn btn-1" aria-describedby="approve-why" data-testid="provider-approve-off">승인</button>}
           </div>
           <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "request_revision" }} label="보류 (수정 요청)"
-            note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보여요)" }} testId="provider-request-revision" />
+            note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보입니다)" }} testId="provider-request-revision" />
           <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "reject" }} label="반려" variant="danger"
-            note={{ name: "note", placeholder: "반려 사유 (5자 이상, 지원자에게 보여요)" }} testId="provider-reject" />
+            note={{ name: "note", placeholder: "반려 사유 (5자 이상, 지원자에게 보입니다)" }} testId="provider-reject" />
         </section>
       )}
 
@@ -162,7 +178,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
           </div>
           {provider.status === "approved" ? (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "false" }} label="활동 중지" variant="danger"
-              note={{ name: "note", placeholder: "중지 사유 (5자 이상, 메이트에게 알림이 가요)" }} testId="provider-deactivate" />
+              note={{ name: "note", placeholder: "중지 사유 (5자 이상, 메이트에게 알림이 갑니다)" }} testId="provider-deactivate" />
           ) : (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "true" }} label="활동 재개"
               note={{ name: "note", placeholder: "재개 사유 (5자 이상)" }} testId="provider-reactivate" />
@@ -173,7 +189,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       <section className="mt-8">
         <p className="item-name mb-3">사업자 심사 이력</p>
         {events.length === 0 ? (
-          <p className="text-sm text-muted-foreground">기록이 없어요.</p>
+          <p className="text-sm text-muted-foreground">기록이 없습니다.</p>
         ) : (
           <ol className="flex flex-col gap-2 text-sm" data-testid="provider-verification-events">
             {events.map((ev) => (
@@ -190,7 +206,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       <section className="mt-8">
         <p className="item-name mb-3">처리 이력</p>
         {history.length === 0 ? (
-          <p className="text-sm text-muted-foreground">기록이 없어요.</p>
+          <p className="text-sm text-muted-foreground">기록이 없습니다.</p>
         ) : (
           <ol className="flex flex-col gap-2 text-sm" data-testid="provider-application-history">
             {history.map((h) => (

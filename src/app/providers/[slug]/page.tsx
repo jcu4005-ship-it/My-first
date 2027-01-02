@@ -10,7 +10,7 @@ import { StickyBar } from "@/components/layout/sticky-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Go } from "@/components/ui/go";
-import { formatPrice } from "@/lib/format";
+import { formatShort } from "@/lib/format";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { getHallSlugs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL } from "@/lib/providers/queries";
@@ -33,7 +33,7 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
   const trip = readTrip(await searchParams, kstToday());
   const tabs = [
     { href: "#about", label: "소개" },
-    ...(p.portfolio.length + p.photos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
+    ...(p.portfolio.length + p.photos.length + p.videos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
     { href: "#products", label: "상품" },
     ...(p.career ? [{ href: "#career", label: "경력" }] : []),
   ];
@@ -44,11 +44,10 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
       <SiteHeader tabBar={false} />
       <main className="flex-1" data-testid="provider-public-page">
         <div className="mx-auto w-full max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-12 lg:px-6 lg:pt-8">
-          <div className={`relative ${p.photos[0] ? "aspect-[1/1.08]" : "h-[240px]"} overflow-hidden bg-muted text-white lg:h-auto lg:aspect-[4/5] lg:max-h-[640px]`} data-testid="detail-hero">
+          <div className="px-5 pt-3 lg:p-0"><div className={`relative ${p.photos[0] ? "aspect-[1/1.08]" : "h-[240px]"} overflow-hidden rounded-[20px] bg-muted text-white lg:h-auto lg:aspect-[4/5] lg:max-h-[640px]`} data-testid="detail-hero">
             <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} service={tree.services.find((s) => s.name === p.category_name)?.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
-            {p.photos[0] && <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />}
-            <InSiteBack href={withTrip("/providers", trip)} className="absolute top-3 left-3 rounded-full bg-black/35 text-white" />
-          </div>
+            <InSiteBack href={withTrip("/providers", trip)} className="absolute top-3 left-3 rounded-full bg-white text-foreground" />
+          </div></div>
           <div className="px-5 pt-6 lg:px-0 lg:pb-4">
             <section data-testid="provider-public-trust">
               <h1 className="flex items-center gap-2 break-keep"><span data-testid="provider-public-name">{p.name}</span><BadgeCheck role="img" aria-label="사업자 확인 완료" className="size-6 shrink-0 fill-[#2f6fd0] text-white" /></h1>
@@ -72,10 +71,10 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
             </dl>
           </section>
 
-          {p.portfolio.length + p.photos.length > 0 && (
+          {p.portfolio.length + p.photos.length + p.videos.length > 0 && (
             <section id="portfolio" className="mt-12 scroll-mt-20" data-testid="provider-public-portfolio">
               <h2>포트폴리오</h2>
-              <div className="max-w-2xl"><Portfolio name={p.name} photos={p.photos} links={p.portfolio} /></div>
+              <div className="max-w-2xl"><Portfolio name={p.name} videos={p.videos} photos={p.photos} links={p.portfolio} /></div>
             </section>
           )}
 
@@ -89,7 +88,7 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
                       <span className="min-w-0">
                         <span className="block text-[18px] leading-[1.4] font-semibold! tracking-[-0.03em] break-keep">{x.title}</span>
                         <span className="mt-1 block text-[16px] text-muted-foreground">{x.summary}</span>
-                        {x.starting_price != null && <span className="mt-1 block text-[16px] tabular-nums">{halls.has(x.slug) && "계약금 "}{formatPrice(x.starting_price)}{x.price_type === "consult" ? " 상담" : halls.has(x.slug) ? "" : "~"}</span>}
+                        {x.starting_price != null && <span className="price mt-1 block text-[16px] font-semibold! tabular-nums">{halls.has(x.slug) && "계약금 "}{formatShort(x.starting_price)}{x.price_type === "consult" ? " 상담" : halls.has(x.slug) ? "" : "부터"}</span>}
                       </span>
                       <Go />
                     </Link>
@@ -103,7 +102,7 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
         </div>
       </main>
       {p.products.length > 0 && (
-        <StickyBar target="products" testId="provider-sticky-cta"><p className="serif truncate text-[20px]">{from != null ? `${formatPrice(from)} ~` : ""}</p><a href="#products" className="btn btn-1 w-[52%] shrink-0">상품 고르기</a></StickyBar>
+        <StickyBar target="products" testId="provider-sticky-cta"><p className="serif truncate text-[20px]">{from != null ? `${formatShort(from)}부터` : ""}</p><a href="#products" className="btn btn-1 w-[52%] shrink-0">상품 고르기</a></StickyBar>
       )}
       <SiteFooter />
       {p.products.length > 0 && <div aria-hidden className="h-20 lg:hidden" />}

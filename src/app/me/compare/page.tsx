@@ -66,7 +66,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/me/compa
               <tr>{rows.map(({ p }) => (
                 <th key={p.slug} scope="col">
                   <Link href={`/products/${p.slug}`} className="card block" data-testid="compare-item">
-                    <span className="relative block aspect-[4/5] overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt="" service={service} sizes="(min-width: 1024px) 320px, 50vw" /></span>
+                    <span className="relative block aspect-[4/5] overflow-hidden rounded-[20px] bg-muted"><Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt="" service={service} sizes="(min-width: 1024px) 320px, 50vw" /></span>
                     <span className="mt-3 block text-[18px] leading-[1.4] font-semibold! break-keep">{p.title}</span>
                     <span className="block text-[16px] font-normal text-muted-foreground">{p.provider.name}</span>
                   </Link>

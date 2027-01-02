@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentMember } from "@/lib/auth/session";
 import { formValue, type FormState } from "@/lib/forms";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
-import { workPhotoPath, workPhotoUrl } from "@/lib/storage/images";
+import { PHOTO_BUCKET, workFile, workUrl } from "@/lib/storage/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { mateProfileSchema, workLinkSchema } from "@/lib/validation/provider-application";
@@ -33,7 +33,7 @@ export async function addWorkPhotosAction(paths: string[]): Promise<{ added: num
   const supabase = await createSupabaseServerClient();
   let added = 0;
   for (const path of own) { // 올린 순서를 지키려고 하나씩
-    const { error } = await supabase.rpc("add_provider_portfolio_item", { p_kind: "photo", p_url: workPhotoUrl(path) ?? "", p_title: "", p_caption: "" });
+    const { error } = await supabase.rpc("add_provider_portfolio_item", { p_kind: "photo", p_url: workUrl(PHOTO_BUCKET, path) ?? "", p_title: "", p_caption: "" });
     if (error) {
       await supabase.storage.from("product-photos").remove(own.slice(added)); // 더하지 못한 사진은 저장소에도 남기지 않는다
       revalidatePath("/provider", "layout");
@@ -65,8 +65,8 @@ export async function deleteWorkAction(_prev: FormState, formData: FormData): Pr
   const { data: item } = await supabase.from("provider_portfolio_items").select("url").eq("id", id).eq("provider_id", member.id).maybeSingle();
   const { error } = await supabase.rpc("delete_provider_portfolio_item", { p_id: id });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
-  const path = workPhotoPath(item?.url);
-  if (path?.startsWith(`${member.id}/work-`)) await supabase.storage.from("product-photos").remove([path]);
+  const file = workFile(item?.url);
+  if (file?.path.startsWith(`${member.id}/work-`)) await supabase.storage.from(file.bucket).remove([file.path]);
   revalidatePath("/provider", "layout");
   return { status: "success", message: "지웠습니다." };
 }

@@ -41,7 +41,7 @@ export default async function AdminLaunchPage() {
           <InviteForm />
         </div>
         {invites.length === 0 ? (
-          <p className="text-sm text-muted-foreground" data-testid="empty-state">아직 만든 초대 코드가 없어요.</p>
+          <p className="text-sm text-muted-foreground" data-testid="empty-state">아직 만든 초대 코드가 없습니다.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {invites.map((c) => {

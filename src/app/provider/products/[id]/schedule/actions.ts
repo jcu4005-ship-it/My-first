@@ -20,7 +20,7 @@ function picked(formData: FormData): Picked | string {
   if (!state) return "열기·닫기·지우기 중 하나를 눌러 주세요.";
   const days = pickValidDays(formData.getAll("days").map(String), kstToday());
   if (days.length === 0) return "날짜를 하나 이상 골라 주세요. (오늘부터 1년 안의 날짜만 가능합니다)";
-  if (days.length > MAX_DAYS_PER_CHANGE) return `한 번에 최대 ${MAX_DAYS_PER_CHANGE}일까지 바꿀 수 있어요.`;
+  if (days.length > MAX_DAYS_PER_CHANGE) return `한 번에 최대 ${MAX_DAYS_PER_CHANGE}일까지 바꿀 수 있습니다.`;
   return { state, days };
 }
 

@@ -73,13 +73,13 @@ test("고객센터: FAQ → 1:1 문의(검사) → 다른 회원은 볼 수 없�
   await reply.getByLabel("답변", { exact: true }).fill("취소하시면 결제 금액은 바로 환불 처리돼요. (테스트 결제)");
   await reply.getByLabel("답변하면서 해결됨으로 처리").check();
   await reply.getByRole("button", { name: "답변 보내기" }).click();
-  await expect(reply.getByTestId("form-success")).toContainText("답변을 보냈어요");
+  await expect(reply.getByTestId("form-success")).toContainText("답변을 보냈습니다");
   await expect(admin.getByTestId("admin-ticket")).toContainText("해결됨");
   await admin.context().close();
 
   // 회원: 알림 → 답변 확인 → 이어서 적기 → 다시 답변 대기
   await member.goto("/me/notifications");
-  await member.getByTestId("notification").filter({ hasText: "문의에 답변이 도착했어요" }).first().click();
+  await member.getByTestId("notification").filter({ hasText: "문의에 답변이 도착했습니다" }).first().click();
   await expect(member).toHaveURL(new RegExp(`${ticketPath}$`));
   await expect(member.locator("[data-testid=support-message][data-from=staff]")).toContainText("바로 환불 처리돼요");
   const more = member.getByTestId("support-reply-form");

@@ -120,13 +120,13 @@ export async function updateAppSettingsAction(_prev: FormState, formData: FormDa
   if (error) return { status: "error", message: dbMessage(error), values: raw };
   revalidatePath("/admin/launch");
   revalidatePath("/signup");
-  return { status: "success", message: "서비스 설정을 바꿨어요." };
+  return { status: "success", message: "서비스 설정을 바꿨습니다." };
 }
 
 const inviteSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9-]{3,18}[A-Z0-9]$/, "영문 대문자·숫자·하이픈 5~20자로 입력해 주세요."),
-  note: z.string().trim().max(100, "메모는 100자까지예요.").optional().default(""),
-  maxUses: z.coerce.number().int("숫자로 입력해 주세요.").min(1, "1회 이상이어야 해요.").max(1000, "1000회까지 가능해요."),
+  note: z.string().trim().max(100, "메모는 100자까지입니다.").optional().default(""),
+  maxUses: z.coerce.number().int("숫자로 입력해 주세요.").min(1, "1회 이상이어야 합니다.").max(1000, "1000회까지 가능합니다."),
   expiresOn: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/).refine((v) => v === "" || isRealDate(v)).optional().default(""),
 });
 
@@ -147,7 +147,7 @@ export async function createInviteCodeAction(_prev: FormState, formData: FormDat
   });
   if (error) return { status: "error", message: dbMessage(error), values: raw };
   revalidatePath("/admin/launch");
-  return { status: "success", message: `초대 코드 ${code}를 만들었어요.` };
+  return { status: "success", message: `초대 코드 ${code}를 만들었습니다.` };
 }
 
 const inviteActiveSchema = z.object({ inviteId: z.uuid(), active: z.enum(["true", "false"]) });
@@ -160,14 +160,14 @@ export async function setInviteActiveAction(_prev: FormState, formData: FormData
   const { error } = await supabase.rpc("admin_set_invite_active", { p_id: parsed.data.inviteId, p_active: parsed.data.active === "true" });
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/launch");
-  return { status: "success", message: parsed.data.active === "true" ? "코드를 다시 켰어요." : "코드를 껐어요." };
+  return { status: "success", message: parsed.data.active === "true" ? "코드를 다시 켰습니다." : "코드를 껐습니다." };
 }
 
 /* ---------- 고객센터: 문의 답변 · 상태 ---------- */
 
 const replySchema = z.object({
   ticketId: z.uuid(),
-  body: z.string().trim().min(5, "답변을 5자 이상 적어 주세요.").max(2000, "답변은 2000자까지예요."),
+  body: z.string().trim().min(5, "답변을 5자 이상 적어 주세요.").max(2000, "답변은 2000자까지입니다."),
   close: z.enum(["on", ""]).optional().default(""),
 });
 
@@ -182,7 +182,7 @@ export async function replySupportAction(_prev: FormState, formData: FormData): 
   if (error) return { status: "error", message: dbMessage(error), values: raw };
   revalidatePath("/admin/support");
   revalidatePath(`/admin/support/${parsed.data.ticketId}`);
-  return { status: "success", message: "답변을 보냈어요. 회원에게 알림이 갔어요." };
+  return { status: "success", message: "답변을 보냈습니다. 회원에게 알림이 갔습니다." };
 }
 
 const supportStatusSchema = z.object({ ticketId: z.uuid(), status: z.enum(["open", "answered", "closed"]) });
@@ -196,7 +196,7 @@ export async function setSupportStatusAction(_prev: FormState, formData: FormDat
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/support");
   revalidatePath(`/admin/support/${parsed.data.ticketId}`);
-  return { status: "success", message: "상태를 바꿨어요." };
+  return { status: "success", message: "상태를 바꿨습니다." };
 }
 
 /** 빈 칸·공백을 0으로 바꿔 버리는 z.coerce.number 의 함정을 막음 (수수료가 조용히 0%가 되는 실수 방지) */

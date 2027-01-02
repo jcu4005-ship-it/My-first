@@ -30,6 +30,11 @@ const withDashes = (n: string) => `${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5
 const BUSINESS_NUMBER = testBusinessNumber();
 const CHANGED_BUSINESS_NUMBER = testBusinessNumber();
 
+/** 그림 한 장 (사진은 화면에서 다시 그려 올리므로 진짜 그림이어야 한다) */
+const PNG = { name: "work.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") };
+/** 촬영 위치가 적힌 아주 작은 영상 파일 */
+const box = (kind: string, body: string) => { const b = Buffer.alloc(8 + body.length); b.writeUInt32BE(b.length, 0); b.write(kind + body, 4, "latin1"); return b; };
+const MP4 = { name: "clip.mp4", mimeType: "video/mp4", buffer: Buffer.concat([box("ftyp", "isom0000"), box("moov", "udta+37.5665+126.9780/")]) };
 const PDF = { name: "biz.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% e2e test document\n") };
 
 /**
@@ -61,8 +66,7 @@ async function readiness(page: Page): Promise<string> {
 
 /** 입점 지원서 필수 항목 (항목 이름만 다룬다. 값은 읽어도 "입력 여부"만 계산하고 어디에도 기록하지 않는다) */
 const REQUIRED_FIELDS = [
-  "category", "displayName", "headline", "regions", "bio", "career", "serviceIntro", "portfolioUrl",
-  "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",
+  "category", "displayName", "regions", "works", "bio", "businessNumber", "documentPath",
 ] as const;
 
 /** 필수 항목 중 지금 비어 있는 항목 이름 목록 (동의는 체크 여부). 값 자체는 반환하지 않는다 */
@@ -79,6 +83,12 @@ async function missingRequired(page: Page): Promise<string[]> {
     if (!consent || !consent.checked) missing.push("consent");
     return missing;
   }, [...REQUIRED_FIELDS]);
+}
+
+/** "저장하고 다음"으로 단계를 옮긴다. 넘어갈 때마다 임시 저장된다 (J11) */
+async function nextStep(page: Page) {
+  await page.getByTestId("application-next").click();
+  await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "2");
 }
 
 /** 지정한 항목이 지금 채워져 있어야 한다. 비어 있으면 항목 이름과 시점만 알리고 실패시킨다 (값은 기록하지 않는다) */
@@ -116,7 +126,7 @@ async function expectSubmitted(page: Page, before: string, missingBefore: string
   }
 }
 
-test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·제출) → 관리자 수정 요청 → 재제출 → 사업자 확인 4항목 → 승인 → 검증 수준 변경 → 사업자 정보 변경 신청", async ({ browser }) => {
+test("메이트 입점: 지원(사진·영상·사업자등록증·임시 저장·검사·제출) → 관리자 수정 요청 → 재제출 → 사업자 확인 4항목 → 승인 → 검증 수준 변경 → 사업자 정보 변경 신청", async ({ browser }) => {
   const applicant = await createMember("provap");
   const adminUser = await createMember("provad");
   await grantRoleDirect(adminUser.id, "admin");
@@ -132,57 +142,44 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     const page = await loginPage(browser, applicant.email);
     await page.goto("/provider/apply");
     const form = page.getByTestId("provider-application-form");
-    await expect(form.getByLabel("지원 분야")).toContainText("사회자");
+    await expect(form.getByLabel("하는 일")).toContainText("사회자");
     await form.getByLabel("활동 이름", { exact: true }).fill(name);
+    await nextStep(page);
     await form.getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expect(form.getByText("지원 분야를 선택해 주세요")).toBeVisible();
-    await expect(form.getByText("자기소개를 20자 이상")).toBeVisible();
-    await expect(form.getByText("동의해 주세요")).toBeVisible();
-    await expect(form.getByText("개인사업자인지 법인사업자인지")).toBeVisible();
-    await expect(form.getByText("사업자등록증 파일을 올려 주세요")).toBeVisible();
+    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "1"); // 고칠 칸이 있는 첫 단계로 돌아간다
+    await expect(form.getByText("하는 일을 선택해 주세요")).toBeVisible();
+    for (const t of ["소개를 20자 이상", "작업 사진이나 영상을 하나 이상", "활동 지역을 하나 이상", "동의해 주세요", "사업자등록증 파일을 올려 주세요"]) await expect(form.getByText(t)).toBeAttached(); // 다른 단계의 안내도 그 자리에 있다
+    for (const t of ["한 줄 소개", "포트폴리오 링크", "인스타그램", "상호(법인명)", "대표자명", "사업장 주소"]) await expect(form.getByLabel(t)).toHaveCount(0); // 꼭 필요하지 않은 칸은 묻지 않는다 (D-081)
 
-    await form.getByLabel("지원 분야").selectOption("emcee");
-    await form.getByLabel("한 줄 소개").fill("따뜻하고 단정한 진행");
-    await form.getByLabel("활동 지역 (쉼표로 구분)").fill("서울, 경기");
-    await form.getByLabel("자기소개").fill("결혼식 사회 8년 경력의 사회자입니다. 하객 눈높이에 맞춘 진행을 합니다.");
-    await form.getByLabel("경력", { exact: true }).fill("웨딩홀 사회 300회, 야외 웨딩 50회 진행 경력");
-    await form.getByLabel("어떤 서비스를 제공하나요?").fill("기본 진행, 2부 진행, 레크리에이션 진행 서비스를 제공합니다.");
+    await form.getByLabel("하는 일").selectOption("emcee");
+    for (const x of ["서울", "경기"]) await form.getByTestId("application-regions").getByLabel(x, { exact: true }).check();
+    await form.getByLabel("소개", { exact: true }).fill("결혼식 사회 8년 경력의 사회자입니다. 하객 눈높이에 맞춘 진행을 합니다.");
+    // 작업 사진·영상: 허용하지 않는 파일은 이유를 알리고, 사진 두 장과 영상 하나를 한 번에 올린다
+    await form.getByTestId("works-input").setInputFiles({ name: "a.gif", mimeType: "image/gif", buffer: Buffer.from("GIF89a") });
+    await expect(form.getByTestId("works-error")).toContainText("jpg, png, webp");
+    await form.getByTestId("works-input").setInputFiles([PNG, PNG, MP4]);
+    await expect(form.getByTestId("works-list").locator("li")).toHaveCount(3, { timeout: 20_000 });
+    await expect(form.getByTestId("works-list").locator("video")).toHaveCount(1);
+    await form.getByTestId("works-input").setInputFiles(MP4);
+    await expect(form.getByTestId("works-error")).toContainText("영상은 1개까지");
+    await form.getByRole("button", { name: "사진 2 빼기" }).click();
+    await expect(form.getByTestId("works-list").locator("li")).toHaveCount(2);
+    // 올린 영상에서 촬영 위치가 지워졌다
+    const clip = await form.getByTestId("works-list").locator("video").getAttribute("src");
+    expect(await (await page.request.get(clip!.split("#")[0])).text()).toContain("+00.0000+000.0000/");
+    await nextStep(page);
+
+    // 사업자 확인: 잘못된 번호는 거부 → 올바른 번호와 사업자등록증 업로드 후 임시 저장
     await form.getByTestId("consent").getByRole("checkbox").check();
-    await form.getByRole("button", { name: "입점 지원서 제출하기" }).click();
-    await expect(form.getByText("작품을 볼 수 있는 링크")).toBeVisible();
-
-    await form.getByLabel("포트폴리오 링크").fill("https://example.com/portfolio");
-
-    // 사업자 정보: 잘못된 번호는 거부 → 올바른 번호와 사업자등록증 업로드 후 임시 저장
-    await form.getByLabel("사업자 유형").selectOption("individual");
     await form.getByLabel("사업자등록번호", { exact: true }).fill("1000000010");
-    // 체크포인트 1 — 입력 직후: 방금 넣은 값이 저장 요청을 누르기 전에 화면에 남아 있어야 한다
-    //   (여기서 비면: 오류 직후 폼 초기화가 입력을 지운 것 = 입력과 초기화의 경합)
-    await expectFilled(page, ["portfolioUrl", "businessType", "businessNumber"], "체크포인트1 입력 직후(저장 요청 전)");
     await form.getByRole("button", { name: "임시 저장" }).click();
-    try {
-      await expect(form.getByText("사업자등록번호를 확인해 주세요")).toBeVisible();
-    } catch (e) {
-      throw new Error(`잘못된 사업자등록번호 오류 문구가 보이지 않아요.\n[진단] 현재 상태: ${await readiness(page).catch(() => "(읽기 실패)")}\n${String(e)}`);
-    }
-    // 체크포인트 2 — 오류 화면이 다시 그려진 직후: 서버가 돌려준 값으로 폼이 복원되어 있어야 한다
-    //   (체크포인트1은 통과했는데 여기서 비면: 오류 후 폼을 다시 그릴 때 값을 놓친 것 = 앱의 폼 상태 처리)
-    await expectFilled(
-      page,
-      ["category", "displayName", "headline", "regions", "bio", "career", "serviceIntro", "portfolioUrl", "businessType", "businessNumber"],
-      "체크포인트2 오류 화면이 다시 그려진 직후",
-    );
+    await expect(form.getByText("사업자등록번호를 확인해 주세요")).toBeVisible();
+    await expect(page.getByTestId("application-step")).toHaveAttribute("data-step", "2");
+    // 오류가 난 뒤에도 입력한 값이 그대로 남아 있어야 한다
+    await expectFilled(page, ["category", "displayName", "regions", "works", "bio", "businessNumber"], "오류 화면이 다시 그려진 직후");
     await form.getByLabel("사업자등록번호", { exact: true }).fill(withDashes(BUSINESS_NUMBER));
-    await form.getByLabel("상호(법인명)").fill(`${name} 스튜디오`);
-    await form.getByLabel("대표자명").fill("김대표");
-    await form.getByLabel("사업장 주소").fill("서울특별시 강남구 테헤란로 1");
-    await form.getByLabel("사업장 지역(시·도)").selectOption("서울");
-    await form.getByLabel("업태·종목").fill("서비스업 / 행사 진행");
     await form.getByTestId("business-document-input").setInputFiles(PDF);
     await expect(form.getByTestId("business-document-status")).toBeVisible({ timeout: 20_000 });
-    // 저장 직전에 선택칸 값이 남아 있어야 한다 (오류 후 폼이 다시 그려질 때 선택값이 사라지면 여기서 드러난다)
-    await expect(form.getByLabel("사업자 유형"), "저장 직전에 사업자 유형 선택이 사라졌어요").toHaveValue("individual");
-    await expect(form.getByLabel("사업장 지역(시·도)"), "저장 직전에 사업장 지역 선택이 사라졌어요").toHaveValue("서울");
     // 저장 직전: 필수 입력이 실제로 모두 남아 있어야 한다 (사라졌다면 입력 직후 폼 초기화 단계의 문제)
     await expectRequiredPresent(page, "저장 직전");
     await form.getByRole("button", { name: "임시 저장" }).click();
@@ -191,15 +188,14 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await expect(page.getByTestId("provider-application-status")).toHaveAttribute("data-status", "draft");
     // 새로고침 뒤에도 저장한 선택값이 그대로 보여야 한다 (저장된 값이 복원되는지)
     const reloaded = page.getByTestId("provider-application-form");
-    await expect(reloaded.getByLabel("사업자 유형"), "새로고침 뒤 사업자 유형이 복원되지 않았어요").toHaveValue("individual");
-    await expect(reloaded.getByLabel("사업장 지역(시·도)"), "새로고침 뒤 사업장 지역이 복원되지 않았어요").toHaveValue("서울");
-    await expect(reloaded.getByLabel("지원 분야"), "새로고침 뒤 지원 분야가 복원되지 않았어요").toHaveValue("emcee");
+    await expect(reloaded.getByLabel("하는 일"), "새로고침 뒤 하는 일이 복원되지 않았습니다").toHaveValue("emcee");
     // 새로고침 뒤: 저장 직전에는 있었던 필수 입력이 저장된 값으로 복원되어야 한다 (여기서 비면 저장·복원 단계의 문제)
     await expectRequiredPresent(page, "새로고침 뒤(저장된 값 복원)");
-    await expect(page.getByTestId("provider-application-form").getByLabel("한 줄 소개")).toHaveValue("따뜻하고 단정한 진행");
+    await expect(reloaded.getByTestId("works-list").locator("li")).toHaveCount(2);
     await expect(page.getByTestId("provider-application-form").getByLabel("사업자등록번호", { exact: true })).toHaveValue(BUSINESS_NUMBER);
-    await expect(page.getByTestId("business-document-status")).toBeVisible();
     await page.waitForLoadState("networkidle");
+    await nextStep(page);
+    await expect(page.getByTestId("business-document-status")).toBeVisible();
     const before1 = await readiness(page);
     const missing1 = await missingRequired(page);
     await page.getByTestId("provider-application-form").getByRole("button", { name: "입점 지원서 제출하기" }).click();
@@ -218,7 +214,7 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await admin.waitForLoadState("networkidle");
     await admin.locator(`[data-testid=provider-application][data-name="${name}"]`).click();
     const detail = admin.getByTestId("provider-application-detail");
-    await expect(detail).toContainText("https://example.com/portfolio");
+    await expect(detail.getByTestId("provider-application-works").locator("li")).toHaveCount(2); // 올린 사진과 영상을 바로 본다
     await expect(detail.getByTestId("provider-business-masked")).toHaveText("100-**-*****"); // 번호는 가려서 보인다
     await expect(detail.getByTestId("provider-business-document")).toBeVisible();
     await detail.getByTestId("provider-start-review").getByRole("button").click();
@@ -231,7 +227,9 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await page.goto("/provider/apply");
     await expect(page.getByTestId("provider-revision-note")).toContainText("활동 지역");
     const form2 = page.getByTestId("provider-application-form");
-    await form2.getByLabel("활동 지역 (쉼표로 구분)").fill("서울 강남, 경기 성남");
+    await page.waitForLoadState("networkidle");
+    await form2.getByTestId("application-regions").getByLabel("인천", { exact: true }).check();
+    await nextStep(page);
     const before2 = await readiness(page);
     const missing2 = await missingRequired(page);
     await form2.getByRole("button", { name: "입점 지원서 제출하기" }).click();
@@ -240,8 +238,8 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     // 4. 관리자: 사업자 확인 4항목 없이는 승인 불가 → 번호 열람(사유 필수) → 4항목 확인 → 승인 → 검증 수준 변경(사유 필수)
     await admin.reload();
     const detail2 = admin.getByTestId("provider-application-detail");
-    await detail2.getByTestId("provider-approve").getByRole("button", { name: "승인" }).click();
-    await expect(detail2.getByTestId("provider-approve")).toContainText("사업자 확인 항목 4개");
+    await expect(detail2.getByTestId("provider-approve-off")).toBeDisabled(); // 저장하기 전에는 누를 수 없고 이유가 보인다 (J7). DB의 거절은 41번 pgTAP이 확인한다
+    await expect(detail2.getByTestId("approve-why")).toContainText("4항목을 모두 확인하고 저장");
     const reveal = detail2.getByTestId("provider-reveal-business-number");
     await reveal.getByRole("button", { name: "번호 원문 보기" }).click();
     await expect(reveal.getByRole("alert")).toContainText("5자 이상");
@@ -249,16 +247,23 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await reveal.getByRole("button", { name: "번호 원문 보기" }).click();
     await expect(reveal.getByTestId("form-success")).toContainText(BUSINESS_NUMBER);
     const check = detail2.getByTestId("business-check-form");
+    await check.getByLabel("사업자 유형").selectOption("individual"); // 상호와 주소는 운영팀이 사업자등록증을 보고 적는다
+    await check.getByLabel("상호(법인명)", { exact: true }).fill(`${name} 스튜디오`);
+    await check.getByLabel("대표자명", { exact: true }).fill("김대표");
+    await check.getByLabel("사업장 주소", { exact: true }).fill("강남구 테헤란로 1");
     await check.getByTestId("business-check-numberMatches").check();
     await check.getByTestId("business-check-nameMatches").check();
     await check.getByTestId("business-check-documentOk").check();
     await check.getByTestId("business-check-save").click();
-    await expect(check.getByTestId("form-success")).toContainText("승인할 수 없어요"); // 한 항목이 비어 있으면 승인 불가
-    await detail2.getByTestId("provider-approve").getByRole("button", { name: "승인" }).click();
-    await expect(detail2.getByTestId("provider-approve")).toContainText("사업자 확인 항목 4개");
+    await expect(check.getByTestId("form-error")).toContainText("시·도부터");
+    await check.getByLabel("사업장 주소", { exact: true }).fill("서울특별시 강남구 테헤란로 1");
+    await check.getByTestId("business-check-save").click();
+    await expect(check.getByTestId("form-success")).toContainText("승인할 수 없습니다"); // 한 항목이 비어 있으면 승인 불가
+    await expect(detail2.getByTestId("provider-approve-off")).toBeDisabled(); // 저장하기 전에는 누를 수 없고 이유가 보인다 (J7). DB의 거절은 41번 pgTAP이 확인한다
+    await expect(detail2.getByTestId("approve-why")).toContainText("4항목을 모두 확인하고 저장");
     await check.getByTestId("business-check-statusOk").check();
     await check.getByTestId("business-check-save").click();
-    await expect(check.getByTestId("form-success")).toContainText("이제 승인할 수 있어요");
+    await expect(check.getByTestId("form-success")).toContainText("이제 승인할 수 있습니다");
     await detail2.getByTestId("provider-approve").getByRole("button", { name: "승인" }).click();
     await expect(admin.getByTestId("provider-application-detail")).toHaveAttribute("data-status", "approved");
     await expect(admin.getByTestId("provider-business")).toContainText("사업자 확인 완료");
@@ -271,7 +276,7 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await manage.getByTestId("provider-verify-documents").getByRole("textbox").fill("사업자등록증과 경력 증빙을 확인했습니다");
     await manage.getByTestId("provider-verify-documents").getByRole("button").click();
     // 처리가 끝났다는 결과가 화면에 나온 뒤에 새로고침한다 (저장이 끝나기 전에 새로고침하면 옛 값이 보인다)
-    await expect(manage.getByTestId("provider-verify-documents").getByTestId("form-success")).toContainText("검증 수준을 바꿨어요");
+    await expect(manage.getByTestId("provider-verify-documents").getByTestId("form-success")).toContainText("검증 수준을 바꿨습니다");
     await admin.reload();
     await expect(admin.getByTestId("provider-verification-current")).toContainText("서류 확인");
 
@@ -279,7 +284,8 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await page.goto("/provider/profile");
     await expect(page.getByTestId("provider-profile-summary")).toContainText(name);
     await expect(page.getByTestId("provider-profile-summary")).toContainText("서류 확인");
-    await expect(page.getByTestId("provider-portfolio-list")).toContainText("포트폴리오");
+    await expect(page.getByTestId("mate-work").getByTestId("work-video")).toHaveCount(1); // 지원서에 올린 사진과 영상이 그대로 작업 사진이 된다
+    await expect(page.getByTestId("mate-work")).toContainText("작업 사진 1장");
     await expect(page.getByTestId("provider-business-summary")).toContainText("사업자 확인 완료");
     await page.goto("/provider/apply");
     await expect(page).toHaveURL(/\/provider$/); // 이미 입점했으면 지원 화면 대신 메이트 공간

@@ -17,7 +17,7 @@ export default async function AdminPlansPage() {
     <div data-testid="admin-plans">
       <h1 className="mb-3">행사 구성 현황</h1>
       <Help lead="고객이 저장한 행사 구성과 메이트의 답변입니다."><p>고객이 적은 요청사항과 상세 장소는 여기에 보이지 않습니다.</p></Help>
-      {plans.length === 0 ? <p className="border border-dashed p-8 text-center text-sm text-muted-foreground">저장된 구성이 없어요.</p> : (
+      {plans.length === 0 ? <p className="border border-dashed p-8 text-center text-sm text-muted-foreground">저장된 구성이 없습니다.</p> : (
         <ul className="flex flex-col gap-2">
           {plans.map((p) => (
             <li key={p.id} className="border p-4 text-sm" data-testid="admin-plan" data-status={p.status}>

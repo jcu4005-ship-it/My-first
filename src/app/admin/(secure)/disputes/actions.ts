@@ -8,7 +8,7 @@ import { rpcErrorMessage } from "@/lib/rpc-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DONE = { in_review: "검토 중으로 바꿨어요.", resolved: "해결로 처리했어요. 양쪽에 알림이 가요.", dismissed: "기각으로 처리했어요. 양쪽에 알림이 가요." } as const;
+const DONE = { in_review: "검토 중으로 바꿨습니다.", resolved: "해결로 처리했습니다. 양쪽에 알림이 갑니다.", dismissed: "기각으로 처리했습니다. 양쪽에 알림이 갑니다." } as const;
 
 export type ChatState = { message?: string; total?: number; messages?: { id: number; from: "customer" | "provider"; body: string; at: string }[] };
 

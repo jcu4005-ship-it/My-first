@@ -86,7 +86,9 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await anon.goto(path.replace(day, addDays(kstToday(), 364)));
   await expect(anon.getByTestId("plan-missing")).toBeVisible();
   await expect(anon.getByTestId("plan-item")).toHaveCount(0);
-  await expect(anon.getByTestId("plan-browse")).toHaveCount(3); // 막다른 길이 아니라 직군 목록으로 이어진다
+  await expect(anon.getByTestId("plan-browse")).toHaveCount(0); // 이유가 모두 같으면 한 번만 알린다 (K2)
+  await expect(anon.getByTestId("plan-missing")).toContainText("다른 날짜 보기");
+  await expect(anon.getByTestId("plan-browse-all")).toBeVisible(); // 막다른 길이 아니라 목록으로 이어진다
   await expect(anon.getByTestId("plan-total")).toHaveCount(0);
   // 날짜와 지역을 먼저 받는다
   await anon.goto("/plan");
@@ -106,7 +108,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("plan-total")).toHaveText("1,300,000원"); // 사진 100만원 + 축가 30만원
   await anon.goto("/plan");
   await anon.waitForLoadState("networkidle");
-  await anon.getByLabel("아직입니다").check();
+  await anon.getByLabel("아직 못 정했습니다").check();
   await anon.locator("#plan-day").fill(day);
   await anon.locator("#plan-region").selectOption("제주");
   await anon.getByTestId("plan-submit").click();
@@ -235,11 +237,20 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(waiting).toHaveCount(2);
   const keep = await waiting.nth(1).getAttribute("data-title");
   await c.waitForLoadState("networkidle");
+  await waiting.first().getByTestId("manage").locator("summary").click();
   await waiting.first().getByTestId("reservation-cancel-form").getByRole("button", { name: "요청 취소" }).click();
   await expect(waiting).toHaveCount(1);
   await expect(waiting).toHaveAttribute("data-title", keep!);
   await expect(c.getByTestId("order-partial-notice")).toContainText("나머지 예약은 그대로");
   await expect(c.getByTestId("my-order-item").first()).toHaveAttribute("data-status", "requested"); // 취소된 건은 아래로 내려간다
+
+  // 이미 예약한 메이트가 있는 구성에서는 다시 예약하는 대신 내 예약으로 이어진다 (J1). 상품 화면에서 먼저 예약한 때처럼, 구성은 아직 열려 있는 상태로 만든다
+  await dbQuery("update public.event_plans set status = 'open', order_id = null where id = $1", [planUrl.split("/").pop()]);
+  await c.goto(planUrl);
+  await expect(c.getByTestId("plan-own-booking")).toContainText("이미 예약한 메이트가 있습니다");
+  await expect(c.getByTestId("plan-book-form")).toHaveCount(0);
+  await c.getByTestId("plan-own-link").click();
+  await c.waitForURL(/\/me\/reservations/);
 
   // 팀 상품: 초대 → 수락 전에는 고객에게 보이지 않고, 수락하면 보인다
   const lead = other;

@@ -23,7 +23,7 @@ export async function setFeeAction(_prev: FormState, formData: FormData): Promis
     return { status: "error", message: ok ? error.message.replace(/^forbidden: /, "") : "저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   }
   revalidatePath("/admin/payments");
-  return { status: "success", message: bps === null ? "수수료를 미정으로 두었어요." : "수수료율을 바꿨어요. 이후 금액이 합의되는 예약부터 적용돼요." };
+  return { status: "success", message: bps === null ? "수수료를 미정으로 두었습니다." : "수수료율을 바꿨습니다. 이후 금액이 합의되는 예약부터 적용됩니다." };
 }
 
 /** 테스트 결제의 환불 처리 기록. 실제 돈은 움직이지 않는다 */
@@ -37,5 +37,5 @@ export async function recordTestRefundAction(_prev: FormState, formData: FormDat
   const { error } = await supabase.rpc("admin_record_test_refund", { p_payment_id: id, p_amount: amount, p_reason: formValue(formData, "reason") });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/admin/payments");
-  return { status: "success", message: "환불 처리를 기록했어요. 고객에게 알렸어요." };
+  return { status: "success", message: "환불 처리를 기록했습니다. 고객에게 알렸습니다." };
 }

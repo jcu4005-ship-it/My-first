@@ -8,14 +8,14 @@ import { brand } from "@/config/brand";
 
 export const metadata: Metadata = {
   title: "곧 문을 엽니다",
-  description: "라운디가 곧 문을 엽니다. 지금은 첫 메이트를 만나고 있어요.",
+  description: "라운디가 곧 문을 엽니다. 지금은 첫 메이트를 만나고 있습니다.",
   robots: { index: false, follow: false }, // 정식 오픈 전에는 검색에 올리지 않음
 };
 
 const DOES = [
-  { name: "발견", body: "결혼식·기업행사·이벤트에 맞는 메이트를 한곳에서 찾아요." },
-  { name: "기획", body: "사업자 확인을 마친 메이트의 상품을 비교하고 예약을 요청해요." },
-  { name: "연결", body: "예약 요청과 일정 확인은 정식 오픈 후 라운디 안에서 이뤄져요." },
+  { name: "발견", body: "결혼식·기업행사·이벤트에 맞는 메이트를 한곳에서 찾습니다." },
+  { name: "기획", body: "사업자 확인을 마친 메이트의 상품을 비교하고 예약을 요청합니다." },
+  { name: "연결", body: "예약 요청과 일정 확인은 정식 오픈 후 라운디 안에서 이루어집니다." },
 ];
 
 /**
@@ -34,7 +34,7 @@ export default function ComingSoonPage() {
             곧 <span className="text-brand">문을 엽니다.</span>
           </h1>
           <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="coming-soon-notice">
-            예약 신청과 결제는 아직 열리지 않았어요. 정식 오픈 후에 시작돼요.
+            예약 신청과 결제는 아직 열리지 않았습니다. 정식 오픈 후에 시작됩니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="coming-soon-cta">
             {applyOpen ? (
