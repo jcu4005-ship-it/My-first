@@ -6,7 +6,7 @@ import { publicImageUrl } from "@/lib/storage/images";
 import { canHost, hallLine, listQuote } from "./hall-quote";
 import { getPublicProduct, listPublicProducts, listPublicProviders, type PublicProductCard } from "./public-queries";
 
-export type MateCard = { slug: string; name: string; regions: string[]; title: string; /** 사진이 없을 때 보일 직군 그림 */ service: string; price: number | null; consult: boolean; cover: string | null; product: string | null; /** 웨딩홀: 위치와 좌석, 예상 총액 */ hall?: { line: string; price: string } };
+export type MateCard = { slug: string; name: string; regions: string[]; title: string; /** 사진이 없을 때 보일 직군 그림 */ service: string; price: number | null; consult: boolean; cover: string | null; product: string | null; /** 메이트나 상품의 한 줄 소개 */ line: string; /** 웨딩홀: 위치와 좌석, 예상 총액 */ hall?: { line: string; price: string } };
 export type MateFilter = { category?: string; eventType?: string; region?: string; day?: string; minPrice?: number; maxPrice?: number; sort?: "price_asc" | "price_desc"; /** 웨딩홀만 */ guests?: number; page?: number };
 const PER_PAGE = 24;
 const CHUNK = 49; // DB 함수가 한 번에 주는 최대치(50) 안에서
@@ -58,7 +58,7 @@ async function hallCards(f: MateFilter): Promise<{ items: MateCard[]; hasMore: b
   const best = new Map<string, (typeof fits)[number]>();
   for (const r of fits) if (!best.has(r.p.provider_slug)) best.set(r.p.provider_slug, r);
   const card = ({ p, info, quote }: (typeof fits)[number]): MateCard => ({
-    product: p.slug, slug: p.provider_slug, name: p.provider_name, regions: p.regions, title: p.title, service: HALL, price: p.starting_price, consult: p.price_type === "consult",
+    product: p.slug, slug: p.provider_slug, name: p.provider_name, regions: p.regions, title: p.title, service: HALL, line: p.summary, price: p.starting_price, consult: p.price_type === "consult",
     cover: publicImageUrl("product-photos", p.cover_path), hall: { line: hallLine(info, false), price: quote.text },
   });
   if (mates) {
@@ -67,7 +67,7 @@ async function hallCards(f: MateFilter): Promise<{ items: MateCard[]; hasMore: b
       items: mates.items.map((m) => {
         const r = best.get(m.slug);
         const cover = publicImageUrl("product-photos", m.cover_path) ?? m.cover;
-        return r ? { ...card(r), name: m.name, cover: card(r).cover ?? cover } : { product: null, slug: m.slug, name: m.name, regions: m.regions, title: m.category_name ?? "", service: HALL, price: null, consult: false, cover, hall: { line: "", price: listQuote(null).text } };
+        return r ? { ...card(r), name: m.name, cover: card(r).cover ?? cover } : { product: null, slug: m.slug, name: m.name, regions: m.regions, title: m.category_name ?? "", service: HALL, line: m.headline, price: null, consult: false, cover, hall: { line: "", price: listQuote(null).text } };
       }),
     };
   }
@@ -97,7 +97,7 @@ async function mateCards(f: MateFilter): Promise<{ items: MateCard[]; hasMore: b
       hasMore: mates.hasMore,
       items: mates.items.map((m) => {
         const p = of.get(m.slug);
-        return { product: p?.slug ?? null, slug: m.slug, name: m.name, regions: m.regions, title: p?.title ?? m.category_name ?? "", service: f.category ?? m.category_slug, price: p?.starting_price ?? null, consult: p?.price_type === "consult", cover: publicImageUrl("product-photos", p?.cover_path ?? m.cover_path) ?? m.cover };
+        return { product: p?.slug ?? null, slug: m.slug, name: m.name, regions: m.regions, title: p?.title ?? m.category_name ?? "", service: f.category ?? m.category_slug, line: m.headline || p?.summary || "", price: p?.starting_price ?? null, consult: p?.price_type === "consult", cover: publicImageUrl("product-photos", p?.cover_path ?? m.cover_path) ?? m.cover };
       }),
     };
   }
@@ -105,6 +105,6 @@ async function mateCards(f: MateFilter): Promise<{ items: MateCard[]; hasMore: b
   const from = (page - 1) * PER_PAGE;
   return {
     hasMore: best.length > from + PER_PAGE,
-    items: photosFirst(best, ([, p]) => p.cover_path).slice(from, from + PER_PAGE).map(([slug, p]) => ({ product: p.slug, slug, name: p.provider_name, regions: p.regions, title: p.title, service: f.category ?? p.category_slug, price: p.starting_price, consult: p.price_type === "consult", cover: publicImageUrl("product-photos", p.cover_path) })),
+    items: photosFirst(best, ([, p]) => p.cover_path).slice(from, from + PER_PAGE).map(([slug, p]) => ({ product: p.slug, slug, name: p.provider_name, regions: p.regions, title: p.title, service: f.category ?? p.category_slug, line: p.summary, price: p.starting_price, consult: p.price_type === "consult", cover: publicImageUrl("product-photos", p.cover_path) })),
   };
 }

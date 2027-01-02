@@ -4,6 +4,9 @@ export function formatPrice(won: number): string {
   return won === 0 ? "무료" : `${won.toLocaleString("ko-KR")}원`;
 }
 
+/** 목록과 카드의 금액: 만원으로 나누어떨어지면 만원 단위, 아니면 원 단위. 상세, 예약, 결제는 formatPrice 를 쓴다 */
+export const formatShort = (won: number): string => (won > 0 && won % 10_000 === 0 ? `${(won / 10_000).toLocaleString("ko-KR")}만원` : formatPrice(won));
+
 /** 11월 8일 (토) */
 export function formatDate(iso: string): string {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, month: "long", day: "numeric", weekday: "short" }).format(
@@ -53,6 +56,12 @@ export function formatYmd(iso: string): string {
 /** 2026. 11. 9. 오후 2:05 (한국 시간 고정 — 서버가 UTC여도 같은 값. 관리자 화면 등 서버에서 그리는 시각 표시용) */
 export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+}
+
+/** 1월 4일 오전 11시, 1월 4일 오전 11시 20분. 초는 버려서 실제 기한보다 늦게 보이지 않는다 */
+export function formatDue(iso: string): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hour12: true }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.month}월 ${p.day}일 ${p.dayPeriod} ${p.hour}시${Number(p.minute) ? ` ${Number(p.minute)}분` : ""}`;
 }
 
 /** 초대장 날짜 조각: { md: "11.15", day: "15", wd: "일", wdEn: "SUN", time: "19:30" } */

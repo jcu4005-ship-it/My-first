@@ -1,3 +1,5 @@
+import { HALL } from "@/config/wedding";
+
 /**
  * 행사 맞춤 구성 계산 (서버·화면 공용, 순수 함수).
  * 메이트가 등록한 상품 가격만 쓴다. 가격을 추정하거나 없는 메이트를 만들지 않는다.
@@ -104,8 +106,8 @@ export function budgetNote(total: number, budget: number | null): { text: string
   if (budget === null) return null;
   const left = budget - total;
   const won = `${Math.abs(left).toLocaleString("ko-KR")}원`;
-  if (left === 0) return { text: "예산과 같아요", over: false };
-  return left > 0 ? { text: `예산에서 ${won} 남아요`, over: false } : { text: `예산보다 ${won} 많아요`, over: true };
+  if (left === 0) return { text: "예산과 같습니다", over: false };
+  return left > 0 ? { text: `예산에서 ${won} 남습니다`, over: false } : { text: `예산보다 ${won} 많습니다`, over: true };
 }
 
 export function selectionTotal(selection: { slug: string; options: string[] }[], candidates: PlanCandidate[]): number {
@@ -115,4 +117,21 @@ export function selectionTotal(selection: { slug: string; options: string[] }[],
     if (!c) return n;
     return n + c.starting_price + c.options.filter((o) => s.options.includes(o.name)).reduce((m, o) => m + o.extra_price, 0);
   }, 0);
+}
+
+/** 남은 예산으로 더 넣을 수 있는 직군. 실제 등록된 상품의 가장 낮은 가격만 쓴다. 웨딩홀(계약금)과 유료 상담은 전체 비용이 아니므로 뺀다 */
+export function canAdd(candidates: PlanCandidate[], picked: string[], order: string[], left: number): { category: string; from: number; count: number }[] {
+  return order.filter((cat) => !picked.includes(cat) && cat !== HALL).flatMap((category) => {
+    const fits = candidates.filter((c) => c.price_type === "fixed" && c.covers.includes(category) && !c.covers.some((x) => picked.includes(x) || x === HALL) && c.starting_price <= left);
+    return fits.length === 0 ? [] : [{ category, from: Math.min(...fits.map((c) => c.starting_price)), count: fits.length }];
+  });
+}
+
+/** 예산을 넘었을 때 한 명만 바꿔 줄일 수 있는 것. 많이 줄어드는 순서 */
+export function cheaper(chosen: PlanCandidate[], candidates: PlanCandidate[], picked: string[]): { now: PlanCandidate; to: PlanCandidate; saving: number }[] {
+  const job = (c: PlanCandidate) => c.covers.filter((x) => picked.includes(x)).sort().join();
+  return chosen.filter((c) => !c.covers.includes(HALL)).flatMap((now) => {
+    const to = candidates.filter((o) => o.slug !== now.slug && o.price_type === now.price_type && job(o) === job(now) && o.starting_price < now.starting_price).sort((a, b) => a.starting_price - b.starting_price)[0];
+    return to ? [{ now, to, saving: now.starting_price - to.starting_price }] : [];
+  }).sort((a, b) => b.saving - a.saving);
 }

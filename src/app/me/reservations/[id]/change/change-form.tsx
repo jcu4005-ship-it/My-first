@@ -23,7 +23,7 @@ export function ChangeForm({ reservationId, openDays }: { reservationId: string;
         <div>
           <label htmlFor="change-day" className="text-sm font-semibold">바꿀 날짜 (예약 가능한 날만)</label>
           {openDays.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">지금은 예약 가능한 다른 날짜가 없어요.</p>
+            <p className="mt-2 text-sm text-muted-foreground">지금은 예약 가능한 다른 날짜가 없습니다.</p>
           ) : (
             <select id="change-day" name="newDay" required defaultValue="" className="mt-2 h-12 w-full text-[16px]" data-testid="change-day">
               <option value="" disabled>날짜를 골라 주세요</option>
@@ -36,9 +36,9 @@ export function ChangeForm({ reservationId, openDays }: { reservationId: string;
         <label htmlFor="change-reason" className="text-sm font-semibold">사유 (선택)</label>
         <textarea id="change-reason" name="reason" rows={3} maxLength={500} className="mt-2 w-full border border-border bg-card p-3 text-sm" />
       </div>
-      <p className="text-xs text-muted-foreground">메이트가 승인해야 바뀌어요. 승인 전에는 기존 예약이 그대로 유지돼요. 환불은 이 화면에서 처리하지 않아요.</p>
+      <p className="text-xs text-muted-foreground">메이트가 승인해야 바뀝니다. 승인 전에는 기존 예약이 그대로 유지됩니다. 환불은 이 화면에서 처리하지 않습니다.</p>
       <div>
-        {!kind && <p id="change-why" className="mb-2 text-[15px]" data-testid="change-why">날짜 변경과 예약 취소 중 하나를 고르면 보낼 수 있어요.</p>}
+        {!kind && <p id="change-why" className="mb-2 text-[16px]" data-testid="change-why">날짜 변경과 예약 취소 중 하나를 고르면 보낼 수 있습니다.</p>}
         <SubmitButton pending={pending} disabled={!kind} aria-describedby={kind ? undefined : "change-why"} label={kind === "cancel" ? "취소 요청 보내기" : kind ? "변경 요청 보내기" : "요청 보내기"} className="w-full" variant={kind === "cancel" ? "danger" : "default"} data-testid="change-submit" />
         <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
       </div>

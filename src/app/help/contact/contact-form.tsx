@@ -23,9 +23,9 @@ export function ContactForm({ defaultCategory, defaultSubject }: { defaultCatego
       <div className="flex flex-col gap-2">
         <Label htmlFor="body">내용</Label>
         <Textarea id="body" name="body" rows={7} maxLength={2000} defaultValue={v.body} aria-invalid={e.body ? true : undefined}
-          placeholder="언제, 어떤 예약·상품에서, 무슨 일이 있었는지 적어 주시면 더 빨리 도와드릴 수 있어요." />
+          placeholder="언제, 어떤 예약·상품에서, 무슨 일이 있었는지 적어 주시면 더 빨리 도와드릴 수 있습니다." />
         {e.body && <p className="text-xs text-destructive" role="alert">{e.body}</p>}
-        <p className="text-xs text-muted-foreground">비밀번호·카드 번호 같은 민감한 정보는 적지 마세요. 문의 내용은 본인과 운영팀만 볼 수 있어요.</p>
+        <p className="text-xs text-muted-foreground">비밀번호·카드 번호 같은 민감한 정보는 적지 마세요. 문의 내용은 본인과 운영팀만 볼 수 있습니다.</p>
       </div>
       <SubmitButton pending={pending} label="문의 보내기" />
     </form>

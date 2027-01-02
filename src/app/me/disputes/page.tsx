@@ -25,9 +25,9 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
       <SiteHeader pcOnly />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16" data-testid="my-disputes-page">
         <AppBar back="/me/reservations" title="신고 내역" />
-        {sp.opened === "1" && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-opened">신고를 접수했어요. 상대방에게 알림이 가고, 운영팀이 확인해요.</p>}
+        {sp.opened === "1" && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-opened">신고를 접수했습니다. 상대방에게 알림이 가고, 운영팀이 확인합니다.</p>}
         {items.length === 0 ? (
-          <EmptyPhoto testId="my-disputes-empty" photo="magnolia" title="접수된 신고가 없어요" />
+          <EmptyPhoto testId="my-disputes-empty" photo="magnolia" title="접수된 신고가 없습니다" />
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
             {items.map((d) => (
@@ -42,7 +42,7 @@ export default async function MyDisputesPage({ searchParams }: PageProps<"/me/di
                 {d.counter_statement && <p className="mt-3 rounded-2xl bg-muted px-4 py-3 text-sm" data-testid="dispute-counter">{d.i_opened ? "상대방 의견" : "내 의견"}: {d.counter_statement}</p>}
                 {d.admin_note && <p className="mt-3 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="dispute-admin-note">운영팀 처리 메모: {d.admin_note}</p>}
                 {!d.i_opened && !d.counter_statement && (d.status === "open" || d.status === "in_review") && (
-                  <ActionForm action={respondDisputeAction} hidden={{ id: d.dispute_id }} label="의견 남기기" note={{ name: "statement", placeholder: "내 의견 (한 번만 남길 수 있어요)" }} testId="dispute-respond-form" className="mt-3" />
+                  <ActionForm action={respondDisputeAction} hidden={{ id: d.dispute_id }} label="의견 남기기" note={{ name: "statement", placeholder: "내 의견 (한 번만 남길 수 있습니다)" }} testId="dispute-respond-form" className="mt-3" />
                 )}
               </li>
             ))}

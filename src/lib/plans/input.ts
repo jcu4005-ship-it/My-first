@@ -27,7 +27,7 @@ export function parsePlanInput(raw: Raw, allowed: { eventTypes: string[]; catego
     if (!day) errors.push("오늘 이후의 행사 날짜를 골라 주세요.");
     if (!region) errors.push("행사 지역을 골라 주세요.");
     if (categories.length === 0) errors.push("필요한 서비스를 하나 이상 골라 주세요.");
-    if (categories.length > PLAN_MAX_CATEGORIES) errors.push(`필요한 서비스는 ${PLAN_MAX_CATEGORIES}개까지 고를 수 있어요.`);
+    if (categories.length > PLAN_MAX_CATEGORIES) errors.push(`필요한 서비스는 ${PLAN_MAX_CATEGORIES}개까지 고를 수 있습니다.`);
     if (hasBudget && budget === null) errors.push("예산은 만원 단위 숫자로 적어 주세요. 예: 200");
   }
   return { input: { eventType, day, region, categories, styles, budget }, errors, submitted };

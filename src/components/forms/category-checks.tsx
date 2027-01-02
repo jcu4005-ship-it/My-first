@@ -6,7 +6,7 @@ function Check({ name, node, checked }: { name: string; node: CategoryNode; chec
   return (
     <label className="opt">
       <input type="checkbox" name={name} value={node.slug} defaultChecked={checked} />
-      <span>{node.name}{node.status === "coming_soon" && <span className="ml-1.5 text-[13px] text-muted-foreground">준비 중</span>}</span>
+      <span>{node.name}{node.status === "coming_soon" && <span className="ml-1.5 text-[14px] text-muted-foreground">준비 중</span>}</span>
     </label>
   );
 }

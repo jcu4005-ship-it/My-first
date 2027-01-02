@@ -94,7 +94,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("plan-hall")).toContainText("예식장을 정하셨나요?");
   await expect(anon.getByTestId("plan-hall-includes")).toHaveCount(0);
   await anon.waitForLoadState("networkidle");
-  await anon.getByLabel("네, 정했어요").check();
+  await anon.getByLabel("네, 정했습니다").check();
   await anon.getByTestId("plan-hall-includes").getByLabel("사회자").check();
   await anon.locator("#plan-day").fill(day);
   await anon.locator("#plan-region").selectOption("제주");
@@ -106,7 +106,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("plan-total")).toHaveText("1,300,000원"); // 사진 100만원 + 축가 30만원
   await anon.goto("/plan");
   await anon.waitForLoadState("networkidle");
-  await anon.getByLabel("아직이에요").check();
+  await anon.getByLabel("아직입니다").check();
   await anon.locator("#plan-day").fill(day);
   await anon.locator("#plan-region").selectOption("제주");
   await anon.getByTestId("plan-submit").click();
@@ -153,7 +153,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await c.getByLabel(/참여 가능한지 물어보기/).check();
   await c.getByTestId("plan-save").click();
   await c.waitForURL(/\/me\/plans\/[0-9a-f-]+\?saved=1/);
-  await expect(c.getByTestId("plan-saved")).toContainText("아직 예약된 것은 아니에요");
+  await expect(c.getByTestId("plan-saved")).toContainText("아직 예약된 것은 아닙니다");
   await expect(c.getByTestId("plan-detail-total")).toHaveText("1,950,000원");
   await expect(c.getByTestId("venue-check")).toHaveText("예식장의 외부 업체 이용 가능 여부를 확인하세요");
   const planUrl = c.url().replace("?saved=1", "");
@@ -167,7 +167,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(ev).not.toContainText("비밀장소");
   await expect(ev).not.toContainText("2,000,000");
   await a.waitForLoadState("networkidle");
-  await ev.getByRole("button", { name: "참여할 수 있어요" }).click();
+  await ev.getByRole("button", { name: "참여할 수 있습니다" }).click();
   await expect(ev).toHaveAttribute("data-response", "available");
   expect((await dbQuery<{ n: string }>("select count(*)::text n from public.product_reservations where customer_id = $1", [cust.id]))[0].n).toBe("0");
 
@@ -195,7 +195,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(mcItem).toHaveAttribute("data-status", "awaiting_payment");
   await expect(c.getByTestId("pay-link")).toHaveCount(1); // 수락한 메이트만 먼저 결제한다
   await mcItem.getByTestId("pay-link").click();
-  await expect(c.getByTestId("pay-test-notice")).toContainText("실제 돈이 빠져나가지 않아요");
+  await expect(c.getByTestId("pay-test-notice")).toContainText("실제 돈이 빠져나가지 않습니다");
   await expect(c.getByTestId("pay-amount")).toHaveText("650,000원");
   await c.waitForLoadState("networkidle");
   await c.getByLabel(/정책을 확인했고 동의/).check();

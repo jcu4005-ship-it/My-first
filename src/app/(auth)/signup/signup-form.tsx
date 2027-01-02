@@ -14,7 +14,7 @@ import { signUpAction } from "../actions";
 export function Check({ name, label, required, error, href }: { name: string; label: string; required?: boolean; error?: string; href?: string }) {
   return (
     <div>
-      <label className="opt py-1.5 text-[15px]!">
+      <label className="opt py-1.5 text-[16px]!">
         <input type="checkbox" name={name} aria-invalid={error ? true : undefined} />
         <span><span className="font-medium">{required ? "[필수]" : "[선택]"}</span> {label}</span>
       </label>
@@ -44,7 +44,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
             required
             defaultValue={state.values?.inviteCode ?? initialInviteCode}
             error={e.inviteCode}
-            hint="지금은 초대받은 분만 가입할 수 있는 비공개 베타예요. 받은 초대 코드를 입력해 주세요."
+            hint="지금은 초대받은 분만 가입할 수 있는 비공개 베타입니다. 받은 초대 코드를 입력해 주세요."
           />
         </div>
       )}
@@ -80,7 +80,7 @@ export function SignUpForm({ inviteOnly = false, initialInviteCode, next }: { in
           <p><strong className="text-foreground">수집 항목</strong> 이메일, 비밀번호(암호화), 닉네임</p>
           <p><strong className="text-foreground">이용 목적</strong> 회원 식별, 로그인, 예약 관리, 알림</p>
           <p><strong className="text-foreground">보관 기간</strong> 탈퇴 시 즉시 삭제·익명화 (법령상 보관이 필요한 기록 제외)</p>
-          <p>동의를 거부할 수 있지만, 필수 항목에 동의하지 않으면 가입할 수 없어요.</p>
+          <p>동의를 거부할 수 있지만, 필수 항목에 동의하지 않으면 가입할 수 없습니다.</p>
         </div>
         <Check name="agreeTerms" label="이용약관 동의" required error={e.agreeTerms} href="/terms" />
         <Check name="agreePrivacy" label="개인정보 수집·이용 동의" required error={e.agreePrivacy} href="/privacy" />

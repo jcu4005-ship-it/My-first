@@ -4,6 +4,9 @@
  */
 import { appendFileSync } from "node:fs";
 
+/** 시험용 DB의 번호 (src/config/env.ts 와 같은 값) */
+export const STAGING_REF = "jgfjsvwlhfqommszeiqk";
+
 export function need(name) {
   const v = process.env[name];
   if (!v) {

@@ -4,6 +4,8 @@ import type { HallInfo } from "@/lib/products/hall-info";
 import type { HallTerm } from "@/lib/products/hall-terms";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+import type { ViewDay } from "./views";
+
 export type VersionStatus = "draft" | "submitted" | "revision_requested" | "approved" | "rejected" | "superseded";
 export type ProductStatus = "active" | "archived" | "suspended";
 
@@ -100,7 +102,21 @@ export async function getMyProductVersion(versionId: string): Promise<ProductVer
   return (data as ProductVersionDetail | null) ?? null;
 }
 
+/** 내 상품의 최근 30일 조회 수, 날짜별 (누가 봤는지는 저장하지 않는다) */
+export async function getMyProductViews(): Promise<ViewDay[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_product_views");
+  return (data ?? []) as ViewDay[];
+}
+
 // ---- 관리자 ----
+
+/** 상품별 조회 수 합계 (관리자 2단계 인증 필요) */
+export async function getProductViewsForAdmin(): Promise<Map<string, { last_7: number; last_30: number; total: number }>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("admin_product_views");
+  return new Map(((data ?? []) as { product_id: string; last_7: number; last_30: number; total: number }[]).map((v) => [v.product_id, v]));
+}
 
 export type AdminProductReviewRow = {
   version_id: string;

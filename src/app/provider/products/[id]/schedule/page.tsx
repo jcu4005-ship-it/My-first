@@ -42,7 +42,7 @@ export default async function ProductSchedulePage({ params, searchParams }: Page
         </details>
 
         {suspended ? (
-          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="schedule-suspended">운영팀이 판매를 중지한 상품이라 날짜를 바꿀 수 없어요.</p>
+          <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="schedule-suspended">운영팀이 판매를 중지한 상품이라 날짜를 바꿀 수 없습니다.</p>
         ) : (
           <section className="mt-7">
             <MonthNav month={month} today={today} />

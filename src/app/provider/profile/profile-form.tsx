@@ -14,7 +14,7 @@ export function MateProfileForm({ v }: { v: Record<"headline" | "bio" | "career"
   return (
     <form {...form} noValidate className="mt-5 flex flex-col gap-6" data-testid="mate-profile-form">
       <Field name="headline" label="한 줄 소개" defaultValue={v.headline} error={e.headline} maxLength={60} />
-      <TextareaField name="bio" label="자기소개" rows={5} defaultValue={v.bio} error={e.bio} maxLength={2000} hint="고객이 메이트를 고를 때 읽는 글이에요. 20자 이상." />
+      <TextareaField name="bio" label="자기소개" rows={5} defaultValue={v.bio} error={e.bio} maxLength={2000} hint="고객이 메이트를 고를 때 읽는 글입니다. 20자 이상." />
       <TextareaField name="career" label="경력" rows={4} defaultValue={v.career} error={e.career} maxLength={1500} />
       <Field name="regions" label="활동 지역 (쉼표로 구분)" defaultValue={v.regions} error={e.regions} placeholder="서울, 경기" />
       <Field name="styleTags" label="스타일 (쉼표로 구분)" defaultValue={v.styleTags} error={e.styleTags} placeholder="따뜻한, 단정한" />

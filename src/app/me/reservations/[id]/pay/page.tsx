@@ -35,18 +35,18 @@ export default async function PayPage({ params }: PageProps<"/me/reservations/[i
       <main className="mx-auto w-full max-w-lg flex-1 px-5 pb-16" data-testid="pay-page">
         <AppBar back="/me/reservations" title="결제 확인" />
         <Steps now={3} labels={["요청", "수락", "결제"]} />
-        <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제예요.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않아요.</p>
-        {pay.payment_due_at && <p className="mt-3 text-[16px]" data-testid="pay-due"><strong className="font-semibold!">{formatDateTime(pay.payment_due_at)}까지</strong> 결제하면 예약이 확정돼요.</p>}
+        <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="pay-test-notice"><strong>테스트 결제입니다.</strong> 카드 정보를 받지 않고, 실제 돈이 빠져나가지 않습니다.</p>
+        {pay.payment_due_at && <p className="mt-3 text-[16px]" data-testid="pay-due"><strong className="font-semibold!">{formatDateTime(pay.payment_due_at)}까지</strong> 결제하면 예약이 확정됩니다.</p>}
         <BookingHead thumb={product ? { src: publicImageUrl("product-photos", product.photos[0]?.path), service: product.category_slug } : undefined} title={r.product_title} sub={r.provider_name} day={r.event_day} />
         <section className="pane mt-3 p-5">
-          <dl className="grid grid-cols-[1fr_auto] gap-y-2 text-[15px] [&_dd]:text-right">
+          <dl className="grid grid-cols-[1fr_auto] gap-y-2 text-[16px] [&_dd]:text-right">
             {pay.amount === listed ? (
               <>
                 <dt>{basePriceLabel(Boolean(product && isHall(product)), product?.price_type)}</dt><dd>{formatPrice(r.starting_price ?? 0)}</dd>
                 {r.selected_options.map((o) => <div key={o.name} className="contents"><dt>{o.name}</dt><dd>{o.extra_price > 0 ? `+${formatPrice(o.extra_price)}` : "추가 금액 없음"}</dd></div>)}
               </>
             ) : <><dt>합의한 최종 금액</dt><dd>{formatPrice(pay.amount ?? 0)}</dd></>}
-            <dt className="mt-5 self-end pb-2 font-semibold">결제 금액</dt><dd className="mt-5 text-[28px] leading-tight font-semibold tracking-[-0.035em] text-[var(--brand)] tabular-nums" data-testid="pay-amount">{formatPrice(pay.amount ?? 0)}</dd>
+            <dt className="mt-5 self-end pb-2 font-semibold">결제 금액</dt><dd className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.035em] text-[var(--brand)] tabular-nums" data-testid="pay-amount">{formatPrice(pay.amount ?? 0)}</dd>
           </dl>
         </section>
         <section className="pane mt-3 p-5">

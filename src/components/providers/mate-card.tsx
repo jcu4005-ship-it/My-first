@@ -1,33 +1,37 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
-import { Photo } from "@/components/media/photo";
-import { Thumb } from "@/components/media/thumb";
+import { Cover } from "@/components/media/cover";
 import { HeartButton } from "@/components/products/heart-button";
-import { formatPrice } from "@/lib/format";
+import { kindOf, type ServiceKind } from "@/config/service-kind";
+import { formatShort } from "@/lib/format";
+import { withTrip } from "@/lib/trip";
 import type { MateCard } from "@/lib/products/mates";
-import { cn } from "@/lib/utils";
 
-const priceText = (m: MateCard) => m.hall?.price ?? (m.price == null ? null : m.consult ? `유료 상담 ${formatPrice(m.price)}` : m.price === 0 ? formatPrice(0) : `${formatPrice(m.price)}부터`);
+const priceText = (m: MateCard) => m.hall?.price ?? (m.price == null ? null : m.consult ? `유료 상담 ${formatShort(m.price)}` : m.price === 0 ? formatShort(0) : `${formatShort(m.price)}부터`);
 
-/** 메이트 목록: 화면 폭을 꽉 채운 사진 + 이름 + 지역·상품 + 가격. 사진이 없으면 직군 그림을 작게. 카드 전체가 눌리고, 웨딩홀은 상세로 바로 간다 */
-export function MateCards({ mates, region, saved, loginHref }: { mates: MateCard[]; region?: string; /** 내가 저장한 상품 */ saved: Set<string>; /** 로그인 전이면 하트가 보낼 곳 */ loginHref?: string }) {
+/** 목록의 짜임 (D-071): 장소와 차림은 넓은 사진, 결과물로 고르는 직군은 밀착 인화지처럼 두 줄, 사람을 보고 고르는 직군은 소개 문장이 먼저 */
+export const listShape = (kind: ServiceKind | null): "wide" | "sheet" | "lines" => (kind === "look" || kind === "goods" ? "sheet" : kind === "voice" ? "lines" : "wide");
+
+/** 메이트 목록. 한 칸 전체가 눌리고, 웨딩홀은 상세로 바로 간다 */
+export function MateCards({ mates, category, region, day, saved, loginHref }: { mates: MateCard[]; category?: string; region?: string; day?: string; /** 내가 저장한 상품 */ saved: Set<string>; /** 로그인 전이면 하트가 보낼 곳 */ loginHref?: string }) {
+  const shape = listShape(category ? kindOf(category) : null);
   return (
-    <ul className="sm:grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3" data-testid="providers-list">
+    <ul className={`mates mates-${shape}`} data-testid="providers-list">
       {mates.map((m, i) => {
-        const bare = !m.cover;
+        const place = region ?? m.regions.slice(0, 2).join(", ");
+        const photo = <span className="mate-photo-box"><Cover src={m.cover} alt={m.cover ? `${m.name} 대표 사진` : ""} service={m.service} sizes={shape === "lines" ? "120px" : shape === "sheet" ? "(min-width: 1024px) 280px, 50vw" : "(min-width: 1024px) 560px, 100vw"} priority={i < 2} /></span>;
         return (
-          <li key={m.slug} className="relative">
-            <Link href={m.hall && m.product ? `/products/${m.product}` : `/providers/${m.slug}`} className={cn("card block leading-[1.55]!", bare ? "pane mb-3 flex items-center gap-4 p-3" : "mb-[26px]")} data-testid="provider-card" data-name={m.name}>
-              {m.cover && <span className="relative mb-3.5 block h-[216px] overflow-hidden rounded-[20px] bg-muted"><Photo src={m.cover} alt={`${m.name} 대표 사진`} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw" priority={i < 2} fallback={null} /></span>}
-              {bare && <Thumb service={m.service} size={96} />}
-              <span className="block min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2"><span className="truncate text-[19px] leading-[1.55]! font-semibold!">{m.name}</span><ChevronRight aria-hidden className="size-5 shrink-0" strokeWidth={1.6} /></span>
-              <span className={cn("block truncate text-[16px] leading-[1.55]! text-muted-foreground", bare && "pr-12")}>{m.hall?.line || [region ?? m.regions.slice(0, 2).join("·"), m.title].filter(Boolean).join(", ")}</span>
-              {priceText(m) && <span className={cn("mt-1 block text-[16px] leading-[1.55]! font-semibold! text-[var(--brand)]", bare && "pr-12")}>{priceText(m)}</span>}
+          <li key={m.slug} className="relative" data-bare={m.cover ? undefined : true}>
+            <Link href={withTrip(m.hall && m.product ? `/products/${m.product}` : `/providers/${m.slug}`, { day, region })} className="card" data-testid="provider-card" data-name={m.name}>
+              {photo}
+              <span className="mate-text">
+                {shape === "lines" && m.line && <span className="mate-line">{m.line}</span>}
+                <span className="mate-name">{m.name}</span>
+                <span className="mate-sub">{m.hall?.line || [place, m.title].filter(Boolean).join(", ")}</span>
+                {priceText(m) && <span className="mate-price">{priceText(m)}</span>}
               </span>
             </Link>
-            {m.product && <HeartButton key={`${m.product}|${saved.has(m.product)}`} product={m.product} name={m.name} saved={saved.has(m.product)} loginHref={loginHref} plain={bare} className={bare ? "absolute top-[46px] right-0" : "absolute top-2 right-2"} />}
+            {m.product && <HeartButton key={`${m.product}|${saved.has(m.product)}`} product={m.product} name={m.name} saved={saved.has(m.product)} loginHref={loginHref} plain={!m.cover} className="mate-heart" />}
           </li>
         );
       })}

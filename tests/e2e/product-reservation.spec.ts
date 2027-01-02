@@ -181,3 +181,45 @@ test("예약 요청 취소: 응답 전에는 고객이 취소할 수 있고 사�
   await expect(prov.locator("[data-testid=provider-reservation]")).toHaveAttribute("data-status", "cancelled");
   await expect(prov.getByTestId("reservation-accept-form")).toHaveCount(0);
 });
+
+test("48시간 답변 기한: 양쪽 화면의 기한 → 지나면 답할 수 없음 → 마감, 비슷한 메이트 안내, 양쪽 알림", async ({ browser }) => {
+  const a = await seedBookableProduct(), other = await seedBookableProduct();
+  const customer = await createMember("duecust");
+  await dbQuery("update public.provider_profiles set display_name = '다른 사회자' where user_id = $1", [other.provider.id]);
+  const ask = (day: string, ago: string) => dbQuery<{ id: string }>(
+    `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, starting_price, requested_at)
+     select id, published_version_id, provider_id, $2, $3, '예약시험 상품', 300000, now() - $4::interval from public.products where id = $1 returning id`, [a.productId, customer.id, day, ago]);
+  const sweepIn = 300_000 - (Date.now() % 300_000); // 정리 작업은 5분마다 돈다. 바로 앞이면 지나간 뒤에 시작해 "지났지만 아직 정리 전" 화면을 본다
+  if (sweepIn < 20_000) await new Promise((ok) => setTimeout(ok, sweepIn + 2_000));
+  const [{ id: late }] = await ask(a.d1, "48 hours");
+  await ask(a.d2, "1 hour");
+
+  const mate = await loginPage(browser, a.provider.email);
+  await mate.goto("/provider/reservations?tab=requests");
+  const mateCard = (status: string) => mate.locator(`[data-testid=provider-reservation][data-status=${status}]`);
+  await expect(mateCard("requested")).toHaveCount(2);
+  await expect(mateCard("requested").nth(1)).toContainText(/\d+월 \d+일 오[전후] \d+시( \d+분)?까지 답변/); // 접힌 줄에도 기한이 보인다
+  await expect(mateCard("requested").first()).toContainText("답변 기한이 지났습니다"); // 정리 작업 전이라도 답할 수 없다
+  await expect(mateCard("requested").first().getByTestId("reservation-accept-form")).toHaveCount(0);
+
+  await dbQuery("select private.expire_stale_reservations()");
+  await mate.goto(`/provider/reservations?tab=past#r-${late}`);
+  await expect(mateCard("declined")).toContainText("답변 없이 마감");
+  await mate.goto("/me/notifications");
+  await expect(mate.locator("[data-kind='reservation.answer_missed']")).toHaveCount(1);
+
+  const page = await loginPage(browser, customer.email);
+  await page.goto("/me/reservations");
+  const near = page.getByTestId("similar-mates");
+  await expect(near).toContainText("답이 없어 요청이 마감되었습니다");
+  await expect(near.getByTestId("similar-mate").filter({ hasText: "예약 시험 사회자" }).locator(`[href*="${a.slug}"]`)).toHaveCount(0);
+  await expect(near.getByTestId("similar-more")).toHaveAttribute("href", new RegExp(`category=emcee&day=${a.d1}&region=`));
+  await expect(page.locator("[data-testid=my-reservation][data-status=requested]").getByTestId("answer-due")).toContainText("까지");
+  await near.getByTestId("similar-mate").first().click();
+  await expect(page).toHaveURL(new RegExp(`/providers/.+day=${a.d1}`));
+  await page.goto(`/me/reservations#r-${late}`);
+  await expect(page.locator(`#r-${late}`).getByTestId("expired-note")).toBeVisible(); // 알림에서 오면 접힌 묶음이 열린다
+  await page.goto("/me/notifications");
+  await page.locator("[data-kind='reservation.expired']").getByRole("link").or(page.locator("[data-kind='reservation.expired']").getByRole("button")).first().click();
+  await expect(page).toHaveURL(new RegExp(`/me/reservations#r-${late}`));
+});

@@ -45,7 +45,7 @@ export default async function ProviderBusinessPage() {
             </dl>
           </section>
         ) : (
-          <p className="mt-8 text-sm text-muted-foreground">아직 확인된 사업자 정보가 없어요.</p>
+          <p className="mt-8 text-sm text-muted-foreground">아직 확인된 사업자 정보가 없습니다.</p>
         )}
 
         {change && (
@@ -55,7 +55,7 @@ export default async function ProviderBusinessPage() {
                 <strong>운영팀 수정 요청:</strong> {change.review_note}
               </p>
             ) : (
-              <p className="text-sm">변경 신청을 심사 중이에요. 결과가 나올 때까지 새 판매는 멈춰 있어요. 이미 확정된 예약은 그대로예요.</p>
+              <p className="text-sm">변경 신청을 심사 중입니다. 결과가 나올 때까지 새 판매는 멈춰 있습니다. 이미 확정된 예약은 그대로입니다.</p>
             )}
           </section>
         )}

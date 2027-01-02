@@ -35,9 +35,10 @@ const GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin/members", label: "회원" },
       { href: "/admin/support", label: "문의함" },
+      { href: "/admin/inquiries", label: "상품 문의 신고" },
     ],
   },
-  { title: "기록", items: [{ href: "/admin/audit", label: "감사 기록" }] },
+  { title: "기록", items: [{ href: "/admin/audit", label: "감사 기록" }, { href: "/admin/emails", label: "메일 발송" }] },
 ];
 
 /**

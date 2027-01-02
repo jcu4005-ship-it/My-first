@@ -48,7 +48,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
           </div>
           <p className="m-body mt-0.5 text-muted-foreground">{nameOf(tree.services, profile.category_slug)} · {VERIFICATION_LABEL[profile.verification_level] ?? profile.verification_level}</p>
         </section>
-        {!editable && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground">활동이 일시 중지된 동안에는 소개를 고칠 수 없어요.</p>}
+        {!editable && <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground">활동이 일시 중지된 동안에는 소개를 고칠 수 없습니다.</p>}
 
         {edit ? (
           <>
@@ -58,11 +58,11 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
             </section>
             <section className="m-sec" data-testid="mate-work">
               <h2>작업 사진</h2>
-              <p className="m-note mt-1">첫 번째 사진이 대표 사진으로 가장 위에 나와요.</p>
+              <p className="m-note mt-1">첫 번째 사진이 대표 사진으로 가장 위에 나옵니다.</p>
               <WorkPhotoUpload userId={member.id} room={MAX_WORKS - portfolio.length} />
               {photos.length > 0 && (
                 <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="work-photo-list">
-                  {photos.map((w, i) => <li key={w.id}><span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-muted"><Photo src={w.src} alt={`작업 사진 ${i + 1}`} sizes="(min-width: 640px) 220px, 46vw" fallback={null} /></span><ActionForm action={deleteWorkAction} hidden={{ id: w.id }} label="사진 지우기" variant="danger" className="mt-2" confirmText="이 사진을 지울까요? 되돌릴 수 없어요." testId="work-delete" /></li>)}
+                  {photos.map((w, i) => <li key={w.id}><span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-muted"><Photo src={w.src} alt={`작업 사진 ${i + 1}`} sizes="(min-width: 640px) 220px, 46vw" fallback={null} /></span><ActionForm action={deleteWorkAction} hidden={{ id: w.id }} label="사진 지우기" variant="danger" className="mt-2" confirmText="이 사진을 지울까요? 되돌릴 수 없습니다." testId="work-delete" /></li>)}
                 </ul>
               )}
               <h2 className="mt-7">작품 링크</h2>
@@ -82,7 +82,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
                 {photos[0] ? <Photo src={photos[0].src} alt={`${profile.display_name} 대표 사진`} sizes="(min-width: 640px) 600px, 100vw" fallback={null} /> : <span className="grid h-full place-items-center px-8 text-center text-[16px] text-muted-foreground">대표 사진이 없습니다.<br />첫 번째 작업 사진이 여기에 나옵니다.</span>}
               </div>
               <div className="px-4 pt-4 pb-5">
-                <p className="text-[19px] leading-[1.5] font-semibold! break-keep">{profile.headline || "한 줄 소개가 없습니다."}</p>
+                <p className="text-[20px] leading-[1.5] font-semibold! break-keep">{profile.headline || "한 줄 소개가 없습니다."}</p>
                 {profile.bio && <p className="m-body mt-2 line-clamp-3 whitespace-pre-line text-muted-foreground">{profile.bio}</p>}
                 <p className="m-note mt-2">{[profile.regions.join(", "), profile.style_tags.join(", ")].filter(Boolean).join(" · ")}</p>
               </div>
@@ -102,7 +102,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
             <section id="capacity" className="m-sec" data-testid="provider-capacity">
               <h2>하루 예약 가능 수</h2>
               <p className="m-note mt-1">
-                내 모든 상품과 참여 중인 팀 상품을 합쳐 하루에 확정할 수 있는 예약 수예요. 혼자 활동하면 1건으로 두고, 여러 팀이나 인력을 운영할 때만 늘려 주세요.
+                내 모든 상품과 참여 중인 팀 상품을 합쳐 하루에 확정할 수 있는 예약 수입니다. 혼자 활동하면 1건으로 두고, 여러 팀이나 인력을 운영할 때만 늘려 주세요.
               </p>
               {profile.status === "suspended" ? <p className="mt-3 text-sm">하루 {capacity}건</p> : (
                 <details className="mt-3"><summary className="btn m-btn" data-testid="capacity-open">하루 {capacity}건 · 바꾸기</summary><CapacityForm capacity={capacity} /></details>
@@ -111,7 +111,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
             <section className="m-sec" data-testid="provider-categories">
               <h2>내 직군과 활동 행사</h2>
               <p className="m-body mt-1">{[profile.category_slug, ...(mine?.services ?? []).filter((s) => s !== profile.category_slug)].map((s) => nameOf(tree.services, s)).join(", ")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">직군을 더하거나 빼려면 문의로 알려 주세요. 필요한 서류를 확인한 뒤 바꿔 드려요.</p>
+              <p className="mt-1 text-sm text-muted-foreground">직군을 더하거나 빼려면 문의로 알려 주세요. 필요한 서류를 확인한 뒤 바꿔 드립니다.</p>
               <Link href="/help/contact" className="btn m-btn mt-3">1:1 문의하기</Link>
               {editable && <details className="mt-2"><summary className="btn m-btn" data-testid="event-types-open">활동 행사 바꾸기</summary><EventTypesForm groups={groupCategories(tree.events, ["open", "coming_soon"], mine?.events)} selected={mine?.events ?? []} /></details>}
             </section>
@@ -125,15 +125,15 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
                   </p>
                   {business.change_pending ? (
                     <p className="mt-3 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="provider-change-pending">
-                      사업자 정보 변경을 심사 중이에요. 결과가 나올 때까지 새 판매가 멈춰 있고, 이미 확정된 예약은 그대로예요.
+                      사업자 정보 변경을 심사 중입니다. 결과가 나올 때까지 새 판매가 멈춰 있고, 이미 확정된 예약은 그대로입니다.
                     </p>
                   ) : !business.can_sell ? (
-                    <p className="mt-3 text-sm text-muted-foreground">지금은 판매할 수 없는 상태예요. 운영팀에 문의해 주세요.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">지금은 판매할 수 없는 상태입니다. 운영팀에 문의해 주세요.</p>
                   ) : null}
                   <Link href="/provider/business" className="row mt-3 border-y border-border">사업자 정보 보기<Go /></Link>
                 </>
               ) : (
-                <p className="mt-2 text-sm text-muted-foreground">사업자 확인 정보가 없어요. 운영팀에 문의해 주세요.</p>
+                <p className="mt-2 text-sm text-muted-foreground">사업자 확인 정보가 없습니다. 운영팀에 문의해 주세요.</p>
               )}
             </section>
           </>

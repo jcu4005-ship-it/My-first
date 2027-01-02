@@ -17,5 +17,5 @@ export async function respondEventAction(_prev: FormState, formData: FormData): 
   const { error } = await supabase.rpc("provider_respond_event_invite", { p_id: id, p_response: formValue(formData, "response"), p_note: formValue(formData, "note") });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider/events");
-  return { status: "success", message: "고객에게 알려 드렸어요. 예약이 확정된 것은 아니에요." };
+  return { status: "success", message: "고객에게 알려 드렸습니다. 예약이 확정된 것은 아닙니다." };
 }

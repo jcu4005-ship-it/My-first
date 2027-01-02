@@ -29,7 +29,7 @@ export default async function ChangePage({ params }: PageProps<"/me/reservations
         <AppBar back="/me/reservations" title="예약 취소·변경 요청" />
         <BookingHead thumb={thumbs.get(r.product_slug)} title={r.product_title} sub={r.provider_name} day={r.event_day} />
         {pending ? (
-          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있어요. 메이트의 확인을 기다리고 있어요.</p>
+          <p className="mt-6 rounded-2xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="change-pending">이미 보낸 요청이 있습니다. 메이트의 확인을 기다리고 있습니다.</p>
         ) : (
           <ChangeForm reservationId={id} openDays={days} />
         )}

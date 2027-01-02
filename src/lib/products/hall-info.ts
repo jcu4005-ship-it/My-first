@@ -53,7 +53,7 @@ export function readHallInfo(get: (key: string) => string): { info: HallInfo; er
     rental_price: num("hallRentalPrice", 0, 100_000_000, "금액은 1억 원 이하로 적어 주세요."),
     interval_min: num("hallInterval", 10, 720, "10분부터 720분까지 숫자로 적어 주세요."),
   };
-  if (info.max_guests && info.seats && info.seats > info.max_guests) errors.hallMaxGuests = "최대 인원은 좌석 수보다 적을 수 없어요.";
-  else if (info.max_guests && info.min_guarantee && info.min_guarantee > info.max_guests) errors.hallMinGuarantee = "최소 보증 인원은 최대 인원보다 많을 수 없어요.";
+  if (info.max_guests && info.seats && info.seats > info.max_guests) errors.hallMaxGuests = "최대 인원은 좌석 수보다 적을 수 없습니다.";
+  else if (info.max_guests && info.min_guarantee && info.min_guarantee > info.max_guests) errors.hallMinGuarantee = "최소 보증 인원은 최대 인원보다 많을 수 없습니다.";
   return { info, errors };
 }

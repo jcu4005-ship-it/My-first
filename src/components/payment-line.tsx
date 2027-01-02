@@ -9,7 +9,7 @@ export function PaymentLine({ payment }: { payment?: ReservationPayment }) {
       {PAYMENT_STATUS_LABEL[payment.payment_status]} · {formatPrice(payment.paid_amount ?? 0)}
       {payment.paid_at ? ` · ${formatDateTime(payment.paid_at)}` : ""}
       {payment.payment_status === "refunded" ? ` · 환불 ${(payment.refunded_amount ?? 0).toLocaleString("ko-KR")}원` : ""}
-      {payment.payment_status === "refund_required" ? " · 운영팀이 취소 정책을 확인하고 있어요" : ""}
+      {payment.payment_status === "refund_required" ? " · 운영팀이 취소 정책을 확인하고 있습니다" : ""}
     </p>
   );
 }

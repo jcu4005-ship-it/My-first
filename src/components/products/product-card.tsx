@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
-import { formatPrice } from "@/lib/format";
+import { formatShort } from "@/lib/format";
 import { isHall } from "@/lib/products/hall-quote";
+import { withTrip, type Trip } from "@/lib/trip";
 import type { PublicProductCard } from "@/lib/products/public-queries";
 import { publicImageUrl } from "@/lib/storage/images";
 
-const price = (p: PublicProductCard) => (p.starting_price != null ? `${isHall(p) ? "계약금 " : ""}${formatPrice(p.starting_price)}${p.price_type === "consult" ? " 상담" : isHall(p) ? "" : "~"}` : "");
+const price = (p: PublicProductCard) => (p.starting_price != null ? `${isHall(p) ? "계약금 " : ""}${formatShort(p.starting_price)}${p.price_type === "consult" ? " 상담" : isHall(p) ? "" : "부터"}` : "");
 
 /** 상품 목록. rail: 옆으로 넘기는 넓은 사진 줄, 아니면 격자 */
 export function ProductList({ products, testId, rail = false }: { products: PublicProductCard[]; testId?: string; rail?: boolean }) {
@@ -34,6 +35,27 @@ export function ProductList({ products, testId, rail = false }: { products: Publ
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+/** 검색 결과: 사진을 밀착 인화지처럼 붙여 놓고 글은 짧게 (D-071) */
+export function ProductSheet({ products, trip = {}, testId }: { products: PublicProductCard[]; /** 고른 날짜와 지역을 상세까지 들고 간다 */ trip?: Trip; testId?: string }) {
+  return (
+    <ul className="mates mates-sheet" data-testid={testId}>
+      {products.map((p) => (
+        <li key={p.slug} className="relative" data-bare={p.cover_path ? undefined : true}>
+          <Link href={withTrip(`/products/${p.slug}`, trip)} className="card" data-testid="product-card" data-title={p.title}>
+            <span className="mate-photo-box"><Cover src={publicImageUrl("product-photos", p.cover_path)} alt={p.cover_path ? `${p.title} 사진` : ""} service={p.category_slug} sizes="(min-width: 1024px) 280px, 50vw" /></span>
+            <span className="mate-text">
+              <span className="mate-name">{p.title}</span>
+              <span className="mate-sub">{p.category_name}, {p.provider_name}</span>
+              {p.rating_avg != null && <span className="mate-sub flex items-center gap-1"><Star aria-hidden className="size-4 fill-[#f0a92e] text-[#f0a92e]" />{p.rating_avg} (후기 {p.review_count}개)</span>}
+              <span className="mate-price">{price(p)}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

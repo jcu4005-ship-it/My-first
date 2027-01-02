@@ -6,6 +6,7 @@ import { AppBar } from "@/components/layout/app-bar";
 import { SiteHeader } from "@/components/site-header";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { getProductThumbs } from "@/lib/products/public-queries";
+import { getMyDisputeWindows } from "@/lib/products/disputes";
 import { getMyReservations } from "@/lib/products/reservations";
 import { getProviderReservations } from "@/lib/products/reservations";
 
@@ -20,9 +21,9 @@ export default async function NewDisputePage({ searchParams }: PageProps<"/me/di
   const id = typeof sp.reservation === "string" ? sp.reservation : "";
   await requireActiveMember(`/me/disputes/new?reservation=${id}`);
   if (!UUID.test(id)) notFound();
-  // 내가 고객이거나 사업자인 확정 예약만
-  const [mine, received] = await Promise.all([getMyReservations(), getProviderReservations("accepted").catch(() => [])]);
-  const asCustomer = mine.find((r) => r.id === id && r.status === "accepted");
+  // 내가 고객이거나 사업자인 확정 예약, 또는 상대가 취소한 지 30일이 지나지 않은 내 예약만
+  const [mine, received, windows] = await Promise.all([getMyReservations(), getProviderReservations("accepted").catch(() => []), getMyDisputeWindows()]);
+  const asCustomer = mine.find((r) => r.id === id && (r.status === "accepted" || windows.get(r.id)?.is_open));
   const asProvider = received.find((r) => r.id === id);
   const title = asCustomer?.product_title ?? asProvider?.product_title;
   const day = asCustomer?.event_day ?? asProvider?.event_day;

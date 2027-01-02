@@ -16,9 +16,9 @@ export function PayForm({ id }: { id: string }) {
   return (
     <form {...formProps} className="mt-6 flex flex-col gap-4" data-testid="pay-form">
       <input type="hidden" name="id" value={id} />
-      <label className="opt text-[15px]!"><input type="checkbox" name="agree" value="1" required ref={box} onChange={(e) => setAgreed(e.target.checked)} /><span>결제 금액과 취소·변경 정책을 확인했고 동의해요.</span></label>
+      <label className="opt text-[16px]!"><input type="checkbox" name="agree" value="1" required ref={box} onChange={(e) => setAgreed(e.target.checked)} /><span>결제 금액과 취소·변경 정책을 확인했고 동의합니다.</span></label>
       <SubmitButton pending={pending} label="[테스트] 결제하고 예약 확정하기" busyLabel="결제 중…" disabled={!agreed} className="w-full" data-testid="pay-submit" />
-      {!agreed && <p className="text-[14px]">위의 칸을 눌러 동의하면 결제할 수 있어요.</p>}
+      {!agreed && <p className="text-[14px]">위의 칸을 눌러 동의하면 결제할 수 있습니다.</p>}
       <FormMessage message={state.message} tone={state.status === "success" ? "success" : "error"} />
     </form>
   );

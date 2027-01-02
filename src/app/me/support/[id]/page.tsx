@@ -29,7 +29,7 @@ export default async function MySupportTicketPage({ params, searchParams }: Page
         <AppBar back="/me/support" title="문의 내용" />
         {sent && (
           <p className="mt-4 rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="ticket-sent">
-            문의를 보냈어요. 운영팀이 확인한 뒤 답변하고, 답변이 오면 알림으로 알려 드려요.
+            문의를 보냈습니다. 운영팀이 확인한 뒤 답변하고, 답변이 오면 알림으로 알려 드립니다.
           </p>
         )}
         <div className="pane mt-2 p-4"><div className="flex items-center gap-2">

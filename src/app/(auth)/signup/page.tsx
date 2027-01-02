@@ -26,10 +26,10 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
       <h1 className="text-3xl font-bold">회원가입</h1>
       {settings.invite_only && (
         <p className="mt-3 inline-flex rounded-full bg-[var(--brand-soft)] px-3 py-1 text-[14px] font-semibold text-[var(--brand-deep)]" data-testid="beta-badge">
-          비공개 베타 · 초대받은 분만 가입할 수 있어요
+          비공개 베타 · 초대받은 분만 가입할 수 있습니다
         </p>
       )}
-      <p className="mt-2 text-[15px] text-muted-foreground">
+      <p className="mt-2 text-[16px] text-muted-foreground">
         이미 계정이 있나요?{" "}
         <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="ulink ml-1">
           로그인
@@ -44,7 +44,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
         <div className="mt-8 flex flex-col gap-2" data-testid="kakao-signup">
           {kakaoLoginEnabled() && <KakaoButton invite={invite} next={next} label="카카오로 3초 만에 시작하기" />}
           {naverLoginEnabled() && <NaverButton invite={invite} next={next} label="네이버로 3초 만에 시작하기" />}
-          <p className="mt-1 text-center text-xs text-muted-foreground">가입 뒤 닉네임과 약관 동의를 한 번 확인해요.</p>
+          <p className="mt-1 text-center text-xs text-muted-foreground">가입 뒤 닉네임과 약관 동의를 한 번 확인합니다.</p>
           <p className="mt-4 text-center text-xs text-muted-foreground">또는 이메일로 가입</p>
         </div>
       )}

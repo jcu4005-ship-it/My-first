@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Star } from "lucide-react";
+import { BadgeCheck, Star } from "lucide-react";
 
 import { Cover } from "@/components/media/cover";
 import { Portfolio } from "@/components/providers/portfolio";
+import { InSiteBack } from "@/components/layout/in-site-back";
 import { StickyBar } from "@/components/layout/sticky-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -13,6 +14,8 @@ import { formatPrice } from "@/lib/format";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { getHallSlugs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL } from "@/lib/providers/queries";
+import { kstToday } from "@/lib/products/schedule";
+import { readTrip, withTrip } from "@/lib/trip";
 import { publicImageUrl } from "@/lib/storage/images";
 
 export const instant = false;
@@ -23,10 +26,11 @@ export async function generateMetadata({ params }: PageProps<"/providers/[slug]"
   return { title: p ? p.name : "메이트" };
 }
 
-export default async function ProviderPublicPage({ params }: PageProps<"/providers/[slug]">) {
+export default async function ProviderPublicPage({ params, searchParams }: PageProps<"/providers/[slug]">) {
   const { slug } = await params;
   const p = await getPublicProvider(slug);
   if (!p) notFound();
+  const trip = readTrip(await searchParams, kstToday());
   const tabs = [
     { href: "#about", label: "소개" },
     ...(p.portfolio.length + p.photos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
@@ -43,13 +47,13 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           <div className={`relative ${p.photos[0] ? "aspect-[1/1.08]" : "h-[240px]"} overflow-hidden bg-muted text-white lg:h-auto lg:aspect-[4/5] lg:max-h-[640px]`} data-testid="detail-hero">
             <Cover src={publicImageUrl("product-photos", p.photos[0]?.path)} alt={p.photos[0]?.alt || `${p.name} 대표 사진`} service={tree.services.find((s) => s.name === p.category_name)?.slug} priority sizes="(min-width: 1024px) 560px, 100vw" />
             {p.photos[0] && <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-[#1f1813]/70 to-transparent" />}
-            <Link href="/providers" aria-label="메이트 찾기로 돌아가기" className="btn absolute top-3 left-3 size-11 p-0!"><ArrowLeft aria-hidden className="size-5" /></Link>
+            <InSiteBack href={withTrip("/providers", trip)} className="absolute top-3 left-3 rounded-full bg-black/35 text-white" />
           </div>
           <div className="px-5 pt-6 lg:px-0 lg:pb-4">
             <section data-testid="provider-public-trust">
               <h1 className="flex items-center gap-2 break-keep"><span data-testid="provider-public-name">{p.name}</span><BadgeCheck role="img" aria-label="사업자 확인 완료" className="size-6 shrink-0 fill-[#2f6fd0] text-white" /></h1>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[15px]">{p.trust.avg != null ? <><Star aria-hidden className="size-[18px] fill-[#f0a92e] text-[#f0a92e]" />{p.trust.avg} <span className="text-muted-foreground">(후기 {p.trust.review_count}개)</span></> : <span className="text-muted-foreground">아직 후기가 없어요</span>}<span className="text-muted-foreground">· 진행한 예약 {p.trust.completed}건</span></p>
-              <p className="mt-1 text-[15px]">{p.category_name} · {VERIFICATION_LABEL[p.verification_level] ?? p.verification_level}</p>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[16px]">{p.trust.avg != null ? <><Star aria-hidden className="size-[18px] fill-[#f0a92e] text-[#f0a92e]" />{p.trust.avg} <span className="text-muted-foreground">(후기 {p.trust.review_count}개)</span></> : <span className="text-muted-foreground">아직 후기가 없습니다</span>}<span className="text-muted-foreground">· 진행한 예약 {p.trust.completed}건</span></p>
+              <p className="mt-1 text-[16px]">{p.category_name} · {VERIFICATION_LABEL[p.verification_level] ?? p.verification_level}</p>
             </section>
           </div>
         </div>
@@ -59,8 +63,8 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
           </nav>
           <section id="about" className="mt-7 max-w-3xl scroll-mt-20">
             {p.headline && <p className="text-[18px] leading-[1.7] font-medium break-keep">{p.headline}</p>}
-            {p.bio && <p className="mt-3 max-w-2xl text-[15.5px] leading-[1.8] whitespace-pre-line text-muted-foreground">{p.bio}</p>}
-            <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 text-[15px]">
+            {p.bio && <p className="mt-3 max-w-2xl text-[16px] leading-[1.8] whitespace-pre-line text-muted-foreground">{p.bio}</p>}
+            <dl className="mt-6 grid grid-cols-[5.5rem_1fr] gap-y-2 text-[16px]">
               <dt className="text-muted-foreground">활동 지역</dt><dd>{p.regions.length > 0 ? p.regions.join(", ") : "협의"}</dd>
               {p.services.length > 1 && <><dt className="text-muted-foreground">하는 일</dt><dd>{p.services.join(", ")}</dd></>}
               {p.events.length > 0 && <><dt className="text-muted-foreground">행사</dt><dd>{p.events.join(", ")}</dd></>}
@@ -77,14 +81,14 @@ export default async function ProviderPublicPage({ params }: PageProps<"/provide
 
           <section id="products" className="mt-12 scroll-mt-20" data-testid="provider-public-products">
             <h2>예약할 수 있는 상품</h2>
-            {p.products.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">공개된 상품이 아직 없어요.</p> : (
+            {p.products.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">공개된 상품이 아직 없습니다.</p> : (
               <ul className="mt-4 border-b border-border lg:grid lg:grid-cols-2 lg:gap-x-10">
                 {p.products.map((x) => (
                   <li key={x.slug}>
-                    <Link href={`/products/${x.slug}`} className="row h-full border-t border-border py-4" data-testid="provider-public-product">
+                    <Link href={withTrip(`/products/${x.slug}`, trip)} className="row h-full border-t border-border py-4" data-testid="provider-public-product">
                       <span className="min-w-0">
-                        <span className="block text-[17px] leading-[1.4] font-semibold! tracking-[-0.03em] break-keep">{x.title}</span>
-                        <span className="mt-1 block text-[15px] text-muted-foreground">{x.summary}</span>
+                        <span className="block text-[18px] leading-[1.4] font-semibold! tracking-[-0.03em] break-keep">{x.title}</span>
+                        <span className="mt-1 block text-[16px] text-muted-foreground">{x.summary}</span>
                         {x.starting_price != null && <span className="mt-1 block text-[16px] tabular-nums">{halls.has(x.slug) && "계약금 "}{formatPrice(x.starting_price)}{x.price_type === "consult" ? " 상담" : halls.has(x.slug) ? "" : "~"}</span>}
                       </span>
                       <Go />

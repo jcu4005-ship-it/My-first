@@ -59,7 +59,7 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
   revalidatePath("/provider");
   return {
     status: "success",
-    message: intent === "submit" ? "지원서를 제출했어요. 운영팀이 확인한 뒤 결과를 알려 드릴게요." : "임시 저장했어요. 언제든 이어서 쓸 수 있어요.",
+    message: intent === "submit" ? "지원서를 제출했습니다. 운영팀이 확인한 뒤 결과를 알려 드리겠습니다." : "임시 저장했습니다. 언제든 이어서 쓸 수 있습니다.",
     values,
   };
 }

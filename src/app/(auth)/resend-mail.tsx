@@ -28,7 +28,7 @@ export function ResendMail({ type }: { type: "signup" | "recovery" }) {
   return (
     <form action={action} className="pane mt-7 flex flex-col gap-4 p-5" noValidate data-testid="resend-mail">
       <div>
-        <h2 className="text-[17px]! font-semibold!">{type === "recovery" ? "재설정 메일 다시 받기" : "인증 메일 다시 받기"}</h2>
+        <h2 className="text-[18px]! font-semibold!">{type === "recovery" ? "재설정 메일 다시 받기" : "인증 메일 다시 받기"}</h2>
         <p className="mt-1 text-[14px] leading-[1.6] text-muted-foreground">가장 최근에 받은 메일의 링크를 눌러 주세요.</p>
       </div>
       <input type="hidden" name="type" value={type} />

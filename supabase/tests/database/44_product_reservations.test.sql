@@ -3,6 +3,7 @@
 begin;
 \ir _helpers.psql
 select plan(57);
+update public.app_settings set answer_deadline_enabled = true where id; -- 답변 기한이 켜진 때의 규칙까지 확인한다
 
 select pg_temp.create_member('ra@test.local', 'rsvProvA') as a \gset
 select pg_temp.create_member('rb@test.local', 'rsvProvB') as b \gset
@@ -131,10 +132,10 @@ select id::text as rclosed from public.product_reservations where event_day = :'
 select id::text as rsusp from public.product_reservations where event_day = :'today'::date + 41 \gset
 insert into public.product_availability (product_id, day, state) values (:'pa', :'today'::date + 41, 'open');
 select pg_temp.login_as(:'a');
-select throws_ok(format($$ select public.provider_respond_reservation(%L, 'accept') $$, :'rpast'), '22023', '지난 날짜의 요청은 수락할 수 없어요', '지난 날짜의 요청은 수락할 수 없다');
+select throws_ok(format($$ select public.provider_respond_reservation(%L, 'accept') $$, :'rpast'), '22023', '답변 기한이 지나 마감된 요청입니다', '지난 날짜의 요청은 수락할 수 없다');
 select is((select is_past from public.provider_reservations() where id = :'rpast'::uuid), true, '지난 날짜의 요청은 지난 날짜로 표시된다');
 select throws_ok(format($$ select public.provider_respond_reservation(%L, 'accept') $$, :'rclosed'), '22023', null, '열려 있지 않은 날짜의 요청은 수락할 수 없다');
-select lives_ok(format($$ select public.provider_respond_reservation(%L, 'decline') $$, :'rpast'), '지난 날짜의 요청도 거절은 할 수 있다');
+select throws_ok(format($$ select public.provider_respond_reservation(%L, 'decline') $$, :'rpast'), '22023', '답변 기한이 지나 마감된 요청입니다', '지난 날짜의 요청은 거절도 할 수 없다. 자동으로 마감된다 (D-078)');
 select pg_temp.logout();
 update public.products set status = 'suspended' where id = :'pa'::uuid;
 select pg_temp.login_as(:'a');

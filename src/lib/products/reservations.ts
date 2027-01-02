@@ -10,6 +10,9 @@ export const RESERVATION_STATUS_LABEL: Record<ReservationStatus, string> = {
   declined: "거절됨",
   cancelled: "취소됨",
 };
+/** 메이트가 거절한 것과 답이 없어 자동으로 마감된 것을 다르게 부른다 */
+export const EXPIRED_LABEL = "답변 없이 마감";
+export const reservationLabel = (r: { status: ReservationStatus; expired_at?: string | null }) => (r.expired_at ? EXPIRED_LABEL : RESERVATION_STATUS_LABEL[r.status]);
 export type ReservationOption = { name: string; extra_price: number };
 
 export type MyReservation = {
@@ -25,6 +28,14 @@ export type MyReservation = {
   provider_note: string;
   requested_at: string;
   responded_at: string | null;
+  /** 메이트의 답변 기한. 응답 대기일 때만 있다 */
+  answer_due_at?: string | null;
+  /** 답변 없이 기한이 지나 자동으로 마감된 때 */
+  expired_at?: string | null;
+  provider_slug?: string;
+  category_slug?: string;
+  event_type_slug?: string | null;
+  regions?: string[] | null;
 };
 
 export type ProviderReservation = {
@@ -41,6 +52,8 @@ export type ProviderReservation = {
   requested_at: string;
   responded_at: string | null;
   is_past: boolean;
+  answer_due_at?: string | null;
+  expired_at?: string | null;
 };
 
 export async function getMyReservations(): Promise<MyReservation[]> {
@@ -209,6 +222,12 @@ export async function getMyPayments(): Promise<Map<string, ReservationPayment>> 
 export async function testPaymentsEnabled(): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("test_payments_enabled");
+  return data === true;
+}
+
+/** 48시간 답변 기한이 켜져 있는지. DB에 아직 없으면 꺼진 것으로 본다 */
+export async function answerDeadlineOn(): Promise<boolean> {
+  const { data } = await (await createSupabaseServerClient()).rpc("answer_deadline_on");
   return data === true;
 }
 

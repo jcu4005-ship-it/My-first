@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 export async function payFirst(page: Page) {
   await page.goto("/me/reservations");
   await page.getByTestId("pay-link").first().click();
-  await expect(page.getByTestId("pay-test-notice")).toContainText("실제 돈이 빠져나가지 않아요");
+  await expect(page.getByTestId("pay-test-notice")).toContainText("실제 돈이 빠져나가지 않습니다");
   await page.waitForLoadState("networkidle");
   await page.getByLabel(/정책을 확인했고 동의/).check();
   await page.getByTestId("pay-submit").click();

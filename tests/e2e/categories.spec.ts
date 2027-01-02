@@ -60,7 +60,8 @@ test("고객: 첫 화면에서 행사를 고르고, 웨딩에는 웨딩에 필�
   expect(names).toEqual(["웨딩홀", "웨딩 플래너", "드레스·의상", "헤어·메이크업", "사진작가", "영상작가", "사회자", "축가·연주", "부케·꽃", "하객 버스·웨딩카", "청첩장·답례품"]);
   const more = page.getByTestId("services-all");
   const box = (await more.boundingBox())!;
-  expect(box.y + box.height).toBeLessThanOrEqual((await page.locator("[data-tabbar]").boundingBox())!.y); // 주소창이 있어도 한 화면
+  const trip = (await page.getByTestId("home-trip").boundingBox())!; // 승인된 날짜·지역 한 줄(아래 여백 18)만큼만 내려간다 (D-074)
+  expect(box.y + box.height - trip.height - 18).toBeLessThanOrEqual((await page.locator("[data-tabbar]").boundingBox())!.y); // 그 줄을 빼면 주소창이 있어도 한 화면
   await more.click();
   const rows = page.getByTestId("services-all-sheet");
   await expect(rows).toContainText("장소와 식사");

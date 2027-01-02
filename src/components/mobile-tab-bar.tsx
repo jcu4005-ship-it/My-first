@@ -18,7 +18,7 @@ const TABS = [
   { href: "/providers", label: "메이트", icon: ICON.mate, match: (p: string) => p.startsWith("/products") || p.startsWith("/providers") },
   { href: "/plan", label: "예산 구성", icon: ICON.plan, match: (p: string) => p.startsWith("/plan") || p.startsWith("/me/plans") },
   { href: "/me/favorites", label: "저장", icon: ICON.saved, match: (p: string) => p.startsWith("/me/favorites") },
-  // 내 예약·알림·설정은 마이 안에서 (알림 아이콘은 머리글에도 있어요)
+  // 내 예약·알림·설정은 마이 안에서 (알림 아이콘은 머리글에도 있습니다)
   { href: "/me", label: "마이", icon: ICON.me, match: (p: string) => p === "/me" || (p.startsWith("/me/") && !p.startsWith("/me/favorites") && !p.startsWith("/me/plans")) || p.startsWith("/chat") || p === "/provider" || p.startsWith("/provider/") },
 ];
 
@@ -39,7 +39,7 @@ export function MobileTabBar() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex h-[71px] flex-col items-center justify-center gap-[3px] text-[12px] leading-[1.55] tracking-[-0.01em] whitespace-nowrap active:bg-[#f6e6ea]", active ? "m-strong text-[var(--brand)]!" : "text-[#5a5752]")}
+                className={cn("flex h-[71px] flex-col items-center justify-center gap-[3px] text-[13px] leading-[1.55] tracking-[-0.03em] whitespace-nowrap active:bg-[#f6e6ea]", active ? "m-strong text-[var(--brand)]!" : "text-[#5a5752]")}
               >
                 <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={active ? 2.1 : 1.6} strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
                 {label}

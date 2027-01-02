@@ -68,7 +68,7 @@ test("상태 확인 주소(/api/health): 데이터베이스 응답 여부를 알
   expect(JSON.stringify(body)).not.toMatch(/sb_secret|service_role|eyJ/);
 });
 
-test("사업자 정보·정책 링크: 모든 공개 화면 바닥글(홈·로그인·가입·고객센터)에 약관·개인정보·환불 링크와 사업자 정보 자리, 입력 전에는 '입력 필요' 표시", async ({ page }) => {
+test("사업자 정보·정책 링크: 모든 공개 화면 바닥글(홈·로그인·가입·고객센터)에 약관·개인정보·환불 링크와 사업자 정보 자리, 입력 전에는 '신고 준비 중' 표시", async ({ page }) => {
   for (const url of ["/", "/login", "/signup", "/help", "/about"]) {
     await page.goto(url);
     const footer = page.getByRole("contentinfo").filter({ visible: true });
@@ -85,7 +85,8 @@ test("사업자 정보·정책 링크: 모든 공개 화면 바닥글(홈·로�
     await expect(info).toContainText("개인정보 보호책임자");
     await expect(info).toContainText("평일 10:00~18:00");
     // 아직 전달받지 않은 정보는 지어내지 않고 입력 필요로 표시
-    await expect(info.getByTestId("footer-business-info-pending")).toBeVisible();
+    await expect(info).toContainText("신고 준비 중"); // 신고번호를 받기 전 (I10)
+    await expect(info).not.toContainText("대괄호");
   }
 });
 
@@ -124,7 +125,7 @@ test("약관·환불 정책: 바닥글에서 연결, 초안 표시, 웨딩·행�
   await page.getByRole("contentinfo").getByRole("link", { name: "이용약관" }).click();
   await expect(page).toHaveURL(/\/terms$/);
   await expect(page.getByTestId("terms-draft-note")).toContainText("초안");
-  await expect(page.getByTestId("business-info-pending")).toBeVisible();
+  await expect(page.getByTestId("business-info")).toContainText("신고 준비 중");
   await page.getByRole("contentinfo").getByRole("link", { name: "취소·환불 정책" }).click();
   await expect(page).toHaveURL(/\/refund$/);
   await expect(page.getByTestId("refund-policy")).toContainText("취소·변경 정책");

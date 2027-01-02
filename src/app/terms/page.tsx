@@ -95,7 +95,7 @@ export default function TermsPage() {
 
         <LegalSection no={13} title="사업자 정보">
           <BusinessInfoBlock />
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-[14px] text-muted-foreground">
             개인정보 처리 내용은 <Link href="/privacy" className="py-3 font-medium text-[#241a20] underline underline-offset-4">개인정보 처리방침</Link>에서 확인할 수 있어요.
           </p>
         </LegalSection>

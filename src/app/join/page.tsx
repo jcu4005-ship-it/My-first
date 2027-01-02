@@ -49,17 +49,17 @@ export default function JoinPage() {
         <div className="mx-auto max-w-6xl px-6 pb-16">
           <div className="flex flex-col gap-2 pt-8 lg:flex-row"><Apply testId="join-apply" main /><Link href="/provider" className="btn min-h-[52px]! w-full lg:w-[320px]">메이트 센터로 가기</Link></div>
           <section className="mt-14 lg:grid lg:grid-cols-3 lg:gap-12" aria-label="메이트에게 좋은 점">
-            {GOOD.map(([photo, at, t, d]) => <div key={t} className="pb-10"><div className="relative -mx-6 h-[230px] overflow-hidden lg:mx-0"><Image src={mood(photo)} alt="" fill sizes="(min-width: 1024px) 350px, 100vw" className="object-cover" style={{ objectPosition: at }} /></div><h2 className="mt-5 text-[22px]!">{t}</h2><p className="mt-2 text-[15px] leading-[1.8] break-keep text-muted-foreground">{d}</p></div>)}
+            {GOOD.map(([photo, at, t, d]) => <div key={t} className="pb-10"><div className="relative -mx-6 h-[230px] overflow-hidden lg:mx-0"><Image src={mood(photo)} alt="" fill sizes="(min-width: 1024px) 350px, 100vw" className="object-cover" style={{ objectPosition: at }} /></div><h2 className="mt-5 text-[20px]!">{t}</h2><p className="mt-2 text-[16px] leading-[1.8] break-keep text-muted-foreground">{d}</p></div>)}
           </section>
           <section className="mt-12" aria-label="입점 순서">
             <h2>입점 순서</h2>
             <ol className="mt-4 border-b lg:grid lg:grid-cols-4 lg:gap-8 lg:border-b-0">
-              {STEPS.map(([Icon, t, d], i) => <li key={t} className="flex gap-5 border-t py-5 lg:block"><Icon aria-hidden className="size-10 shrink-0" strokeWidth={1.1} /><span><span className="block text-[18px] font-semibold lg:mt-3">{i + 1}. {t}</span><span className="mt-1 block text-[15px] leading-[1.75] break-keep text-muted-foreground">{d}</span></span></li>)}
+              {STEPS.map(([Icon, t, d], i) => <li key={t} className="flex gap-5 border-t py-5 lg:block"><Icon aria-hidden className="size-10 shrink-0" strokeWidth={1.1} /><span><span className="block text-[18px] font-semibold lg:mt-3">{i + 1}. {t}</span><span className="mt-1 block text-[16px] leading-[1.75] break-keep text-muted-foreground">{d}</span></span></li>)}
             </ol>
           </section>
           <section className="mt-14 max-w-3xl" aria-label="자주 묻는 것">
             <h2>자주 묻는 것</h2>
-            <dl className="mt-4 border-b">{FAQ.map(([q, a]) => <div key={q} className="border-t py-5"><dt className="text-[16px]">{q}</dt><dd className="mt-1.5 text-[15px] leading-[1.8] break-keep text-muted-foreground">{a}</dd></div>)}</dl>
+            <dl className="mt-4 border-b">{FAQ.map(([q, a]) => <div key={q} className="border-t py-5"><dt className="text-[16px]">{q}</dt><dd className="mt-1.5 text-[16px] leading-[1.8] break-keep text-muted-foreground">{a}</dd></div>)}</dl>
           </section>
           <div className="mt-12"><Apply /></div>
         </div>

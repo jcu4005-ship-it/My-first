@@ -131,6 +131,7 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   await prov.locator("summary", { hasText: "예약 취소하기" }).click();
   await prov.getByTestId("provider-cancel-form").locator("input[name=reason]").fill("촬영 일정이 겹쳐 진행이 어렵습니다");
   await prov.getByTestId("provider-cancel-form").getByRole("button", { name: "예약 취소" }).click();
+  await expect(prov.getByTestId("provider-cancel-form")).toHaveCount(0); // 처리가 끝난 뒤에 옮겨 간다
   await prov.goto("/provider/reservations?tab=past");
   await expect(prov.locator("[data-testid=provider-reservation][data-status=cancelled]")).toHaveCount(2);
   expect(await dayState(day2)).toBe("open");

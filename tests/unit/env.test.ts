@@ -73,7 +73,7 @@ describe("환경변수 검증", () => {
     expect(
       parseEnv({
         NEXT_PUBLIC_APP_ENV: "staging",
-        NEXT_PUBLIC_SUPABASE_URL: "https://x.supabase.co",
+        NEXT_PUBLIC_SUPABASE_URL: "https://jgfjsvwlhfqommszeiqk.supabase.co",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
         SUPABASE_SECRET_KEY: "sb_secret_x",
       }).ok,
@@ -116,7 +116,7 @@ describe("환경변수 검증", () => {
 
   it("연결 상태 요약에는 설정 여부만 있고 값은 없다", () => {
     const r = parseEnv({
-      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_abc",
     });
     expect(r.ok).toBe(true);
@@ -125,5 +125,37 @@ describe("환경변수 검증", () => {
       expect(status).toEqual({ supabase: true, supabaseServer: false, tossPayments: false });
       expect(JSON.stringify(status)).not.toContain("sb_publishable_abc");
     }
+  });
+
+  it("운영 DB 주소는 승인된 운영 배포에서만 받고, 미리보기와 내 컴퓨터에서는 빌드를 막는다", () => {
+    const db = { NEXT_PUBLIC_SUPABASE_URL: "https://ogjeexbjjxtlrcyhljwt.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_abc", SUPABASE_SECRET_KEY: "sb_secret_abc", NEXT_PUBLIC_SITE_URL: "https://test.local" };
+    const live = { ...db, NEXT_PUBLIC_APP_ENV: "production", ALLOW_PRODUCTION_DEPLOY: "approved", VERCEL_ENV: "production" };
+    expect(parseEnv(live).ok).toBe(true);
+    for (const bad of [db, { ...db, NEXT_PUBLIC_APP_ENV: "staging", VERCEL_ENV: "preview" }, { ...live, VERCEL_ENV: "preview" }, { ...live, ALLOW_PRODUCTION_DEPLOY: undefined, VERCEL_ENV: undefined }]) {
+      expect(errorsOf(bad).join()).toContain("시험용 DB만");
+    }
+    expect(errorsOf({ ...db, NEXT_PUBLIC_SUPABASE_URL: "https://jgfjsvwlhfqommszeiqk.supabase.co", NEXT_PUBLIC_APP_ENV: "staging", VERCEL_ENV: "preview" })).toEqual([]);
+  });
+
+  it("미리보기에는 시험용 DB만 연결된다: 운영 주소를 바꿔 적거나 다른 도메인·키를 써도 막는다", () => {
+    const live = "ogjeexbjjxtlrcyhljwt", test = "https://jgfjsvwlhfqommszeiqk.supabase.co";
+    const base = { NEXT_PUBLIC_APP_ENV: "staging", VERCEL: "1", VERCEL_ENV: "preview", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x", SUPABASE_SECRET_KEY: "sb_secret_x" };
+    const approved = { NEXT_PUBLIC_APP_ENV: "production", ALLOW_PRODUCTION_DEPLOY: "approved", NEXT_PUBLIC_SITE_URL: "https://test.local" };
+    const key = (ref: string) => `e30.${Buffer.from(JSON.stringify({ ref, role: "service_role" })).toString("base64url")}.s`;
+    for (const ok of [test, `${test}/`, ` ${test} `, test.toUpperCase().replace("HTTPS", "https")]) expect(errorsOf({ ...base, NEXT_PUBLIC_SUPABASE_URL: ok })).toEqual([]);
+    for (const bad of [`https://${live}.supabase.co`, `https://${live.toUpperCase()}.SUPABASE.CO`, `https://%6fgjeexbjjxtlrcyhljwt.supabase.co`, `https://${live}.supabase.co.`, `https://${live}.supabase.co:443/`, `https://${live}.storage.supabase.co`, `https://ｏgjeexbjjxtlrcyhljwt.supabase.co`, "https://db.example.com", "https://roundi.kr", `${test}.example.com`, `${test}@${live}.supabase.co`, `${test.replace("https://", "https://a:b@")}`, `https://${live}.supabase.co/?x=${test}`, `https://${live}.supabase.co/#${test}`, `${test}:8443`, test.replace("https", "http"), "http://127.0.0.1:54321", "http://localhost:54321"]) {
+      for (const extra of [{}, approved, { ...approved, VERCEL_ENV: undefined }, { VERCEL_ENV: "development" }, { SITE_MODE: "coming_soon" }]) expect(errorsOf({ ...base, NEXT_PUBLIC_SUPABASE_URL: bad, ...extra }).join(), bad).toContain("시험용 DB만");
+    }
+    for (const name of ["SUPABASE_SECRET_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]) expect(errorsOf({ ...base, NEXT_PUBLIC_SUPABASE_URL: test, [name]: key(live) }).join()).toContain("시험용 DB의 키가 아닙니다");
+    expect(errorsOf({ ...base, NEXT_PUBLIC_SUPABASE_URL: test, SUPABASE_SECRET_KEY: key("jgfjsvwlhfqommszeiqk") })).toEqual([]);
+    for (const own of ["http://127.0.0.1:54321", "http://localhost:54321"]) expect(errorsOf({ NEXT_PUBLIC_SUPABASE_URL: own })).toEqual([]);
+  });
+
+  it("운영이 아닌 곳에서는 시험 주소를 정해야 메일 키를 쓸 수 있다", () => {
+    expect(errorsOf({ EMAIL_API_KEY: "k" }).join()).toContain("EMAIL_TEST_TO");
+    expect(parseEnv({ EMAIL_API_KEY: "k", EMAIL_TEST_TO: "me@test.local" }).ok).toBe(true);
+    for (const v of ["0", "-1", "abc"]) expect(parseEnv({ EMAIL_DAILY_CAP: v }).ok).toBe(false);
+    const r = parseEnv({ EMAIL_DAILY_CAP: "80" });
+    expect(r.ok && r.env.EMAIL_DAILY_CAP).toBe(80);
   });
 });

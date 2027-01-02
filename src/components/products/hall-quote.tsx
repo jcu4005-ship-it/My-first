@@ -26,7 +26,7 @@ export function HallQuote({ total = false }: { /** 아래 고정 줄이 없는 �
   const { min, max } = guestRange(i);
   const known = hallTotal(i, guests) !== null;
   const people = (n: number) => `${n.toLocaleString("ko-KR")}명`;
-  const step = "grid size-11 place-items-center text-[22px] leading-none active:bg-[#f6e6ea] disabled:text-[#b9b5ae]";
+  const step = "grid size-11 place-items-center text-[20px] leading-none active:bg-[#f6e6ea] disabled:text-[#b9b5ae]";
   const note = [
     i.min_guarantee && `최소 보증 ${people(i.min_guarantee)}. 하객이 더 적어도 ${people(i.min_guarantee)}분을 냅니다.`,
     i.max_guests && `최대\u00a0${people(i.max_guests)}까지\u00a0가능합니다.`,
@@ -35,7 +35,7 @@ export function HallQuote({ total = false }: { /** 아래 고정 줄이 없는 �
     <div className="mt-[26px]" data-testid="hall-quote">
       {known && (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[19px] leading-[1.55] font-semibold! break-keep max-[374px]:text-[17px]">하객은 몇 분인가요?</span>
+          <span className="text-[20px] leading-[1.55] font-semibold! break-keep max-[374px]:text-[17px]">하객은 몇 분인가요?</span>
           <div className="flex shrink-0 items-center border border-[#77736d]!">
             <button type="button" className={step} aria-label={`${GUEST_STEP}명 줄이기`} disabled={guests <= min} onClick={() => setGuests(Math.max(min, guests - GUEST_STEP))}>−</button>
             <span className="w-16 text-center font-semibold!" aria-live="polite" data-testid="hall-guests">{people(guests)}</span>

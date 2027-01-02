@@ -29,7 +29,7 @@ export default async function MySupportPage() {
           <Link href="/help/contact" className="btn btn-1 w-full">1:1 문의하기</Link>
         </div>
         {tickets.length === 0 ? (
-          <EmptyPhoto testId="empty-state" photo="arch" at="100% 40%" title="아직 남긴 문의가 없어요"><Link href="/help" className="btn mt-4">자주 묻는 질문 보기</Link></EmptyPhoto>
+          <EmptyPhoto testId="empty-state" photo="arch" at="100% 40%" title="아직 남긴 문의가 없습니다"><Link href="/help" className="btn mt-4">자주 묻는 질문 보기</Link></EmptyPhoto>
         ) : (
           <ul className="mt-5 flex flex-col gap-2.5">
             {tickets.map((t) => (

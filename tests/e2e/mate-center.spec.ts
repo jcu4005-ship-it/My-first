@@ -70,7 +70,7 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   // 작업 사진: 올리면 바로 목록에 생기고, 저장소의 본인 폴더에만 들어간다
   const shot = { name: "work.png", mimeType: "image/png", buffer: readFileSync("tests/fixtures/work.png") };
   await p.getByTestId("work-photo-input").setInputFiles([shot, { ...shot, name: "work2.png" }, { name: "memo.txt", mimeType: "text/plain", buffer: Buffer.from("x") }]);
-  await expect(p.getByTestId("work-photo-note")).toContainText("2장을 올렸고 1장은 올리지 못했어요");
+  await expect(p.getByTestId("work-photo-note")).toContainText("2장을 올렸고 1장은 올리지 못했습니다");
   await expect(p.getByTestId("work-photo-list").locator("li")).toHaveCount(2);
   await expect.poll(() => p.getByTestId("work-photo-list").locator("img").evaluateAll((l) => l.every((x) => (x as HTMLImageElement).naturalWidth > 0))).toBe(true); // 미리보기가 실제로 보인다
   const rows = await dbQuery<{ url: string }>("select url from public.provider_portfolio_items where provider_id = $1", [mate.id]);

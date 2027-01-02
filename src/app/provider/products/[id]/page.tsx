@@ -49,7 +49,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
   const mismatched = editable && open ? open.events.filter((x) => tree.event_services[x.slug] && open.services.every((s) => linked.has(s.slug) && !tree.event_services[x.slug].includes(s.slug))).map((x) => x.name) : [];
 
   return (
-    <MatePage testId="provider-product-page" data-product-status={product.status} className="px-5 pt-[11px]">
+    <MatePage testId="provider-product-page" data-product-status={product.status} className="px-5 pt-[11px]" wide={editable}>
         <BackLink href="/provider/products" label="상품" />
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="m-h1 break-keep">{product.published_title || product.open_title || "새 상품"}</h1>
@@ -58,12 +58,12 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
 
         {product.status === "suspended" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-suspended">
-            운영팀이 판매를 중지한 상품이에요. 알림이나 1:1 문의로 사유를 확인해 주세요.
+            운영팀이 판매를 중지한 상품입니다. 알림이나 1:1 문의로 사유를 확인해 주세요.
           </p>
         )}
         {product.status === "archived" && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-archived">
-            숨긴 상품이에요. 고객에게 보이지 않아요. 아래에서 다시 보이게 할 수 있어요.
+            숨긴 상품입니다. 고객에게 보이지 않습니다. 아래에서 다시 보이게 할 수 있습니다.
           </p>
         )}
 
@@ -72,7 +72,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
             <h2>고객에게 공개 중인 내용</h2>
             <p className="mt-2 text-sm">{product.published_title}</p>
             {product.published_price != null && <p className="mt-1 text-sm text-muted-foreground">{isHall(product) ? "계약금" : "기본 가격"} {formatPrice(product.published_price)}</p>}
-            <p className="mt-2 text-xs text-muted-foreground">수정본을 승인받기 전까지는 이 내용이 그대로 보여요.</p>
+            <p className="mt-2 text-xs text-muted-foreground">수정본을 승인받기 전까지는 이 내용이 그대로 보입니다.</p>
           </section>
         )}
 
@@ -90,7 +90,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
         {open && open.status === "submitted" && (
           <section className="m-sec" data-testid="product-submitted" data-version-status="submitted">
             <h2>{hasPublished ? "수정본" : "상품"} 심사 대기 중</h2>
-            <p className="mt-2 text-sm text-muted-foreground">운영팀이 확인하고 있어요. 확인하는 동안 내용을 바꿀 수 없어요.{hasPublished ? " 승인되기 전까지 기존 상품이 그대로 공개돼요." : ""}</p>
+            <p className="mt-2 text-sm text-muted-foreground">운영팀이 확인하고 있습니다. 확인하는 동안 내용을 바꿀 수 없습니다.{hasPublished ? " 승인되기 전까지 기존 상품이 그대로 공개됩니다." : ""}</p>
             <dl className="mt-4 grid gap-1 text-sm">
               <div>상품명: {open.title}</div>
               <div>{basePriceLabel(isHall(open), open.price_type)}: {open.starting_price != null ? formatPrice(open.starting_price) : "-"}</div>
@@ -102,7 +102,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
 
         {mismatched.length > 0 && (
           <p className="mt-6 bg-notice px-4 py-3 text-sm text-notice-foreground" data-testid="product-event-mismatch">
-            고른 직군은 {mismatched.join(", ")}에서 보여 주지 않는 직군이라, 그 행사를 고른 고객에게는 이 상품이 보이지 않아요. 행사나 직군을 확인해 주세요.
+            고른 직군은 {mismatched.join(", ")}에서 보여 주지 않는 직군이라, 그 행사를 고른 고객에게는 이 상품이 보이지 않습니다. 행사나 직군을 확인해 주세요.
           </p>
         )}
         {editable && open && (
@@ -141,7 +141,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
         {!open && product.status === "active" && (
           <section className="m-sec" data-testid="product-start-revision">
             <h2>내용을 바꾸고 싶나요?</h2>
-            <p className="mt-2 text-sm text-muted-foreground">수정본을 만들어 심사를 받아요. 승인되기 전까지는 지금 공개된 내용이 그대로 보여요. 반려돼도 기존 상품은 유지돼요.</p>
+            <p className="mt-2 text-sm text-muted-foreground">수정본을 만들어 심사를 받습니다. 승인되기 전까지는 지금 공개된 내용이 그대로 보입니다. 반려돼도 기존 상품은 유지됩니다.</p>
             <ActionForm action={startProductRevisionAction} hidden={{ id, productId: id }} label="상품 수정하기" variant="default" testId="product-start-revision-form" className="mt-4" />
           </section>
         )}
@@ -154,7 +154,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
         {product.status !== "suspended" && (
           <section className="m-sec" data-testid="product-schedule-link">
             <h2>예약 가능 날짜</h2>
-            <p className="mt-2 text-sm text-muted-foreground">예약을 받을 수 있는 날을 달력에서 표시해요. 공개 중인 상품에만 고객에게 보여요.</p>
+            <p className="mt-2 text-sm text-muted-foreground">예약을 받을 수 있는 날을 달력에서 표시합니다. 공개 중인 상품에만 고객에게 보입니다.</p>
             <Button asChild variant="outline" className="mt-4"><Link href={`/provider/products/${id}/schedule`}>날짜 관리</Link></Button>
           </section>
         )}
@@ -162,7 +162,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
         {product.status !== "suspended" && (
           <section className="m-sec" data-testid="product-team-manage">
             <h2>함께하는 메이트 (팀 상품)</h2>
-            <p className="mt-2 text-sm text-muted-foreground">다른 메이트를 초대해 한 상품으로 함께 판매해요. 상대가 수락해야 고객에게 보여요. 예약과 일정은 내가 대표로 관리해요.</p>
+            <p className="mt-2 text-sm text-muted-foreground">다른 메이트를 초대해 한 상품으로 함께 판매합니다. 상대가 수락해야 고객에게 보입니다. 예약과 일정은 내가 대표로 관리합니다.</p>
             {team.length > 0 && (
               <ul className="mt-4 divide-y divide-border">
                 {team.map((t) => (
@@ -198,7 +198,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
               hidden={{ id, productId: id, archive: product.status === "archived" ? "0" : "1" }}
               label={product.status === "archived" ? "상품 다시 보이기" : "상품 숨기기"}
               variant={product.status === "archived" ? "outline" : "danger"}
-              confirmText={product.status === "archived" ? undefined : "숨기면 고객에게 보이지 않아요. 계속할까요?"}
+              confirmText={product.status === "archived" ? undefined : "숨기면 고객에게 보이지 않습니다. 계속할까요?"}
               testId="product-archive-form"
             />
           </div>

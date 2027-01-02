@@ -59,7 +59,7 @@ export async function proxy(request: NextRequest) {
   // DB가 잠깐 응답하지 않을 때 "없는 페이지(404)"나 "권한 없음(403)"으로 오해시키지 않고, 잠시 뒤 다시 시도하도록 안내
   const unavailable = () =>
     carry(
-      new NextResponse("잠시 문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.", {
+      new NextResponse("잠시 문제가 생겼습니다. 잠시 뒤에 다시 시도해 주세요.", {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "30", "Cache-Control": "no-store" },
       }),

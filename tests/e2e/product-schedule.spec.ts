@@ -52,7 +52,7 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
 
   // 날짜를 정하기 전: 고객에게는 안내 문구만
   await customer.goto(`/products/${slug}`);
-  await expect(customer.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없어요");
+  await expect(customer.getByTestId("product-open-days")).toContainText("지금은 예약을 받는 날짜가 없어 신청할 수 없습니다");
 
   const page = await loginPage(browser, provider.email);
   await page.goto("/provider/products"); // 이미 공개된 사진 없는 상품은 내리지 않고 알려 준다 (Q7)
@@ -73,7 +73,7 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   await page.locator(day(d1)).click();
   await page.locator(day(d2)).click();
   await page.getByTestId("schedule-open").click();
-  await expect(page.getByTestId("schedule-form")).toContainText("2일 · 예약 받을 수 있는 날로 표시했어요");
+  await expect(page.getByTestId("schedule-form")).toContainText("2일 · 예약 받을 수 있는 날로 표시했습니다");
   await expect(page.locator(day(d1))).toHaveAttribute("data-state", "open");
   await expect(page.locator(day(d2))).toHaveAttribute("data-state", "open");
 
@@ -113,7 +113,7 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   const other = await seedPublicProduct("schedother");
   const otherPage = await loginPage(browser, other.provider.email);
   await otherPage.goto(`/provider/products/${productId}/schedule`);
-  await expect(otherPage.getByTestId("provider-schedule-page")).toHaveCount(0); // 내용 없이 "찾을 수 없어요" 화면
+  await expect(otherPage.getByTestId("provider-schedule-page")).toHaveCount(0); // 내용 없이 "찾을 수 없습니다" 화면
   await expect(otherPage.getByTestId("schedule-form")).toHaveCount(0);
   await expect(otherPage.getByTestId("not-found")).toBeVisible();
 });
@@ -132,7 +132,7 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
 
   const guest = await (await newContext(browser)).newPage();
   await guest.goto(`/products/${slug}`);
-  await expect(guest.getByTestId("product-open-days")).toContainText("아직 메이트가 정한 날짜가 없어요");
+  await expect(guest.getByTestId("product-open-days")).toContainText("지금은 예약을 받는 날짜가 없어 신청할 수 없습니다");
 
   // 확정은 첫 상품에 있지만 두 번째 상품 달력에도 마감으로 보인다
   const page = await loginPage(browser, provider.email);
@@ -156,7 +156,7 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await expect(form.getByLabel("하루 예약 가능 수")).toHaveValue("1");
   await form.getByLabel("하루 예약 가능 수").fill("2");
   await form.getByRole("button", { name: "저장" }).click();
-  await expect(form).toContainText("이제 하루 2건까지 확정할 수 있어요.");
+  await expect(form).toContainText("이제 하루 2건까지 확정할 수 있습니다.");
   await page.goto(`/provider/products/${second}/schedule?month=${dayValue.slice(0, 7)}`);
   await expect(page.locator(day(dayValue))).toContainText("확정 1");
   await guest.reload();

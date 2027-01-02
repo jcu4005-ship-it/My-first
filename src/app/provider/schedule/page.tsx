@@ -36,7 +36,9 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
   for (const r of mine) if (r.status !== "accepted") requested[r.event_day] = (requested[r.event_day] ?? 0) + 1;
 
   return (
-    <MatePage testId="mate-schedule-page" className="px-5 pt-[11px] pb-40">
+    <MatePage testId="mate-schedule-page" className="px-5 pt-[11px] pb-40" wide={products.length > 0}>
+      <div className={products.length > 0 ? "lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-x-16" : undefined}>
+      <div>
       {products.length === 0 ? (
         <>
           <h1 className="m-h1">일정</h1>
@@ -44,7 +46,9 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
           <Link href="/provider/products" className="btn btn-1 m-btn mt-5">상품 만들기</Link>
         </>
       ) : <MateCalendar key={month} month={month} today={today} last={addDays(today, HORIZON_DAYS)} open={open} products={live.length} requested={requested} booked={booked} capacity={capacity} />}
-      <section className="mt-14" data-testid="mate-schedule-list">
+      </div>
+      <div>
+      <section className="mt-14 lg:mt-0" data-testid="mate-schedule-list">
         <h2 className="m-h2">{Number(month.slice(5))}월 예약</h2>
         {mine.length === 0 ? <p className="m-body mt-2 text-muted-foreground">이 달에는 예약이 없습니다.</p> : (
           <ul className="mt-3">
@@ -60,6 +64,8 @@ export default async function MateSchedulePage({ searchParams }: PageProps<"/pro
           </ul>
         </section>
       )}
+      </div>
+      </div>
     </MatePage>
   );
 }
