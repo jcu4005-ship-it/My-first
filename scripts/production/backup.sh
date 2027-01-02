@@ -23,8 +23,10 @@ value() { # DB에서 값 하나 읽기 (읽기 전용)
 }
 need_passphrase() { [ "${#BACKUP_PASSPHRASE}" -ge 20 ] || fail "암호(BACKUP_PASSPHRASE)는 20자 이상이어야 합니다"; }
 lock() { gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 3 "$@" 3<<< "$BACKUP_PASSPHRASE"; }
-# 되살린 뒤 다시 뽑은 사본과 견줄 때, 뽑을 때마다 달라지는 줄과 순서를 없앤다
-plain() { grep -vE '^-- (\\(un)?restrict|Dumped (from|by)) ' "$1" | LC_ALL=C sort | sha256sum | cut -d' ' -f1; }
+# 되살린 뒤 다시 뽑은 사본과 견줄 때, 뽑을 때마다 달라지는 줄과 순서를 없앤다. 줄 앞에 어느 표인지 적는다
+plain() { grep -vE '^-- (\\(un)?restrict|Dumped (from|by)) ' "$1" | awk '/^COPY /{t=$2} {print (t ? t : "-") "\t" $0} /^\\\.$/{t=""}' | LC_ALL=C sort; }
+# 표와 칸의 이름만 골라 알린다 (자료 값은 빼고)
+names_only() { grep -oE '(relation|schema|column|table) "[A-Za-z0-9_.]+"( of relation "[A-Za-z0-9_]+")? does not exist|permission denied for [a-z]+ [A-Za-z0-9_]+' "$1" | sort -u | head -5 | sed 's/^/  - /' || true; }
 
 make_backup() {
   local from="$1"; case "$from" in --remote | --local) ;; *) fail "--remote 또는 --local 을 적어 주세요" ;; esac
@@ -57,11 +59,15 @@ check_backup() {
   { echo "begin;"; echo "set session_replication_role = replica;"
     grep -E '^COPY ' "$cd_raw/data.sql" | sed -E 's/^COPY ("[^"]+"\."[^"]+").*/truncate \1 cascade;/' | sort -u
     cat "$cd_raw/data.sql"; echo "commit;"; } > "$open/restore.sql"
-  docker exec -i "$LOCAL_DB" psql -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < "$open/restore.sql" > "$DIR/last.log" 2>&1 || fail "자료를 되살리지 못했습니다"
+  docker exec -i "$LOCAL_DB" psql -q -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < "$open/restore.sql" > "$DIR/last.log" 2>&1 || { names_only "$DIR/last.log"; fail "자료를 되살리지 못했습니다"; }
   echo "2/3 임시 DB에 되살렸습니다"
 
   quiet "되살린 자료 읽기" npx supabase db dump --data-only --use-copy -f "$open/again.sql"
-  [ "$(plain "$cd_raw/data.sql")" = "$(plain "$open/again.sql")" ] || fail "되살린 자료가 사본과 다릅니다"
+  plain "$cd_raw/data.sql" > "$open/a.txt"; plain "$open/again.sql" > "$open/b.txt"
+  if ! cmp -s "$open/a.txt" "$open/b.txt"; then
+    LC_ALL=C comm -3 "$open/a.txt" "$open/b.txt" | sed 's/^\t//' | cut -f1 | sort | uniq -c | head -10 | awk '{print "  - 다른 표: " $2}'
+    fail "되살린 자료가 사본과 다릅니다"
+  fi
   [ "$(value --local "$COUNTS_SQL")" = "$(cat "$cd_raw/counts.txt")" ] || fail "표마다 건수가 원본과 다릅니다. 그사이 자료가 바뀌었을 수 있으니 한 번 더 실행해 주세요"
   echo "3/3 되살린 자료가 원본과 같습니다 (모든 표의 건수와 내용)"
   rm -rf "$open"
