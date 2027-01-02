@@ -89,6 +89,7 @@ test("확정 예약이 남은 메이트: 신청하면 새 예약만 막히고, �
   await cust.waitForURL((u) => !u.pathname.startsWith("/login"));
   await cust.goto("/me/reservations");
   await expect(cust.getByTestId("mate-leaving")).toContainText("아직 취소된 예약은 아닙니다");
+  await expect(cust.getByTestId("mate-leaving")).toBeVisible();
   await expect(cust.getByTestId("mate-leaving")).toContainText("까지 예약이 취소될 수 있습니다");
   expect(await cust.getByTestId("leaving-similar").getAttribute("href")).toContain(`day=${day}`);
   await page.getByTestId("withdraw-undo-form").getByRole("button").click();

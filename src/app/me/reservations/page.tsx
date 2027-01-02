@@ -32,7 +32,7 @@ const TONE = { requested: "accent", awaiting_payment: "warn", accepted: "ok", de
 /** 예약 한 건: 접히면 날짜와 이름만, 펼치면 전부. 할 수 있는 일은 아래에 버튼으로 모은다 */
 function Booking({ thumb, r, past, pay, open, only, asking, children }: { /** 메이트의 답을 기다리는 취소·날짜 변경 */ asking?: "cancel" | "reschedule"; pay: boolean; thumb?: { src: string | null; service: string }; r: MyReservation; past: boolean; open: boolean; only: boolean; children: React.ReactNode }) {
   // 행사가 실제로 진행됐는지는 알 수 없으므로 "완료"라고 하지 않는다
-  const pill = <span className="flex flex-wrap justify-end gap-1.5"><StatusPill tone={past ? "muted" : TONE[r.status]}>{past && r.status === "accepted" ? "지난 행사" : reservationLabel(r)}</StatusPill>{asking && <StatusPill tone="warn">{asking === "cancel" ? "취소 확인 중" : "날짜 변경 확인 중"}</StatusPill>}</span>;
+  const pill = <span className="flex flex-wrap justify-end gap-1.5"><StatusPill tone={past ? "muted" : TONE[r.status]}>{past && r.status === "accepted" ? "지난 행사" : reservationLabel(r)}</StatusPill>{asking && <StatusPill tone="warn">{asking === "cancel" ? "취소 확인 중" : "날짜 변경 확인 중"}</StatusPill>}{r.leaving_at && !past && <StatusPill tone="warn">활동 종료 예정</StatusPill>}</span>;
   return (
     <Fold id={`r-${r.id}`} open={open} only={only}
       line={<><Thumb {...thumb} size={56} /><span className="min-w-0 flex-1"><span className="block font-semibold!">{formatMonthDay(r.event_day)}</span><span className="block truncate text-[16px]">{r.product_title}</span></span>{pill}</>}
@@ -90,7 +90,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
   const sorted = groups.sort((x, y) => rank(x.list[0]) - rank(y.list[0]) || (x.list[0].event_day < y.list[0].event_day ? 1 : x.list[0].event_day > y.list[0].event_day ? -1 : 0) * soon(x.list[0].event_day));
   const kept = sorted.filter((g) => rank(g.list[0]) !== GONE), gone = sorted.filter((g) => rank(g.list[0]) === GONE);
   const only = kept.flatMap((g) => g.list).length === 1;
-  const first = kept.find((g) => rank(g.list[0]) < PAST)?.list[0].id; // 진행 중인 예약 중 맨 위 한 건만 펼친다
+  const first = kept.flatMap((g) => g.list).find((r) => r.leaving_at && r.event_day >= today)?.id ?? kept.find((g) => rank(g.list[0]) < PAST)?.list[0].id; // 진행 중인 예약 중 맨 위 한 건만 펼친다. 메이트가 활동을 마칠 예정인 예약이 있으면 그것부터
 
   const missed = missedRequests(all, today).flatMap((r) => (r.category_slug ? [{ ...r, category_slug: r.category_slug }] : []));
 
@@ -98,7 +98,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
     const q = quoteOf.get(r.id), pay = payments.get(r.id), past = r.event_day < today, held = r.status === "accepted" || r.status === "awaiting_payment", price = isPriceStep(r), asked = !past && held && q?.status === "proposed", change = latestChange.get(r.id), live = held || r.status === "requested", info = infos.get(r.id), closed = price && pay?.payment_due_at != null && Date.parse(pay.payment_due_at) <= now;
     return (
       <li key={r.id} className="pane px-4" data-testid={order ? "my-order-item" : "my-reservation"} data-status={r.status} data-title={r.product_title}>
-        <Booking thumb={thumbs.get(r.product_slug)} r={r} past={past} asking={r.status === "accepted" && latestChange.get(r.id)?.status === "pending" ? latestChange.get(r.id)!.kind : undefined} pay={payNow && !(r.status === "accepted" && pay?.payment_status === "unpaid")} open={r.id === first || Boolean(r.leaving_at && !past)} only={only && rank(r) !== GONE}>
+        <Booking thumb={thumbs.get(r.product_slug)} r={r} past={past} asking={r.status === "accepted" && latestChange.get(r.id)?.status === "pending" ? latestChange.get(r.id)!.kind : undefined} pay={payNow && !(r.status === "accepted" && pay?.payment_status === "unpaid")} open={r.id === first} only={only && rank(r) !== GONE}>
           <div className="flex flex-col gap-1.5 text-[16px] empty:hidden">
             {r.selected_options.length > 0 && <p>옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>}
             {pay?.amount != null && !price && <p className="text-[20px] font-semibold! text-[var(--brand)]" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
