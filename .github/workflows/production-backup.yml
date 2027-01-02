@@ -1,0 +1,94 @@
+name: Production DB backup
+
+# 운영 Supabase DB의 사본을 암호로 잠긴 파일로 만듭니다. 운영 DB는 읽기만 하고 바꾸지 않습니다.
+# 안전장치: 수동 실행 + "production" 입력 + main 브랜치에서만 + GitHub Environment "production" 승인자 승인,
+#           스테이징 프로젝트와 같으면 중단, 프로젝트 이름이 roundi-prod 가 아니면 중단,
+#           잠근 파일을 임시 DB에 되살려 원본과 같을 때만 보관
+# 저장소가 공개라 파일은 누구나 내려받을 수 있습니다. 암호(BACKUP_PASSPHRASE) 없이는 열 수 없습니다. 여는 방법: docs/BACKUP.md
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '실행하려면 production 을 입력하세요'
+        required: true
+
+# 운영 DB 반영과 동시에 돌지 않게 한다
+concurrency:
+  group: production-db
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  production-backup:
+    if: github.event.inputs.confirm == 'production'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      PROJECT_REF: ${{ vars.PRODUCTION_PROJECT_REF }}
+      STAGING_PROJECT_REF: ${{ vars.STAGING_PROJECT_REF || 'jgfjsvwlhfqommszeiqk' }}
+      EXPECTED_PROJECT_NAME: roundi-prod
+      DEPLOY_BRANCH: ${{ github.ref_name }}
+      BACKUP_DIR: /tmp/roundi-backup
+    steps:
+      - name: 안전 확인 (브랜치·식별자·비밀값 존재 — 값은 출력하지 않음)
+        env:
+          HAS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+          HAS_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD != '' }}
+          HAS_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE != '' }}
+        run: |
+          if [ "$DEPLOY_BRANCH" != "main" ]; then echo "::error::운영은 main 브랜치에서만 실행합니다"; exit 1; fi
+          if [ -z "$PROJECT_REF" ]; then echo "::error::PRODUCTION_PROJECT_REF 변수가 production Environment에 없습니다"; exit 1; fi
+          if [ "$HAS_TOKEN" != "true" ]; then echo "::error::SUPABASE_ACCESS_TOKEN 비밀값이 production Environment에 없습니다"; exit 1; fi
+          if [ "$HAS_DB_PASSWORD" != "true" ]; then echo "::error::PRODUCTION_DB_PASSWORD 비밀값이 production Environment에 없습니다"; exit 1; fi
+          if [ "$HAS_PASSPHRASE" != "true" ]; then echo "::error::BACKUP_PASSPHRASE 비밀값이 production Environment에 없습니다"; exit 1; fi
+          if [ "$PROJECT_REF" = "$STAGING_PROJECT_REF" ]; then echo "::error::대상이 스테이징 프로젝트입니다. 중단합니다."; exit 1; fi
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: "1. 운영 프로젝트 이름 확인 (roundi-prod 가 아니면 중단)"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          name=$(curl -sS --fail -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).name))')
+          if [ "$name" != "$EXPECTED_PROJECT_NAME" ]; then echo "::error::프로젝트 이름이 $EXPECTED_PROJECT_NAME 가 아닙니다. 중단합니다."; exit 1; fi
+
+      - name: "2. 운영 DB 연결"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+        run: npx supabase link --project-ref "$PROJECT_REF"
+
+      - name: "3. 사본을 만들고 암호로 잠그기 (운영 DB는 읽기만)"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: mkdir -p "$BACKUP_DIR" && bash scripts/production/backup.sh make --remote
+
+      - name: "4. 확인용 임시 DB 켜기 (이 실행이 끝나면 사라짐)"
+        run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,realtime,postgres-meta > /dev/null
+
+      - name: "5. 잠근 파일을 열어 되살리고 원본과 견주기"
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: bash scripts/production/backup.sh check
+
+      - name: "6. 잠긴 파일만 보관 (14일)"
+        uses: actions/upload-artifact@v4
+        with:
+          name: roundi-prod-backup
+          path: /tmp/roundi-backup/roundi-prod-backup.tar.gpg
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: 남은 파일 지우기
+        if: always()
+        run: rm -rf "$BACKUP_DIR"
