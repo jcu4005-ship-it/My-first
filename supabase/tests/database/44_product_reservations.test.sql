@@ -3,6 +3,7 @@
 begin;
 \ir _helpers.psql
 select plan(57);
+update public.app_settings set answer_deadline_enabled = true where id; -- 답변 기한이 켜진 때의 규칙까지 확인한다
 
 select pg_temp.create_member('ra@test.local', 'rsvProvA') as a \gset
 select pg_temp.create_member('rb@test.local', 'rsvProvB') as b \gset

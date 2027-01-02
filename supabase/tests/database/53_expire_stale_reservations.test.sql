@@ -2,7 +2,7 @@
 -- 대상 함수: private.expire_stale_reservations (표 접근은 44번 시험에서 검증)
 begin;
 \ir _helpers.psql
-select plan(7);
+select plan(10);
 
 select pg_temp.create_member('ka@test.local', 'expProv') as a \gset
 select pg_temp.create_member('kc@test.local', 'expCust') as c \gset
@@ -19,7 +19,12 @@ insert into public.product_reservations (product_id, version_id, provider_id, cu
  (:'pa', :'va', :'a', :'c', :'today'::date - 1, '지난 행사일 요청', 'requested', now() - interval '1 day'),
  (:'pa', :'va', :'a', :'c', :'today'::date + 32, '확정 예약', 'accepted', now() - interval '20 days');
 
-select is(private.expire_stale_reservations(), 2, '무응답 48시간 경과 1건 + 행사일 경과 1건이 마감된다');
+-- 스위치가 꺼져 있으면(운영 기본값) 예전처럼 7일 규칙만 쓴다
+select is(private.expire_stale_reservations(), 1, '꺼져 있으면 행사일이 지난 요청만 마감된다');
+select is((select status from public.product_reservations where product_title = '오래된 요청'), 'requested', '꺼져 있으면 48시간이 지나도 그대로 기다린다');
+update public.app_settings set answer_deadline_enabled = true where id;
+select is((select answer_deadline_enabled from public.app_settings where id), true, '시험에서는 직접 켠다');
+select is(private.expire_stale_reservations(), 1, '무응답 48시간 경과 1건이 마감된다');
 select is((select status from public.product_reservations where product_title = '오래된 요청'), 'declined', '오래된 요청은 거절 처리');
 select is((select provider_note from public.product_reservations where product_title = '오래된 요청'), '답변 기한이 지나 자동으로 마감되었습니다', '사유가 남는다');
 select is((select status from public.product_reservations where product_title = '최근 요청'), 'requested', '최근 요청은 유지된다');

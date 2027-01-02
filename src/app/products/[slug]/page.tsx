@@ -13,7 +13,7 @@ import { Go } from "@/components/ui/go";
 import { formatMonthDay, formatPrice } from "@/lib/format";
 import { basePriceLabel, hallLine, isHall } from "@/lib/products/hall-quote";
 import { getPublicOpenDays, getPublicProduct, getPublicProvider, getPublicReviews, isFavorite } from "@/lib/products/public-queries";
-import { testPaymentsEnabled } from "@/lib/products/reservations";
+import { answerDeadlineOn, testPaymentsEnabled } from "@/lib/products/reservations";
 import { getPublicTeam } from "@/lib/products/teams";
 import { groupByMonth, kstToday } from "@/lib/products/schedule";
 import { readTrip, withTrip } from "@/lib/trip";
@@ -46,7 +46,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
   const { slug } = await params;
   const p = await getPublicProduct(slug);
   if (!p) notFound();
-  const [openDays, member, reviews, team, payNow, mate] = await Promise.all([getPublicOpenDays(slug), getCurrentMember(), getPublicReviews(slug), getPublicTeam(slug), testPaymentsEnabled(), getPublicProvider(p.provider.slug)]);
+  const [openDays, member, reviews, team, payNow, mate, deadline] = await Promise.all([getPublicOpenDays(slug), getCurrentMember(), getPublicReviews(slug), getPublicTeam(slug), testPaymentsEnabled(), getPublicProvider(p.provider.slug), answerDeadlineOn()]);
   const saved = member && member.status === "active" ? await isFavorite(slug) : false;
   const venueCheck = needsVenueCheck(p.event_type_slug, [p.category_slug, ...p.services.map((s) => s.slug)]);
   const photos = p.photos.map((f) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt }));
@@ -220,7 +220,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
                     <Link href={withTrip(list, trip)} className="btn mt-4 w-full">다른 {p.category_name} 보기</Link>
                   </div>
                 ) : member && member.status === "active" ? (
-                  <ReservationForm key={trip.day ?? ""} slug={slug} picked={dayOk ? trip.day : undefined} days={openDays} basePrice={p.starting_price ?? 0} priceName={hall ? priceLabel : undefined} payNow={payNow} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
+                  <ReservationForm key={trip.day ?? ""} slug={slug} picked={dayOk ? trip.day : undefined} days={openDays} basePrice={p.starting_price ?? 0} priceName={hall ? priceLabel : undefined} payNow={payNow} deadline={deadline} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
                 ) : (
                         <>
                           <div className="mt-3 flex flex-col gap-3 text-sm">

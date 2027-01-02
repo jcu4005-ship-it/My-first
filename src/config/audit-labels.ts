@@ -2,7 +2,7 @@
 const LABEL: Record<string, string> = {
   "role.grant": "역할 부여", "role.revoke": "역할 회수", "member.list": "회원 목록 조회", "member.status": "회원 상태 변경", "member.withdraw": "회원 탈퇴",
   "pii.reveal": "개인정보 원문 열람", "pii.view_document": "사업자 서류 열람", "pii.purge": "개인정보 삭제",
-  "category.save": "카테고리 저장", "category.event_services": "행사별 직군 변경", "settings.update": "운영 설정 변경", "settings.email": "이메일 알림 켜기·끄기", "platform_fee.set": "수수료율 변경",
+  "category.save": "카테고리 저장", "category.event_services": "행사별 직군 변경", "settings.update": "운영 설정 변경", "settings.email": "이메일 알림 켜기·끄기", "settings.answer_deadline": "48시간 답변 기한 켜기·끄기", "platform_fee.set": "수수료율 변경",
   "invite.create": "초대 코드 만들기", "invite.activate": "초대 코드 켜기", "invite.deactivate": "초대 코드 끄기",
   "provider_application.submit": "입점 신청", "provider_application.start_review": "입점 심사 시작", "provider_application.approve": "입점 승인", "provider_application.reject": "입점 반려", "provider_application.request_revision": "입점 수정 요청", "provider_application.business_check": "사업자 확인", "provider_application.business_change": "사업자 정보 변경 신청",
   "provider.categories": "메이트 직군 변경", "provider.event_types": "메이트 활동 행사 변경", "provider.verification": "메이트 검증 수준 변경", "provider.booking_capacity": "하루 예약 수 변경", "provider.deactivate": "메이트 활동 중지", "provider.reactivate": "메이트 활동 재개",

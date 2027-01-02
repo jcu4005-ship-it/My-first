@@ -2,7 +2,8 @@
 -- 대상 테이블: public.product_reservations
 begin;
 \ir _helpers.psql
-select plan(39);
+select plan(54);
+update public.app_settings set answer_deadline_enabled = true where id;
 
 create function pg_temp.kst(p text) returns timestamptz language sql as $$ select p::timestamp at time zone 'Asia/Seoul' $$;
 -- 1) 기한 계산 (행사 2027-05-10, 전날 오후 6시 = 2027-05-09 18:00)
@@ -96,6 +97,44 @@ select function_privs_are('public', 'my_reservations', '{}'::text[], 'anon', '{}
 select function_privs_are('public', 'provider_reservations', '{text}'::text[], 'anon', '{}'::text[], '비로그인은 받은 예약을 부를 수 없다');
 select function_privs_are('public', 'provider_reservations', '{text}'::text[], 'authenticated', '{EXECUTE}'::text[], '회원은 받은 예약을 부를 수 있다');
 select is((select schedule from cron.job where jobname = 'roundi-expire-stale-reservations'), '*/5 * * * *', '5분마다 확인한다');
+
+
+-- 8) 켜고 끄기: 꺼진 채로 시작하고, 새 예약 요청 메일이 도착한 기록이 있어야 켤 수 있다
+select is((select column_default from information_schema.columns where table_schema = 'public' and table_name = 'app_settings' and column_name = 'answer_deadline_enabled'), 'false', '운영에 반영해도 꺼진 채로 시작한다');
+update public.app_settings set answer_deadline_enabled = false, email_notifications_enabled = false where id;
+select pg_temp.create_member('wadm@test.local', 'wwAdm') as adm \gset
+select pg_temp.grant_role_direct(:'adm', 'admin');
+select pg_temp.ask('3 days', 17, '켜기 전부터 기다린 요청') as waiting \gset
+select pg_temp.login_as(:'c');
+select is((select answer_due_at from public.my_reservations() where id = :'waiting'), null, '꺼져 있으면 기한을 보여 주지 않는다');
+select throws_ok($$ select public.admin_set_answer_deadline(true, '켜 보기 시험') $$, '42501', null, '회원은 켤 수 없다');
+select pg_temp.logout();
+select pg_temp.login_as(:'adm');
+select throws_ok($$ select public.admin_set_answer_deadline(true, '켜 보기 시험') $$, '42501', null, '2단계 인증 전 관리자도 켤 수 없다');
+select pg_temp.logout();
+select pg_temp.login_as(:'adm', 'aal2');
+select throws_ok($$ select public.admin_set_answer_deadline(true, '켜 보기 시험') $$, '22023', '이메일 알림을 먼저 켜 주세요', '이메일이 꺼져 있으면 켤 수 없다');
+select pg_temp.logout();
+update public.app_settings set email_notifications_enabled = true where id;
+select pg_temp.ask('0 hours', 18, '메일을 만들 요청') as mail \gset
+insert into public.notifications (user_id, kind, title, body, link) values (:'a', 'reservation.requested', '새 예약 요청', '시험', '/provider/reservations');
+update public.notification_emails set status = 'sent', sent_at = now() where kind = 'reservation.requested';
+select pg_temp.login_as(:'adm', 'aal2');
+select throws_ok($$ select public.admin_set_answer_deadline(true, '켜 보기 시험') $$, '22023', null, '보내기만 하고 도착하지 않았으면 켤 수 없다');
+select is((select delivered_at from public.admin_answer_deadline_ready()), null, '도착 기록이 없다고 알려 준다');
+select pg_temp.logout();
+update public.notification_emails set delivery = 'delivered', delivery_at = now() where kind = 'reservation.requested';
+select pg_temp.login_as(:'adm', 'aal2');
+select throws_ok($$ select public.admin_set_answer_deadline(true, '짧') $$, '22023', null, '사유를 적어야 한다');
+select lives_ok($$ select public.admin_set_answer_deadline(true, '도착 확인 후 켜기') $$, '도착한 기록이 있으면 켤 수 있다');
+select pg_temp.logout();
+select is((select answer_due_at from public.product_reservations where id = :'waiting'), now() + interval '48 hours', '이미 기다리던 요청은 켠 때부터 48시간');
+select is(private.expire_stale_reservations(), 0, '켠 순간 바로 닫히는 요청은 없다');
+select is((select count(*)::int from public.audit_logs where action = 'settings.answer_deadline' and actor_id = :'adm'), 1, '켠 기록이 남는다');
+update public.app_settings set email_notifications_enabled = false where id;
+select is(public.answer_deadline_on(), false, '이메일 알림을 끄면 답변 기한도 함께 꺼진다');
+select function_privs_are('public', 'admin_set_answer_deadline', '{boolean,text}'::text[], 'anon', '{}'::text[], '비로그인은 부를 수 없다');
+select function_privs_are('public', 'answer_deadline_on', '{}'::text[], 'anon', '{EXECUTE}'::text[], '켜져 있는지는 누구나 볼 수 있다');
 
 select * from finish();
 rollback;

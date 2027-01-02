@@ -59,4 +59,4 @@ begin
 end $$;
 
 -- 시험은 운영 기본값(결제 꺼짐: 메이트가 수락하면 바로 확정)으로 시작한다. 결제가 켜진 흐름은 72, 81번에서 직접 켠다
-update public.app_settings set test_payments_enabled = false where id;
+update public.app_settings set test_payments_enabled = false, answer_deadline_enabled = false where id;

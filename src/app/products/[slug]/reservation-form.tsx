@@ -17,7 +17,7 @@ const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
 const label = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 (${WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]})`;
 
 /** 예약 요청 폼: 열린 날짜 중 하나 + 옵션 + 요청 내용. 금액은 안내용이고 실제 금액은 DB가 계산한다 */
-export function ReservationForm({ slug, days, picked: first, options, basePrice, payNow, venueCheck, priceName }: { /** 웨딩홀: 이 금액이 예상 총액이 아니라 계약금임을 적는다 */ priceName?: string; venueCheck: boolean; slug: string; /** 목록에서 고르고 온 날짜. 예약을 받는 날일 때만 */ picked?: string; days: string[]; basePrice: number; payNow: boolean; options: { name: string; extra_price: number }[] }) {
+export function ReservationForm({ slug, days, picked: first, options, basePrice, payNow, deadline, venueCheck, priceName }: { /** 웨딩홀: 이 금액이 예상 총액이 아니라 계약금임을 적는다 */ priceName?: string; venueCheck: boolean; slug: string; /** 목록에서 고르고 온 날짜. 예약을 받는 날일 때만 */ picked?: string; days: string[]; basePrice: number; payNow: boolean; /** 48시간 답변 기한이 켜져 있는지 */ deadline: boolean; options: { name: string; extra_price: number }[] }) {
   const [day, setDay] = useState(first ?? "");
   const months = groupByMonth(days);
   const start = first ? Math.max(0, months.findIndex((g) => g.month === first.slice(0, 7))) : 0;
@@ -83,7 +83,7 @@ export function ReservationForm({ slug, days, picked: first, options, basePrice,
         <dl className="ledger mt-2" data-testid="before-request">
           <div><dt>지금 내는 금액</dt><dd>없음</dd></div>
           <div><dt>확정되는 때</dt><dd className="shrink! text-right break-keep">{payNow ? "메이트가 수락하고 24시간 안에 결제하면" : "메이트가 수락하면"}</dd></div>
-          <div><dt>메이트 답변</dt><dd className="shrink! text-right break-keep">늦어도 48시간 안에. 답이 없으면 요청을 마감합니다</dd></div>
+          <div><dt>메이트 답변</dt><dd className="shrink! text-right break-keep">{deadline ? "늦어도 48시간 안에. 답이 없으면 요청을 마감합니다" : "답이 오면 알림으로 알려 드립니다"}</dd></div>
           <div><dt>최종 금액</dt><dd className="shrink! text-right break-keep">메이트와 확인한 뒤 정해집니다</dd></div>
           <div><dt>내 연락처</dt><dd className="shrink! text-right break-keep">보내지 않습니다</dd></div>
         </dl>

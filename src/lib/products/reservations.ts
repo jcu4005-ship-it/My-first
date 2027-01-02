@@ -225,6 +225,12 @@ export async function testPaymentsEnabled(): Promise<boolean> {
   return data === true;
 }
 
+/** 48시간 답변 기한이 켜져 있는지. DB에 아직 없으면 꺼진 것으로 본다 */
+export async function answerDeadlineOn(): Promise<boolean> {
+  const { data } = await (await createSupabaseServerClient()).rpc("answer_deadline_on");
+  return data === true;
+}
+
 export type ReservationChat = {
   reservation_id: string; product_title: string; event_day: string; status: ReservationStatus; i_am: "customer" | "provider"; other_name: string; can_send: boolean;
   messages: { id: number; mine: boolean; body: string; at: string }[];

@@ -3,7 +3,31 @@
 --  · 행사 전날 오후 6시가 2시간도 남지 않았거나 지났으면 요청한 때부터 2시간. 행사 당일을 넘기지 않는다.
 --  · 결제를 받는 환경에서는 수락한 뒤 결제할 2시간이 필요하므로 행사 전날 오후 4시까지.
 --  · 이 파일을 반영할 때 이미 기다리던 요청은 반영한 때부터 다시 48시간을 센다.
--- 지우는 데이터는 없다. 새 칸 2개(answer_due_at, expired_at)와 함수 수정만 있다.
+--  · 반영해도 바로 켜지지 않는다. app_settings.answer_deadline_enabled 가 꺼져 있으면 지금처럼 7일 규칙을 쓴다.
+--    새 예약 요청 메일이 메이트에게 실제로 도착한 기록이 있어야 관리자가 켤 수 있다 (대표 조건 2027-01-02).
+--    켜는 순간 기다리던 요청은 그때부터 48시간을 센다.
+-- 지우는 데이터는 없다. 새 칸 3개(answer_deadline_enabled, answer_due_at, expired_at)와 함수 수정만 있다.
+
+-- ── 0. 켜고 끄기 ──
+alter table public.app_settings add column answer_deadline_enabled boolean not null default false;
+comment on column public.app_settings.answer_deadline_enabled is '48시간 답변 기한. 꺼져 있으면 7일이 지나거나 행사일이 지난 요청만 닫는다';
+create function public.answer_deadline_on()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce((select answer_deadline_enabled from public.app_settings where id), false)
+$$;
+revoke all on function public.answer_deadline_on() from public;
+grant execute on function public.answer_deadline_on() to anon, authenticated, service_role;
+-- 메이트가 메일을 받지 못하는데 기한만 흐르지 않게: 이메일 알림을 끄면 48시간 기한도 함께 꺼진다
+create function private.answer_deadline_follows_email()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if old.email_notifications_enabled and not new.email_notifications_enabled then new.answer_deadline_enabled := false; end if;
+  return new;
+end;
+$$;
+revoke all on function private.answer_deadline_follows_email() from public, anon, authenticated;
+create trigger app_settings_answer_deadline before update on public.app_settings
+  for each row execute function private.answer_deadline_follows_email();
 
 -- ── 1. 답변 기한 ──
 create function private.answer_due(p_from timestamptz, p_day date)
@@ -33,7 +57,7 @@ returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'INSERT' then
     new.answer_due_at := private.answer_due(new.requested_at, new.event_day);
-  elsif new.answer_due_at is distinct from old.answer_due_at then
+  elsif new.answer_due_at is distinct from old.answer_due_at and coalesce(current_setting('app.answer_due_reset', true), '') <> 'on' then
     raise exception '답변 기한은 바꿀 수 없습니다' using errcode = '23514';
   elsif new.expired_at is distinct from old.expired_at and not (old.status = 'requested' and new.status = 'declined') then
     raise exception '마감 기록은 바꿀 수 없습니다' using errcode = '23514';
@@ -55,7 +79,9 @@ begin
   for r in
     select id, customer_id, provider_id, product_title, event_day, requested_at, private.answer_deadline(answer_due_at, event_day) as due
       from public.product_reservations
-     where status = 'requested' and private.answer_deadline(answer_due_at, event_day) <= now()
+     where status = 'requested'
+       and case when public.answer_deadline_on() then private.answer_deadline(answer_due_at, event_day) <= now()
+                else event_day < (now() at time zone 'Asia/Seoul')::date or requested_at < now() - interval '7 days' end
      order by requested_at
      for update skip locked
   loop
@@ -111,7 +137,7 @@ begin
   select * into r from public.product_reservations where id = p_id for update;
   if r.status <> 'requested' then raise exception '이미 처리된 요청이에요' using errcode = '22023'; end if;
   -- 화면에 보인 기한이 지나면, 정리 작업이 돌기 전이라도 답할 수 없다
-  if private.answer_deadline(r.answer_due_at, r.event_day) <= clock_timestamp() then
+  if public.answer_deadline_on() and private.answer_deadline(r.answer_due_at, r.event_day) <= clock_timestamp() then
     raise exception '답변 기한이 지나 마감된 요청입니다' using errcode = '22023';
   end if;
 
@@ -147,7 +173,7 @@ CREATE OR REPLACE FUNCTION public.my_reservations()
 AS $function$
   select r.id, p.slug, r.product_title, pp.display_name, r.event_day, r.status,
          r.selected_options, r.starting_price, r.customer_note, r.provider_note, r.requested_at, r.responded_at,
-         case when r.status = 'requested' then private.answer_deadline(r.answer_due_at, r.event_day) end, r.expired_at,
+         case when r.status = 'requested' and public.answer_deadline_on() then private.answer_deadline(r.answer_due_at, r.event_day) end, r.expired_at,
          pp.slug, p.category_slug, v.event_type_slug, v.regions
     from public.product_reservations r
     join public.products p on p.id = r.product_id
@@ -170,7 +196,7 @@ AS $function$
   select r.id, r.product_id, r.product_title, c.nickname, r.event_day, r.status,
          r.selected_options, r.starting_price, r.customer_note, r.provider_note, r.requested_at, r.responded_at,
          r.event_day < (now() at time zone 'Asia/Seoul')::date,
-         case when r.status = 'requested' then private.answer_deadline(r.answer_due_at, r.event_day) end, r.expired_at
+         case when r.status = 'requested' and public.answer_deadline_on() then private.answer_deadline(r.answer_due_at, r.event_day) end, r.expired_at
     from public.product_reservations r
     join public.profiles c on c.id = r.customer_id
    where r.provider_id = auth.uid() and (p_status is null or r.status = p_status)
@@ -182,3 +208,46 @@ AS $function$
 $function$;
 revoke all on function public.provider_reservations(text) from public, anon;
 grant execute on function public.provider_reservations(text) to authenticated, service_role;
+
+-- ── 5. 관리자: 48시간 기한 켜고 끄기 (사유 필수, 기록) ──
+create function public.admin_answer_deadline_ready()
+returns table (enabled boolean, email_on boolean, delivered_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin() then raise exception 'forbidden: 관리자(2단계 인증) 권한이 필요합니다' using errcode = '42501'; end if;
+  return query select s.answer_deadline_enabled, s.email_notifications_enabled,
+                      (select max(coalesce(e.delivery_at, e.sent_at)) from public.notification_emails e where e.kind = 'reservation.requested' and e.delivery = 'delivered')
+                 from public.app_settings s where s.id;
+end;
+$$;
+revoke all on function public.admin_answer_deadline_ready() from public, anon;
+grant execute on function public.admin_answer_deadline_ready() to authenticated;
+
+create function public.admin_set_answer_deadline(p_enabled boolean, p_reason text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_reason text := btrim(coalesce(p_reason, ''));
+  s public.app_settings;
+begin
+  if not private.is_admin() then raise exception 'forbidden: 관리자(2단계 인증) 권한이 필요합니다' using errcode = '42501'; end if;
+  if p_enabled is null then raise exception '켜기 또는 끄기를 골라 주세요' using errcode = '22023'; end if;
+  if char_length(v_reason) not between 5 and 200 then raise exception '사유를 5자 이상 200자 이하로 적어 주세요' using errcode = '22023'; end if;
+  select * into s from public.app_settings where id for update;
+  if s.answer_deadline_enabled = p_enabled then return; end if;
+  if p_enabled then
+    if not s.email_notifications_enabled then raise exception '이메일 알림을 먼저 켜 주세요' using errcode = '22023'; end if;
+    if not exists (select 1 from public.notification_emails where kind = 'reservation.requested' and delivery = 'delivered') then
+      raise exception '새 예약 요청 메일이 메이트에게 도착한 기록이 아직 없습니다. 메일 발송 화면에서 "도착함"을 확인한 뒤 켜 주세요' using errcode = '22023';
+    end if;
+    -- 이미 기다리던 요청은 켠 때부터 48시간을 센다
+    perform set_config('app.answer_due_reset', 'on', true);
+    update public.product_reservations set answer_due_at = private.answer_due(now(), event_day) where status = 'requested';
+    perform set_config('app.answer_due_reset', 'off', true);
+  end if;
+  update public.app_settings set answer_deadline_enabled = p_enabled, updated_at = now(), updated_by = auth.uid() where id;
+  insert into public.audit_logs (actor_id, actor_kind, action, target_type, before, after, reason)
+  values (auth.uid(), 'admin', 'settings.answer_deadline', 'app_settings', jsonb_build_object('answer_deadline_enabled', s.answer_deadline_enabled), jsonb_build_object('answer_deadline_enabled', p_enabled), v_reason);
+end;
+$$;
+revoke all on function public.admin_set_answer_deadline(boolean, text) from public, anon;
+grant execute on function public.admin_set_answer_deadline(boolean, text) to authenticated;
