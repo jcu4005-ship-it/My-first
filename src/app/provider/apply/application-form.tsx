@@ -10,12 +10,22 @@ import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { WorksField } from "@/components/forms/works-field";
 import { Steps } from "@/components/layout/steps";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
-import { PROVIDER_SECOND } from "@/lib/validation/provider-application";
+import { providerStepOf } from "@/lib/validation/provider-application";
 import { splitSlugs, type CategoryGroup } from "@/lib/categories/tree";
+
+import { HALL } from "@/config/wedding";
+import { formatPrice } from "@/lib/format";
+import { workFile } from "@/lib/storage/images";
+import { normalizePrice, PRODUCT_LIMITS } from "@/lib/validation/product";
 
 import { providerApplicationAction } from "./actions";
 
-const STEPS = ["나의 소개", "사업자 확인"];
+const STEPS = ["나의 소개", "첫 상품", "사업자 확인"];
+const LAST = STEPS.length;
+/** 고른 직군에 맞춘 상품 이름 예시 */
+const TITLE: Record<string, string> = {
+  emcee: "결혼식 사회", singer: "축가 1곡", photographer: "본식 스냅 촬영", videographer: "본식 영상 촬영", makeup: "신부 메이크업과 헤어", planner: "결혼 준비 동행", florist: "부케와 부토니에",
+};
 /** 고른 직군에 맞춘 소개 예시. 보기일 뿐이고 칸에 넣지 않는다 (받은함 8차 M6) */
 const BIO: Record<string, string> = {
   emcee: "가족끼리 하는 작은 예식부터 큰 홀까지, 두 분 이야기를 살려 차분하게 진행합니다.",
@@ -44,7 +54,7 @@ function RegionPicks({ value, error }: { value: string; error?: string }) {
 }
 
 /**
- * 메이트 입점 지원서: 심사에 꼭 필요한 것만 두 단계로 받는다 (D-081).
+ * 메이트 입점 지원서: 심사에 꼭 필요한 것만 세 단계로 받는다 (D-081). 첫 상품은 승인과 함께 공개된다 (D-084).
  * 한 줄 소개, 경력, 링크는 입점 뒤 내 소개에서 더하고, 상호·대표자·주소는 메이트가 적고 운영팀은 사업자등록증과 견주기만 한다 (D-083).
  * 모든 칸은 늘 폼 안에 있고 지금 단계만 보인다. 다음으로 넘어갈 때 임시 저장한다.
  */
@@ -57,8 +67,8 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
     setSeen(state);
     if (state.status === "success" || state.values?.saved) setSaved(state.values?.works ?? "");
     const wrong = Object.keys(state.fieldErrors ?? {});
-    if (wrong.length > 0) setStep(wrong.every((k) => PROVIDER_SECOND.includes(k)) ? 2 : 1);
-    else if (state.status === "success" && by === "next") setStep(2);
+    if (wrong.length > 0) setStep(Math.min(...wrong.map(providerStepOf)));
+    else if (state.status === "success" && by === "next") setStep(Math.min(step + 1, LAST));
   }
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(1);
@@ -74,10 +84,13 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
   const e = state.fieldErrors ?? {};
   const v = state.values ?? defaults;
   const [picked, setPicked] = useState(defaults.category ?? "");
+  const [price, setPrice] = useState(defaults.productPrice ?? "");
+  const noPhoto = !splitSlugs(saved).some((u) => workFile(u)?.video === false);
   const [uploading, setUploading] = useState(false);
   const docs = services.flatMap((g) => g.children).find((c) => c.slug === picked)?.extra_docs;
   return (
-    <form ref={form} {...formProps} onChange={(ev) => setPicked(String(new FormData(ev.currentTarget).get("category")))} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
+    <form ref={form} {...formProps} onChange={(ev) => { const d = new FormData(ev.currentTarget); setPicked(String(d.get("category"))); setPrice(String(d.get("productPrice"))); }} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
+      <input type="hidden" name="step" value={step} />
       <div ref={top} tabIndex={-1} className="scroll-mt-20 outline-none" data-testid="application-step" data-step={step}>
         <Steps now={step} labels={STEPS} />
         <h2 className="mt-5 text-[20px]!">{STEPS[step - 1]}</h2>
@@ -94,7 +107,19 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
         <TextareaField name="bio" label="소개" rows={4} defaultValue={v.bio} error={e.bio} hint={`경력과 잘하는 일을 편하게 적어 주세요. 20자 이상이면 됩니다.${BIO[picked] ? ` 예: ${BIO[picked]}` : ""}`} />
       </div>
 
-      <div hidden={step !== 2} className="flex flex-col gap-6">
+      <div hidden={step !== 2} className="flex flex-col gap-6" data-testid="application-product">
+        {picked === HALL ? <p className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="application-hall-note">웨딩홀은 대관료와 식대가 따로 있어, 승인된 뒤에 상품을 올립니다. 바로 다음으로 넘어가 주세요.</p>
+          : <p className="text-sm leading-relaxed text-muted-foreground">승인되면 이 상품이 바로 공개됩니다. 앞에서 적은 소개, 지역, 작업 사진을 함께 씁니다. 나중에 상품 관리에서 고치고 더할 수 있습니다.</p>}
+        {picked !== HALL && noPhoto && <p className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="application-photo-note">아직 작업 사진이 없습니다. 이전 단계에서 사진을 1장 이상 올려야 상품까지 바로 공개됩니다.</p>}
+        <div hidden={picked === HALL} className="flex flex-col gap-6">
+          <Field name="productTitle" label="상품 이름" defaultValue={v.productTitle} error={e.productTitle} maxLength={PRODUCT_LIMITS.title} placeholder={`예: ${TITLE[picked] ?? "결혼식 사회"}`} />
+          <Field name="productPrice" label="시작 가격 (원)" defaultValue={v.productPrice} error={e.productPrice} inputMode="numeric" placeholder="300000"
+            hint={/^[\d,\s]*원?$/.test(price) && Number(normalizePrice(price)) > 0 ? `고객에게 ${formatPrice(Number(normalizePrice(price)))}부터로 보입니다.` : "고객이 가장 적게 낼 때의 금액입니다."} />
+          <TextareaField name="productPolicy" label="취소·변경 정책" rows={3} defaultValue={v.productPolicy} error={e.productPolicy} maxLength={PRODUCT_LIMITS.cancellationPolicy} hint="예: 행사 7일 전까지 무료 취소, 그 뒤에는 협의합니다. 10자 이상" />
+        </div>
+      </div>
+
+      <div hidden={step !== 3} className="flex flex-col gap-6">
         <p className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground">사업자등록이 있는 개인사업자와 법인사업자만 입점할 수 있습니다. 사업자등록증에 적힌 그대로 적어 주세요.</p>
         <Field name="businessNumber" label="사업자등록번호" defaultValue={v.businessNumber} error={e.businessNumber} inputMode="numeric" placeholder="000-00-00000" hint="숫자 10자리입니다." autoComplete="off" />
         <Field name="legalName" label="상호" defaultValue={v.legalName} error={e.legalName} maxLength={100} autoComplete="organization" />
@@ -104,18 +129,18 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
         <label className="opt items-start! py-2 text-[16px]!" data-testid="consent">
           <input type="checkbox" name="consent" defaultChecked={v.consent === "on"} className="mt-0.5" />
           <span>
-            제출한 정보와 자료를 심사에 이용하는 데 동의합니다. 승인되면 활동 이름, 소개, 지역, 작업 사진과 영상이 고객에게 공개됩니다. 사업자등록증은 공개하지 않습니다.
+            제출한 정보와 자료를 심사에 이용하는 데 동의합니다. 승인되면 활동 이름, 소개, 지역, 작업 사진과 영상, 첫 상품이 고객에게 공개됩니다. 사업자등록증은 공개하지 않습니다.
             {e.consent && <span className="mt-1 block text-destructive" role="alert">{e.consent}</span>}
           </span>
         </label>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row-reverse sm:justify-end">
-        {step === 1 ? <SubmitButton pending={pending} disabled={uploading} by={by} label="저장하고 다음" busyLabel="저장 중…" name="intent" value="next" data-testid="application-next" /> : <SubmitButton pending={pending} by={by} label="입점 지원서 제출하기" name="intent" value="submit" />}
+        {step < LAST ? <SubmitButton pending={pending} disabled={uploading} by={by} label="저장하고 다음" busyLabel="저장 중…" name="intent" value="next" data-testid="application-next" /> : <SubmitButton pending={pending} by={by} label="입점 지원서 제출하기" name="intent" value="submit" />}
         <SubmitButton pending={pending} disabled={uploading} by={by} label="임시 저장하기" name="intent" value="save" variant="outline" />
-        {step === 2 && <button type="button" className="btn" onClick={() => setStep(1)} data-testid="application-back">이전 단계로</button>}
+        {step > 1 && <button type="button" className="btn" onClick={() => setStep(step - 1)} data-testid="application-back">이전 단계로</button>}
       </div>
-      {step === 2 && <p className="text-xs text-muted-foreground">심사가 끝나면 바로 알림으로 알려 드립니다. 그때까지는 고칠 수 없고, 운영팀이 수정을 요청하면 다시 고칠 수 있습니다.</p>}
+      {step === LAST && <p className="text-xs text-muted-foreground">심사가 끝나면 바로 알림으로 알려 드립니다. 그때까지는 고칠 수 없고, 운영팀이 수정을 요청하면 다시 고칠 수 있습니다.</p>}
     </form>
   );
 }

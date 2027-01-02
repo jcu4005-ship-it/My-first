@@ -151,3 +151,12 @@
 | 대표 | 상호, 대표자 이름, 주소를 메이트가 적고 운영팀은 확인만 한다 | `provider-onboarding.spec.ts` |
 
 반영할 때: DB 파일 1개(`20270117000100_mate_application_fixes`). 예전 사이트의 저장도 그대로 되므로 DB를 먼저 반영하고 사이트를 배포한다. 되돌리기 `docs/rollback/mate_application_fixes_down.sql`(시험함). 개인정보 처리방침의 입점 신청 항목에 "사업장 주소"를 더했다.
+
+## 2027-01-02 10차: 지원서에 첫 상품 3칸 (D-084)
+
+| 번호 | 고친 내용 | 확인 방법 |
+|---|---|---|
+| 대표 | 지원서에 상품 이름, 시작 가격, 취소·변경 정책을 더하고, 입점을 승인하면 메이트와 첫 상품이 함께 공개된다 | `provider-onboarding.spec.ts`, `90_first_product.test.sql` |
+| 대표 | 운영팀은 승인 버튼 위에서 함께 공개될 상품과 가격을 보고 누른다. 상품 심사 알림은 또 오지 않는다 | `provider-onboarding.spec.ts`, `90_first_product.test.sql` |
+
+반영할 때: DB 파일 1개(`20270118000100_first_product`). DB를 먼저 반영하고 사이트를 배포한다. 예전 사이트의 저장도 그대로 된다. 되돌리기 `docs/rollback/first_product_down.sql`.
