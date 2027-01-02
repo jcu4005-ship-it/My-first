@@ -45,7 +45,7 @@ function Mate({ c, onOpen, against }: { c: PlanCandidate; onOpen: (c: PlanCandid
 }
 
 /** 예산 선 + 직군 + 구성안을 한 화면에. 금액은 메이트가 등록한 가격만 쓰고, 저장·예약 때 서버가 다시 계산한다 */
-export function PlanBuilder({ input, services, excluded, hall, candidates, busy, pinned, loggedIn }: { /** 이 지역에 메이트는 있지만 이 날짜가 찬 직군 */ busy: string[]; /** 주소에 담겨 온, 정해 둔 상품 */ pinned: string[]; excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string; photo: ServicePhoto }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
+export function PlanBuilder({ input, services, excluded, hall, candidates, busy, recruiting, pinned, loggedIn }: { /** 공개된 상품이 아직 하나도 없다 */ recruiting: boolean; /** 이 지역에 메이트는 있지만 이 날짜가 찬 직군 */ busy: string[]; /** 주소에 담겨 온, 정해 둔 상품 */ pinned: string[]; excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string; photo: ServicePhoto }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
   const [man, setMan] = useState(input.budget === null ? DEFAULT_MAN : input.budget / 10_000);
   const [decided, setDecided] = useState(input.budget !== null);
   const [cats, setCats] = useState(input.categories);
@@ -80,6 +80,9 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, busy,
   const leftText = left === null ? "" : left === 0 ? "잔여 없음" : left > 0 ? `잔여 ${shortWon(left)}` : `초과 ${shortWon(-left)}`;
 
   const empty = cats.filter((cat) => !chosen.some((c) => c.covers.includes(cat)));
+  /** 비어 있는 이유: 예산, 이 날짜, 이 지역 */
+  const whyEmpty = (cat: string) => (candidates.some((o) => o.covers.includes(cat)) ? "money" : busy.includes(cat) ? "day" : "region");
+  const same = chosen.length === 0 && new Set(empty.map(whyEmpty)).size === 1 ? whyEmpty(empty[0]) : null;
   const more = left !== null && left > 0 && cats.length < PLAN_MAX_CATEGORIES ? canAdd(candidates, cats, services.map((s) => s.slug), left).slice(0, 4) : [];
   const less = left !== null && left < 0 ? cheaper(chosen, candidates, cats).slice(0, 3) : [];
 
@@ -103,7 +106,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, busy,
   const costOf = (c: PlanCandidate) => selectionTotal([{ slug: c.slug, options: options[c.slug] ?? [] }], candidates);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 pb-16 lg:grid lg:grid-cols-[272px_minmax(0,1fr)_288px] lg:items-start lg:gap-x-10 lg:pt-8">
+    <div className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-6 lg:grid lg:grid-cols-[256px_minmax(0,1fr)_264px] lg:items-start lg:gap-x-8 lg:pt-8">
       <div className="lg:sticky lg:top-24">
         <p className="flex items-center justify-between gap-4 text-[16px]"><span className="text-[18px] font-semibold!" data-testid="plan-when">{formatMonthDay(input.day)}, {input.region}</span><Link href={`/plan?${query}&edit=1`} className="btn px-3!">조건 바꾸기</Link></p>
         {excluded.length > 0 && <p className="mt-2 text-[14px] leading-[1.6] text-muted-foreground" data-testid="plan-excluded">예식장에 있어서 뺀 직군: {excluded.map((x) => x.name).join(", ")}</p>}
@@ -117,7 +120,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, busy,
               ) : <span className="flex items-center serif h-[60px] text-[34px] leading-none">미정</span>}
               {decided && <span className="shrink-0 text-[18px]">만원</span>}
             </div>
-            <label className="opt shrink-0" data-testid="plan-unsure"><input type="checkbox" checked={!decided} onChange={() => setDecided(!decided)} />아직 모릅니다</label>
+            <label className="opt shrink-0" data-testid="plan-unsure"><input type="checkbox" checked={!decided} onChange={() => setDecided(!decided)} />예산을 아직 안 정했습니다</label>
           </div>
           <input type="range" min={0} max={SCALE_END} step={1} value={at} onPointerDown={() => { dragging.current = true; }} onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }} onChange={(e) => slide(Number(e.target.value))} aria-label="예산 조절" aria-valuetext={`${man.toLocaleString("ko-KR")}만원`} data-testid="plan-range"
             className="line-range mt-1" style={{ "--at": at / SCALE_END } as React.CSSProperties} />
@@ -148,13 +151,14 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, busy,
             const others = candidates.filter((o) => o.slug !== c?.slug && o.covers.includes(cat));
             // 아직 비어 있는 줄: 그 직군 목록으로 이어진다
             if (!c) {
-              const why = others.length > 0 ? "money" : busy.includes(cat) ? "day" : "region";
+              if (same) return null; // 모두 비었고 이유가 같으면 아래에서 한 번만 알린다 (K2)
+              const why = whyEmpty(cat);
               const [text, go, href] = {
                 money: ["예산 안에 드는 메이트가 없습니다", "목록에서 찾기", browse(cat)],
                 day: [`${formatMonthDay(input.day)}에 예약할 수 있는 메이트가 없습니다`, "다른 날짜 보기", `/plan?${query}&edit=1`],
                 region: [`${input.region}에는 아직 메이트가 없습니다`, "전국에서 찾기", `/providers?${new URLSearchParams([["event", input.eventType], ["category", cat], ["day", input.day]])}`],
               }[why];
-              return <li key={cat} className="programme-line"><Link href={href} className="row" data-testid="plan-browse" data-why={why}><span className="min-w-0 flex-1"><span className="block font-semibold!">{nameOf(cat)}</span><span className="block text-[14px] break-keep text-muted-foreground">{text}</span></span><span className="shrink-0 text-[16px] text-[var(--brand)]">{go}</span><Go /></Link></li>;
+              return <li key={cat} className="programme-line"><Link href={href} data-trip-clear={why === "region" ? "region" : undefined} className="row" data-testid="plan-browse" data-why={why}><span className="min-w-0 flex-1"><span className="block font-semibold!">{nameOf(cat)}</span><span className="block text-[14px] break-keep text-muted-foreground">{text}</span></span><span className="shrink-0 text-[16px] text-[var(--brand)]">{go}</span><Go /></Link></li>;
             }
             if (cats.find((x) => c.covers.includes(x)) !== cat) return null; // 팀 상품은 한 번만
             return (
@@ -262,11 +266,11 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, busy,
           </div>
         ) : (
           <div className="pt-6 lg:pt-0" data-testid="plan-missing">
-            <p className="text-[18px] font-semibold">이 조건에 맞는 메이트가 아직 없습니다</p>
-            <p className="mt-1.5 text-[16px] leading-[1.7] text-muted-foreground">날짜나 지역을 바꾸거나, 직군별 목록에서 먼저 둘러보세요.</p>
+            <p className="text-[18px] font-semibold break-keep" data-recruiting={recruiting || undefined}>{recruiting ? "아직 메이트를 모집하고 있습니다" : same === "day" ? `${formatMonthDay(input.day)}에 예약할 수 있는 메이트가 없습니다` : same === "region" ? `${input.region}에는 아직 메이트가 없습니다` : "이 조건에 맞는 메이트가 아직 없습니다"}</p>
+            {recruiting && <p className="mt-2 text-[16px] leading-[1.6] break-keep">메이트가 상품을 올리면 이 날짜와 예산으로 구성해 드립니다.</p>}
             <div className="mt-5 flex flex-col gap-2">
-              <Link href={`/providers?event=${input.eventType}`} className="btn btn-1 w-full" data-testid="plan-browse-all">직군 목록 보기</Link>
-              <Link href={`/plan?${query}&edit=1`} className="btn w-full">날짜·지역 바꾸기</Link>
+              {!recruiting && <Link href={`/plan?${query}&edit=1`} className="btn btn-1 w-full" data-testid="plan-change">{same === "day" ? "다른 날짜 보기" : same === "region" ? "다른 지역 보기" : "날짜·지역 바꾸기"}</Link>}
+              <Link href={`/providers?event=${input.eventType}`} className={recruiting ? "btn btn-1 w-full" : "btn w-full"} data-testid="plan-browse-all">{recruiting ? "직군과 예시 먼저 보기" : "직군 목록 보기"}</Link>
             </div>
           </div>
         )}

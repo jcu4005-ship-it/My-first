@@ -12,7 +12,7 @@ export function HallQuestion({ items, hall, included }: { items: { slug: string;
       <fieldset>
         <legend className="text-[18px] font-semibold!">예식장을 정하셨나요?</legend>
         <div className="picks mt-1 grid grid-cols-2 gap-x-4">
-          {[["yes", "네, 정했습니다"], ["no", "아직입니다"]].map(([v, l]) => <label key={v} className="opt"><input type="radio" name="hall" value={v} required checked={answer === v} onChange={() => setAnswer(v)} />{l}</label>)}
+          {[["yes", "네, 정했습니다"], ["no", "아직 못 정했습니다"]].map(([v, l]) => <label key={v} className="opt"><input type="radio" name="hall" value={v} required checked={answer === v} onChange={() => setAnswer(v)} />{l}</label>)}
         </div>
       </fieldset>
       {answer === "yes" && (

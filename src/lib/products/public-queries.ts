@@ -5,7 +5,7 @@ import { eventNamer } from "@/lib/categories/tree";
 import type { HallInfo } from "@/lib/products/hall-info";
 import { isHall } from "@/lib/products/hall-quote";
 import type { HallTerm } from "@/lib/products/hall-terms";
-import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
+import { publicImageUrl, workFile, workPhotoPath } from "@/lib/storage/images";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** fixed = 정해진 가격 상품, consult = 유료 상담 상품 */
@@ -160,6 +160,8 @@ export type PublicProvider = {
   trust: { completed: number; review_count: number; avg: number | null };
   portfolio: { kind: string; url: string; title: string; caption: string }[];
   photos: { path: string; alt: string }[];
+  /** 메이트가 올린 영상의 주소 */
+  videos: string[];
   products: { slug: string; title: string; summary: string; starting_price: number | null; price_type: PriceType; cover_path: string | null }[];
 };
 export async function getPublicProvider(slug: string): Promise<PublicProvider | null> {
@@ -168,9 +170,9 @@ export async function getPublicProvider(slug: string): Promise<PublicProvider | 
   const { data } = await supabase.rpc("public_get_provider", { p_slug: slug });
   const p = (data ?? null) as PublicProvider | null;
   if (!p) return null;
-  const own = p.portfolio.map((i) => ({ item: i, path: workPhotoPath(i.url) })); // 메이트가 올린 작업 사진을 상품 사진보다 먼저
+  const own = p.portfolio.map((i) => ({ item: i, file: workFile(i.url) })); // 메이트가 올린 작업 사진을 상품 사진보다 먼저
   const name = eventNamer(await getCategoryTree(), null);
-  return { ...p, category_name: p.category_name && name(p.category_name), services: p.services.map(name), portfolio: own.filter((o) => !o.path).map((o) => o.item), photos: [...own.flatMap((o) => (o.path ? [{ path: o.path, alt: o.item.title }] : [])), ...p.photos] };
+  return { ...p, category_name: p.category_name && name(p.category_name), services: p.services.map(name), portfolio: own.filter((o) => !o.file).map((o) => o.item), videos: own.flatMap((o) => (o.file?.video ? [o.file.src] : [])), photos: [...own.flatMap((o) => (o.file && !o.file.video ? [{ path: o.file.path, alt: o.item.title }] : [])), ...p.photos] };
 }
 
 export async function isFavorite(slug: string): Promise<boolean> {

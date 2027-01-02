@@ -20,7 +20,6 @@ import { readTrip, withTrip } from "@/lib/trip";
 import { publicImageUrl } from "@/lib/storage/images";
 
 import { Blue } from "@/components/layout/blue";
-import { Cover } from "@/components/media/cover";
 import { Photo } from "@/components/media/photo";
 import { DetailTop } from "@/components/products/detail-top";
 import { RememberView } from "@/components/products/recent-views";
@@ -64,7 +63,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
   const parts = {
     photos: <Gallery testId="product-photos" title={words.work} photos={photos.slice(1).map((f, i) => ({ url: f.url, alt: f.alt || `${p.title} 사진 ${i + 2}` }))} />,
     works: <Gallery testId="product-mate-works" title={`${p.provider.name}의 다른 작업`} note="메이트가 올린 실제 작업 사진입니다." photos={works.slice(0, 6).map((f, i) => ({ url: publicImageUrl("product-photos", f.path), alt: f.alt || `${p.provider.name} 작업 사진 ${i + 1}` }))} more={works.length > 6 ? { href: `/providers/${p.provider.slug}#portfolio`, text: `작업 사진 ${works.length}장 모두 보기` } : undefined} />,
-    links: <Works title={words.video} links={mate?.portfolio ?? []} play={kind === "voice" || p.category_slug === "videographer"} />,
+    links: <Works title={words.video} name={p.provider.name} videos={mate?.videos ?? []} links={mate?.portfolio ?? []} play={kind === "voice" || p.category_slug === "videographer"} />,
     voice: <Voice name={p.provider.name} headline={p.provider.headline} styleLabel={words.style} styles={mate?.style_tags ?? []} />,
     styles: (mate?.style_tags.length ?? 0) > 0 && <Styles label={words.style} styles={mate!.style_tags} />,
     career: <Career title={words.career} text={mate?.career ?? ""} />,
@@ -127,8 +126,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
         <div className={`${mosaic ? "mosaic-on " : ""}mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pb-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:px-6 lg:pt-8`}>
           <div className="min-w-0">
             {!mosaic && top}
-            {!photos[0]?.url && <div className="relative h-[200px] overflow-hidden rounded-[20px]"><Cover alt="" service={p.category_slug} /></div>}
-            <h1 className="mt-5 leading-[1.55]! break-keep" data-testid="product-title">{p.title}</h1>
+            <h1 className={`leading-[1.55]! break-keep ${photos[0]?.url ? "mt-5" : "mt-2"}`} data-testid="product-title">{p.title}</h1>
             {hall ? hallLine(p.hall_info) && <p className="text-muted-foreground break-keep" data-testid="hall-line">{hallLine(p.hall_info)}</p> : (
               <>
                 <p className="leading-[1.55] break-keep text-muted-foreground">{p.summary}</p>

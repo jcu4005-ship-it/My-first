@@ -69,7 +69,7 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
 
                 <section className="mt-9" data-testid="mate-sheet-portfolio">
                   <h3 className="serif text-[20px]!">포트폴리오</h3>
-                  {d.photos.length + d.links.length > 0 ? <Portfolio name={d.name} photos={d.photos} links={d.links} /> : <p className="mt-2 text-[16px] text-muted-foreground">아직 올린 작업 사진이 없습니다.</p>}
+                  {d.photos.length + d.videos.length + d.links.length > 0 ? <Portfolio name={d.name} videos={d.videos} photos={d.photos} links={d.links} /> : <p className="mt-2 text-[16px] text-muted-foreground">아직 올린 작업 사진이 없습니다.</p>}
                 </section>
 
                 <section className="mt-9" data-testid="mate-sheet-product">

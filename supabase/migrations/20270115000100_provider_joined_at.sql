@@ -1,5 +1,6 @@
 -- 웨딩 홈의 "새로 입점한 메이트"(D-080)에 쓰는 입점 시각을 공개 메이트 목록에 더한다.
--- 표와 기존 데이터는 바꾸지 않는다. 되돌리기: 이 함수의 joined_at 한 줄만 뺀 이전 정의로 다시 만든다.
+-- 예약할 상품이 없는 메이트는 목록에서 뺀다 (받은함 6차 K1).
+-- 표와 기존 데이터는 바꾸지 않는다. 되돌리기: joined_at 한 줄과 상품 조건 두 줄을 뺀 이전 정의로 다시 만든다.
 CREATE OR REPLACE FUNCTION public.public_list_providers(p_category text DEFAULT NULL::text, p_region text DEFAULT NULL::text, p_limit integer DEFAULT 24, p_offset integer DEFAULT 0, p_event_type text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -36,6 +37,8 @@ begin
                extract(epoch from pp.created_at) as ord2
           from public.provider_profiles pp
          where private.provider_is_listable(pp.user_id)
+           and exists (select 1 from public.products p join public.product_versions v on v.id = p.published_version_id and v.status = 'approved'
+                        where p.provider_id = pp.user_id and p.status = 'active') -- 예약할 상품이 있는 메이트만 (K1). 소개 주소는 그대로 열린다
            and (p_category is null or exists (select 1 from public.provider_services l where l.user_id = pp.user_id and l.category_slug = any (private.service_family(p_category))))
            and (p_event_type is null
                 or (exists (select 1 from public.provider_services l where l.user_id = pp.user_id and private.service_fits_event(p_event_type, l.category_slug))

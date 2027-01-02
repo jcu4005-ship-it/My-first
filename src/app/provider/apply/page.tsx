@@ -22,17 +22,10 @@ import { ProviderApplicationForm } from "./application-form";
 export const metadata: Metadata = { title: "메이트 입점 지원" };
 export const instant = false;
 
-function toDefaults(a: ProviderApplicationRow | null, b: ApplicationBusiness | null): Record<string, string> {
-  if (!a) return { events: "wedding" };
-  return {
-    businessType: b?.business_type ?? "", businessNumber: b?.business_number ?? "", legalName: b?.legal_name ?? "",
-    representativeName: b?.representative_name ?? "", businessAddress: b?.business_address ?? "", businessRegion: b?.business_region ?? "",
-    businessItem: b?.business_item ?? "", documentPath: b?.document_path ?? "",
-    category: a.category_slug ?? "", services: a.service_slugs.filter((s) => s !== a.category_slug).join(","), events: a.event_slugs.join(","), displayName: a.display_name, headline: a.headline, bio: a.bio, career: a.career,
-    regions: a.regions.join(", "), styleTags: a.style_tags.join(", "), portfolioUrl: a.portfolio_url ?? "", videoUrl: a.video_url ?? "",
-    instagram: a.instagram_handle ?? "", serviceIntro: a.service_intro, consent: a.consented_at ? "on" : "",
-  };
-}
+const toDefaults = (a: ProviderApplicationRow | null, b: ApplicationBusiness | null): Record<string, string> => a ? {
+  category: a.category_slug ?? "", displayName: a.display_name, bio: a.bio, regions: a.regions.join(", "), works: a.work_urls.join(","),
+  businessNumber: b?.business_number ?? "", documentPath: b?.document_path ?? "", consent: a.consented_at ? "on" : "",
+} : {};
 
 export default async function ProviderApplyPage() {
   const member = await requireActiveMember("/provider/apply");
@@ -45,7 +38,7 @@ export default async function ProviderApplyPage() {
 
   return (
     <>
-      <PhotoTop photo="florals" at="78% 60%" title="메이트 입점 지원" sub="입점 비용은 없습니다. 운영팀이 확인한 뒤 결과를 알려 드립니다." />
+      <PhotoTop photo="florals" at="78% 60%" title="메이트 입점 지원" sub="입점 비용은 없습니다. 사업자등록증과 작업 사진만 준비해 주세요." />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-7 pb-10 sm:px-8" data-testid="provider-apply-page">
 
         {profile?.status === "suspended" ? (
@@ -75,20 +68,18 @@ export default async function ProviderApplyPage() {
             )}
 
             {editable || canReapply ? (
-              <ProviderApplicationForm userId={member.id} services={pickable(tree.services)} events={pickable(tree.events)} defaults={canReapply ? { ...toDefaults(app, business), consent: "", documentPath: "" } : toDefaults(app, business)} />
+              <ProviderApplicationForm userId={member.id} services={pickable(tree.services)} defaults={canReapply ? { ...toDefaults(app, business), consent: "", documentPath: "" } : toDefaults(app, business)} />
             ) : (
               app && (
                 <section className="flex flex-col gap-4 text-sm" data-testid="provider-application-summary">
                   <p className="eyebrow text-muted-foreground">제출한 내용</p>
                   <dl className="flex flex-col">
                     {([
-                      ["지원 직군", [app.category_slug, ...app.service_slugs.filter((s) => s !== app.category_slug)].map((s) => nameOf(tree.services, s)).join(", ")],
-                      ["활동 행사", app.event_slugs.map((s) => nameOf(tree.events, s)).join(", ")],
+                      ["하는 일", [app.category_slug, ...app.service_slugs.filter((s) => s !== app.category_slug)].map((s) => nameOf(tree.services, s)).join(", ")],
                       ["활동 이름", app.display_name],
-                      ["한 줄 소개", app.headline],
-                      ["자기소개", app.bio],
-                      ["경력", app.career],
-                      ["제공 서비스", app.service_intro],
+                      ["활동 지역", app.regions.join(", ")],
+                      ["소개", app.bio],
+                      ["작업 사진·영상", app.work_urls.length > 0 ? `${app.work_urls.length}개` : ""],
                       ["사업자 확인", business ? "제출 완료 (운영팀 확인 대기)" : ""],
                     ] as const).filter(([, val]) => val).map(([k, val]) => (
                       <div key={k} className="border-b py-3">

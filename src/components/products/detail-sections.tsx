@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Play } from "lucide-react";
 
 import { Photo } from "@/components/media/photo";
+import { WorkVideo } from "@/components/media/work-video";
 import { Go } from "@/components/ui/go";
 import type { ServiceKind } from "@/config/service-kind";
 import { formatPrice } from "@/lib/format";
@@ -29,11 +30,12 @@ export function Gallery({ title, note, photos, more, testId }: { title: string; 
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
 /** 메이트가 올린 영상과 작품 링크. 어디로 가는지 주소를 함께 적는다 */
-export function Works({ title, links, play }: { title: string; links: Work[]; play: boolean }) {
-  if (links.length === 0) return null;
+export function Works({ title, name, videos, links, play }: { title: string; name: string; videos: string[]; links: Work[]; play: boolean }) {
+  if (videos.length + links.length === 0) return null;
   return (
     <section className="detail-sec" data-testid="product-works">
       <h2>{title}</h2>
+      {videos.map((v, i) => <WorkVideo key={v} src={v} label={`${name} 작업 영상 ${i + 1}`} className="mt-3" />)}
       <ul className="mt-2">
         {links.map((l, i) => (
           <li key={i} className="border-b border-border">

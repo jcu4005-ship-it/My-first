@@ -89,3 +89,15 @@ export async function upgradeToAal2(client: SupabaseClient) {
   });
   if (verifyError) throw verifyError;
 }
+
+/** 판매 중인 상품 하나를 DB에 직접 만든다 (메이트 목록에는 상품이 있는 메이트만 나온다, K1) */
+export async function giveProduct(providerId: string, category: string, price = 300_000): Promise<string> {
+  const [p] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, $2) returning id, slug", [providerId, category]);
+  const [v] = await dbQuery<{ id: string }>(
+    `insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, inclusions, service_duration, cancellation_policy)
+     values ($1, 1, '시험 상품', '시험 상품 요약', '시험을 위한 상품 설명입니다. 실제로 팔지 않습니다.', 'wedding', '{서울}', $2, '{진행}', '2시간', '7일 전까지 무료 취소') returning id`, [p.id, price]);
+  await dbQuery("update public.product_versions set status = 'submitted', submitted_at = now() where id = $1", [v.id]);
+  await dbQuery("update public.product_versions set status = 'approved', reviewed_at = now() where id = $1", [v.id]);
+  await dbQuery("update public.products set published_version_id = $2 where id = $1", [p.id, v.id]);
+  return p.slug;
+}

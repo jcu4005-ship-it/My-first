@@ -33,7 +33,7 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
   const trip = readTrip(await searchParams, kstToday());
   const tabs = [
     { href: "#about", label: "소개" },
-    ...(p.portfolio.length + p.photos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
+    ...(p.portfolio.length + p.photos.length + p.videos.length > 0 ? [{ href: "#portfolio", label: "포트폴리오" }] : []),
     { href: "#products", label: "상품" },
     ...(p.career ? [{ href: "#career", label: "경력" }] : []),
   ];
@@ -71,10 +71,10 @@ export default async function ProviderPublicPage({ params, searchParams }: PageP
             </dl>
           </section>
 
-          {p.portfolio.length + p.photos.length > 0 && (
+          {p.portfolio.length + p.photos.length + p.videos.length > 0 && (
             <section id="portfolio" className="mt-12 scroll-mt-20" data-testid="provider-public-portfolio">
               <h2>포트폴리오</h2>
-              <div className="max-w-2xl"><Portfolio name={p.name} photos={p.photos} links={p.portfolio} /></div>
+              <div className="max-w-2xl"><Portfolio name={p.name} videos={p.videos} photos={p.photos} links={p.portfolio} /></div>
             </section>
           )}
 

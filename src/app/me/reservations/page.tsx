@@ -98,7 +98,7 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
     const q = quoteOf.get(r.id), pay = payments.get(r.id), past = r.event_day < today, held = r.status === "accepted" || r.status === "awaiting_payment", price = isPriceStep(r), asked = !past && held && q?.status === "proposed", change = latestChange.get(r.id), live = held || r.status === "requested", info = infos.get(r.id), closed = price && pay?.payment_due_at != null && Date.parse(pay.payment_due_at) <= now;
     return (
       <li key={r.id} className="pane px-4" data-testid={order ? "my-order-item" : "my-reservation"} data-status={r.status} data-title={r.product_title}>
-        <Booking thumb={thumbs.get(r.product_slug)} r={r} past={past} asking={r.status === "accepted" && latestChange.get(r.id)?.status === "pending" ? latestChange.get(r.id)!.kind : undefined} pay={payNow && !(r.status === "accepted" && pay?.payment_status === "unpaid")} open={r.id === first} only={only && rank(r) !== GONE}>
+        <Booking thumb={thumbs.get(r.product_slug)} r={r} past={past} asking={r.status === "accepted" && latestChange.get(r.id)?.status === "pending" ? latestChange.get(r.id)!.kind : undefined} pay={payNow && !(r.status === "accepted" && pay?.payment_status === "unpaid")} open={r.id === first || Boolean(r.leaving_at && !past)} only={only && rank(r) !== GONE}>
           <div className="flex flex-col gap-1.5 text-[16px] empty:hidden">
             {r.selected_options.length > 0 && <p>옵션: {r.selected_options.map((o) => o.name).join(", ")}</p>}
             {pay?.amount != null && !price && <p className="text-[20px] font-semibold! text-[var(--brand)]" data-testid="my-reservation-amount">{formatPrice(pay.amount)}</p>}
@@ -126,6 +126,13 @@ export default async function MyReservationsPage({ searchParams }: PageProps<"/m
           )}
           {r.status === "requested" && r.answer_due_at && <p className="rounded-2xl bg-notice px-4 py-3 text-[16px] break-keep text-notice-foreground" data-testid="answer-due">{canAnswer(r, now) ? <><strong>{formatDue(r.answer_due_at)}까지</strong> 메이트의 답을 기다립니다. 답이 없으면 요청을 마감하고 알려 드립니다.</> : "답변 기한이 지났습니다. 곧 자동으로 마감됩니다."}</p>}
           {isExpired(r) && r.category_slug && <div data-testid="expired-note"><p className="text-[16px] break-keep">메이트가 기한 안에 답하지 않아 자동으로 마감되었습니다.</p>{!past && <Link href={similarHref({ ...r, category_slug: r.category_slug })} className="btn mt-3 w-full">이날 가능한 다른 메이트 보기</Link>}</div>}
+          {r.leaving_at && !past && (
+            <div className="rounded-2xl bg-notice px-4 py-3 text-[16px] break-keep text-notice-foreground" data-testid="mate-leaving">
+              <p className="font-semibold!">메이트가 활동을 마칠 예정입니다</p>
+              <p className="mt-1">아직 취소된 예약은 아닙니다. {r.event_day < kstToday(new Date(r.leaving_at)) ? "행사가 활동 종료 전이라 예정대로 진행할 수 있습니다." : `${formatMonthDay(kstToday(new Date(r.leaving_at)))}까지 예약이 취소될 수 있습니다.`}</p>
+              {r.category_slug && <Link href={similarHref({ ...r, category_slug: r.category_slug })} className="btn mt-3 w-full" data-testid="leaving-similar">이날 가능한 다른 메이트 보기</Link>}
+            </div>
+          )}
           <PayAndChat id={r.id} status={r.status} payment={pay} payNow={payNow} past={past} now={now} price={price} />
           {canReview.has(r.id) && <ReviewLink id={r.id} />}
           {change && r.status === "accepted" && (

@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { MatePage } from "@/components/mate/mate-page";
 import { MoreMenu } from "@/components/mate/more-menu";
+import { Cover } from "@/components/media/cover";
 import { Photo } from "@/components/media/photo";
+import { WorkVideo } from "@/components/media/work-video";
 import { Go } from "@/components/ui/go";
 import { requireActiveMember } from "@/lib/auth/guards";
 import { BUSINESS_TYPE_LABEL } from "@/lib/business/business-number";
@@ -15,7 +17,7 @@ import { formatDateTime } from "@/lib/format";
 import { getMyBookingCapacity } from "@/lib/products/queries";
 import { getProductThumbs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, listMyPortfolio } from "@/lib/providers/queries";
-import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
+import { publicImageUrl, workFile, workPhotoPath } from "@/lib/storage/images";
 
 import { CapacityForm } from "../capacity-form";
 import { EventTypesForm } from "../event-types-form";
@@ -36,8 +38,8 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
   if (!profile) redirect("/provider/apply");
   const [tree, portfolio, business, mine, capacity] = await Promise.all([getCategoryTree(), listMyPortfolio(member.id), getMyBusinessStatus(), getMyProviderCategories(), getMyBookingCapacity()]);
   const shown = await getPublicProvider(profile.slug);
-  const works = portfolio.map((p) => ({ ...p, src: publicImageUrl("product-photos", workPhotoPath(p.url)) }));
-  const photos = works.filter((w) => w.src), links = works.filter((w) => !w.src);
+  const works = portfolio.map((p) => ({ ...p, file: workFile(p.url), src: publicImageUrl("product-photos", workPhotoPath(p.url)) }));
+  const photos = works.filter((w) => w.src), videos = works.filter((w) => w.file?.video), links = works.filter((w) => !w.file);
   const byProduct = photos[0] ? null : (shown && shown.products.length > 0 ? [...(await getProductThumbs(shown.products.map((x) => x.slug))).values()].find((t) => t.src)?.src ?? null : null); // 고객 화면에 대신 보이는 상품 사진 (J15)
   const editable = profile.status === "approved";
   const edit = editable && (await searchParams).edit === "1";
@@ -68,6 +70,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
                   {photos.map((w, i) => <li key={w.id}><span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-muted"><Photo src={w.src} alt={`작업 사진 ${i + 1}`} sizes="(min-width: 640px) 220px, 46vw" fallback={null} /></span><ActionForm action={deleteWorkAction} hidden={{ id: w.id }} label="사진 지우기" variant="danger" className="mt-2" confirmText="이 사진을 지울까요? 되돌릴 수 없습니다." testId="work-delete" /></li>)}
                 </ul>
               )}
+              {videos.map((w) => <div key={w.id} className="mt-5"><WorkVideo src={w.file!.src} label="작업 영상" /><ActionForm action={deleteWorkAction} hidden={{ id: w.id }} label="영상 지우기" variant="danger" className="mt-2" confirmText="이 영상을 지울까요? 되돌릴 수 없습니다." /></div>)}
               <h2 className="mt-7">작품 링크</h2>
               {links.length > 0 && (
                 <ul className="mt-2 border-b border-border" data-testid="provider-portfolio-list">
@@ -82,7 +85,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
           <>
             <section className="pane mt-5 overflow-hidden" data-testid="mate-face" aria-label="고객에게 보이는 모습">
               <div className={`relative bg-muted ${photos[0] || byProduct ? "h-[300px]" : "h-[140px]"}`}>
-                {photos[0] ? <Photo src={photos[0].src} alt={`${profile.display_name} 대표 사진`} sizes="(min-width: 640px) 600px, 100vw" fallback={null} /> : byProduct ? <Photo src={byProduct} alt="지금 고객에게 보이는 상품 사진" sizes="(min-width: 640px) 600px, 100vw" fallback={null} /> : <span className="grid h-full place-items-center px-8 text-center text-[16px] text-muted-foreground">대표 사진이 없습니다.<br />첫 번째 작업 사진이 여기에 나옵니다.</span>}
+                {photos[0] ? <Cover src={photos[0].src} alt={`${profile.display_name} 대표 사진`} service={profile.category_slug} sizes="(min-width: 640px) 600px, 100vw" /> : byProduct ? <Cover src={byProduct} alt="지금 고객에게 보이는 상품 사진" service={profile.category_slug} sizes="(min-width: 640px) 600px, 100vw" /> : <span className="grid h-full place-items-center px-8 text-center text-[16px] text-muted-foreground">대표 사진이 없습니다.<br />첫 번째 작업 사진이 여기에 나옵니다.</span>}
               </div>
               {byProduct && <p className="px-4 pt-3 text-[16px] break-keep" data-testid="face-by-product">지금은 상품 사진이 보입니다. 작업 사진을 올리면 바뀝니다.</p>}
               <div className="px-4 pt-4 pb-5">
@@ -99,6 +102,7 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
                   {photos.slice(0, SHOWN).map((w, i) => <li key={w.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted"><Photo src={w.src} alt={`작업 사진 ${i + 1}`} sizes="(min-width: 640px) 200px, 31vw" fallback={null} />{i === SHOWN - 1 && photos.length > SHOWN && <span className="absolute inset-0 grid place-items-center bg-black/50 text-[18px] font-semibold! text-white">+{photos.length - SHOWN + 1}</span>}</li>)}
                 </ul>
               )}
+              {videos.map((w) => <WorkVideo key={w.id} src={w.file!.src} label="작업 영상" className="mt-3" />)}
               {editable && <WorkPhotoUpload userId={member.id} room={MAX_WORKS - portfolio.length} />}
               {links.length > 0 && <ul className="mt-4 border-b border-border" data-testid="provider-portfolio-list">{links.map((w) => <li key={w.id} className="border-t border-border"><a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="row [overflow-wrap:anywhere]">{w.title || w.url}<Go /></a></li>)}</ul>}
             </section>

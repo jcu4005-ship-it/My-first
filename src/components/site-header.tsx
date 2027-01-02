@@ -7,6 +7,7 @@ import { LogoInline, LogoSymbol } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { ComingSoonHeader } from "@/components/coming-soon/parts";
 import { getCurrentMember } from "@/lib/auth/session";
+import { TripLink } from "@/components/layout/trip-memory";
 import { cn } from "@/lib/utils";
 import { isComingSoon } from "@/lib/site-mode";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -84,15 +85,10 @@ type NavItem = { href: string; label: string };
 function MainNavLinks({ items }: { items: NavItem[] }) {
   return (
     <nav aria-label="주요 메뉴" className="hidden items-center gap-5 lg:flex xl:gap-7">
-      {items.map((n) => (
-        <Link
-          key={n.href}
-          href={n.href}
-          className="tab text-[15px]!"
-        >
-          {n.label}
-        </Link>
-      ))}
+      {items.map((n) => {
+        const A = n.href === "/providers" || n.href === "/plan" ? TripLink : Link;
+        return <A key={n.href} href={n.href} className="tab text-[15px]!">{n.label}</A>;
+      })}
     </nav>
   );
 }
@@ -124,7 +120,7 @@ export function SiteHeader({ tabBar = true, masthead = false, overlay = false, s
             </Suspense>}
           </div>
           <div className="flex items-center gap-1">
-            {!bare && <Link href="/products" className={cn(iconButton, simple ? "max-lg:-mr-2.5" : "hidden min-[360px]:inline-flex")} aria-label="상품 검색">{simple ? <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg> : <Search aria-hidden className="size-5" strokeWidth={1.7} />}</Link>}
+            {!bare && <TripLink href="/products" className={cn(iconButton, simple ? "max-lg:-mr-2.5" : "hidden min-[360px]:inline-flex")} aria-label="상품 검색">{simple ? <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg> : <Search aria-hidden className="size-5" strokeWidth={1.7} />}</TripLink>}
             <div className={simple ? "max-lg:hidden" : undefined}>
               <Suspense fallback={<div className="h-10 w-10" />}>
                 <AccountNav />

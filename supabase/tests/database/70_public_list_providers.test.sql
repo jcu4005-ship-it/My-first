@@ -2,7 +2,7 @@
 -- 대상 함수: public.public_list_providers
 begin;
 \ir _helpers.psql
-select plan(9);
+select plan(11);
 
 select pg_temp.create_member('lpa@test.local', 'lstProv') as a \gset
 select pg_temp.create_member('lpb@test.local', 'lstProv2') as b \gset
@@ -16,6 +16,14 @@ insert into public.provider_business (user_id, business_type, business_number, l
   (:'c', 'individual', '1000000017', '김촬영', '김촬영', '서울특별시 강남구 2', '서울', '서비스업', :'c'::text || '/biz.pdf', :'e');
 insert into public.provider_portfolio_items (provider_id, kind, url, title) values (:'a', 'photo', 'https://example.com/a.jpg', '대표 사진');
 
+select is(jsonb_array_length(public.public_list_providers()), 0, '예약할 상품이 없는 메이트는 목록에 없다 (K1)');
+select ok(public.public_get_provider('lst-a') is not null, '상품이 없어도 소개 주소는 열린다');
+insert into public.products (provider_id, category_slug) values (:'a', 'emcee'), (:'c', 'photo_video'), (:'b', 'emcee');
+insert into public.product_versions (product_id, version_no, title, summary, description, event_type_slug, regions, starting_price, inclusions, service_duration, cancellation_policy)
+  select id, 1, '시험 상품', '시험 상품 요약', '시험을 위한 상품 설명입니다. 실제로 팔지 않습니다.', 'wedding', '{서울}', 300000, '{진행}', '2시간', '7일 전까지 무료 취소' from public.products where provider_id in (:'a', :'b', :'c');
+update public.product_versions set status = 'submitted', submitted_at = now() where product_id in (select id from public.products where provider_id in (:'a', :'b', :'c'));
+update public.product_versions set status = 'approved', reviewed_at = now() where product_id in (select id from public.products where provider_id in (:'a', :'b', :'c'));
+update public.products p set published_version_id = v.id from public.product_versions v where v.product_id = p.id and p.provider_id in (:'a', :'b', :'c');
 select pg_temp.login_anon();
 select is(jsonb_array_length(public.public_list_providers()), 2, '비로그인도 입점 확인된 메이트 목록을 본다');
 select is(jsonb_array_length(public.public_list_providers('emcee')), 1, '분야로 거른다');

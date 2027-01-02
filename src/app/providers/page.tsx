@@ -24,6 +24,7 @@ import { getCategoryTree } from "@/lib/categories/queries";
 import { resolveEvent, servicesForEvent } from "@/lib/categories/tree";
 import { listMates } from "@/lib/products/mates";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
+import { withTrip } from "@/lib/trip";
 
 /* 메이트 목록. 기준: docs/design/home (2026-12-31 대표 지시). 날짜·지역·가격은 아래에서 올라오는 판에서 고른다. */
 export const instant = false;
@@ -80,7 +81,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
       <main className="flex-1" data-testid="providers-page">
         <div className="mx-auto w-full max-w-6xl px-5 pb-7">
           {current ? (
-            <AppBar back={event ? `/events/${event.slug}` : "/"} title={current.name} testId="providers-title">
+            <AppBar back={event ? withTrip(`/events/${event.slug}`, { day, region }) : "/"} title={current.name} testId="providers-title">
               {/* 날짜와 지역을 그대로 들고 다른 직군으로 간다 (I2) */}
               <Sheet label="직군 바꾸기" title="다른 직군 보기" testId="service-switch"><ServicePicks on={category} items={services.map((c) => ({ slug: c.slug, name: c.name, href: to({ category: c.slug, min: undefined, max: undefined, sort: undefined, guests: undefined }), photo: homeServicePhoto(c.slug, c.image_path) }))} /></Sheet>
             </AppBar>
@@ -103,11 +104,11 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
                 <label htmlFor="mate-day" className="text-[14px] text-muted-foreground">이 날짜에 예약할 수 있는 메이트만 보여 드립니다.</label>
                 <input id="mate-day" type="date" name="day" required min={today} defaultValue={day ?? ""} className="h-[52px] w-full border border-[#b9b5ae] bg-white px-3.5 text-[16px]" />
                 <button type="submit" className="btn btn-1 w-full">날짜 적용하기</button>
-                {day && <Link href={to({ day: undefined })} className="btn w-full">날짜 지우기</Link>}
+                {day && <Link href={to({ day: undefined })} data-trip-clear="day" className="btn w-full">날짜 지우기</Link>}
               </form>
             </Sheet>
             <Sheet label={region ?? "지역"} title="활동 지역" testId="filter-region" on={Boolean(region)}>
-              <ul>{[undefined, ...BUSINESS_REGIONS].map((r) => <li key={r ?? "all"}><PickRow href={to({ region: r })} on={region === r}>{r ?? "전국"}</PickRow></li>)}</ul>
+              <ul>{[undefined, ...BUSINESS_REGIONS].map((r) => <li key={r ?? "all"}><PickRow clears={r ? undefined : "region"} href={to({ region: r })} on={region === r}>{r ?? "전국"}</PickRow></li>)}</ul>
             </Sheet>
             {category === HALL && (
               <Sheet label={guests ? `하객 ${guests}명` : "하객 수"} title="하객 수" testId="filter-guests" on={Boolean(guests)}>
@@ -136,7 +137,7 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
           {none && event?.slug === "wedding" && (!category || category in EXAMPLE_MATES) ? <ExampleMates category={category} names={names} guests={guests} region={region} min={min === undefined ? undefined : min * 10_000} max={max === undefined ? undefined : max * 10_000} clearRegion={to({ region: undefined })} clearPrice={to({ min: undefined, max: undefined, sort: undefined })} /> : items.length === 0 ? (
             <EmptyPhoto testId="providers-empty" photo="garden" at="0% 50%" title="조건에 맞는 메이트가 아직 없습니다">
               <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
-              {(region || day || priced || guests) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined, guests: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
+              {(region || day || priced || guests) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined, guests: undefined })} data-trip-clear="all" className="btn mt-4">조건 모두 지우기</Link>}
             </EmptyPhoto>
           ) : <MateCards mates={items} region={region} day={day} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
           {hasMore && <Link href={to({ page: String(page + 1) })} className="btn mt-8 w-full sm:w-auto">다음 메이트 보기</Link>}

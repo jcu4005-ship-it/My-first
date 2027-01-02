@@ -85,22 +85,26 @@ export async function setProviderVerificationAction(_prev: FormState, formData: 
   return { status: "success", message: "검증 수준을 바꿨습니다." };
 }
 
-/** 사업자 확인 4항목 기록 — 4개를 모두 확인해야 승인할 수 있다 (DB가 다시 확인). 확인 항목과 메모는 이력에 남는다 */
+/** 사업자등록증을 보고 적은 내용과 확인 4항목 기록 — 4개를 모두 확인해야 승인할 수 있다 (DB가 다시 확인). 확인 항목과 메모는 이력에 남는다 */
 export async function recordBusinessCheckAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await checkAdminForAction())) return FORBIDDEN;
   const parsed = businessCheckSchema.safeParse({
-    applicationId: formValue(formData, "applicationId"),
+    ...Object.fromEntries(["applicationId", "businessType", "legalName", "representativeName", "businessAddress"].map((k) => [k, formValue(formData, k)])),
     numberMatches: formData.get("numberMatches") === "on" ? "on" : "",
     nameMatches: formData.get("nameMatches") === "on" ? "on" : "",
     documentOk: formData.get("documentOk") === "on" ? "on" : "",
     statusOk: formData.get("statusOk") === "on" ? "on" : "",
     note: formValue(formData, "note"),
   });
-  if (!parsed.success) return { status: "error", message: "잘못된 요청입니다." };
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
   const v = parsed.data;
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("admin_record_business_check", {
+  const { error } = await supabase.rpc("admin_check_business", {
     p_id: v.applicationId,
+    p_type: v.businessType,
+    p_legal_name: v.legalName,
+    p_representative: v.representativeName,
+    p_address: v.businessAddress,
     p_number_matches: v.numberMatches === "on",
     p_name_matches: v.nameMatches === "on",
     p_document_ok: v.documentOk === "on",

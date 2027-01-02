@@ -2,7 +2,7 @@
 -- 대상 테이블: public.reservation_status_history, public.reservation_event_info, public.provider_withdrawals
 begin;
 \ir _helpers.psql
-select plan(97);
+select plan(100);
 
 select pg_temp.create_member('ba@test.local', 'bbProvA') as a \gset
 select pg_temp.create_member('bb@test.local', 'bbProvB') as b \gset
@@ -204,7 +204,16 @@ select pg_temp.login_as(:'d');
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date, '{}', '') $$, :'sa', (:'today'::date + 30)::text), 'P0002', null, '새 예약은 받지 않는다');
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
+select pg_temp.logout();
+select pg_temp.login_as(:'c');
+select ok((select bool_and(leaving_at > now() + interval '13 days') and count(*) = 2 from public.my_reservations() where provider_slug = (select slug from public.provider_profiles where user_id = :'a') and status = 'accepted'), '고객은 남은 예약에서 메이트가 활동을 마칠 날을 본다 (Q11)');
+select pg_temp.logout();
+select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'reservation.mate_leaving' and body like '%아직 취소된 것은 아닙니다%'), 2, '신청하면 바로, 예약마다 한 번만 고객에게 알린다');
+select pg_temp.login_as(:'a');
 select lives_ok($$ select public.cancel_my_withdrawal() $$, '마음을 바꿀 수 있다');
+select pg_temp.logout();
+select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'reservation.mate_staying'), 2, '신청을 거두면 다시 알린다');
+select pg_temp.login_as(:'a');
 select is(public.withdraw_my_account(), 'scheduled', '다시 신청한다');
 select pg_temp.logout();
 select is(private.finish_due_withdrawals(), 0, '기한 전이고 예약이 남아 있으면 끝내지 않는다');

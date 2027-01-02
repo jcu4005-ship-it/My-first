@@ -20,6 +20,7 @@ import { BUSINESS_REGIONS } from "@/lib/business/business-number";
 import { getCategoryTree } from "@/lib/categories/queries";
 import { resolveEvent, servicesForEvent } from "@/lib/categories/tree";
 import { isValidIsoDay, kstToday } from "@/lib/products/schedule";
+import { withTrip } from "@/lib/trip";
 import { readSearch } from "@/lib/products/search-words";
 import { listPublicProducts, type ProductSort } from "@/lib/products/public-queries";
 
@@ -49,7 +50,7 @@ function href(base: Search, change: Partial<Search>) {
 
 /** 하나만 고르는 조건: 누르면 아래에서 목록이 올라온다 */
 const Pick = ({ base, label, title, testId, on, items }: { base: Search; on: boolean; label: string; title: string; testId: string; items: { name: string; change: Partial<Search>; on: boolean }[] }) => (
-  <Sheet label={label} title={title} testId={testId} on={on}><ul>{items.map((r) => <li key={r.name}><PickRow href={href(base, r.change)} on={r.on}>{r.name}</PickRow></li>)}</ul></Sheet>
+  <Sheet label={label} title={title} testId={testId} on={on}><ul>{items.map((r) => <li key={r.name}><PickRow clears={"region" in r.change && !r.change.region ? "region" : undefined} href={href(base, r.change)} on={r.on}>{r.name}</PickRow></li>)}</ul></Sheet>
 );
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
@@ -96,7 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <SiteHeader pcOnly />
       <main className="flex-1" data-testid="products-page">
         <div className="mx-auto w-full max-w-6xl px-5">
-          <AppBar back={eventType ? `/providers?event=${eventType}` : "/providers"} title="상품 검색" inSite />
+          <AppBar back={withTrip(eventType ? `/providers?event=${eventType}` : "/providers", { day, region })} title="상품 검색" inSite />
           <FindSwitch now="products" q={base} />
           <form action="/products" method="get" role="search" className="pill-search mt-1 flex h-[56px] items-center pr-1 pl-1 lg:max-w-xl" data-testid="product-search-form">
             {keep(["q"])}
@@ -115,7 +116,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
                 <label htmlFor="filter-day-input" className="text-[14px] text-muted-foreground">이 날짜에 예약할 수 있는 상품만 보여 드립니다.</label>
                 <input id="filter-day-input" type="date" name="day" required min={today} defaultValue={day ?? ""} className="w-full" />
                 <button type="submit" className="btn btn-1 w-full">날짜 적용하기</button>
-                {day && <Link href={href(base, { day: undefined })} className="btn w-full">날짜 지우기</Link>}
+                {day && <Link href={href(base, { day: undefined })} data-trip-clear="day" className="btn w-full">날짜 지우기</Link>}
               </form>
             </Sheet>
             <Pick base={base} label={region ?? "지역"} title="활동 지역" testId="filter-region" on={Boolean(region)} items={[undefined, ...BUSINESS_REGIONS].map((r) => ({ name: r ?? "전국", change: { region: r }, on: region === r }))} />
@@ -151,7 +152,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
               {filtered && <><p className="mt-2 text-[16px] text-muted-foreground">{q ? "직군 이름으로 찾아보세요. 예: 사회자, 서울 축가" : "조건을 바꿔 보세요."}</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {q && byWords && <Link href={href(base, { q: undefined })} className="btn btn-1" data-testid="search-known">{readAs} 모두 보기</Link>}
-                  <Link href={eventType ? `/products?event=${eventType}` : "/products"} className={q && byWords ? "btn" : "btn btn-1"}>조건 모두 지우기</Link>
+                  <Link href={eventType ? `/products?event=${eventType}` : "/products"} data-trip-clear="all" className={q && byWords ? "btn" : "btn btn-1"}>조건 모두 지우기</Link>
                 </div></>}
             </EmptyPhoto>
           )}

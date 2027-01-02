@@ -86,7 +86,9 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await anon.goto(path.replace(day, addDays(kstToday(), 364)));
   await expect(anon.getByTestId("plan-missing")).toBeVisible();
   await expect(anon.getByTestId("plan-item")).toHaveCount(0);
-  await expect(anon.getByTestId("plan-browse")).toHaveCount(3); // 막다른 길이 아니라 직군 목록으로 이어진다
+  await expect(anon.getByTestId("plan-browse")).toHaveCount(0); // 이유가 모두 같으면 한 번만 알린다 (K2)
+  await expect(anon.getByTestId("plan-missing")).toContainText("다른 날짜 보기");
+  await expect(anon.getByTestId("plan-browse-all")).toBeVisible(); // 막다른 길이 아니라 목록으로 이어진다
   await expect(anon.getByTestId("plan-total")).toHaveCount(0);
   // 날짜와 지역을 먼저 받는다
   await anon.goto("/plan");
@@ -106,7 +108,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(anon.getByTestId("plan-total")).toHaveText("1,300,000원"); // 사진 100만원 + 축가 30만원
   await anon.goto("/plan");
   await anon.waitForLoadState("networkidle");
-  await anon.getByLabel("아직입니다").check();
+  await anon.getByLabel("아직 못 정했습니다").check();
   await anon.locator("#plan-day").fill(day);
   await anon.locator("#plan-region").selectOption("제주");
   await anon.getByTestId("plan-submit").click();

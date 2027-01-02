@@ -1,7 +1,7 @@
 import { expect, newContext, test } from "./fixtures";
 
 import { requireTestEnv } from "../support/env";
-import { createMember, dbQuery } from "../support/fixtures";
+import { createMember, dbQuery, giveProduct } from "../support/fixtures";
 
 test.beforeAll(requireTestEnv);
 
@@ -28,6 +28,8 @@ test("메이트가 없는 직군은 예시를 보여 주고, 실제 메이트가
      values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
     [m.id, String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999)), `${m.id}/biz.pdf`],
   );
+  await expect(page.locator('[data-name="실제 메이트"]')).toHaveCount(0); // 상품이 아직 없는 메이트는 목록에 없다 (K1)
+  await giveProduct(m.id, "jewelry");
   await page.goto(list);
   await expect(page.locator('[data-name="실제 메이트"]')).toBeVisible();
   await expect(examples).toHaveCount(0);

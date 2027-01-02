@@ -912,7 +912,7 @@ $function$;
 -- ── 목록에 더하는 칸 ─────────────────────────────────────────
 drop function public.my_reservations();
 CREATE FUNCTION public.my_reservations()
- RETURNS TABLE(id uuid, product_slug text, product_title text, provider_name text, event_day date, status text, selected_options jsonb, starting_price integer, customer_note text, provider_note text, requested_at timestamp with time zone, responded_at timestamp with time zone, answer_due_at timestamp with time zone, expired_at timestamp with time zone, provider_slug text, category_slug text, event_type_slug text, regions text[], price_agreed boolean, ended_by text, end_code text)
+ RETURNS TABLE(id uuid, product_slug text, product_title text, provider_name text, event_day date, status text, selected_options jsonb, starting_price integer, customer_note text, provider_note text, requested_at timestamp with time zone, responded_at timestamp with time zone, answer_due_at timestamp with time zone, expired_at timestamp with time zone, provider_slug text, category_slug text, event_type_slug text, regions text[], price_agreed boolean, ended_by text, end_code text, leaving_at timestamp with time zone)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
@@ -921,7 +921,8 @@ AS $function$
          r.selected_options, r.starting_price, r.customer_note, r.provider_note, r.requested_at, r.responded_at,
          case when r.status = 'requested' and public.answer_deadline_on() then private.answer_deadline(r.answer_due_at, r.event_day) end, r.expired_at,
          pp.slug, p.category_slug, v.event_type_slug, v.regions,
-         r.price_agreed_at is not null, r.ended_by, r.end_code
+         r.price_agreed_at is not null, r.ended_by, r.end_code,
+         case when r.status in ('accepted', 'awaiting_payment') and r.event_day >= (now() at time zone 'Asia/Seoul')::date then (select w.due_at from public.provider_withdrawals w where w.user_id = r.provider_id) end
     from public.product_reservations r
     join public.products p on p.id = r.product_id
     join public.product_versions v on v.id = r.version_id
@@ -1081,6 +1082,29 @@ begin
 end;
 $$;
 
+/* 탈퇴를 신청하거나 거두면 남은 예약의 고객에게 바로 알린다 (Q11). 신청만으로는 예약이 취소되지 않는다 */
+create function private.notify_leaving(p_user uuid, p_due timestamptz) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_due date := (p_due at time zone 'Asia/Seoul')::date;
+  r record;
+begin
+  for r in select id, customer_id, product_title, event_day from public.product_reservations
+            where provider_id = p_user and status in ('awaiting_payment', 'accepted') and event_day >= (now() at time zone 'Asia/Seoul')::date order by event_day
+  loop
+    if p_due is null then
+      perform private.notify(r.customer_id, 'reservation.mate_staying', '메이트가 활동을 계속합니다',
+        '"' || left(r.product_title, 40) || '" ' || to_char(r.event_day, 'YYYY-MM-DD') || ' — 탈퇴 신청을 거두어 예약이 그대로 유지됩니다.', '/me/reservations#r-' || r.id);
+    else
+      perform private.notify(r.customer_id, 'reservation.mate_leaving', '메이트가 활동을 마칠 예정입니다',
+        '"' || left(r.product_title, 40) || '" ' || to_char(r.event_day, 'YYYY-MM-DD') || ' — 아직 취소된 것은 아닙니다. ' ||
+        case when r.event_day < v_due then '행사가 활동 종료 전이라 예정대로 진행할 수 있습니다.'
+             else to_char(v_due, 'FMMM"월" FMDD"일"') || '까지 예약이 취소될 수 있습니다. 같은 날짜의 다른 메이트를 미리 찾아보세요.' end, '/me/reservations#r-' || r.id);
+    end if;
+  end loop;
+end;
+$$;
+
 /* 탈퇴 신청. 메이트에게 남은 예약이 있으면 새 예약만 바로 막고 정리할 시간을 준다 (돌려주는 값: withdrawn | scheduled) */
 drop function public.withdraw_my_account();
 create function public.withdraw_my_account() returns text
@@ -1112,6 +1136,7 @@ begin
     perform private.notify(o.customer_id, 'reservation.declined', '예약 요청이 거절되었습니다',
       '"' || left(o.product_title, 40) || '" — 메이트가 활동을 마치게 되어 예약을 받을 수 없습니다.', '/me/reservations#r-' || o.id);
   end loop;
+  perform private.notify_leaving(v_user, (select due_at from public.provider_withdrawals where user_id = v_user));
   perform private.notify_admins('admin.provider_leaving', '예약이 남은 메이트가 탈퇴를 신청했습니다', '남은 예약 ' || v_left || '건', '/admin/reservations?status=accepted');
   insert into public.audit_logs (actor_id, actor_kind, action, target_type, target_id, after, reason)
   values (v_user, 'member', 'member.withdraw_request', 'member', v_user, jsonb_build_object('remaining', v_left), '본인 탈퇴 신청');
@@ -1127,6 +1152,7 @@ begin
   if auth.uid() is null then raise exception '로그인이 필요합니다' using errcode = '42501'; end if;
   delete from public.provider_withdrawals where user_id = auth.uid();
   if not found then raise exception '진행 중인 탈퇴 신청이 없습니다' using errcode = 'P0002'; end if;
+  perform private.notify_leaving(auth.uid(), null);
   insert into public.audit_logs (actor_id, actor_kind, action, target_type, target_id)
   values (auth.uid(), 'member', 'member.withdraw_undo', 'member', auth.uid());
 end;
@@ -1172,6 +1198,6 @@ end $$;
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'private' and p.proname in ('reservation_actor', 'set_reservation_end', 'log_reservation_status', 'is_leaving', 'provider_in_standing', 'price_due',
-                  'hold_reservation', 'save_event_info', 'provider_remaining', 'finish_withdrawal', 'finish_due_withdrawals')
+                  'hold_reservation', 'save_event_info', 'provider_remaining', 'notify_leaving', 'finish_withdrawal', 'finish_due_withdrawals')
   loop execute format('revoke all on function %s from public, anon, authenticated', f.sig); end loop;
 end $$;

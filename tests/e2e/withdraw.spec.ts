@@ -75,12 +75,27 @@ test("확정 예약이 남은 메이트: 신청하면 새 예약만 막히고, �
   await form.getByLabel("비밀번호 확인").fill(PASSWORD);
   await form.getByLabel("‘탈퇴합니다’를 입력해 주세요").fill("탈퇴합니다");
   await form.getByRole("button", { name: "탈퇴 신청하기" }).click();
-  await expect(page.getByTestId("withdraw-waiting")).toContainText("새 예약은 이미 받지 않고 있습니다");
+  await expect(page.getByTestId("withdraw-waiting")).toContainText("새 예약은 이미 받지 않고 있고, 남은 예약의 고객에게도 알렸습니다");
   await expect(page.getByTestId("withdraw-help")).toBeVisible();
   const anon = await (await newContext(browser)).newPage();
   expect((await anon.goto(`/products/${slug}`))?.status()).toBe(404); // 새 예약은 바로 막힌다
   expect((await dbQuery<{ status: string }>("select status from public.product_reservations where product_id = $1", [product]))[0].status).toBe("accepted"); // 고객의 예약은 그대로다
+  // 고객은 바로 알림을 받고, 내 예약에서 아직 취소가 아니라는 안내와 같은 날짜의 다른 메이트를 본다 (Q11)
+  const cust = await (await newContext(browser)).newPage();
+  await cust.goto("/login");
+  await cust.getByLabel("이메일").fill(customer.email);
+  await cust.getByLabel("비밀번호").fill(PASSWORD);
+  await cust.getByRole("button", { name: "로그인" }).click();
+  await cust.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await cust.goto("/me/reservations");
+  await expect(cust.getByTestId("mate-leaving")).toContainText("아직 취소된 예약은 아닙니다");
+  await expect(cust.getByTestId("mate-leaving")).toContainText("까지 예약이 취소될 수 있습니다");
+  expect(await cust.getByTestId("leaving-similar").getAttribute("href")).toContain(`day=${day}`);
   await page.getByTestId("withdraw-undo-form").getByRole("button").click();
   await expect(page.getByTestId("withdraw-waiting")).toHaveCount(0);
   expect((await anon.goto(`/products/${slug}`))?.status()).toBe(200);
+  await cust.goto("/me/reservations");
+  await expect(cust.getByTestId("mate-leaving")).toHaveCount(0);
+  await cust.goto("/me/notifications");
+  await expect(cust.getByTestId("notification-list").or(cust.locator("main")).first()).toContainText("메이트가 활동을 계속합니다");
 });

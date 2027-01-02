@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { BUSINESS_REGIONS, isValidBusinessNumber, normalizeBusinessNumber } from "@/lib/business/business-number";
+import { WORK_PHOTOS_MAX, WORK_VIDEOS_MAX, workFile } from "@/lib/storage/images";
 
 import { normalizeSnsLink } from "./sns-link";
 
@@ -39,7 +40,7 @@ const businessFields = {
   documentPath: z.string().trim().max(300),
 };
 
-/** 사업자 정보 필수 확인 (입점 제출·변경 신청 공통) */
+/** 사업자 정보 필수 확인 (변경 신청) */
 function requireBusiness(
   v: { businessType: string; businessNumber: string; legalName: string; representativeName: string; businessAddress: string; businessRegion: string; businessItem: string; documentPath: string },
   ctx: z.RefinementCtx,
@@ -55,44 +56,34 @@ function requireBusiness(
   need(v.documentPath !== "", "documentPath", "사업자등록증 파일을 올려 주세요.");
 }
 
-/** 임시 저장: 길이·형식만 확인 (빈 칸 허용) */
+/** 입점 지원서 임시 저장: 길이·형식만 확인 (빈 칸 허용). 사업자등록증에 적힌 내용은 운영팀이 심사하면서 옮겨 적는다 (D-081) */
 export const providerDraftSchema = z.object({
   category: z.string().trim().max(30),
-  services: list(60).refine((v) => v.length <= 10, "직군은 최대 10개까지 고를 수 있습니다."),
-  events: list(20),
   displayName: t(30, "활동 이름"),
-  headline: t(60, "한 줄 소개"),
-  bio: t(2000, "자기소개"),
-  career: t(1500, "경력"),
+  bio: t(2000, "소개"),
   regions: list(10),
-  styleTags: list(10),
-  portfolioUrl: url,
-  videoUrl: url,
-  instagram: insta,
-  serviceIntro: t(2000, "제공 서비스"),
+  works: list(WORK_PHOTOS_MAX + WORK_VIDEOS_MAX + 1)
+    .refine((v) => v.every((u) => workFile(u)), "직접 올린 사진과 영상만 넣을 수 있습니다.")
+    .refine((v) => { const n = v.filter((u) => workFile(u)?.video).length; return n <= WORK_VIDEOS_MAX && v.length - n <= WORK_PHOTOS_MAX; }, `사진은 ${WORK_PHOTOS_MAX}장, 영상은 ${WORK_VIDEOS_MAX}개까지 올릴 수 있습니다.`),
   consent: z.enum(["on", ""]).default(""),
-  ...businessFields,
+  businessNumber: businessFields.businessNumber,
+  documentPath: businessFields.documentPath,
 });
 
-/** 제출: 필수 항목까지 확인 (DB 함수도 같은 규칙으로 다시 확인) */
+/** 제출: 필수 항목까지 확인 (DB 함수도 다시 확인) */
 export const providerSubmitSchema = providerDraftSchema.superRefine((v, ctx) => {
   const need = (ok: boolean, path: string, message: string) => { if (!ok) ctx.addIssue({ code: "custom", path: [path], message }); };
-  need(v.category !== "", "category", "지원 분야를 선택해 주세요.");
-  need(v.events.length >= 1, "events", "활동할 행사를 하나 이상 골라 주세요.");
+  need(v.category !== "", "category", "하는 일을 선택해 주세요.");
   need(v.displayName.length >= 2, "displayName", "활동 이름을 2자 이상 입력해 주세요.");
-  need(v.headline.length >= 5, "headline", "한 줄 소개를 5자 이상 입력해 주세요.");
-  need(v.bio.length >= 20, "bio", "자기소개를 20자 이상 입력해 주세요.");
-  need(v.career.length >= 20, "career", "경력을 20자 이상 적어 주세요.");
-  need(v.portfolioUrl !== "" || v.videoUrl !== "" || v.instagram !== "", "portfolioUrl", "작품을 볼 수 있는 링크(포트폴리오·영상·인스타그램) 중 하나는 꼭 필요합니다.");
-  need(v.serviceIntro.length >= 20, "serviceIntro", "제공하려는 서비스를 20자 이상 적어 주세요.");
-  need(v.consent === "on", "consent", "개인정보·제출 자료 이용에 동의해 주세요.");
-  requireBusiness(v, ctx);
+  need(v.regions.length >= 1, "regions", "활동 지역을 하나 이상 골라 주세요.");
+  need(v.bio.length >= 20, "bio", "소개를 20자 이상 적어 주세요.");
+  need(v.works.length >= 1, "works", "작업 사진이나 영상을 하나 이상 올려 주세요.");
+  need(isValidBusinessNumber(v.businessNumber), "businessNumber", "사업자등록번호를 정확히 입력해 주세요.");
+  need(v.documentPath !== "", "documentPath", "사업자등록증 파일을 올려 주세요.");
+  need(v.consent === "on", "consent", "심사와 공개에 동의해 주세요.");
 });
 
-export const PROVIDER_KEYS = [
-  "category", "services", "events", "displayName", "headline", "bio", "career", "regions", "styleTags", "portfolioUrl", "videoUrl", "instagram", "serviceIntro", "consent",
-  "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",
-] as const;
+export const PROVIDER_KEYS = ["category", "displayName", "regions", "bio", "works", "businessNumber", "documentPath", "consent"] as const;
 
 export const BUSINESS_KEYS = [
   "businessType", "businessNumber", "legalName", "representativeName", "businessAddress", "businessRegion", "businessItem", "documentPath",
@@ -103,6 +94,10 @@ export const providerBusinessChangeSchema = z.object(businessFields).superRefine
 
 export const businessCheckSchema = z.object({
   applicationId: z.uuid(),
+  businessType: z.enum(["individual", "corporate"], "개인사업자인지 법인사업자인지 선택해 주세요."),
+  legalName: t(100, "상호").min(1, "상호를 적어 주세요."),
+  representativeName: t(50, "대표자명").min(1, "대표자명을 적어 주세요."),
+  businessAddress: t(200, "사업장 주소").min(5, "사업장 주소를 적어 주세요."),
   numberMatches: z.enum(["on", ""]).default(""),
   nameMatches: z.enum(["on", ""]).default(""),
   documentOk: z.enum(["on", ""]).default(""),

@@ -59,7 +59,7 @@ export function ExampleMates({ category, names, guests, region, min, max, clearR
     return (
       <div className="border-y border-border py-8" data-testid="example-none">
         <p className="text-[20px] font-semibold! break-keep">{byRegion ? `${region}에는 아직 메이트가 없습니다` : "이 가격에는 아직 메이트가 없습니다"}</p>
-        <Link href={byRegion ? clearRegion : clearPrice} className="btn mt-4">{byRegion ? "전국에서 보기" : "가격 조건 지우기"}</Link>
+        <Link href={byRegion ? clearRegion : clearPrice} data-trip-clear={byRegion ? "region" : undefined} className="btn mt-4">{byRegion ? "전국에서 보기" : "가격 조건 지우기"}</Link>
       </div>
     );
   }

@@ -15,6 +15,8 @@ const TEXT: [prefix: string, subject: string, body: string][] = [
   ["reservation.change_requested", "예약 변경 요청이 도착했습니다", "날짜 변경 요청입니다. 내용을 확인하고 답해 주세요."],
   ["reservation.change_approved", "변경 요청이 승인되었습니다", "바뀐 예약 내용을 확인해 주세요."],
   ["reservation.change_rejected", "변경 요청이 거절되었습니다", "예약은 바뀌지 않았습니다. 내용을 확인해 주세요."],
+  ["reservation.mate_leaving", "예약한 메이트가 활동을 마칠 예정입니다", "예약이 아직 취소된 것은 아닙니다. 예약 화면에서 날짜를 확인하고 다른 메이트를 찾아볼 수 있습니다."],
+  ["reservation.mate_staying", "예약한 메이트가 활동을 계속합니다", "예약이 그대로 유지됩니다."],
   ["reservation.reminder", "예약한 행사가 다가옵니다", "행사 날짜와 준비할 내용을 확인해 주세요."],
   ["reservation.provider_suspended", "예약한 메이트의 활동이 중지되었습니다", "예약 상태를 확인해 주세요."],
   ["reservation.", "예약이 취소되었습니다", "취소된 예약을 확인해 주세요."],

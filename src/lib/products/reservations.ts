@@ -45,6 +45,8 @@ export type MyReservation = {
   price_agreed?: boolean;
   ended_by?: EndedBy | null;
   end_code?: keyof typeof DECLINE_REASON_LABEL | null;
+  /** 메이트가 탈퇴를 신청했을 때, 늦어도 활동을 마치는 때 */
+  leaving_at?: string | null;
 };
 
 export type ProviderReservation = {
