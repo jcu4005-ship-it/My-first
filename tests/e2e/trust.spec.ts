@@ -115,6 +115,7 @@ test("날짜 변경을 승인해 마감되면 기다리던 고객에게 사유�
   const mine = cust.locator("[data-testid=my-reservation][data-status=cancelled]");
   await cust.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); // 취소한 예약은 접혀 있다
   await expect(mine.getByTestId("dispute-until")).toContainText("까지 신고할 수 있습니다");
+  await mine.getByTestId("manage").locator("summary").click();
   await mine.getByTestId("dispute-link").click();
   await cust.waitForURL(/\/me\/disputes\/new/);
   await cust.waitForLoadState("networkidle");

@@ -37,9 +37,9 @@ update public.products set published_version_id = :'va' where id = :'pa';
 select (now() at time zone 'Asia/Seoul')::date as today \gset
 insert into public.product_availability (product_id, day, state) select :'pa', :'today'::date + g, 'open' from generate_series(10, 20) g;
 create function pg_temp.ask(p_ago interval, p_plus integer, p_title text) returns uuid language sql as $$
-  insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, requested_at)
+  insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, starting_price, requested_at)
   select product_id, id, (select provider_id from public.products where id = product_id), (select id from public.profiles where nickname = 'wwCustC'),
-         (now() at time zone 'Asia/Seoul')::date + p_plus, p_title, now() - p_ago from public.product_versions where title = '사회 상품' returning id;
+         (now() at time zone 'Asia/Seoul')::date + p_plus, p_title, starting_price, now() - p_ago from public.product_versions where title = '사회 상품' returning id;
 $$;
 
 -- 3) 요청하면 기한이 생기고 고객과 메이트에게 같은 값이 보인다

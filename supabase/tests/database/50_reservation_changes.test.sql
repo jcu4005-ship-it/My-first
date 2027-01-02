@@ -46,7 +46,7 @@ select throws_ok(format($$ select public.customer_request_reservation_change(%L,
 select throws_ok(format($$ select public.customer_request_reservation_change(%L, 'reschedule', %L::date) $$, :'r10', (:'today'::date + 11)::text), '22023', '그 날짜는 예약을 받지 않아요', '열리지 않은 날짜로는 변경 요청 불가');
 select throws_ok(format($$ select public.customer_request_reservation_change(%L, 'reschedule') $$, :'r10'), '22023', null, '변경은 새 날짜가 필요하다');
 select set_config('t.c1', public.customer_request_reservation_change(:'r10'::uuid, 'reschedule', (:'today'::date + 15), '일정이 바뀌었어요')::text, false);
-select throws_ok(format($$ select public.customer_request_reservation_change(%L, 'cancel') $$, :'r10'), '22023', '이미 처리 중인 요청이 있어요', '예약당 처리 중인 요청은 1건');
+select throws_ok(format($$ select public.customer_request_reservation_change(%L, 'reschedule', %L::date) $$, :'r10', (:'today'::date + 15)::text), '22023', '이미 처리 중인 요청이 있어요', '예약당 처리 중인 요청은 1건');
 select is((select status from public.my_reservation_changes() where request_id = current_setting('t.c1')::uuid), 'pending', '내 요청 목록에 대기로 보인다');
 select pg_temp.logout();
 select is((select count(*)::int from public.notifications where user_id = :'a' and kind = 'reservation.change_requested'), 1, '메이트에게 알림이 간다');
@@ -71,18 +71,20 @@ select is(private.product_day_open(:'pa'::uuid, :'today'::date + 10), true, '옛
 select is(private.product_day_open(:'pa'::uuid, :'today'::date + 15), false, '새 날짜는 닫힌다');
 select is((select count(*)::int from public.notifications where user_id = :'c' and kind = 'reservation.change_approved'), 1, '고객에게 승인 알림이 간다');
 
--- 취소 요청 → 거절 → 다시 요청 → 승인
+-- 취소는 이제 승인 없이 바로 한다 (D-079, 새 규칙은 88번). 그 전에 보낸 취소 요청은 메이트가 끝까지 처리할 수 있다
+create function pg_temp.old_cancel(p_id uuid, p_reason text) returns uuid language sql security definer as $$
+  insert into public.reservation_change_requests (reservation_id, requested_by, kind, reason) select id, customer_id, 'cancel', p_reason from public.product_reservations where id = p_id returning id $$;
 select pg_temp.login_as(:'c');
-select set_config('t.c2', public.customer_request_reservation_change(:'r20'::uuid, 'cancel', null, '사정이 생겼어요')::text, false);
+select set_config('t.c2', pg_temp.old_cancel(:'r20'::uuid, '사정이 생겼어요')::text, false);
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
 select is(public.provider_respond_reservation_change(current_setting('t.c2')::uuid, 'reject', '일정상 어려워요'), 'rejected', '취소 요청을 거절한다');
 select pg_temp.logout();
 select is((select status from public.product_reservations where id = :'r20'::uuid), 'accepted', '거절하면 예약은 그대로 확정이다');
 select pg_temp.login_as(:'c');
-select set_config('t.c3', public.customer_request_reservation_change(:'r20'::uuid, 'cancel', null, '다시 요청드려요')::text, false);
+select set_config('t.c3', pg_temp.old_cancel(:'r20'::uuid, '다시 요청드려요')::text, false);
 select lives_ok(format($$ select public.customer_withdraw_reservation_change(%L) $$, current_setting('t.c3')), '고객이 요청을 철회할 수 있다');
-select set_config('t.c4', public.customer_request_reservation_change(:'r20'::uuid, 'cancel', null, '그래도 취소하고 싶어요')::text, false);
+select set_config('t.c4', pg_temp.old_cancel(:'r20'::uuid, '그래도 취소하고 싶어요')::text, false);
 select pg_temp.logout();
 select pg_temp.login_as(:'a');
 select is(public.provider_respond_reservation_change(current_setting('t.c4')::uuid, 'approve', '취소 처리했습니다'), 'approved', '취소를 승인한다');

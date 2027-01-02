@@ -197,7 +197,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
                 {hall && p.price_type !== "consult" && <p className="mt-1 text-sm break-keep text-muted-foreground" data-testid="hall-deposit-note">예상 총액은 안내용이며 지금 결제하는 금액이 아닙니다. {payNow ? "예약할 때는 계약금과 고른 옵션 금액만 결제합니다." : "지금은 결제 없이 예약을 신청합니다."}</p>}
                 {p.service_duration && <p className="mt-1 text-sm">진행 시간 {p.service_duration}</p>}
                 {p.price_note && <p className="mt-2 text-sm">{p.price_note}</p>}
-                {!hall && p.price_type !== "consult" && p.starting_price != null && <p className="mt-2 text-sm break-keep text-muted-foreground" data-testid="price-note">메이트가 등록한 가격입니다. 옵션을 고르면 더해지고, 최종 금액은 메이트와 확인합니다.</p>}
+                {!hall && p.price_type !== "consult" && p.starting_price != null && <p className="mt-2 text-sm break-keep text-muted-foreground" data-testid="price-note">메이트가 등록한 가격입니다. 옵션을 고르면 더해집니다. 금액이 달라지면 내가 동의한 뒤에만 확정됩니다.</p>}
                 {p.price_type === "consult" && <p className="mt-2 text-sm text-muted-foreground">행사 내용을 상담하는 상품입니다. 행사 진행 비용은 포함되지 않습니다.</p>}
               </section>
 
@@ -220,7 +220,7 @@ export default async function ProductDetailPage({ params, searchParams }: PagePr
                     <Link href={withTrip(list, trip)} className="btn mt-4 w-full">다른 {p.category_name} 보기</Link>
                   </div>
                 ) : member && member.status === "active" ? (
-                  <ReservationForm key={trip.day ?? ""} slug={slug} picked={dayOk ? trip.day : undefined} days={openDays} basePrice={p.starting_price ?? 0} priceName={hall ? priceLabel : undefined} payNow={payNow} deadline={deadline} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
+                  <ReservationForm key={trip.day ?? ""} slug={slug} picked={dayOk ? trip.day : undefined} days={openDays} basePrice={p.starting_price ?? 0} priceName={hall ? priceLabel : undefined} payNow={payNow} deadline={deadline} hall={hall} region={trip.region} venueCheck={venueCheck} options={p.options.map((o) => ({ name: o.name, extra_price: o.extra_price }))} />
                 ) : (
                         <>
                           <div className="mt-3 flex flex-col gap-3 text-sm">

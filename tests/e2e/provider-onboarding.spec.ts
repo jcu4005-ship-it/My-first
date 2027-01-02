@@ -240,8 +240,8 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     // 4. 관리자: 사업자 확인 4항목 없이는 승인 불가 → 번호 열람(사유 필수) → 4항목 확인 → 승인 → 검증 수준 변경(사유 필수)
     await admin.reload();
     const detail2 = admin.getByTestId("provider-application-detail");
-    await detail2.getByTestId("provider-approve").getByRole("button", { name: "승인" }).click();
-    await expect(detail2.getByTestId("provider-approve")).toContainText("사업자 확인 항목 4개");
+    await expect(detail2.getByTestId("provider-approve-off")).toBeDisabled(); // 저장하기 전에는 누를 수 없고 이유가 보인다 (J7). DB의 거절은 41번 pgTAP이 확인한다
+    await expect(detail2.getByTestId("approve-why")).toContainText("4항목을 모두 확인하고 저장");
     const reveal = detail2.getByTestId("provider-reveal-business-number");
     await reveal.getByRole("button", { name: "번호 원문 보기" }).click();
     await expect(reveal.getByRole("alert")).toContainText("5자 이상");
@@ -254,8 +254,8 @@ test("메이트 입점: 지원(사업자 정보·증빙·임시 저장·검사·
     await check.getByTestId("business-check-documentOk").check();
     await check.getByTestId("business-check-save").click();
     await expect(check.getByTestId("form-success")).toContainText("승인할 수 없어요"); // 한 항목이 비어 있으면 승인 불가
-    await detail2.getByTestId("provider-approve").getByRole("button", { name: "승인" }).click();
-    await expect(detail2.getByTestId("provider-approve")).toContainText("사업자 확인 항목 4개");
+    await expect(detail2.getByTestId("provider-approve-off")).toBeDisabled(); // 저장하기 전에는 누를 수 없고 이유가 보인다 (J7). DB의 거절은 41번 pgTAP이 확인한다
+    await expect(detail2.getByTestId("approve-why")).toContainText("4항목을 모두 확인하고 저장");
     await check.getByTestId("business-check-statusOk").check();
     await check.getByTestId("business-check-save").click();
     await expect(check.getByTestId("form-success")).toContainText("이제 승인할 수 있어요");

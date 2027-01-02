@@ -235,6 +235,7 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(waiting).toHaveCount(2);
   const keep = await waiting.nth(1).getAttribute("data-title");
   await c.waitForLoadState("networkidle");
+  await waiting.first().getByTestId("manage").locator("summary").click();
   await waiting.first().getByTestId("reservation-cancel-form").getByRole("button", { name: "요청 취소" }).click();
   await expect(waiting).toHaveCount(1);
   await expect(waiting).toHaveAttribute("data-title", keep!);

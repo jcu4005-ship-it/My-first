@@ -37,6 +37,11 @@ describe("비슷한 메이트", () => {
     expect(ids([row("a", "declined", x), row("b", "accepted", { category_slug: "singer" })])).toEqual(["a"]);
     expect(ids([row("a", "declined", x), row("b", "declined", { expired_at: "2027-01-05T02:00:00Z" })])).toEqual(["b"]); // 같은 날 같은 직군은 한 번만
   });
+  it("확정한 뒤 메이트나 운영팀이 취소한 예약은 알리고, 내가 취소한 것은 알리지 않는다", () => {
+    const c = (id: string, ended_by: string | null) => row(id, "cancelled", { ended_by, responded_at: "2027-01-04T02:00:00Z" });
+    const ids = (r: ReturnType<typeof row>) => missedRequests([r], "2027-01-05").map((x) => x.id);
+    expect([c("a", "provider"), c("b", "admin"), c("c", "customer"), c("d", "system"), c("e", null)].flatMap(ids)).toEqual(["a", "b"]);
+  });
   it("행사 구성에서도 거절과 구분한다", () => {
     const plan = { created_at: "2027-01-01T00:00:00Z", items: [{ slug: "s" }] };
     const r = { id: "a", product_slug: "s", status: "declined" as const, requested_at: "2027-01-02T00:00:00Z", event_day: "2027-05-01" };

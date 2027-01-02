@@ -10,6 +10,7 @@ import { initialFormState, type FormState } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 import { did, doing } from "@/lib/verb";
 
+type Note = { name: string; placeholder: string; /** 숫자만 받는 칸 */ numeric?: boolean };
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 
 /** 버튼 하나(+선택적 사유 입력)로 서버 처리를 실행하는 작은 폼 */
@@ -30,7 +31,7 @@ export function ActionForm({
   hidden: Record<string, string>;
   label: string;
   variant?: "default" | "outline" | "danger";
-  note?: { name: string; placeholder: string };
+  note?: Note | Note[];
   /** 버튼 앞에 고르는 칸 하나 */
   choice?: { name: string; label: string; options: { value: string; label: string }[] };
   confirmText?: string;
@@ -78,7 +79,7 @@ export function ActionForm({
           <select name={choice.name} className="h-11 max-w-xs rounded-xl border border-border bg-white px-3 text-base font-normal sm:text-sm">{choice.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
         </label>
       )}
-      {note && <Input name={note.name} placeholder={note.placeholder} aria-label={note.placeholder} />}
+      {[note ?? []].flat().map((n) => <Input key={n.name} name={n.name} placeholder={n.placeholder} aria-label={n.placeholder} inputMode={n.numeric ? "numeric" : undefined} />)}
       <Button type="submit" variant={variant} disabled={pending} aria-busy={pending} className={cn("self-start", buttonClassName)}>
         {pending ? doing(label) : label}
       </Button>

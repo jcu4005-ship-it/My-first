@@ -482,12 +482,13 @@ describe("예약 동시성", () => {
   });
 
   it("기한이 끝나는 순간 수락과 자동 마감이 겹쳐도 결과는 하나이고, 알림은 그 결과와 맞는다", async () => {
+    await dbQuery("update public.app_settings set answer_deadline_enabled = true where id"); // 운영 기본값은 꺼짐 (D-078)
     for (const left of [0, 150, 300, 450]) { // 기한까지 남은 시간(ms). 수락은 0~300ms 사이에 들어간다
       const { provider, productId, day } = await seed();
       const customer = await createMember("ccdue");
       const [{ id }] = await dbQuery<{ id: string }>(
-        `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, requested_at)
-         select id, published_version_id, provider_id, $2, $3, '기한 시험', now() - interval '48 hours' + $4 * interval '1 millisecond' from public.products where id = $1 returning id`,
+        `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, starting_price, requested_at)
+         select id, published_version_id, provider_id, $2, $3, '기한 시험', 100000, now() - interval '48 hours' + $4 * interval '1 millisecond' from public.products where id = $1 returning id`,
         [productId, customer.id, day, left],
       );
       const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));

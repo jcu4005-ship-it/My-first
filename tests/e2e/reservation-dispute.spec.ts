@@ -49,6 +49,7 @@ test("예약 분쟁: 고객 신고 → 사업자 의견 → 운영팀 처리 →
   // 고객: 확정된 예약에서 "문제 신고"
   const cust = await loginPage(browser, customer.email);
   await cust.goto("/me/reservations");
+  await cust.getByTestId("manage").locator("summary").click();
   await cust.getByTestId("dispute-link").click();
   await cust.waitForURL(/\/me\/disputes\/new\?reservation=/);
   await cust.waitForLoadState("networkidle");

@@ -20,7 +20,7 @@ async function loginPage(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
-test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → 취소 승인, 날짜 열림/닫힘 유지", async ({ browser }) => {
+test("예약 변경·취소: 날짜 변경 승인 → 고객 바로 취소(정책·환불액·두 번 확인) → 메이트 취소, 날짜 열림/닫힘 유지", async ({ browser }) => {
   const title = `변경시험 ${Date.now() % 100000}`;
   const provider = await createMember("chgprov");
   const customer = await createMember("chgcust");
@@ -51,26 +51,25 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   const prov = await loginPage(browser, provider.email);
   const dayState = async (d: string) => (await dbQuery<{ open: boolean }>("select private.product_day_open($1, $2) as open", [productId, d]))[0].open ? "open" : "closed"; // 고객이 신청할 수 있는지
 
-  // 0) 최종 금액 제안 → 고객 수락 (결제 없이 기록만)
+  // 0) 금액을 정하지 않고 확정한 예전 예약: 최종 금액 제안 → 고객 동의
   await prov.goto("/provider/reservations");
   await prov.getByTestId("quote-propose-form").locator("input[name=amount]").fill("450000");
   await prov.getByTestId("quote-propose-form").getByRole("button", { name: "금액 제안" }).click();
   await expect(prov.getByTestId("quote-block")).toHaveAttribute("data-status", "proposed");
   await cust.goto("/me/reservations");
   await expect(cust.getByTestId("quote-block")).toContainText("450,000");
-  await cust.getByTestId("quote-accept-form").getByRole("button", { name: "금액 수락" }).click();
+  await cust.getByTestId("quote-accept-form").getByRole("button", { name: "이 금액에 동의하기" }).click();
   await expect(cust.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
   await prov.goto("/provider/reservations");
   await expect(prov.getByTestId("quote-block")).toHaveAttribute("data-status", "accepted");
 
   // 1) 날짜 변경 요청 → 사업자 승인
   await cust.goto("/me/reservations");
+  await cust.getByTestId("manage").first().locator("summary").click();
   await cust.getByTestId("change-link").first().click();
   await cust.waitForURL(/\/change$/);
   await cust.waitForLoadState("networkidle");
-  await expect(cust.getByTestId("change-submit")).toBeDisabled(); // 고르기 전에는 보낼 수 없다 (취소가 미리 골라져 있지 않음)
   await expect(cust.getByTestId("change-why")).toBeVisible();
-  await cust.getByTestId("change-kind-reschedule").check();
   await cust.getByTestId("change-day").selectOption(newDay);
   await cust.getByTestId("change-submit").click();
   await cust.waitForURL(/changed=1/);
@@ -90,33 +89,23 @@ test("예약 변경·취소 요청: 날짜 변경 승인 → 취소 거절 → �
   const [{ event_day }] = await dbQuery<{ event_day: string }>("select to_char(event_day, 'YYYY-MM-DD') as event_day from public.product_reservations where id = $1", [resId]);
   expect(event_day).toBe(newDay);
 
-  // 2) 취소 요청 → 거절 (예약 유지)
-  await cust.getByTestId("change-link").first().click();
-  await cust.waitForURL(/\/change$/);
+  // 2) 고객이 바로 취소: 정책과 예상 환불액을 먼저 보고, 한 번 더 확인해야 취소된다 (D-079)
+  await cust.getByTestId("manage").first().locator("summary").click();
+  await cust.getByTestId("cancel-link").first().click();
+  await cust.waitForURL(/\/cancel$/);
   await cust.waitForLoadState("networkidle");
-  await cust.getByTestId("change-kind-cancel").check();
-  await cust.locator("#change-reason").fill("일정이 어려워졌어요");
-  await cust.getByTestId("change-submit").click();
-  await cust.waitForURL(/changed=1/);
-  await prov.goto("/provider/reservations");
-  await prov.locator("summary", { hasText: "거절하기" }).click();
-  await prov.getByTestId("change-reject-form").locator("input[name=note]").fill("이미 준비를 시작했어요");
-  await prov.getByTestId("change-reject-form").getByRole("button", { name: "거절" }).click();
-  await expect(prov.getByTestId("provider-change")).toHaveCount(0);
-  await cust.goto("/me/reservations");
-  await expect(cust.getByTestId("my-reservation")).toHaveAttribute("data-status", "accepted");
-  await expect(cust.getByTestId("change-status")).toContainText("거절됨");
-
-  // 3) 다시 취소 요청 → 승인 → 예약 취소, 날짜 다시 열림
-  await cust.getByTestId("change-link").first().click();
-  await cust.waitForURL(/\/change$/);
-  await cust.waitForLoadState("networkidle");
-  await cust.getByTestId("change-kind-cancel").check();
-  await cust.getByTestId("change-submit").click();
-  await cust.waitForURL(/changed=1/);
-  await prov.goto("/provider/reservations");
-  await prov.getByTestId("change-approve-form").getByRole("button", { name: "승인" }).click();
-  await expect(prov.getByTestId("provider-change")).toHaveCount(0);
+  await expect(cust.getByTestId("cancel-policy")).toContainText("행사 7일 전까지 무료 취소");
+  await expect(cust.getByTestId("cancel-refund")).toHaveText("결제한 금액 없음");
+  await cust.locator("textarea[name=reason]").fill("일정이 어려워졌습니다");
+  await cust.getByTestId("cancel-next").click();
+  await expect(cust.getByTestId("cancel-sure")).toBeVisible();
+  expect((await dbQuery<{ status: string }>("select status from public.product_reservations where id = $1", [resId]))[0].status).toBe("accepted"); // 첫 번째 버튼만으로는 취소되지 않는다
+  await cust.getByTestId("cancel-confirm").click();
+  await cust.waitForURL(/cancelled=1/);
+  await expect(cust.getByTestId("reservation-cancelled")).toBeVisible();
+  await prov.goto("/provider/reservations?tab=past");
+  await expect(prov.getByTestId("provider-reservation")).toContainText("고객이 취소");
+  await expect(prov.getByTestId("customer-cancel-note")).toContainText("일정이 어려워졌습니다");
   await cust.goto("/me/reservations");
   await expect(cust.getByTestId("my-reservation")).toHaveAttribute("data-status", "cancelled");
   expect(await dayState(newDay)).toBe("open");

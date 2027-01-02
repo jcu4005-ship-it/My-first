@@ -81,6 +81,7 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   const mine1 = cust1.locator('[data-testid=my-reservation][data-title="예약시험 상품"]');
   await expect(mine1).toHaveAttribute("data-status", "requested");
   await expect(mine1).toContainText("리허설 추가");
+  await mine1.getByTestId("manage").locator("summary").click();
   await expect(mine1.getByTestId("reservation-cancel-form")).toBeVisible();
 
   // 고객2: d1, d2 요청
@@ -132,6 +133,7 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   await unfold(second);
   await second.locator("summary", { hasText: "거절하기" }).click();
   await second.getByTestId("reservation-decline-form").locator("input[name=note]").fill("그날은 일정이 있어요");
+  await second.getByTestId("reservation-decline-form").locator("select[name=code]").selectOption("date");
   await second.getByTestId("reservation-decline-form").getByRole("button", { name: "거절" }).click();
   await expect(prov.locator("[data-testid=provider-reservation][data-status=requested]")).toHaveCount(0);
 
@@ -144,12 +146,12 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   // 고객이 결과를 본다
   await cust1.goto("/me/reservations");
   await expect(cust1.locator('[data-testid=my-reservation]')).toHaveAttribute("data-status", "accepted");
-  await expect(cust1.getByTestId("reservation-cancel-form")).toHaveCount(0); // 확정된 예약은 앱에서 취소 불가(정책 미정)
+  await expect(cust1.getByTestId("reservation-cancel-form")).toHaveCount(0); // 확정된 예약은 취소 화면에서 정책을 보고 취소한다
   await cust2.goto("/me/reservations");
   await expect(cust2.locator("[data-testid=my-reservation][data-status=declined]")).toHaveCount(2);
   await expect(cust2.getByTestId("my-reservation").first()).toBeHidden(); // 거절·취소된 건은 접어 둔다 (G2)
   await cust2.getByTestId("my-gone").locator("summary").first().click();
-  await cust2.getByTestId("my-reservation").filter({ hasText: "그날은 일정이 있어요" }).locator("summary").click();
+  await cust2.getByTestId("my-reservation").filter({ hasText: "그날은 일정이 있어요" }).locator("summary").first().click();
   await expect(cust2.getByTestId("my-reservation-provider-note").filter({ hasText: "그날은 일정이 있어요" })).toBeVisible();
 
   // 확정된 날짜는 고객 화면의 선택지에서 사라진다
@@ -173,6 +175,7 @@ test("예약 요청 취소: 응답 전에는 고객이 취소할 수 있고 사�
   await cust.locator(`[data-testid=reservation-day][data-day="${d1}"]`).click();
   await cust.getByTestId("reservation-submit").click();
   await cust.waitForURL(/\/me\/reservations\?requested=1/);
+  await cust.getByTestId("manage").locator("summary").click();
   await cust.getByTestId("reservation-cancel-form").getByRole("button", { name: "요청 취소" }).click();
   await expect(cust.locator("[data-testid=my-reservation]")).toHaveAttribute("data-status", "cancelled");
 

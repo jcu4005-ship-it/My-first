@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { EndedBy } from "@/lib/products/reservations";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type DisputeCategory = "no_show" | "quality" | "price_change" | "communication" | "other";
@@ -70,7 +71,18 @@ export type AdminReservation = {
   requested_at: string;
   responded_at: string | null;
   open_disputes: number;
+  price_agreed?: boolean;
+  ended_by?: EndedBy | null;
+  end_note?: string | null;
 };
+export const ACTOR_LABEL: Record<EndedBy, string> = { customer: "고객", provider: "메이트", admin: "운영팀", system: "자동" };
+export type StatusStep = { from_status: AdminReservation["status"] | null; to_status: AdminReservation["status"]; event_day: string; price_agreed: boolean; actor: EndedBy; created_at: string };
+/** 예약 상태가 바뀐 기록 (이 기능을 반영한 뒤의 것만 있다) */
+export async function getStatusHistory(id: string): Promise<StatusStep[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("admin_reservation_history", { p_id: id });
+  return (data ?? []) as StatusStep[];
+}
 export async function listReservationsForAdmin(status?: string): Promise<AdminReservation[]> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("admin_list_product_reservations", { p_status: status ?? null });

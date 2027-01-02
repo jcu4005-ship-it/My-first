@@ -12,7 +12,13 @@ export const RESERVATION_STATUS_LABEL: Record<ReservationStatus, string> = {
 };
 /** 메이트가 거절한 것과 답이 없어 자동으로 마감된 것을 다르게 부른다 */
 export const EXPIRED_LABEL = "답변 없이 마감";
-export const reservationLabel = (r: { status: ReservationStatus; expired_at?: string | null }) => (r.expired_at ? EXPIRED_LABEL : RESERVATION_STATUS_LABEL[r.status]);
+/** 메이트가 등록 가격과 다른 금액으로 수락해, 고객이 동의하기를 기다리는 예약 */
+export const PRICE_LABEL = "금액 확인";
+export const isPriceStep = (r: { status: string; price_agreed?: boolean }) => r.status === "awaiting_payment" && r.price_agreed === false;
+export const reservationLabel = (r: { status: ReservationStatus; expired_at?: string | null; price_agreed?: boolean }) => (r.expired_at ? EXPIRED_LABEL : isPriceStep(r) ? PRICE_LABEL : RESERVATION_STATUS_LABEL[r.status]);
+/** 거절·취소한 쪽. 기록하기 전에 끝난 예약은 비어 있다 */
+export type EndedBy = "customer" | "provider" | "admin" | "system";
+export const DECLINE_REASON_LABEL = { date: "그날 일정이 있습니다", region: "갈 수 없는 지역입니다", condition: "요청한 조건을 맞추기 어렵습니다", price: "금액이 맞지 않습니다", other: "그 밖의 이유" } as const;
 export type ReservationOption = { name: string; extra_price: number };
 
 export type MyReservation = {
@@ -36,6 +42,9 @@ export type MyReservation = {
   category_slug?: string;
   event_type_slug?: string | null;
   regions?: string[] | null;
+  price_agreed?: boolean;
+  ended_by?: EndedBy | null;
+  end_code?: keyof typeof DECLINE_REASON_LABEL | null;
 };
 
 export type ProviderReservation = {
@@ -54,6 +63,12 @@ export type ProviderReservation = {
   is_past: boolean;
   answer_due_at?: string | null;
   expired_at?: string | null;
+  price_agreed?: boolean;
+  ended_by?: EndedBy | null;
+  /** 고객이 취소하며 적은 사유 */
+  end_note?: string | null;
+  /** 상담 후 가격을 정하는 상품: 수락할 때 금액을 적는다 */
+  consult?: boolean;
 };
 
 export async function getMyReservations(): Promise<MyReservation[]> {
@@ -173,7 +188,11 @@ export async function getProviderChanges(): Promise<ProviderChange[]> {
 }
 
 export type Quote = { quote_id: string; reservation_id: string; amount: number; note: string | null; status: "proposed" | "accepted" | "rejected" | "withdrawn"; created_at: string };
-export const QUOTE_STATUS_LABEL = { proposed: "응답 대기", accepted: "합의됨", rejected: "거절됨", withdrawn: "철회됨" } as const;
+/** 같은 상태라도 고객과 메이트가 할 일이 달라 말을 나눈다 */
+export const QUOTE_STATUS_LABEL = {
+  customer: { proposed: "확인해 주세요", accepted: "동의함", rejected: "동의하지 않음", withdrawn: "메이트가 거둠" },
+  mate: { proposed: "고객 확인 중", accepted: "고객이 동의함", rejected: "고객이 동의하지 않음", withdrawn: "거둠" },
+} as const;
 export async function getMyQuotes(): Promise<Quote[]> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("my_reservation_quotes");
@@ -197,6 +216,14 @@ export async function getProviderPaymentPlans(): Promise<Map<string, PaymentPlan
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.rpc("provider_my_payment_plans");
   return new Map(((data ?? []) as PaymentPlan[]).filter((p) => p.status === "draft").map((p) => [p.reservation_id, p]));
+}
+
+/** 행사 시작 시간·지역·상세 장소. 비어 있으면 아직 미정이다 */
+export type EventInfo = { reservation_id: string; start_time: string | null; region: string | null; venue: string | null; /** 메이트에게만: 적혀 있지만 확정된 뒤에 보인다 */ venue_waiting: boolean };
+export async function getEventInfo(): Promise<Map<string, EventInfo>> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.rpc("my_reservation_info");
+  return new Map(((data ?? []) as EventInfo[]).map((i) => [i.reservation_id, i]));
 }
 
 export type ReservationContact = { reservation_id: string; mine: string | null; theirs: string | null; /** 행사 30일이 지나 가려졌다 */ hidden?: boolean };
@@ -232,7 +259,7 @@ export async function answerDeadlineOn(): Promise<boolean> {
 }
 
 export type ReservationChat = {
-  reservation_id: string; product_title: string; event_day: string; status: ReservationStatus; i_am: "customer" | "provider"; other_name: string; can_send: boolean;
+  reservation_id: string; product_title: string; event_day: string; status: ReservationStatus; price_agreed?: boolean; i_am: "customer" | "provider"; other_name: string; can_send: boolean;
   messages: { id: number; mine: boolean; body: string; at: string }[];
 };
 export async function getReservationChat(id: string): Promise<ReservationChat | null> {

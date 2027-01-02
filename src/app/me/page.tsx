@@ -17,7 +17,7 @@ import { requireMember } from "@/lib/auth/guards";
 import { formatPrice } from "@/lib/format";
 import { getProductThumbs } from "@/lib/products/public-queries";
 import { kstToday } from "@/lib/products/schedule";
-import { getMyPayments, getMyReservations, RESERVATION_STATUS_LABEL, type ReservationPayment } from "@/lib/products/reservations";
+import { getMyPayments, getMyReservations, reservationLabel, type ReservationPayment } from "@/lib/products/reservations";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { PrivateForm, ProfileForm } from "./forms";
@@ -86,7 +86,7 @@ async function MyPage({ member }: { member: Awaited<ReturnType<typeof requireMem
           <ul className="mt-5">
             {sameDay.map((r) => (
               <li key={r.id} className="programme-line">
-                <p className="programme-label"><span>{nameOf(tree.services, thumbs.get(r.product_slug)?.service ?? "") || "예약"}</span><StatusPill tone={r.status === "accepted" ? "ok" : "accent"}>{RESERVATION_STATUS_LABEL[r.status]}</StatusPill></p>
+                <p className="programme-label"><span>{nameOf(tree.services, thumbs.get(r.product_slug)?.service ?? "") || "예약"}</span><StatusPill tone={r.status === "accepted" ? "ok" : "accent"}>{reservationLabel(r)}</StatusPill></p>
                 <Link href={`/me/reservations#r-${r.id}`} className="row gap-4! py-2">
                   <Thumb {...thumbs.get(r.product_slug)} size={64} />
                   <span className="min-w-0 flex-1"><span className="block truncate text-[18px] font-semibold!">{r.product_title}</span><span className="block truncate text-[16px] text-muted-foreground">{r.provider_name}</span></span>

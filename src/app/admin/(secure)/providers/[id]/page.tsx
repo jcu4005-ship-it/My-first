@@ -47,6 +47,8 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
     listVerificationEvents(app.applicant_id), getAdminProviderBusiness(app.applicant_id),
   ]);
   const open = app.status === "submitted" || app.status === "reviewing";
+  const check = business?.check_result as Record<string, boolean> | null | undefined; // 저장한 확인 결과. DB도 승인할 때 다시 확인한다 (J7)
+  const checked = Boolean(check && ["number_matches", "name_matches", "document_ok", "business_status_ok"].every((k) => check[k]));
   const provider = app.status === "approved" ? providers.find((p) => p.user_id === app.applicant_id) : undefined;
 
   const linked = provider ? await getProviderCategoriesForAdmin(provider.user_id) : null;
@@ -129,12 +131,13 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       {open && (
         <section className="mt-8 flex flex-col gap-5 border p-5" data-testid="provider-review-actions">
           <p className="item-name">심사</p>
-          <p className="text-xs text-muted-foreground">승인하려면 위 사업자 확인 4항목을 모두 확인하고 저장해야 해요.</p>
+          {!checked && <p id="approve-why" className="text-sm text-destructive" data-testid="approve-why">아직 승인할 수 없습니다. 위 &lsquo;사업자 확인&rsquo; 4항목을 모두 확인하고 저장해 주세요.</p>}
           <div className="flex flex-wrap items-start gap-4">
             {app.status === "submitted" && (
               <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "start_review", note: "" }} label="심사 시작" testId="provider-start-review" />
             )}
-            <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "approve", note: "" }} label="승인" variant="default" testId="provider-approve" />
+            {checked ? <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "approve", note: "" }} label="승인" variant="default" testId="provider-approve" />
+              : <button type="button" disabled className="btn btn-1" aria-describedby="approve-why" data-testid="provider-approve-off">승인</button>}
           </div>
           <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "request_revision" }} label="보류 (수정 요청)"
             note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보여요)" }} testId="provider-request-revision" />

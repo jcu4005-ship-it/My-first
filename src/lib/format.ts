@@ -64,6 +64,9 @@ export function formatDue(iso: string): string {
   return `${p.month}월 ${p.day}일 ${p.dayPeriod} ${p.hour}시${Number(p.minute) ? ` ${Number(p.minute)}분` : ""}`;
 }
 
+/** "13:30" → 오후 1:30 */
+export const formatClock = (hhmm: string): string => formatTime(`2027-01-01T${hhmm}:00+09:00`);
+
 /** 초대장 날짜 조각: { md: "11.15", day: "15", wd: "일", wdEn: "SUN", time: "19:30" } */
 export function ticketDate(iso: string) {
   const d = new Date(iso);

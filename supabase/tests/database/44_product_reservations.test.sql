@@ -107,7 +107,7 @@ select is((select array_agg(day order by day) from public.public_product_open_da
 select pg_temp.logout();
 select pg_temp.login_as(:'c');
 select throws_ok(format($$ select public.customer_request_reservation(%L, %L::date) $$, :'sa', :'today'::date + 10), '22023', '메이트가 열어 둔 날짜만 요청할 수 있어요', '확정된 날짜에는 새 요청을 할 수 없다');
-select throws_ok(format($$ select public.customer_cancel_reservation(%L) $$, current_setting('t.r1')), '22023', '확정된 예약의 취소는 아직 지원하지 않아요. 메이트에게 직접 문의해 주세요', '확정된 예약은 고객이 취소할 수 없다(정책 미정)');
+select throws_ok(format($$ select public.customer_cancel_reservation(%L) $$, current_setting('t.r1')), '22023', '확정된 예약은 취소 화면에서 취소 정책을 확인한 뒤 취소해 주세요', '확정된 예약은 요청 취소로 지나칠 수 없다. 정책을 확인하는 취소 함수를 쓴다 (D-079)');
 select pg_temp.logout();
 
 -- 5. 거절·취소 ----------------------------------------------------------------------------------

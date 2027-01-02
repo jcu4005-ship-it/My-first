@@ -2,7 +2,7 @@
 -- 대상 테이블: public.product_reservations, public.product_availability, public.reservation_contacts
 begin;
 \ir _helpers.psql
-select plan(53);
+select plan(51);
 
 create or replace function pg_temp.make_provider(p_user uuid, p_cat text, p_name text, p_number text, p_admin uuid, p_slug text, p_styles text[] default '{}')
 returns void language sql as $$
@@ -121,12 +121,7 @@ select is((select count(*)::int from public.notifications where user_id in (:'b'
 
 -- 5) 결제 대기 중 금액 제안, 메이트 취소, 고객 취소
 select pg_temp.login_as(:'b');
-select set_config('t.q', public.provider_propose_quote(current_setting('t.x2')::uuid, 450000, '')::text, false);
-select pg_temp.logout();
-select pg_temp.login_as(:'d');
-select throws_ok(format($$ select public.customer_test_pay_reservation(%L) $$, current_setting('t.x2')), '22023', '메이트가 제안한 금액에 먼저 답해 주세요', '제안에 답하기 전에는 결제할 수 없다');
-select is(public.customer_respond_quote(current_setting('t.q')::uuid, 'accept'), 'accepted', '결제 전에 금액을 합의한다');
-select is((select amount from public.my_reservation_payments() where reservation_id = current_setting('t.x2')::uuid), 450000::bigint, '합의한 금액을 결제한다');
+select throws_ok(format($$ select public.provider_propose_quote(%L, 450000, '') $$, current_setting('t.x2')), '22023', null, '등록 가격으로 수락한 뒤에는 금액을 바꿀 수 없다. 금액 확인은 88번에서 본다 (D-079)');
 select pg_temp.logout();
 select pg_temp.login_as(:'c');
 select throws_ok(format($$ select public.provider_cancel_reservation(%L, '남의 예약 취소') $$, current_setting('t.x2')), 'P0002', null, '다른 사람은 취소할 수 없다');
@@ -207,7 +202,7 @@ select pg_temp.logout();
 -- 10) 탈퇴, 권한
 select pg_temp.login_as(:'d');
 select throws_ok($$ select private.expire_unpaid_reservations() $$, '42501', null, '회원은 정리 함수를 부를 수 없다');
-select throws_ok($$ select private.hold_for_payment(gen_random_uuid(), '') $$, '42501', null, '회원은 수락 함수를 직접 부를 수 없다');
+select throws_ok($$ select private.hold_reservation(gen_random_uuid(), '', null) $$, '42501', null, '회원은 수락 함수를 직접 부를 수 없다');
 select throws_ok($$ update public.product_reservations set status = 'accepted' $$, '42501', null, '회원은 예약 상태를 직접 바꿀 수 없다');
 select pg_temp.logout();
 
