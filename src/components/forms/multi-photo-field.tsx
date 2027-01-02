@@ -84,7 +84,7 @@ export function MultiPhotoField({
               <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                 {url && (
                   // eslint-disable-next-line @next/next/no-img-element -- 방금 올린 사진 미리보기
-                  <img src={url} alt={p.alt || `상품 사진 ${i + 1}`} className="absolute inset-0 size-full object-cover" />
+                  <img src={url} alt={p.alt || `상품 사진 ${i + 1}`} className="absolute inset-0 size-full object-cover object-top" />
                 )}
                 {i === 0 && <span className="absolute left-1 top-1 bg-background px-1.5 py-0.5 text-xs">대표</span>}
               </div>

@@ -52,7 +52,7 @@ function Photos({ d }: { d: ProductVersionDetail }) {
         <li key={p.path}>
           <a href={publicImageUrl("product-photos", p.path) ?? undefined} target="_blank" rel="noopener" aria-label={`${p.alt || `상품 사진 ${i + 1}`} 크게 보기 (새 창)`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- 심사용 사진 확인 */}
-          <img src={publicImageUrl("product-photos", p.path) ?? ""} alt={p.alt || `상품 사진 ${i + 1}`} className="aspect-[4/3] w-full object-cover" /></a>
+          <img src={publicImageUrl("product-photos", p.path) ?? ""} alt={p.alt || `상품 사진 ${i + 1}`} className="aspect-[4/3] w-full object-cover object-top" /></a>
         </li>
       ))}
     </ul>

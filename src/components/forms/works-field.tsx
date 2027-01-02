@@ -74,9 +74,9 @@ export function WorksField({ userId, initial, saved, error, onBusy, ask }: { use
             return f && (
               <li key={u} className="flex flex-col gap-1.5">
                 <span className="relative block aspect-square overflow-hidden rounded-xl bg-muted">
-                  {f.video ? <video src={`${f.src}#t=0.1`} muted playsInline preload="metadata" aria-label="올린 영상" className="size-full object-cover" />
+                  {f.video ? <video src={`${f.src}#t=0.1`} muted playsInline preload="metadata" aria-label="올린 영상" className="size-full object-cover object-top" />
                     // eslint-disable-next-line @next/next/no-img-element -- 방금 올린 사진 미리보기
-                    : <img src={f.src} alt={`올린 사진 ${i + 1}`} className="size-full object-cover" />}
+                    : <img src={f.src} alt={`올린 사진 ${i + 1}`} className="size-full object-cover object-top" />}
                   {(f.video || u === first) && <span className="absolute top-1.5 left-1.5 rounded-md bg-white px-1.5 py-0.5 text-[14px]">{f.video ? "영상" : "대표"}</span>}
                 </span>
                 <button type="button" className="btn btn-red px-2!" onClick={() => remove(u)} disabled={now !== null} aria-label={`${f.video ? "영상" : `사진 ${i + 1}`} 빼기`}>빼기</button>

@@ -102,6 +102,7 @@ test("메이트 센터: 소개·작업 사진·링크 고치기 → 고객 화�
   await anon.goto(`/providers/${mate.profileSlug}`);
   await expect(anon.getByTestId("provider-public-page")).toContainText(`자연스러운 순간 ${tag}`);
   await expect(anon.getByTestId("portfolio-photo")).toHaveCount(2);
+  for (const img of [anon.getByTestId("detail-hero").locator("img"), anon.getByTestId("portfolio-photo").first().locator("img")]) await expect(img).toHaveCSS("object-position", "50% 0%"); // 세로 사진은 위쪽(얼굴)을 남긴다
   await expect(anon.getByTestId("provider-public-portfolio")).toContainText("본식 모음");
 
   // 다른 메이트는 지울 수 없고, 본인은 지울 수 있다

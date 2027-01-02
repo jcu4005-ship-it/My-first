@@ -88,7 +88,7 @@ export function ImageUploadField({
         <div className={`relative flex items-center justify-center overflow-hidden bg-muted text-xs text-muted-foreground ${aspect}`}>
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element -- 방금 올린 사진 미리보기
-            <img src={url} alt={`${label} 미리보기`} className="absolute inset-0 size-full object-cover" data-testid={`${testIdPrefix}-preview`} />
+            <img src={url} alt={`${label} 미리보기`} className="absolute inset-0 size-full object-cover object-top" data-testid={`${testIdPrefix}-preview`} />
           ) : (
             "사진 없음"
           )}

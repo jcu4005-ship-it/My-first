@@ -148,7 +148,7 @@ export default async function ProviderProductPage({ params }: PageProps<"/provid
 
         {open?.photos?.[0] && !editable && (
           // eslint-disable-next-line @next/next/no-img-element -- 대표 사진 미리보기
-          <img src={publicImageUrl("product-photos", open.photos[0].path) ?? ""} alt="대표 사진" className="mt-6 aspect-[4/3] w-48 object-cover" />
+          <img src={publicImageUrl("product-photos", open.photos[0].path) ?? ""} alt="대표 사진" className="mt-6 aspect-[4/3] w-48 object-cover object-top" />
         )}
 
         {product.status !== "suspended" && (
