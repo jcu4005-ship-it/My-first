@@ -188,6 +188,8 @@ export async function getMyFavorites(): Promise<FavoriteProduct[]> {
 
 export type PublicProviderCard = {
   slug: string;
+  /** 입점 시각. 20270115000100 이전 DB에서는 없다 */
+  joined_at?: string;
   name: string;
   headline: string;
   category_slug: string;

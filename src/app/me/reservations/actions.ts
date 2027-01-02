@@ -62,7 +62,7 @@ export async function requestChangeAction(_prev: FormState, formData: FormData):
   const reason = formValue(formData, "reason").trim();
   if (!UUID.test(id)) return { status: "error", message: "예약을 찾을 수 없습니다." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { status: "error", message: "변경할 날짜를 골라 주세요." };
-  if (reason.length > 500) return { status: "error", message: "사유는 500자까지 적을 수 있어요." };
+  if (reason.length > 500) return { status: "error", message: "사유는 500자까지 적을 수 있습니다." };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("customer_request_reservation_change", {
     p_reservation_id: id, p_kind: "reschedule", p_new_day: day, p_reason: reason,

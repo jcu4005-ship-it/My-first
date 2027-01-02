@@ -2,7 +2,7 @@
 -- 대상 함수: public.public_list_providers
 begin;
 \ir _helpers.psql
-select plan(8);
+select plan(9);
 
 select pg_temp.create_member('lpa@test.local', 'lstProv') as a \gset
 select pg_temp.create_member('lpb@test.local', 'lstProv2') as b \gset
@@ -22,6 +22,7 @@ select is(jsonb_array_length(public.public_list_providers('emcee')), 1, '분야�
 select is(public.public_list_providers('emcee') -> 0 ->> 'name', '박사회', '확인 전 메이트는 목록에 없다');
 select is(public.public_list_providers('emcee') -> 0 ->> 'cover', 'https://example.com/a.jpg', '첫 사진이 대표 사진으로 나온다');
 select is(jsonb_array_length(public.public_list_providers('photo_video')), 1, '다른 분야도 따로 나온다');
+select ok(public.public_list_providers('emcee') -> 0 ? 'joined_at', '입점 시각이 함께 나온다 (새로 입점한 메이트, D-080)');
 select is(public.public_list_providers('bad slug;'), '[]'::jsonb, '허용되지 않는 분야 형식은 빈 목록');
 select ok(not (public.public_list_providers()::text ~ '1000000009|biz\.pdf|legal_name|business_number'), '사업자번호·서류 경로는 포함되지 않는다');
 select is(jsonb_array_length(public.public_list_providers(null, null, 1, 0)), 1, '개수 제한이 적용된다');

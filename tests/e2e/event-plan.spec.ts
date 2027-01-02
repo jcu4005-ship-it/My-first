@@ -242,6 +242,14 @@ test("행사 맞춤 구성: 조건 입력 → 구성 → 상품 교체·옵션 �
   await expect(c.getByTestId("order-partial-notice")).toContainText("나머지 예약은 그대로");
   await expect(c.getByTestId("my-order-item").first()).toHaveAttribute("data-status", "requested"); // 취소된 건은 아래로 내려간다
 
+  // 이미 예약한 메이트가 있는 구성에서는 다시 예약하는 대신 내 예약으로 이어진다 (J1). 상품 화면에서 먼저 예약한 때처럼, 구성은 아직 열려 있는 상태로 만든다
+  await dbQuery("update public.event_plans set status = 'open', order_id = null where id = $1", [planUrl.split("/").pop()]);
+  await c.goto(planUrl);
+  await expect(c.getByTestId("plan-own-booking")).toContainText("이미 예약한 메이트가 있습니다");
+  await expect(c.getByTestId("plan-book-form")).toHaveCount(0);
+  await c.getByTestId("plan-own-link").click();
+  await c.waitForURL(/\/me\/reservations/);
+
   // 팀 상품: 초대 → 수락 전에는 고객에게 보이지 않고, 수락하면 보인다
   const lead = other;
   await lead.goto(`/provider/products/${mc.productId}`);

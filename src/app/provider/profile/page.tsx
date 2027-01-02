@@ -13,6 +13,7 @@ import { getCategoryTree, getMyProviderCategories } from "@/lib/categories/queri
 import { groupCategories, nameOf } from "@/lib/categories/tree";
 import { formatDateTime } from "@/lib/format";
 import { getMyBookingCapacity } from "@/lib/products/queries";
+import { getProductThumbs, getPublicProvider } from "@/lib/products/public-queries";
 import { VERIFICATION_LABEL, getMyBusinessStatus, getMyProviderProfile, listMyPortfolio } from "@/lib/providers/queries";
 import { publicImageUrl, workPhotoPath } from "@/lib/storage/images";
 
@@ -34,8 +35,10 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
   const profile = await getMyProviderProfile(member.id);
   if (!profile) redirect("/provider/apply");
   const [tree, portfolio, business, mine, capacity] = await Promise.all([getCategoryTree(), listMyPortfolio(member.id), getMyBusinessStatus(), getMyProviderCategories(), getMyBookingCapacity()]);
+  const shown = await getPublicProvider(profile.slug);
   const works = portfolio.map((p) => ({ ...p, src: publicImageUrl("product-photos", workPhotoPath(p.url)) }));
   const photos = works.filter((w) => w.src), links = works.filter((w) => !w.src);
+  const byProduct = photos[0] ? null : (shown && shown.products.length > 0 ? [...(await getProductThumbs(shown.products.map((x) => x.slug))).values()].find((t) => t.src)?.src ?? null : null); // 고객 화면에 대신 보이는 상품 사진 (J15)
   const editable = profile.status === "approved";
   const edit = editable && (await searchParams).edit === "1";
 
@@ -78,9 +81,10 @@ export default async function MateProfilePage({ searchParams }: PageProps<"/prov
         ) : (
           <>
             <section className="pane mt-5 overflow-hidden" data-testid="mate-face" aria-label="고객에게 보이는 모습">
-              <div className={`relative bg-muted ${photos[0] ? "h-[300px]" : "h-[140px]"}`}>
-                {photos[0] ? <Photo src={photos[0].src} alt={`${profile.display_name} 대표 사진`} sizes="(min-width: 640px) 600px, 100vw" fallback={null} /> : <span className="grid h-full place-items-center px-8 text-center text-[16px] text-muted-foreground">대표 사진이 없습니다.<br />첫 번째 작업 사진이 여기에 나옵니다.</span>}
+              <div className={`relative bg-muted ${photos[0] || byProduct ? "h-[300px]" : "h-[140px]"}`}>
+                {photos[0] ? <Photo src={photos[0].src} alt={`${profile.display_name} 대표 사진`} sizes="(min-width: 640px) 600px, 100vw" fallback={null} /> : byProduct ? <Photo src={byProduct} alt="지금 고객에게 보이는 상품 사진" sizes="(min-width: 640px) 600px, 100vw" fallback={null} /> : <span className="grid h-full place-items-center px-8 text-center text-[16px] text-muted-foreground">대표 사진이 없습니다.<br />첫 번째 작업 사진이 여기에 나옵니다.</span>}
               </div>
+              {byProduct && <p className="px-4 pt-3 text-[16px] break-keep" data-testid="face-by-product">지금은 상품 사진이 보입니다. 작업 사진을 올리면 바뀝니다.</p>}
               <div className="px-4 pt-4 pb-5">
                 <p className="text-[20px] leading-[1.5] font-semibold! break-keep">{profile.headline || "한 줄 소개가 없습니다."}</p>
                 {profile.bio && <p className="m-body mt-2 line-clamp-3 whitespace-pre-line text-muted-foreground">{profile.bio}</p>}

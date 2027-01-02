@@ -100,7 +100,7 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   await cust2.waitForLoadState("networkidle");
   await cust2.locator(day(d1)).click();
   await cust2.getByTestId("reservation-submit").click();
-  await expect(cust2.getByTestId("reservation-form")).toContainText("같은 날짜로 이미 요청했어요");
+  await expect(cust2.getByTestId("reservation-form")).toContainText("같은 날짜로 이미 요청했습니다");
 
   // 사업자: 받은 요청 3건 → d1은 고객1 것을 수락
   const prov = await loginPage(browser, provider.email);
@@ -163,7 +163,7 @@ test("예약 요청 흐름: 고객 요청 → 사업자 수락(같은 날 다른
   await prov.waitForLoadState("networkidle");
   await prov.locator(day(d2)).click(); // d2는 거절만 되었고 아직 열려 있다
   await prov.getByTestId("reservation-submit").click();
-  await expect(prov.getByTestId("reservation-form")).toContainText("내 상품에는 예약을 요청할 수 없어요");
+  await expect(prov.getByTestId("reservation-form")).toContainText("내 상품에는 예약을 요청할 수 없습니다");
 });
 
 test("예약 요청 취소: 응답 전에는 고객이 취소할 수 있고 사업자 목록에 취소로 보인다", async ({ browser }) => {

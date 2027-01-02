@@ -4,31 +4,28 @@ import Link from "next/link";
 import { Cover } from "@/components/media/cover";
 import { HallQuote, HallQuoteProvider } from "@/components/products/hall-quote";
 import { HallTerms } from "@/components/products/hall-terms";
-import { listShape } from "@/components/providers/mate-card";
 import { Sheet } from "@/components/ui/sheet";
 import { EXAMPLE_MATES, EXAMPLE_MIX, type ExampleMate } from "@/config/example-mates";
 import { mood } from "@/config/mood";
-import { kindOf } from "@/config/service-kind";
 import { formatPrice, formatShort } from "@/lib/format";
 import { hallLine, listQuote } from "@/lib/products/hall-quote";
 
 const Tag = () => <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-0.5 text-[14px] font-semibold! text-[#241a20]">예시</span>;
 
-function Card({ m, name, service, guests, first, shape }: { m: ExampleMate; name: string; service: string; guests?: number; first: boolean; shape: string }) {
-  const photo = m.photo && <Image src={mood(m.photo[0])} alt="" fill priority={first} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" style={{ objectPosition: m.photo[1] }} />;
+function Card({ m, name, service, guests, first }: { m: ExampleMate; name: string; service: string; guests?: number; first: boolean }) {
+  const photo = m.photo && <Image src={mood(m.photo[0])} alt="" fill priority={first} sizes="(min-width: 1024px) 560px, 50vw" className="object-cover" style={{ objectPosition: m.photo[1] }} />;
   return (
     <Sheet label={name} title={name} testId="example-mate" triggerClass="card" trigger={
       <>
-        <span className="mate-photo-box">{photo || <Cover alt="" service={service} />}{shape !== "lines" && <Tag />}</span>
+        <span className="mate-photo-box">{photo || <Cover alt="" service={service} />}<Tag /></span>
         <span className="mate-text">
-          {shape === "lines" && <span className="mate-line">{m.intro}</span>}
           <span className="mate-name">{name}</span>
           <span className="mate-sub">{m.hall ? hallLine(m.hall.info, false) : `${m.place}, ${m.title}`}</span>
-          <span className="mate-price">{m.hall ? listQuote(m.hall.info, guests).text : `${formatShort(m.price)}부터`}<span className="ml-1.5 text-[14px] font-normal text-muted-foreground">예시 가격</span></span>
+          <span className="mate-price">{m.hall ? listQuote(m.hall.info, guests).text : `${formatShort(m.price)}부터`}<span className="sr-only"> 예시 가격</span></span>
         </span>
       </>
     }>
-      <div className="relative h-[240px] overflow-hidden bg-muted">{photo || <Cover alt="" service={service} />}<Tag /></div>
+      <div className="relative h-[240px] overflow-hidden rounded-[20px] bg-muted">{photo || <Cover alt="" service={service} />}<Tag /></div>
       <p className="mt-4 text-[16px] leading-[1.6] font-semibold! break-keep" data-testid="example-note">예시 화면입니다. 실제 메이트가 아니어서 예약할 수 없습니다.</p>
       <p className="mt-4 text-[20px] font-semibold!">{m.title}</p>
       <p className="text-[16px] text-muted-foreground">{m.hall ? hallLine(m.hall.info) : m.place}</p>
@@ -66,11 +63,10 @@ export function ExampleMates({ category, names, guests, region, min, max, clearR
       </div>
     );
   }
-  const shape = listShape(category ? kindOf(category) : null);
   return (
     <section data-testid="example-mates" aria-label="예시 메이트">
       <p className="mb-5 border-l-[3px] border-[var(--brand)] pl-3 text-[16px] leading-[1.6] break-keep"><b>모두 예시입니다.</b> 실제 메이트가 아닙니다.</p>
-      <ul className={`mates mates-${shape}`}>{rows.map((r, i) => <li key={r.key} className="relative" data-bare={r.m.photo ? undefined : true}><Card m={r.m} name={r.name} service={r.service} shape={shape} guests={guests} first={i === 0} /></li>)}</ul>
+      <ul className="mates">{rows.map((r, i) => <li key={r.key} className="relative"><Card m={r.m} name={r.name} service={r.service} guests={guests} first={i === 0} /></li>)}</ul>
     </section>
   );
 }

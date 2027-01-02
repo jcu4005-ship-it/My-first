@@ -17,8 +17,8 @@ export default async function Page() {
   // 관리자 역할 확인 (2단계 인증 전이어도 이 화면은 접근 가능)
   await requireRole("admin", "/admin/mfa");
   return (
-    <>
-      <SiteHeader />
+    <div className="theme-blue look plain flex min-h-dvh flex-1 flex-col">
+      <SiteHeader tabBar={false} bare />
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">
         <Dot icon={ShieldCheck} hue="sage" />
         <h1 className="mt-4">2단계 인증</h1>
@@ -29,6 +29,6 @@ export default async function Page() {
           </Suspense>
         </div>
       </main>
-    </>
+    </div>
   );
 }

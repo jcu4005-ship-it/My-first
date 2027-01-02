@@ -15,7 +15,7 @@ export async function saveEventServicesAction(_prev: FormState, formData: FormDa
   const { data, error } = await supabase.rpc("admin_set_event_services", { p_event: formValue(formData, "event"), p_services: services });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/", "layout");
-  return { status: "success", message: `이 행사에 직군 ${data}개를 보여 줘요.` };
+  return { status: "success", message: `이 행사에 직군 ${data}개를 보여 줍니다.` };
 }
 
 /** 행사·직군 추가·수정·공개 상태 (삭제는 없다. 확인과 감사 기록은 DB가 한다) */
@@ -31,5 +31,5 @@ export async function saveCategoryAction(_prev: FormState, formData: FormData): 
   });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/", "layout");
-  return { status: "success", message: "저장했어요." };
+  return { status: "success", message: "저장했습니다." };
 }

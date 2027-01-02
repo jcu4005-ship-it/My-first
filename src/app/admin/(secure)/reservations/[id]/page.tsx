@@ -46,7 +46,7 @@ export default async function AdminReservationPage({ params }: PageProps<"/admin
           <summary className="row text-destructive">운영팀이 예약 취소하기<Go /></summary>
           <p className="mb-3 text-sm">고객과 메이트에게 사유가 보이고 알림이 갑니다. 환불과 정산은 하지 않습니다.</p>
           <ActionForm action={adminCancelAction} hidden={{ id: r.reservation_id }} label="운영 취소" variant="danger" className="pb-5"
-            confirmText={`${r.product_title} (${formatDate(r.event_day)}) 예약을 정말 취소할까요? 고객과 메이트에게 알림이 가요.`} note={{ name: "reason", placeholder: "취소 사유 (필수, 양쪽에 보여요)" }} done="예약을 취소했어요" testId="admin-cancel-form" />
+            confirmText={`${r.product_title} (${formatDate(r.event_day)}) 예약을 정말 취소할까요? 고객과 메이트에게 알림이 갑니다.`} note={{ name: "reason", placeholder: "취소 사유 (필수, 양쪽에 보입니다)" }} done="예약을 취소했습니다" testId="admin-cancel-form" />
         </details>
       )}
     </div>

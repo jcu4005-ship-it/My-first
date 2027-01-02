@@ -19,7 +19,7 @@ export function BusinessFields({
 }) {
   return (
     <fieldset className="flex flex-col gap-5" data-testid="business-fields">
-      <legend className="eyebrow mb-2 text-muted-foreground">{legend}</legend>
+      {legend && <legend className="eyebrow mb-2 text-muted-foreground">{legend}</legend>}
       <p className="bg-notice px-4 py-3 text-sm text-notice-foreground">
         사업자등록이 있는 개인사업자·법인사업자만 입점할 수 있습니다. 운영팀이 사업자등록증과 대조해 직접 확인한 뒤 입점을 승인합니다.
       </p>

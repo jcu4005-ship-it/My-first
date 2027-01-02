@@ -20,9 +20,9 @@ export function DetailTop({ src, alt, title, back, heart }: { src?: string | nul
   if (!src) return <div className={`sticky top-0 -mx-5 lg:static lg:mx-0 lg:flex! lg:px-0 ${bar}`} data-testid="detail-bar"><Back href={back} className="-ml-3" />{name}<span className="relative -mr-2.5 ml-auto">{heart}</span></div>;
   return (
     <>
-      <div ref={photo} className="relative -mx-5 h-[320px] overflow-hidden bg-muted lg:mx-0 lg:h-auto lg:aspect-[4/3]" data-testid="detail-hero">
+      <div ref={photo} className="relative mt-3 aspect-[11/10] overflow-hidden rounded-[20px] bg-muted lg:mt-0 lg:aspect-[4/3]" data-testid="detail-hero">
         <Photo src={src} alt={alt} priority sizes="(min-width: 1024px) 720px, 100vw" fallback={null} />
-        <Back href={back} className="absolute top-2 left-2 rounded-full bg-black/35 text-white" />
+        <Back href={back} className="absolute top-2 left-2 rounded-full bg-white text-foreground" />
         {heart}
       </div>
       {past && <div className={`fixed inset-x-0 top-0 ${bar}`} data-testid="detail-bar"><Back href={back} className="-ml-3" />{name}</div>}

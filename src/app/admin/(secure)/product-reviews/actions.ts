@@ -23,5 +23,5 @@ export async function hideProductReviewAction(_prev: FormState, formData: FormDa
     return { status: "error", message: ok ? error.message.replace(/^forbidden: /, "") : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   }
   revalidatePath("/admin/product-reviews");
-  return { status: "success", message: hide ? "후기를 숨겼어요. 작성한 고객에게 알림이 가요." : "숨김을 풀었어요." };
+  return { status: "success", message: hide ? "후기를 숨겼습니다. 작성한 고객에게 알림이 갑니다." : "숨김을 풀었습니다." };
 }

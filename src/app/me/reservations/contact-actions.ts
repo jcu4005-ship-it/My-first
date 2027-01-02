@@ -20,5 +20,5 @@ export async function setContactAction(_prev: FormState, formData: FormData): Pr
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/me/reservations");
   revalidatePath("/provider/reservations");
-  return { status: "success", message: "연락처를 남겼어요. 상대방에게 알렸습니다." };
+  return { status: "success", message: "연락처를 남겼습니다. 상대방에게 알렸습니다." };
 }

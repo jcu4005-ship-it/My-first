@@ -23,5 +23,5 @@ export async function adminCancelAction(_prev: FormState, formData: FormData): P
   }
   revalidatePath("/admin/reservations");
   revalidatePath("/admin/reservations/[id]", "page");
-  return { status: "success", message: "예약을 취소했어요. 고객과 메이트에게 알렸어요." };
+  return { status: "success", message: "예약을 취소했습니다. 고객과 메이트에게 알렸습니다." };
 }

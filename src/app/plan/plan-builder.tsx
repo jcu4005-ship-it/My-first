@@ -31,7 +31,7 @@ function Mate({ c, onOpen, against }: { c: PlanCandidate; onOpen: (c: PlanCandid
   const diff = against === undefined ? 0 : c.starting_price - against;
   return (
     <button type="button" onClick={() => onOpen(c)} className="row min-w-0 flex-1 gap-4!" aria-haspopup="dialog" data-testid="plan-mate">
-      <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" service={c.covers[0]} sizes="72px" /></span>
+      <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-muted"><Cover src={publicImageUrl("product-photos", c.cover_path)} alt="" service={c.covers[0]} sizes="72px" /></span>
       <span className="flex min-w-0 flex-1 flex-col justify-center">
         <span className="line-clamp-2 text-[18px] leading-[1.4] font-semibold! break-keep">{c.title}</span>
         <span className="truncate text-[16px] text-muted-foreground">{c.provider_name}{c.team.length > 0 ? ` 외 ${c.team.length}명 (팀 상품)` : ""}</span>
@@ -45,7 +45,7 @@ function Mate({ c, onOpen, against }: { c: PlanCandidate; onOpen: (c: PlanCandid
 }
 
 /** 예산 선 + 직군 + 구성안을 한 화면에. 금액은 메이트가 등록한 가격만 쓰고, 저장·예약 때 서버가 다시 계산한다 */
-export function PlanBuilder({ input, services, excluded, hall, candidates, pinned, loggedIn }: { /** 주소에 담겨 온, 정해 둔 상품 */ pinned: string[]; excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string; photo: ServicePhoto }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
+export function PlanBuilder({ input, services, excluded, hall, candidates, busy, pinned, loggedIn }: { /** 이 지역에 메이트는 있지만 이 날짜가 찬 직군 */ busy: string[]; /** 주소에 담겨 온, 정해 둔 상품 */ pinned: string[]; excluded: { slug: string; name: string }[]; hall: string; input: PlanInput; services: { slug: string; name: string; photo: ServicePhoto }[]; candidates: PlanCandidate[]; loggedIn: boolean }) {
   const [man, setMan] = useState(input.budget === null ? DEFAULT_MAN : input.budget / 10_000);
   const [decided, setDecided] = useState(input.budget !== null);
   const [cats, setCats] = useState(input.categories);
@@ -147,7 +147,15 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
             const c = chosen.find((x) => x.covers.includes(cat));
             const others = candidates.filter((o) => o.slug !== c?.slug && o.covers.includes(cat));
             // 아직 비어 있는 줄: 그 직군 목록으로 이어진다
-            if (!c) return <li key={cat} className="programme-line"><Link href={browse(cat)} className="row" data-testid="plan-browse"><span className="font-semibold!">{nameOf(cat)}</span><span className="ml-auto text-[16px] text-muted-foreground">목록에서 찾기</span><Go /></Link></li>;
+            if (!c) {
+              const why = others.length > 0 ? "money" : busy.includes(cat) ? "day" : "region";
+              const [text, go, href] = {
+                money: ["예산 안에 드는 메이트가 없습니다", "목록에서 찾기", browse(cat)],
+                day: [`${formatMonthDay(input.day)}에 예약할 수 있는 메이트가 없습니다`, "다른 날짜 보기", `/plan?${query}&edit=1`],
+                region: [`${input.region}에는 아직 메이트가 없습니다`, "전국에서 찾기", `/providers?${new URLSearchParams([["event", input.eventType], ["category", cat], ["day", input.day]])}`],
+              }[why];
+              return <li key={cat} className="programme-line"><Link href={href} className="row" data-testid="plan-browse" data-why={why}><span className="min-w-0 flex-1"><span className="block font-semibold!">{nameOf(cat)}</span><span className="block text-[14px] break-keep text-muted-foreground">{text}</span></span><span className="shrink-0 text-[16px] text-[var(--brand)]">{go}</span><Go /></Link></li>;
+            }
             if (cats.find((x) => c.covers.includes(x)) !== cat) return null; // 팀 상품은 한 번만
             return (
               <li key={cat} className="programme-line" data-testid="plan-item" data-title={c.title}>
@@ -180,7 +188,7 @@ export function PlanBuilder({ input, services, excluded, hall, candidates, pinne
 
         {chosen.length > 0 && (
             <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 flex items-baseline justify-between gap-3 border-t-2 border-[var(--brand)] bg-white py-3 lg:bottom-0" data-testid="plan-summary">
-              <p className="flex items-baseline gap-2.5"><span className="text-[14px] text-muted-foreground">예상 합계</span><span className="text-[26px] leading-tight font-semibold!" data-testid="plan-total">{formatPrice(total)}</span></p>
+              <p className="flex flex-wrap items-baseline gap-x-2.5"><span className="text-[14px] whitespace-nowrap text-muted-foreground">예상 합계</span><span className="price text-[24px] leading-tight font-semibold! whitespace-nowrap" data-testid="plan-total">{formatPrice(total)}</span></p>
               {left !== null && <p className={cn("text-[16px] whitespace-nowrap", left < 0 ? "text-destructive" : "text-muted-foreground")} data-testid="plan-left">{leftText}</p>}
             </div>
         )}

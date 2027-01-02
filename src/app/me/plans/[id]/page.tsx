@@ -68,7 +68,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
               <li key={i.slug} className="programme-line" data-testid="plan-detail-item">
                 <p className="programme-label"><span>{i.category_name}</span><span className="tabular-nums">{gone.includes(i) ? <s className="text-muted-foreground">{formatPrice(money.prices.get(i.slug)!)}</s> : <>{formatPrice(money.prices.get(i.slug)!)}<span className="ml-2 inline-block min-w-9 text-right text-[14px] font-normal text-muted-foreground">{share(money.prices.get(i.slug)!, total)}</span></>}</span></p>
                 <Link href={`/products/${i.slug}`} className="row gap-4! py-2">
-                  <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" service={tree.services.find((s) => s.name === i.category_name)?.slug} sizes="72px" /></span>
+                  <span className="relative block h-[88px] w-[72px] shrink-0 overflow-hidden rounded-2xl bg-muted"><Cover src={publicImageUrl("product-photos", i.cover_path)} alt="" service={tree.services.find((s) => s.name === i.category_name)?.slug} sizes="72px" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[18px] leading-[1.4] font-semibold! break-keep">{i.title}</span>
                     <span className="block text-[16px] text-muted-foreground">{i.provider_name}{i.options.length > 0 ? `, 옵션 ${i.options.join(", ")}` : ""}</span>
@@ -112,7 +112,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
 
         {p.status === "open" && (
           <div className="mt-8 flex flex-col gap-4">
-            {mineItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-[16px] break-keep text-notice-foreground" data-testid="plan-own-booking">이미 예약한 메이트가 있습니다: {mineItems.map((i) => i.provider_name).join(", ")}. 아래 &lsquo;다시 구성하기&rsquo;에서 그 직군을 빼면 나머지를 예약할 수 있습니다.</p> : closedItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">그사이 예약이 마감된 상품이 있습니다: {closedItems.map((i) => i.title).join(", ")}. 다시 구성하면 나머지 상품은 그대로 두고 마감된 직군만 새로 고릅니다.</p> : (
+            {mineItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-[16px] break-keep text-notice-foreground" data-testid="plan-own-booking">이미 예약한 메이트가 있습니다: {mineItems.map((i) => i.provider_name).join(", ")}. 아래 &lsquo;다시 구성하기&rsquo;에서 그 직군을 빼면 나머지를 예약할 수 있습니다. <Link href="/me/reservations" className="font-semibold underline underline-offset-4" data-testid="plan-own-link">내 예약 보기</Link></p> : closedItems.length > 0 ? <p className="rounded-xl bg-notice px-4 py-3 text-sm text-notice-foreground">그사이 예약이 마감된 상품이 있습니다: {closedItems.map((i) => i.title).join(", ")}. 다시 구성하면 나머지 상품은 그대로 두고 마감된 직군만 새로 고릅니다.</p> : (
               <>
                 <p className="text-sm leading-relaxed text-muted-foreground">예약하면 메이트마다 따로 예약이 만들어집니다. 각 상품의 취소·변경 정책도 메이트마다 다릅니다. 상품 상세에서 꼭 확인해 주세요.</p>
                 {needsVenueCheck(p.event_type_slug, p.category_slugs) && <VenueCheck />}

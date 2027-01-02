@@ -18,6 +18,8 @@ import { kstToday } from "@/lib/products/schedule";
 import { HallQuestion } from "./hall-question";
 import { homeServicePhoto } from "@/config/mood";
 
+import { listPublicProducts } from "@/lib/products/public-queries";
+
 import { PlanBuilder } from "./plan-builder";
 
 /* 예산으로 구성하기: 날짜와 지역을 먼저 받고(1), 예산·직군·결과는 한 화면(2)에 둔다. */
@@ -57,12 +59,15 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   if (ready) {
     // 이미 포함된 직군까지 묶어 파는 팀 상품도 빼려고 전체 직군으로 찾은 뒤 거른다
     const candidates = (await listPlanCandidates({ ...input, categories: allSlugs })).filter((c) => !c.covers.some((s) => excluded.includes(s)));
+    // 비어 있는 직군은 이유를 나눠 알린다 (J2): 이 지역에 메이트가 있으면 날짜가 찬 것이고, 없으면 지역의 문제다
+    const missing = services.filter((c) => !candidates.some((x) => x.covers.includes(c.slug))).map((c) => c.slug);
+    const busy = (await Promise.all(missing.map(async (c) => ((await listPublicProducts({ category: c, eventType: input.eventType, region: input.region, sort: "recent", page: 1, size: 1 })).items.length > 0 ? c : null)))).filter((c) => c !== null);
     return (
       <Blue className="[&_footer]:mt-0">
         <SiteHeader />
         <main className="flex-1 overflow-x-clip" data-testid="plan-page">
           <h1 className="sr-only">예산으로 구성하기</h1>
-          <PlanBuilder key={`${input.eventType}|${input.day}|${input.region}|${excluded.join()}|${pins.join()}`} input={{ ...input, budget: input.budget ?? (undecided ? null : DEFAULT_BUDGET) }} services={services.map(({ slug, name, image_path }) => ({ slug, name, photo: homeServicePhoto(slug, image_path) }))} excluded={needed.filter((c) => excluded.includes(c.slug)).map(({ slug, name }) => ({ slug, name }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} candidates={candidates} pinned={pins} loggedIn={member?.status === "active"} />
+          <PlanBuilder key={`${input.eventType}|${input.day}|${input.region}|${excluded.join()}|${pins.join()}`} input={{ ...input, budget: input.budget ?? (undecided ? null : DEFAULT_BUDGET) }} services={services.map(({ slug, name, image_path }) => ({ slug, name, photo: homeServicePhoto(slug, image_path) }))} excluded={needed.filter((c) => excluded.includes(c.slug)).map(({ slug, name }) => ({ slug, name }))} hall={sp.hall === "yes" || sp.hall === "no" ? sp.hall : ""} candidates={candidates} busy={busy} pinned={pins} loggedIn={member?.status === "active"} />
         </main>
         <SiteFooter />
       </Blue>

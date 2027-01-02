@@ -32,7 +32,7 @@ export async function respondTeamInviteAction(_prev: FormState, formData: FormDa
   const id = formValue(formData, "id");
   if (!UUID.test(id)) return { status: "error", message: "초대를 찾을 수 없습니다." };
   const accept = formValue(formData, "accept") === "1";
-  return run("provider_respond_team_invite", { p_id: id, p_accept: accept }, accept ? "팀 상품에 참여합니다." : "초대를 거절했어요.", ["/provider/team"]);
+  return run("provider_respond_team_invite", { p_id: id, p_accept: accept }, accept ? "팀 상품에 참여합니다." : "초대를 거절했습니다.", ["/provider/team"]);
 }
 
 export async function removeTeamMemberAction(_prev: FormState, formData: FormData): Promise<FormState> {

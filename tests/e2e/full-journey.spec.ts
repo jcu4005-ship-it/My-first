@@ -209,10 +209,10 @@ test("통합 흐름: 탐색 → 예약 요청 → 사업자 수락 → 금액 �
   await admin.getByTestId("fee-form").locator("input[name=percent]").fill("8");
   await admin.getByTestId("fee-form").locator("input[name=reason]").fill("출시 기념 인하");
   await admin.getByTestId("fee-submit").click();
-  await expect(admin.getByTestId("fee-form")).toContainText("수수료율을 바꿨어요");
+  await expect(admin.getByTestId("fee-form")).toContainText("수수료율을 바꿨습니다");
   await admin.getByTestId("fee-form").locator("input[name=percent]").fill(""); // 다시 미정으로
   await admin.getByTestId("fee-submit").click();
-  await expect(admin.getByTestId("fee-form")).toContainText("미정으로 두었어요");
+  await expect(admin.getByTestId("fee-form")).toContainText("미정으로 두었습니다");
   await shot(admin, "21b-admin-payments-m");
   await admin.goto("/admin/disputes");
   await shot(admin, "22-admin-disputes-m");

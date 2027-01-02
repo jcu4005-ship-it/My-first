@@ -21,7 +21,7 @@ export async function openDisputeAction(_prev: FormState, formData: FormData): P
   if (!UUID.test(id)) return { status: "error", message: "예약을 찾을 수 없습니다." };
   if (!CATEGORIES.includes(category)) return { status: "error", message: "신고 종류를 골라 주세요." };
   if (body.length < 10) return { status: "error", message: "내용은 10자 이상 적어 주세요." };
-  if (body.length > 1000) return { status: "error", message: "내용은 1000자까지 적을 수 있어요." };
+  if (body.length > 1000) return { status: "error", message: "내용은 1000자까지 적을 수 있습니다." };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("open_reservation_dispute", { p_reservation_id: id, p_category: category, p_body: body });
   if (error) return { status: "error", message: rpcErrorMessage(error) };

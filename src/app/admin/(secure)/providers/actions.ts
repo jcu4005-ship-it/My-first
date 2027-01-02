@@ -18,10 +18,10 @@ function dbMessage(error: { code?: string; message: string }): string {
 }
 
 const REVIEW_DONE = {
-  start_review: "심사를 시작했어요.",
-  request_revision: "수정을 요청했어요. 지원자에게 알림이 가요.",
-  approve: "승인했어요. 공개 메이트 프로필이 만들어졌어요. 검증 수준은 '사업자 확인'으로 시작해요.",
-  reject: "반려했어요. 지원자에게 알림이 가요.",
+  start_review: "심사를 시작했습니다.",
+  request_revision: "수정을 요청했습니다. 지원자에게 알림이 갑니다.",
+  approve: "승인했습니다. 공개 메이트 프로필이 만들어졌습니다. 검증 수준은 '사업자 확인'으로 시작합니다.",
+  reject: "반려했습니다. 지원자에게 알림이 갑니다.",
 } as const;
 
 /** 입점 지원서 심사 — 서버에서 관리자(aal2) 확인 후 DB 관리자 함수 (상태 전환·메모 필수·감사 기록·알림은 DB가 처리) */
@@ -62,7 +62,7 @@ export async function setProviderActiveAction(_prev: FormState, formData: FormDa
   });
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/providers");
-  return { status: "success", message: parsed.data.active === "true" ? "활동을 다시 시작했어요." : "활동을 중지했어요. 공개 화면에서 사라져요." };
+  return { status: "success", message: parsed.data.active === "true" ? "활동을 다시 시작했습니다." : "활동을 중지했습니다. 공개 화면에서 사라집니다." };
 }
 
 /** 검증 수준 변경 (확인한 내용을 사유로 적음, 감사 기록) */
@@ -82,7 +82,7 @@ export async function setProviderVerificationAction(_prev: FormState, formData: 
   });
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/providers");
-  return { status: "success", message: "검증 수준을 바꿨어요." };
+  return { status: "success", message: "검증 수준을 바꿨습니다." };
 }
 
 /** 사업자 확인 4항목 기록 — 4개를 모두 확인해야 승인할 수 있다 (DB가 다시 확인). 확인 항목과 메모는 이력에 남는다 */
@@ -110,7 +110,7 @@ export async function recordBusinessCheckAction(_prev: FormState, formData: Form
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath(`/admin/providers/${v.applicationId}`);
   const all = v.numberMatches === "on" && v.nameMatches === "on" && v.documentOk === "on" && v.statusOk === "on";
-  return { status: "success", message: all ? "4개 항목을 모두 확인했어요. 이제 승인할 수 있어요." : "확인 결과를 저장했어요. 모두 확인되기 전에는 승인할 수 없어요." };
+  return { status: "success", message: all ? "4개 항목을 모두 확인했습니다. 이제 승인할 수 있습니다." : "확인 결과를 저장했습니다. 모두 확인되기 전에는 승인할 수 없습니다." };
 }
 
 /** 사업자등록번호 원문 보기 (사유 필수, 열람 기록이 남는다). 화면에만 잠깐 보여 주고 저장하지 않는다 */
@@ -121,7 +121,7 @@ export async function revealBusinessNumberAction(_prev: FormState, formData: For
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("admin_reveal_business_number", { p_id: parsed.data.applicationId, p_reason: parsed.data.reason });
   if (error) return { status: "error", message: dbMessage(error) };
-  return { status: "success", message: `사업자등록번호: ${String(data)} (열람 기록이 남았어요. 이 화면을 닫으면 다시 가려져요.)` };
+  return { status: "success", message: `사업자등록번호: ${String(data)} (열람 기록이 남았습니다. 이 화면을 닫으면 다시 가려집니다.)` };
 }
 
 /** 메이트의 직군·활동 행사 고치기. 유효성·감사 기록·메이트 알림은 DB 함수가 처리 */
@@ -133,5 +133,5 @@ export async function setProviderCategoriesAction(_prev: FormState, formData: Fo
   });
   if (error) return { status: "error", message: dbMessage(error) };
   revalidatePath("/admin/providers", "layout");
-  return { status: "success", message: "직군과 활동 행사를 저장했어요." };
+  return { status: "success", message: "직군과 활동 행사를 저장했습니다." };
 }

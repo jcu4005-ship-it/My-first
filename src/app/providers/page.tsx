@@ -138,10 +138,10 @@ export default async function ProvidersPage({ searchParams }: PageProps<"/provid
               <p className="mt-2 text-sm text-muted-foreground">고른 조건을 바꿔 보세요.</p>
               {(region || day || priced || guests) && <Link href={to({ region: undefined, day: undefined, min: undefined, max: undefined, guests: undefined })} className="btn mt-4">조건 모두 지우기</Link>}
             </EmptyPhoto>
-          ) : <MateCards mates={items} category={category} region={region} day={day} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
-          {hasMore && <Link href={to({ page: String(page + 1) })} className="btn w-full sm:w-auto">다음 메이트 보기</Link>}
+          ) : <MateCards mates={items} region={region} day={day} saved={saved} loginHref={active ? undefined : `/login?next=${encodeURIComponent(to({ page: page > 1 ? String(page) : undefined }))}`} />}
+          {hasMore && <Link href={to({ page: String(page + 1) })} className="btn mt-8 w-full sm:w-auto">다음 메이트 보기</Link>}
           {event && (
-            <Link href={`/plan?${new URLSearchParams([["event", event.slug], ...(category && category !== HALL ? [["add", category]] : []), ...(day ? [["day", day]] : []), ...(region ? [["region", region]] : []), ...(day && region ? [] : [["edit", "1"]])])}`} className="row -mx-5 mt-10 w-auto! bg-[#f5ece1] px-5 py-5" data-testid="list-to-plan">
+            <Link href={`/plan?${new URLSearchParams([["event", event.slug], ...(category && category !== HALL ? [["add", category]] : []), ...(day ? [["day", day]] : []), ...(region ? [["region", region]] : []), ...(day && region ? [] : [["edit", "1"]])])}`} className="pane row mt-10 px-5! py-5" data-testid="list-to-plan">
               <span><span className="block text-[18px] font-semibold!">한 행사로 묶어 보기</span><span className="block text-[16px] text-muted-foreground">고른 날짜와 예산으로 필요한 직군을 함께 구성합니다</span></span><Go />
             </Link>
           )}

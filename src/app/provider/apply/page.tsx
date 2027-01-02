@@ -46,7 +46,7 @@ export default async function ProviderApplyPage() {
   return (
     <>
       <PhotoTop photo="florals" at="78% 60%" title="메이트 입점 지원" sub="입점 비용은 없습니다. 운영팀이 확인한 뒤 결과를 알려 드립니다." />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-7 pb-10 sm:px-8" data-testid="provider-apply-page">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-7 pb-10 sm:px-8" data-testid="provider-apply-page">
 
         {profile?.status === "suspended" ? (
           <p className="mt-8 bg-notice px-4 py-3 text-sm text-notice-foreground">이용이 제한된 메이트 계정입니다. 운영팀에 문의해 주세요.</p>

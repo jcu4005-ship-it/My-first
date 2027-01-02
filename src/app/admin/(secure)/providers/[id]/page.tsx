@@ -113,18 +113,18 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
                     파일 보기
                   </a>
                 ) : "없음"}
-                {business.has_document && <span className="block text-xs text-muted-foreground">열람 기록이 남아요</span>}</dd>
+                {business.has_document && <span className="block text-xs text-muted-foreground">열람 기록이 남습니다</span>}</dd>
               </div>
             </dl>
             <ActionForm action={revealBusinessNumberAction} hidden={{ applicationId: app.id }} label="번호 원문 보기"
-              note={{ name: "note", placeholder: "열람 사유 (5자 이상, 기록돼요)" }} testId="provider-reveal-business-number" />
+              note={{ name: "note", placeholder: "열람 사유 (5자 이상, 기록됩니다)" }} testId="provider-reveal-business-number" />
             {open && <BusinessCheckForm applicationId={app.id} saved={business.check_result as Record<string, boolean> | null} />}
             {!open && business.check_result && (
               <p className="text-xs text-muted-foreground">확인 항목 기록: {business.checked_at ? formatDateTime(business.checked_at) : ""}</p>
             )}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">사업자 정보가 없어요.</p>
+          <p className="text-sm text-muted-foreground">사업자 정보가 없습니다.</p>
         )}
       </section>
 
@@ -140,9 +140,9 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
               : <button type="button" disabled className="btn btn-1" aria-describedby="approve-why" data-testid="provider-approve-off">승인</button>}
           </div>
           <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "request_revision" }} label="보류 (수정 요청)"
-            note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보여요)" }} testId="provider-request-revision" />
+            note={{ name: "note", placeholder: "수정 요청 내용 (5자 이상, 지원자에게 보입니다)" }} testId="provider-request-revision" />
           <ActionForm action={reviewProviderApplicationAction} hidden={{ applicationId: app.id, action: "reject" }} label="반려" variant="danger"
-            note={{ name: "note", placeholder: "반려 사유 (5자 이상, 지원자에게 보여요)" }} testId="provider-reject" />
+            note={{ name: "note", placeholder: "반려 사유 (5자 이상, 지원자에게 보입니다)" }} testId="provider-reject" />
         </section>
       )}
 
@@ -165,7 +165,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
           </div>
           {provider.status === "approved" ? (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "false" }} label="활동 중지" variant="danger"
-              note={{ name: "note", placeholder: "중지 사유 (5자 이상, 메이트에게 알림이 가요)" }} testId="provider-deactivate" />
+              note={{ name: "note", placeholder: "중지 사유 (5자 이상, 메이트에게 알림이 갑니다)" }} testId="provider-deactivate" />
           ) : (
             <ActionForm action={setProviderActiveAction} hidden={{ userId: provider.user_id, active: "true" }} label="활동 재개"
               note={{ name: "note", placeholder: "재개 사유 (5자 이상)" }} testId="provider-reactivate" />
@@ -176,7 +176,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       <section className="mt-8">
         <p className="item-name mb-3">사업자 심사 이력</p>
         {events.length === 0 ? (
-          <p className="text-sm text-muted-foreground">기록이 없어요.</p>
+          <p className="text-sm text-muted-foreground">기록이 없습니다.</p>
         ) : (
           <ol className="flex flex-col gap-2 text-sm" data-testid="provider-verification-events">
             {events.map((ev) => (
@@ -193,7 +193,7 @@ export default async function AdminProviderApplicationPage({ params }: PageProps
       <section className="mt-8">
         <p className="item-name mb-3">처리 이력</p>
         {history.length === 0 ? (
-          <p className="text-sm text-muted-foreground">기록이 없어요.</p>
+          <p className="text-sm text-muted-foreground">기록이 없습니다.</p>
         ) : (
           <ol className="flex flex-col gap-2 text-sm" data-testid="provider-application-history">
             {history.map((h) => (

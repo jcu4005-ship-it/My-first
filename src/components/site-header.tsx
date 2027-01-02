@@ -108,7 +108,7 @@ function MainNav() {
  * simple(기본): 휴대폰에서 로고와 검색만 둔다 (로그인·알림·입점은 마이에서). pcOnly: 휴대폰에서는 화면이 자기 제목 줄을 쓴다.
  * overlay: 큰 사진 위에 투명하게 얹는다. "light" 는 밝은 사진 위라 글자를 어둡게 둔다. 부모가 relative 여야 한다.
  */
-export function SiteHeader({ tabBar = true, masthead = false, overlay = false, simple = true, pcOnly = false }: { tabBar?: boolean; masthead?: boolean; overlay?: boolean | "light"; simple?: boolean; pcOnly?: boolean }) {
+export function SiteHeader({ tabBar = true, masthead = false, overlay = false, simple = true, pcOnly = false, bare = false }: { /** 로고만. 메뉴와 검색이 필요 없는 화면 (관리자 2단계 인증) */ bare?: boolean; tabBar?: boolean; masthead?: boolean; overlay?: boolean | "light"; simple?: boolean; pcOnly?: boolean }) {
   if (isComingSoon()) return <ComingSoonHeader />; // 임시 공개 모드: 열려 있지 않은 화면으로 가는 메뉴·로그인 없이
   return (
     <>
@@ -119,12 +119,12 @@ export function SiteHeader({ tabBar = true, masthead = false, overlay = false, s
               {/* 메인은 아래에 큰 제호가 있으므로 심볼만 */}
               {masthead ? <LogoSymbol className="w-6" /> : <LogoInline />}
             </Link>
-            <Suspense fallback={<MainNavLinks items={NAV} />}>
+            {!bare && <Suspense fallback={<MainNavLinks items={NAV} />}>
               <MainNav />
-            </Suspense>
+            </Suspense>}
           </div>
           <div className="flex items-center gap-1">
-            <Link href="/products" className={cn(iconButton, simple ? "max-lg:-mr-2.5" : "hidden min-[360px]:inline-flex")} aria-label="상품 검색">{simple ? <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg> : <Search aria-hidden className="size-5" strokeWidth={1.7} />}</Link>
+            {!bare && <Link href="/products" className={cn(iconButton, simple ? "max-lg:-mr-2.5" : "hidden min-[360px]:inline-flex")} aria-label="상품 검색">{simple ? <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg> : <Search aria-hidden className="size-5" strokeWidth={1.7} />}</Link>}
             <div className={simple ? "max-lg:hidden" : undefined}>
               <Suspense fallback={<div className="h-10 w-10" />}>
                 <AccountNav />

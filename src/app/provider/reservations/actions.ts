@@ -17,7 +17,7 @@ export async function respondReservationAction(_prev: FormState, formData: FormD
   const action = formValue(formData, "action");
   if (!UUID.test(id) || (action !== "accept" && action !== "decline")) return { status: "error", message: "예약 요청을 찾을 수 없습니다." };
   const note = formValue(formData, "note");
-  if (note.length > 500) return { status: "error", message: "메모는 500자까지 적을 수 있어요." };
+  if (note.length > 500) return { status: "error", message: "메모는 500자까지 적을 수 있습니다." };
   const raw = formValue(formData, "amount").replace(/[,\s원]/g, "");
   const amount = raw === "" ? null : Number(raw);
   if (amount === null && formData.has("amount")) return { status: "error", message: "최종 금액을 적어 주세요." };
@@ -42,7 +42,7 @@ export async function respondChangeAction(_prev: FormState, formData: FormData):
   const { error } = await supabase.rpc("provider_respond_reservation_change", { p_request_id: id, p_action: action, p_note: note });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider/reservations");
-  return { status: "success", message: action === "approve" ? "승인했습니다." : "거절했어요." };
+  return { status: "success", message: action === "approve" ? "승인했습니다." : "거절했습니다." };
 }
 
 /** 고객이 확인하고 있는 금액을 고쳐 보낸다 (예전에 금액 없이 확정한 예약의 제안도 여기로) */
@@ -85,5 +85,5 @@ export async function cancelByProviderAction(_prev: FormState, formData: FormDat
   const { error } = await supabase.rpc("provider_cancel_reservation", { p_reservation_id: id, p_reason: reason });
   if (error) return { status: "error", message: rpcErrorMessage(error) };
   revalidatePath("/provider/reservations");
-  return { status: "success", message: "예약을 취소했어요. 고객에게 알림이 갑니다." };
+  return { status: "success", message: "예약을 취소했습니다. 고객에게 알림이 갑니다." };
 }

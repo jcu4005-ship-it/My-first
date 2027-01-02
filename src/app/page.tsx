@@ -13,7 +13,7 @@ export default async function Home() {
   const tree = await getCategoryTree().catch(() => EMPTY_TREE);
   const events = groupCategories(tree.events, ["open", "coming_soon"]);
   return (
-    <Blue className="cust cream">
+    <Blue className="cust">
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5">
         <h1 className="pt-1 pb-[18px] leading-[44px]!" data-testid="home-title">어떤 행사를 준비하세요?</h1>

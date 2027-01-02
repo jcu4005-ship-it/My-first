@@ -12,6 +12,7 @@ import { Go } from "@/components/ui/go";
 import type { Hue } from "@/config/service-icons";
 import { requireMember } from "@/lib/auth/guards";
 import { formatShortDateTime } from "@/lib/format";
+import { polite } from "@/lib/polite";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { markAllReadAction, setGuideMailAction } from "./actions";
@@ -64,9 +65,9 @@ export default async function NotificationsPage() {
                   <Dot {...face(n.kind, n.link)} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-3">
-                      <span className={n.read_at ? "" : "font-semibold!"}>{!n.read_at && <span className="mr-2 inline-block size-2 rounded-full bg-[var(--brand)] align-middle" role="img" aria-label="읽지 않음" />}{n.title}</span>
+                      <span className={n.read_at ? "" : "font-semibold!"}>{!n.read_at && <span className="mr-2 inline-block size-2 rounded-full bg-[var(--brand)] align-middle" role="img" aria-label="읽지 않음" />}{polite(n.title)}</span>
                     </span>
-                    {n.body && <span className="mt-1 block text-sm text-muted-foreground">{n.body}</span>}
+                    {n.body && <span className="mt-1 block text-sm text-muted-foreground">{polite(n.body)}</span>}
                     <time className="mt-1 block text-[14px] text-muted-foreground">{formatShortDateTime(n.created_at)}</time>
                   </span>
                   <Go />

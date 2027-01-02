@@ -55,7 +55,7 @@ export function MateSheet({ c, picked, onPick, onClose }: { c: PlanCandidate; pi
       className="soft-in m-0 mt-auto h-[94dvh] max-h-none w-full max-w-none overflow-hidden bg-background p-0 text-foreground backdrop:bg-[#1f1813]/55 lg:mt-0 lg:ml-auto lg:h-dvh lg:w-[520px]">
       <div className="flex h-full flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="mate-sheet-body">
-          <div className="relative h-[44dvh] max-h-[420px] min-h-[220px] overflow-hidden bg-muted">
+          <div className="relative h-[44dvh] max-h-[420px] min-h-[220px] overflow-hidden rounded-[20px] bg-muted">
             <Cover src={publicImageUrl("product-photos", c.cover_path)} alt={`${c.provider_name} 대표 사진`} service={c.covers[0]} sizes="(min-width: 1024px) 520px, 100vw" />
           </div>
           <div className="px-6 pt-5 pb-10">

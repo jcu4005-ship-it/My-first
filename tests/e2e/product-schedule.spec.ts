@@ -79,8 +79,8 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
 
   // 고객에게 두 날짜가 보인다
   await customer.reload();
-  await expect(customer.getByTestId("product-open-days")).toContainText(`${Number(d1.slice(8))}일`);
-  await expect(customer.getByTestId("product-open-days")).toContainText(`${Number(d2.slice(8))}일`);
+  await expect(customer.locator(`[data-testid=product-open-days] [data-day="${d1}"]`)).toBeVisible();
+  await expect(customer.locator(`[data-testid=product-open-days] [data-day="${d2}"]`)).toBeVisible();
 
   // 하나를 닫으면 고객에게서 사라진다
   await page.locator(day(d2)).click();
@@ -89,7 +89,7 @@ test("사업자 가용일: 날짜 열기·닫기·지우기 → 고객 상세에
   const open = await dbQuery<{ day: string }>("select to_char(day, 'YYYY-MM-DD') as day from public.product_availability where product_id = $1 and state = 'open'", [productId]);
   expect(open.map((r) => r.day)).toEqual([d1]);
   await customer.reload();
-  await expect(customer.getByTestId("product-open-days")).not.toContainText(`${Number(d2.slice(8))}일`);
+  await expect(customer.locator(`[data-testid=product-open-days] [data-day="${d2}"]`)).toHaveCount(0);
 
   // 표시 지우기
   await page.locator(day(d1)).click();
@@ -145,7 +145,7 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await page.waitForLoadState("networkidle");
   await page.locator(day(dayValue)).click();
   await page.getByTestId("schedule-clear").click();
-  await expect(page.getByTestId("schedule-bar")).toContainText("예약이 있어 지울 수 없어요");
+  await expect(page.getByTestId("schedule-bar")).toContainText("예약이 있어 지울 수 없습니다");
   expect(await dbQuery("select 1 from public.product_availability where product_id = $1 and day = $2", [productId, dayValue])).toHaveLength(1);
 
   // 여러 팀을 운영하는 메이트는 직접 늘린다
@@ -160,5 +160,19 @@ test("하루 예약 가능 수: 기본 1건 → 확정되면 다른 상품도 �
   await page.goto(`/provider/products/${second}/schedule?month=${dayValue.slice(0, 7)}`);
   await expect(page.locator(day(dayValue))).toContainText("확정 1");
   await guest.reload();
-  await expect(guest.getByTestId("product-open-days")).toContainText(`${Number(dayValue.slice(8))}일`);
+  await expect(guest.locator(`[data-testid=product-open-days] [data-day="${dayValue}"]`)).toBeVisible();
+
+  // 로그인 전에 날짜를 누르면 그 날짜를 들고 로그인하고, 돌아오면 골라져 있다 (J5). 본 상품은 이 기기에만 남는다
+  const buyer = await createMember("sched_buyer");
+  await guest.locator(`[data-testid=login-days] [data-day="${dayValue}"]`).click();
+  await guest.waitForURL(/\/login\?next=/);
+  await guest.getByLabel("이메일").fill(buyer.email);
+  await guest.getByLabel("비밀번호").fill(PASSWORD);
+  await guest.getByRole("button", { name: "로그인" }).click();
+  await guest.waitForURL((u) => u.pathname.startsWith("/products/") && u.searchParams.get("day") === dayValue);
+  await expect(guest.locator(`[data-testid=reservation-day][data-day="${dayValue}"] input`)).toBeChecked();
+  await guest.goto("/events/wedding");
+  await expect(guest.getByTestId("recent-product").first()).toContainText("일정시험 상품");
+  await guest.getByRole("button", { name: "기록 지우기" }).click();
+  await expect(guest.getByTestId("home-recent")).toHaveCount(0);
 });
