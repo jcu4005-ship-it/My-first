@@ -65,15 +65,16 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
         run: npx supabase link --project-ref "$PROJECT_REF"
 
-      - name: "3. 사본을 만들고 암호로 잠그기 (운영 DB는 읽기만)"
+      - name: "3. 확인용 임시 DB 켜기 (이 실행이 끝나면 사라짐)"
+        # postgrest(API 서버)는 필요 없고, 운영과 같은 판이 내려받는 곳에 없을 때가 있어 뺀다
+        run: npx supabase start -x postgrest,studio,imgproxy,logflare,vector,supavisor,edge-runtime,realtime,postgres-meta > /dev/null
+
+      - name: "4. 사본을 만들고 암호로 잠그기 (운영 DB는 읽기만)"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: mkdir -p "$BACKUP_DIR" && bash scripts/production/backup.sh make --remote
-
-      - name: "4. 확인용 임시 DB 켜기 (이 실행이 끝나면 사라짐)"
-        run: npx supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,realtime,postgres-meta > /dev/null
 
       - name: "5. 잠근 파일을 열어 되살리고 원본과 견주기"
         env:
