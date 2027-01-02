@@ -7,7 +7,7 @@ import { BUSINESS_INFO } from "@/config/business";
 import { LEGAL_DOCUMENTS } from "@/config/legal";
 import { formValue, type FormState } from "@/lib/forms";
 import { roleHome } from "@/lib/auth/role-home";
-import { cleanInvite } from "@/lib/auth/social";
+import { cleanInvite, kakaoLoginEnabled } from "@/lib/auth/social";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { requestOrigin } from "@/lib/site-url";
@@ -126,7 +126,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
       return { status: "error", message: "이메일 인증을 완료한 뒤 로그인해 주세요.", values };
     }
     if (error.status === 429) return { status: "error", message: "로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.", values };
-    return { status: "error", message: "이메일 또는 비밀번호가 올바르지 않습니다.", values };
+    return { status: "error", message: `이메일 또는 비밀번호가 올바르지 않습니다.${kakaoLoginEnabled() ? " 카카오로 가입했다면 카카오로 시작하기를 눌러 주세요." : ""}`, values };
   }
   // 가려던 화면(next)이 있으면 그곳으로, 없으면 내 역할의 첫 화면으로 (관리자·메이트·참가자는 서로 다른 서비스 입구)
   let landing = "/me";

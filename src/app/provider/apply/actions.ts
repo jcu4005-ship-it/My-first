@@ -8,9 +8,9 @@ import { notifyFounderNewApplication } from "@/lib/notify/founder";
 import { rpcErrorMessage } from "@/lib/rpc-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
-import { PROVIDER_KEYS, providerDraftSchema, providerSubmitSchema } from "@/lib/validation/provider-application";
+import { PROVIDER_KEYS, PROVIDER_SECOND, providerDraftSchema, providerSubmitSchema } from "@/lib/validation/provider-application";
 
-/** 메이트 입점 지원서: intent=save(임시 저장) | submit(제출). 상태 변경·필수 검사는 DB 함수가 다시 확인 */
+/** 메이트 입점 지원서: intent=save(임시 저장) | next(저장하고 첫 단계 확인) | submit(제출). 상태 변경·필수 검사는 DB 함수가 다시 확인 */
 export async function providerApplicationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || member.status !== "active") return { status: "error", message: "로그인이 필요합니다." };
@@ -31,6 +31,9 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
     p_number: v.businessNumber,
     p_document_path: v.documentPath,
     p_consent: v.consent === "on",
+    p_legal_name: v.legalName,
+    p_representative: v.representativeName,
+    p_address: v.businessAddress,
   });
   if (error) return { status: "error", message: rpcErrorMessage(error), values };
   if (intent === "submit") {
@@ -40,9 +43,14 @@ export async function providerApplicationAction(_prev: FormState, formData: Form
   }
   revalidatePath("/provider/apply");
   revalidatePath("/provider");
+  if (formValue(formData, "intent") === "next") { // 적은 것은 저장하고, 첫 단계에 빠진 칸이 있으면 넘어가지 않는다 (받은함 8차 M1)
+    const all = providerSubmitSchema.safeParse(values);
+    const missing = all.success ? [] : Object.entries(fieldErrors(all.error)).filter(([k]) => !PROVIDER_SECOND.includes(k));
+    if (missing.length > 0) return { status: "error", message: "적은 내용은 저장했습니다. 표시된 칸을 채우면 다음으로 넘어갑니다.", fieldErrors: Object.fromEntries(missing), values: { ...values, saved: "1" } };
+  }
   return {
     status: "success",
-    message: intent === "submit" ? "지원서를 제출했습니다. 운영팀이 확인한 뒤 결과를 알려 드리겠습니다." : "임시 저장했습니다. 언제든 이어서 쓸 수 있습니다.",
+    message: intent === "submit" ? "지원서를 제출했습니다. 심사가 끝나면 바로 알림으로 알려 드리겠습니다." : "임시 저장했습니다. 언제든 이어서 쓸 수 있습니다.",
     values,
   };
 }

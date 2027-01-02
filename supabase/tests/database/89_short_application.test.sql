@@ -1,7 +1,7 @@
 -- 짧은 입점 지원서 (D-081): 7칸만으로 제출, 본인 파일만, 개수 제한, 예전 내용 보존, 운영팀이 옮겨 적은 뒤 승인, 작업 사진 공개, 탈퇴 정리
 begin;
 \ir _helpers.psql
-select plan(33);
+select plan(38);
 
 select pg_temp.create_member('sa@test.local', 'shortA') as a \gset
 select pg_temp.create_member('sb@test.local', 'shortB') as b \gset
@@ -24,7 +24,9 @@ select throws_ok(format($$ select pg_temp.save(array[%L]) $$, 'https://x.supabas
 select throws_ok($$ select pg_temp.save(array['https://example.com/a.jpg']) $$, '22023', null, '바깥 주소는 넣을 수 없다');
 select throws_ok(format($$ select pg_temp.save(array[%L]) $$, 'https://x.supabase.co/storage/v1/object/public/business-docs/' || :'a' || '/work-1.jpg'), '22023', null, '비공개 서류 저장소의 파일은 넣을 수 없다');
 select throws_ok(format($$ select pg_temp.save(array[%L]) $$, :'photo' || '1.svg'), '22023', null, '허용하지 않는 파일 형식은 넣을 수 없다');
-select throws_ok(format($$ select pg_temp.save(array[%L, %L]) $$, :'video' || '1.mp4', :'video' || '2.mov'), '22023', null, '영상은 1개까지');
+select throws_ok(format($$ select pg_temp.save(array(select %L || n || '.mp4' from generate_series(1, 4) n)) $$, :'video'), '22023', null, '영상은 3개까지');
+select lives_ok(format($$ select pg_temp.save(array(select %L || n || '.jpg' from generate_series(1, 10) n) || array(select %L || n || '.mov' from generate_series(1, 3) n)) $$, :'photo', :'video'), '사진 10장과 영상 3개는 저장된다');
+select throws_ok($$ select pg_temp.save('{}', '0000000000') $$, '22023', null, '모두 0인 번호는 저장되지 않는다');
 select throws_ok(format($$ select pg_temp.save(array(select %L || n || '.jpg' from generate_series(1, 11) n)) $$, :'photo'), '22023', null, '사진은 10장까지');
 select throws_ok($$ select pg_temp.save('{}', '1000000010') $$, '22023', null, '틀린 사업자번호는 저장되지 않는다');
 select throws_ok(format($$ select pg_temp.save('{}', '1000000009', %L) $$, :'b' || '/biz.pdf'), '22023', null, '남의 사업자등록증은 넣을 수 없다');
@@ -45,6 +47,8 @@ select lives_ok($$ select public.submit_provider_application() $$, '한 줄 소�
 select throws_ok($$ select pg_temp.save('{}') $$, '22023', null, '심사 중에는 고칠 수 없다');
 select throws_ok(format($$ select public.admin_check_business(%L, 'individual', '상호', '대표', '서울 강남구 1', true, true, true, true, '') $$, (select id from public.provider_applications where applicant_id = :'a')), '42501', null, '지원자는 사업자 내용을 적을 수 없다');
 select pg_temp.logout();
+select is((select business_type || '/' || legal_name from public.provider_application_business b join public.provider_applications a on a.id = b.application_id where a.applicant_id = :'a'), 'individual/', '사업자 유형은 번호로 고르고, 상호를 보내지 않아도 저장된다 (예전 화면)');
+select is(private.business_type_of('1248100998') || '/' || coalesce(private.business_type_of(''), '없음'), 'corporate/없음', '법인 번호와 빈 번호');
 
 select set_config('t.app', (select id::text from public.provider_applications where applicant_id = :'a'), false);
 select pg_temp.login_as(:'b');
@@ -52,6 +56,12 @@ select throws_ok(format($$ select public.save_mate_application('emcee', '다른�
 select public.save_mate_application('emcee', '다른사람', '결혼식 사회를 오래 본 사회자입니다. 반갑습니다.', array['서울'], array[replace(:'photo', :'a', :'b') || '1.jpg'], '1000000009', :'b' || '/biz.pdf', true);
 select throws_ok($$ select public.submit_provider_application() $$, '22023', '이미 등록되었거나 심사 중인 사업자입니다. 운영팀에 문의해 주세요', '심사 중인 사업자번호로는 제출할 수 없다');
 select pg_temp.logout();
+
+select pg_temp.login_as(:'b');
+select public.save_mate_application('emcee', '다른사람', '결혼식 사회를 오래 본 사회자입니다. 반갑습니다.', array['서울'], '{}', '1248100998', null, true, '다른 회사', '이대표', '경상남도 창원시 1');
+select public.save_mate_application('emcee', '다른사람', '결혼식 사회를 오래 본 사회자입니다. 반갑습니다.', array['서울'], '{}', '1248100998', null, true);
+select pg_temp.logout();
+select is((select concat_ws('/', business_type, legal_name, representative_name, business_address, business_region) from public.provider_application_business b join public.provider_applications a on a.id = b.application_id where a.applicant_id = :'b'), 'corporate/다른 회사/이대표/경상남도 창원시 1/경남', '메이트가 적은 상호, 대표자, 주소가 남고 시·도를 안다');
 
 select pg_temp.login_as(:'d', 'aal2');
 select throws_ok($$ select public.admin_review_provider_application(current_setting('t.app')::uuid, 'approve', '') $$, '22023', null, '운영팀이 내용을 적고 확인하기 전에는 승인할 수 없다');

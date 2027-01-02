@@ -10,12 +10,22 @@ import { useDirectFormAction } from "@/components/forms/use-form-action";
 import { WorksField } from "@/components/forms/works-field";
 import { Steps } from "@/components/layout/steps";
 import { BUSINESS_REGIONS } from "@/lib/business/business-number";
+import { PROVIDER_SECOND } from "@/lib/validation/provider-application";
 import { splitSlugs, type CategoryGroup } from "@/lib/categories/tree";
 
 import { providerApplicationAction } from "./actions";
 
 const STEPS = ["나의 소개", "사업자 확인"];
-const SECOND = ["businessNumber", "documentPath", "consent"]; // 두 번째 단계에 있는 칸
+/** 고른 직군에 맞춘 소개 예시. 보기일 뿐이고 칸에 넣지 않는다 (받은함 8차 M6) */
+const BIO: Record<string, string> = {
+  emcee: "가족끼리 하는 작은 예식부터 큰 홀까지, 두 분 이야기를 살려 차분하게 진행합니다.",
+  singer: "발라드와 뮤지컬 곡으로 축가를 부릅니다. 원하는 곡이 있으면 예식에 맞게 편곡해 드립니다.",
+  photographer: "자연스러운 표정을 담습니다. 본식은 신부 대기실부터 연회장까지 함께합니다.",
+  videographer: "예식의 소리와 표정을 한 편에 담습니다. 짧은 영상과 전체 영상을 함께 드립니다.",
+  makeup: "피부 표현을 가볍게 하는 메이크업을 합니다. 예식장으로 찾아갑니다.",
+  planner: "예산과 일정을 먼저 정리하고, 꼭 필요한 것부터 함께 고릅니다.",
+  florist: "계절 꽃으로 예식장과 부케를 꾸밉니다. 원하는 색을 알려 주시면 맞춰 드립니다.",
+};
 
 /** 활동 지역: 쉼표로 적지 않고 눌러서 고른다. 예전에 적어 둔 다른 지역도 지우지 않고 함께 보여 준다 */
 function RegionPicks({ value, error }: { value: string; error?: string }) {
@@ -35,7 +45,7 @@ function RegionPicks({ value, error }: { value: string; error?: string }) {
 
 /**
  * 메이트 입점 지원서: 심사에 꼭 필요한 것만 두 단계로 받는다 (D-081).
- * 한 줄 소개, 경력, 링크는 입점 뒤 내 소개에서 더하고, 상호·대표자·주소는 운영팀이 사업자등록증을 보고 적는다.
+ * 한 줄 소개, 경력, 링크는 입점 뒤 내 소개에서 더하고, 상호·대표자·주소는 메이트가 적고 운영팀은 사업자등록증과 견주기만 한다 (D-083).
  * 모든 칸은 늘 폼 안에 있고 지금 단계만 보인다. 다음으로 넘어갈 때 임시 저장한다.
  */
 export function ProviderApplicationForm({ defaults, services, userId }: { defaults: Record<string, string>; services: CategoryGroup[]; userId: string }) {
@@ -45,21 +55,29 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
   const [saved, setSaved] = useState(defaults.works ?? "");
   if (state !== seen) { // 저장 결과가 왔다: 고칠 칸이 있으면 그 단계로, "다음"으로 저장했으면 다음 단계로
     setSeen(state);
-    if (state.status === "success") setSaved(state.values?.works ?? "");
+    if (state.status === "success" || state.values?.saved) setSaved(state.values?.works ?? "");
     const wrong = Object.keys(state.fieldErrors ?? {});
-    if (wrong.length > 0) setStep(wrong.every((k) => SECOND.includes(k)) ? 2 : 1);
+    if (wrong.length > 0) setStep(wrong.every((k) => PROVIDER_SECOND.includes(k)) ? 2 : 1);
     else if (state.status === "success" && by === "next") setStep(2);
   }
   const top = useRef<HTMLDivElement>(null);
   const moved = useRef(1);
   useEffect(() => { if (moved.current !== step) { moved.current = step; top.current?.scrollIntoView({ block: "start" }); top.current?.focus({ preventScroll: true }); } }, [step]);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => { // 고칠 칸이 있으면 첫 칸으로 데려간다 (단계를 옮긴 뒤에)
+    if (!state.fieldErrors) return;
+    const note = [...(form.current?.querySelectorAll<HTMLElement>('[role="alert"]:not([data-testid="form-error"])') ?? [])].find((x) => x.offsetParent);
+    const box = note?.closest("label, fieldset") ?? note?.parentElement;
+    box?.scrollIntoView({ block: "center" });
+    box?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea")?.focus({ preventScroll: true });
+  }, [state]);
   const e = state.fieldErrors ?? {};
   const v = state.values ?? defaults;
   const [picked, setPicked] = useState(defaults.category ?? "");
   const [uploading, setUploading] = useState(false);
   const docs = services.flatMap((g) => g.children).find((c) => c.slug === picked)?.extra_docs;
   return (
-    <form {...formProps} onChange={(ev) => setPicked(String(new FormData(ev.currentTarget).get("category")))} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
+    <form ref={form} {...formProps} onChange={(ev) => setPicked(String(new FormData(ev.currentTarget).get("category")))} className="flex flex-col gap-6" noValidate data-testid="provider-application-form">
       <div ref={top} tabIndex={-1} className="scroll-mt-20 outline-none" data-testid="application-step" data-step={step}>
         <Steps now={step} labels={STEPS} />
         <h2 className="mt-5 text-[20px]!">{STEPS[step - 1]}</h2>
@@ -72,13 +90,16 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
         {docs && <p className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground" data-testid="application-extra-docs">{docs}</p>}
         <Field name="displayName" label="활동 이름" defaultValue={v.displayName} error={e.displayName} hint="고객에게 보이는 이름입니다." />
         <RegionPicks value={v.regions ?? ""} error={e.regions} />
-        <WorksField userId={userId} initial={splitSlugs(defaults.works)} saved={splitSlugs(saved)} error={e.works} onBusy={setUploading} />
-        <TextareaField name="bio" label="소개" rows={4} defaultValue={v.bio} error={e.bio} hint="경력과 잘하는 일을 편하게 적어 주세요. 20자 이상이면 됩니다." />
+        <WorksField userId={userId} initial={splitSlugs(defaults.works)} saved={splitSlugs(saved)} error={e.works} onBusy={setUploading} ask={picked === "singer" ? "노래하거나 연주하는 모습이 담긴 영상을 올려 주세요." : picked === "emcee" ? "진행하는 모습이 담긴 영상을 올려 주세요." : undefined} />
+        <TextareaField name="bio" label="소개" rows={4} defaultValue={v.bio} error={e.bio} hint={`경력과 잘하는 일을 편하게 적어 주세요. 20자 이상이면 됩니다.${BIO[picked] ? ` 예: ${BIO[picked]}` : ""}`} />
       </div>
 
       <div hidden={step !== 2} className="flex flex-col gap-6">
-        <p className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground">사업자등록이 있는 개인사업자와 법인사업자만 입점할 수 있습니다. 상호와 주소는 운영팀이 사업자등록증을 보고 적으니 따로 쓰지 않아도 됩니다.</p>
+        <p className="rounded-xl bg-notice px-4 py-3 text-sm leading-relaxed text-notice-foreground">사업자등록이 있는 개인사업자와 법인사업자만 입점할 수 있습니다. 사업자등록증에 적힌 그대로 적어 주세요.</p>
         <Field name="businessNumber" label="사업자등록번호" defaultValue={v.businessNumber} error={e.businessNumber} inputMode="numeric" placeholder="000-00-00000" hint="숫자 10자리입니다." autoComplete="off" />
+        <Field name="legalName" label="상호" defaultValue={v.legalName} error={e.legalName} maxLength={100} autoComplete="organization" />
+        <Field name="representativeName" label="대표자 이름" defaultValue={v.representativeName} error={e.representativeName} maxLength={50} autoComplete="name" />
+        <Field name="businessAddress" label="사업장 주소" defaultValue={v.businessAddress} error={e.businessAddress} maxLength={200} placeholder="서울특별시 강남구…" autoComplete="street-address" />
         <BusinessDocumentField userId={userId} initialPath={v.documentPath ?? ""} error={e.documentPath} />
         <label className="opt items-start! py-2 text-[16px]!" data-testid="consent">
           <input type="checkbox" name="consent" defaultChecked={v.consent === "on"} className="mt-0.5" />
@@ -94,7 +115,7 @@ export function ProviderApplicationForm({ defaults, services, userId }: { defaul
         <SubmitButton pending={pending} disabled={uploading} by={by} label="임시 저장하기" name="intent" value="save" variant="outline" />
         {step === 2 && <button type="button" className="btn" onClick={() => setStep(1)} data-testid="application-back">이전 단계로</button>}
       </div>
-      {step === 2 && <p className="text-xs text-muted-foreground">제출하면 심사가 끝날 때까지 고칠 수 없습니다. 운영팀이 수정을 요청하면 다시 고칠 수 있습니다.</p>}
+      {step === 2 && <p className="text-xs text-muted-foreground">심사가 끝나면 바로 알림으로 알려 드립니다. 그때까지는 고칠 수 없고, 운영팀이 수정을 요청하면 다시 고칠 수 있습니다.</p>}
     </form>
   );
 }

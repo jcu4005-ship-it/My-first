@@ -90,7 +90,7 @@ export async function upgradeToAal2(client: SupabaseClient) {
   if (verifyError) throw verifyError;
 }
 
-/** 판매 중인 상품 하나를 DB에 직접 만든다 (메이트 목록에는 상품이 있는 메이트만 나온다, K1) */
+/** 판매 중인 상품 하나를 DB에 직접 만든다 (날짜나 가격을 고른 목록에는 상품이 있는 메이트만 나온다) */
 export async function giveProduct(providerId: string, category: string, price = 300_000): Promise<string> {
   const [p] = await dbQuery<{ id: string; slug: string }>("insert into public.products (provider_id, category_slug) values ($1, $2) returning id, slug", [providerId, category]);
   const [v] = await dbQuery<{ id: string }>(

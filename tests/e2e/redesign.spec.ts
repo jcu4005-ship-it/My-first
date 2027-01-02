@@ -76,6 +76,10 @@ test("로그인 화면은 온 곳에 맞는 한 줄을 보여 주고, 받은 주
   await page.goto("/login?next=/anything-else-zzz");
   await expect(page.getByTestId("login-why")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText("anything-else-zzz");
+  await page.goto("/login?next=%2Fprovider%2Fapply"); // 입점 신청에서 왔으면 가입한 뒤에도 입점 신청으로 돌아온다 (받은함 8차 M3)
+  await expect(page.getByTestId("login-why")).toHaveText("로그인하면 입점 신청을 이어서 할 수 있습니다.");
+  await page.getByRole("main").getByRole("link", { name: "회원가입" }).click();
+  await expect(page).toHaveURL(/\/signup\?next=%2Fprovider%2Fapply/);
 });
 
 test("상품 검색의 뒤로는 바로 전 화면으로 (I4)", async ({ page }) => {

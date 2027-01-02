@@ -33,7 +33,7 @@ const photosFirst = <T,>(rows: T[], cover: (row: T) => unknown) => [...rows.filt
 
 export async function listMates(f: MateFilter): Promise<{ items: MateCard[]; hasMore: boolean }> {
   const r = await (f.category === HALL ? hallCards(f) : mateCards(f));
-  return { ...r, items: photosFirst(r.items, (m) => m.cover) };
+  return { ...r, items: photosFirst(photosFirst(r.items, (m) => m.cover), (m) => m.product) }; // 예약할 상품이 있는 메이트가 먼저 (D-083)
 }
 
 /**

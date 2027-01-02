@@ -6,7 +6,7 @@ import { formatShort } from "@/lib/format";
 import { withTrip } from "@/lib/trip";
 import type { MateCard } from "@/lib/products/mates";
 
-const priceText = (m: MateCard) => m.hall?.price ?? (m.price == null ? null : m.consult ? `유료 상담 ${formatShort(m.price)}` : m.price === 0 ? formatShort(0) : `${formatShort(m.price)}부터`);
+const priceText = (m: MateCard) => m.product === null ? "상품 준비 중" : m.hall?.price ?? (m.price == null ? null : m.consult ? `유료 상담 ${formatShort(m.price)}` : m.price === 0 ? formatShort(0) : `${formatShort(m.price)}부터`);
 
 /** 메이트 목록. 한 칸 전체가 눌리고, 웨딩홀은 상세로 바로 간다 */
 export function MateCards({ mates, region, day, saved, loginHref }: { mates: MateCard[]; region?: string; day?: string; /** 내가 저장한 상품. 없으면 하트를 두지 않는다 */ saved?: Set<string>; /** 로그인 전이면 하트가 보낼 곳 */ loginHref?: string }) {

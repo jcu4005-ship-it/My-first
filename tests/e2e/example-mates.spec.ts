@@ -28,10 +28,13 @@ test("메이트가 없는 직군은 예시를 보여 주고, 실제 메이트가
      values ($1, 'individual', $2, '시험상회', '대표', '서울특별시 강남구 1', '서울', '서비스업', $3, $1)`,
     [m.id, String(Math.floor(1_000_000_000 + Math.random() * 8_999_999_999)), `${m.id}/biz.pdf`],
   );
-  await expect(page.locator('[data-name="실제 메이트"]')).toHaveCount(0); // 상품이 아직 없는 메이트는 목록에 없다 (K1)
+  await page.goto(list); // 승인되면 상품이 없어도 목록에 나온다 (D-083)
+  await expect(page.locator('[data-name="실제 메이트"]')).toContainText("상품 준비 중");
+  await expect(examples).toHaveCount(0);
   await giveProduct(m.id, "jewelry");
   await page.goto(list);
   await expect(page.locator('[data-name="실제 메이트"]')).toBeVisible();
+  await expect(page.locator('[data-name="실제 메이트"]')).not.toContainText("상품 준비 중");
   await expect(examples).toHaveCount(0);
   await page.goto(`${list}&region=${encodeURIComponent("제주")}`); // 조건 때문에 빈 것이면 예시를 보여 주지 않는다
   await expect(page.getByTestId("providers-empty")).toBeVisible();

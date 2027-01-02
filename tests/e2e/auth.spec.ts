@@ -79,6 +79,7 @@ test("이메일 가입 → 인증 → 로그인 → 로그아웃 → 비밀번�
   await page.getByLabel("비밀번호").fill("Firstpass123");
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page.getByTestId("form-error")).toContainText("올바르지 않습니다");
+  await expect(page.getByLabel("이메일")).not.toHaveValue(""); // 적은 이메일은 남는다 (받은함 8차 M4)
   await page.getByLabel("비밀번호").fill("Secondpass456");
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page).toHaveURL(/\/me$/);
