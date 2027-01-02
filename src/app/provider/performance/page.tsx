@@ -65,6 +65,7 @@ export default async function PerformancePage() {
               <div><dt>보통 답하는 데 걸린 시간</dt><dd>{all.replyHours === null ? "아직 없음" : replyText(all.replyHours)}</dd></div>
               <div><dt>답이나 결제를 기다리는 예약</dt><dd>{all.waiting}건</dd></div>
               <div><dt>거절, 취소</dt><dd>{all.declined}건, {all.cancelled}건</dd></div>
+              {all.expired > 0 && <div><dt>답변 없이 마감</dt><dd>{all.expired}건</dd></div>}
               <div><dt>후기 평균</dt><dd>{all.avg === null ? "아직 없음" : `${all.avg}점`}</dd></div>
             </dl>
           </section>

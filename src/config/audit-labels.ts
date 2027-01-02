@@ -10,7 +10,7 @@ const LABEL: Record<string, string> = {
   "product_version.submit": "상품 심사 요청", "product_version.withdraw": "상품 심사 요청 취소", "product_version.start_revision": "상품 수정 시작", "product_version.approve": "상품 승인", "product_version.reject": "상품 반려", "product_version.request_revision": "상품 수정 요청",
   "product_review.hide": "후기 숨기기", "product_review.unhide": "후기 숨김 풀기", "event_plan.save": "행사 구성 저장", "order.request": "묶음 예약 요청",
   "reservation.request": "예약 요청", "reservation.cancel": "예약 요청 취소", "reservation.accept": "예약 수락", "reservation.decline": "예약 거절", "reservation.admin_cancel": "운영팀 예약 취소", "reservation.provider_cancel": "메이트 예약 취소", "reservation.change_request": "예약 변경 요청",
-  "quote.propose": "금액 제안", "payment.test_approve": "테스트 결제 승인", "payment.test_refund": "테스트 환불", "dispute.open": "예약 신고", "dispute.chat_view": "분쟁 대화 열람", "reservation.auto_decline": "대기 요청 자동 거절",
+  "quote.propose": "금액 제안", "payment.test_approve": "테스트 결제 승인", "payment.test_refund": "테스트 환불", "dispute.open": "예약 신고", "dispute.chat_view": "분쟁 대화 열람", "reservation.auto_decline": "대기 요청 자동 거절", "reservation.expire": "답변 없는 요청 마감",
   "inquiry.report_handle": "문의 신고 확인", "support.reply": "문의 답변", "support.status": "문의 상태 변경", "team.invite": "팀 초대", "team.respond": "팀 초대 답변", "team.remove": "팀에서 빼기", "system.legacy_removed": "예전 기능 정리",
 };
 export const auditLabel = (action: string) => LABEL[action] ?? action;

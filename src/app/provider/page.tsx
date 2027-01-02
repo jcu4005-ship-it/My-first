@@ -9,7 +9,7 @@ import { NextSteps } from "@/components/mate/next-steps";
 import { Go } from "@/components/ui/go";
 import { mood } from "@/config/mood";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatMonthDay, formatPrice } from "@/lib/format";
+import { formatDue, formatMonthDay, formatPrice } from "@/lib/format";
 import { getProviderEventInvites } from "@/lib/plans/queries";
 import { getMyProductDays, getMyProducts } from "@/lib/products/queries";
 import { CHANGE_KIND_LABEL, getMyPayments, getProviderChanges, getProviderReservations, getProviderReviews } from "@/lib/products/reservations";
@@ -50,7 +50,7 @@ export default async function ProviderHomePage() {
   const confirmed = allRes.filter((r) => r.status === "accepted");
   const amount = confirmed.reduce((n, r) => n + (payments.get(r.id)?.amount ?? 0), 0); // 확정 예약의 등록·합의 금액 합계 (입금액이 아님)
   const next = byDay(confirmed.filter((r) => !r.is_past))[0];
-  const waiting = byDay(allRes.filter((r) => r.status === "requested" && !r.is_past));
+  const waiting = byDay(allRes.filter((r) => r.status === "requested" && !r.is_past)).sort((a, b) => (a.answer_due_at ?? "").localeCompare(b.answer_due_at ?? "")); // 답변 기한이 먼저 끝나는 것부터
   const change = changes[0];
   const events = invites.filter((i) => i.response === "pending" && i.plan_status === "open").length;
   const teams = teamInvites.filter((t) => t.status === "invited").length;
@@ -103,7 +103,7 @@ export default async function ProviderHomePage() {
         {business?.change_pending && <p className="m-note mt-7 bg-notice px-4 py-3">사업자 정보 변경을 심사 중이라 새 판매가 멈춰 있습니다. 확정된 예약은 그대로입니다.</p>}
         {waiting.length + changes.length === 0 && prep}
         {waiting.length > 0 ? (
-          <Todo title="답변할 요청" n={waiting.length} testId="provider-waiting-count" date={formatMonthDay(waiting[0].event_day)} body={`${waiting[0].product_title}${price(waiting[0].id)}`} href="/provider/reservations?tab=requests" cta="요청 확인하기" main />
+          <Todo title="답변할 요청" n={waiting.length} testId="provider-waiting-count" date={formatMonthDay(waiting[0].event_day)} body={`${waiting[0].product_title}${price(waiting[0].id)}${waiting[0].answer_due_at ? `. ${formatDue(waiting[0].answer_due_at)}까지 답변` : ""}`} href="/provider/reservations?tab=requests" cta="요청 확인하기" main />
         ) : (
           <section className="border-b border-border py-7"><h2 className="m-h2">답변할 요청</h2><p className="m-body mt-2 text-muted-foreground">지금은 답변할 요청이 없습니다.</p></section>
         )}

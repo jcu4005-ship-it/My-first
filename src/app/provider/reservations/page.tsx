@@ -9,9 +9,10 @@ import { MoreMenu } from "@/components/mate/more-menu";
 import { PaymentLine } from "@/components/payment-line";
 import { Fold } from "@/components/ui/fold";
 import { requireActiveMember } from "@/lib/auth/guards";
-import { formatDateTime, formatMonthDay, formatPrice } from "@/lib/format";
+import { formatDateTime, formatDue, formatMonthDay, formatPrice } from "@/lib/format";
+import { canAnswer, isExpired } from "@/lib/products/answer-due";
 import { getProviderInquiries } from "@/lib/products/inquiries";
-import { CHANGE_KIND_LABEL, QUOTE_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, type ProviderReservation } from "@/lib/products/reservations";
+import { CHANGE_KIND_LABEL, EXPIRED_LABEL, QUOTE_STATUS_LABEL, getMyContacts, getMyPayments, getProviderChanges, getProviderPackageSizes, getProviderPaymentPlans, getProviderQuotes, getProviderReservations, type ProviderReservation } from "@/lib/products/reservations";
 import { cn } from "@/lib/utils";
 
 import { cancelByProviderAction, proposeQuoteAction, respondChangeAction, respondReservationAction, withdrawQuoteAction } from "./actions";
@@ -21,7 +22,7 @@ export const instant = false;
 
 const BADGE = { requested: ["답변 대기", "wait"], awaiting_payment: ["결제 대기", "wait"], accepted: ["예약 확정", "ok"], declined: ["거절됨", undefined], cancelled: ["취소됨", undefined] } as const;
 /** 지난 날짜는 행사가 실제로 진행됐는지 알 수 없어 "완료"라고 하지 않는다 */
-const badgeOf = (r: ProviderReservation) => r.is_past && r.status === "accepted" ? (["지난 행사", undefined] as const) : r.is_past && r.status === "requested" ? (["답변 없이 지남", undefined] as const) : BADGE[r.status];
+const badgeOf = (r: ProviderReservation) => isExpired(r) ? ([EXPIRED_LABEL, undefined] as const) : r.is_past && r.status === "accepted" ? (["지난 행사", undefined] as const) : r.is_past && r.status === "requested" ? (["답변 없이 지남", undefined] as const) : BADGE[r.status];
 const EMPTY = {
   requests: "답변할 요청이 없습니다",
   confirmed: "다가오는 확정 예약이 없습니다",
@@ -33,7 +34,7 @@ type Tab = keyof typeof EMPTY;
 function Head({ badge, tone, day, title }: { badge: string; tone?: string; day: string; title: string }) {
   return <><span className="m-badge" data-tone={tone}>{badge}</span><h2 className="m-date mt-3.5">{formatMonthDay(day)}</h2><p className="m-body mt-1 break-keep">{title}</p></>;
 }
-const Line = ({ badge, tone, day, name, extra }: { extra?: string; badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[16px]">{name}님</span></span><span className="flex shrink-0 flex-col items-end gap-1"><span className="m-badge" data-tone={tone}>{badge}</span>{extra && <span className="m-badge" data-tone="wait">{extra}</span>}</span></>;
+const Line = ({ badge, tone, day, name, extra, due }: { extra?: string; /** 답변 기한 */ due?: string; badge: string; tone?: string; day: string; name: string }) => <><span className="min-w-0"><span className="block font-semibold!">{formatMonthDay(day)}</span><span className="block truncate text-[16px]">{name}님</span>{due && <span className="block text-[16px] font-semibold! text-[var(--brand)]">{due}</span>}</span><span className="flex shrink-0 flex-col items-end gap-1"><span className="m-badge" data-tone={tone}>{badge}</span>{extra && <span className="m-badge" data-tone="wait">{extra}</span>}</span></>;
 
 /** 고객·금액처럼 이름과 값이 나란한 줄 */
 function Row({ label, strong, children, testId }: { label: string; strong?: boolean; children: React.ReactNode; testId?: string }) {
@@ -48,7 +49,9 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
   const quoteOf = new Map([...quotes].reverse().map((q) => [q.reservation_id, q]));
   const lists: Record<Tab, ProviderReservation[]> = { requests: [], confirmed: [], past: [] };
   for (const r of items) lists[r.is_past || r.status === "declined" || r.status === "cancelled" ? "past" : r.status === "requested" ? "requests" : "confirmed"].push(r);
-  for (const k of ["requests", "confirmed"] as const) lists[k].sort((a, b) => a.event_day.localeCompare(b.event_day));
+  lists.confirmed.sort((a, b) => a.event_day.localeCompare(b.event_day));
+  lists.requests.sort((a, b) => (a.answer_due_at ?? "").localeCompare(b.answer_due_at ?? "") || a.event_day.localeCompare(b.event_day)); // 답변 기한이 먼저 끝나는 것부터
+  const now = new Date().getTime();
   const asks = lists.requests.length + changes.length;
   // 고른 칸이 없으면 답할 것이 있는 칸부터 보여 준다
   const tab: Tab = typeof sp.tab === "string" && sp.tab in EMPTY ? (sp.tab as Tab) : asks > 0 ? "requests" : lists.confirmed.length > 0 ? "confirmed" : lists.past.length > 0 ? "past" : "requests";
@@ -87,11 +90,11 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
         ))}
         {shown.length === 0 && asked.length === 0 && <div className="pt-5"><EmptyPhoto testId="provider-reservations-empty" photo="aisle" at="100% 85%" title={EMPTY[tab]} /></div>}
         {shown.map((r) => {
-          const pay = payments.get(r.id), q = quoteOf.get(r.id), ask = r.status === "accepted" ? changes.find((c) => c.reservation_id === r.id) : undefined;
+          const pay = payments.get(r.id), q = quoteOf.get(r.id), ask = r.status === "accepted" ? changes.find((c) => c.reservation_id === r.id) : undefined, inTime = canAnswer(r, now);
           const chat = <Link href={`/chat/${r.id}`} className="btn m-btn flex-1 basis-0" data-testid="chat-link">대화하기</Link>;
           return (
             <article key={r.id} className="border-b border-border" data-testid="provider-reservation" data-status={r.status} data-title={r.product_title}>
-              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} name={r.customer_nickname} extra={ask && CHANGE_KIND_LABEL[ask.kind]} />} head={<Head badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} title={r.product_title} />}>
+              <Fold id={`r-${r.id}`} open={r.id === first} only={only} line={<Line badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} name={r.customer_nickname} extra={ask && CHANGE_KIND_LABEL[ask.kind]} due={r.status === "requested" && r.answer_due_at ? (inTime ? `${formatDue(r.answer_due_at)}까지 답변` : "답변 기한 지남") : undefined} />} head={<Head badge={badgeOf(r)[0]} tone={badgeOf(r)[1]} day={r.event_day} title={r.product_title} />}>
               <div className="pb-8">
               {ask && <div className="mt-4 rounded-2xl bg-notice px-4 py-3 text-[16px] text-notice-foreground" data-testid="change-asked">고객이 {ask.kind === "cancel" ? "취소를" : `${ask.new_day ? `${formatMonthDay(ask.new_day)}로 ` : ""}날짜 변경을`} 요청했습니다. 답하기 전까지는 이 날짜로 확정된 상태입니다.<Link href="?tab=requests" className="btn mt-3 w-full">요청에 답하기</Link></div>}
               <dl className="m-body mt-3.5 grid grid-cols-[64px_1fr] gap-y-[7px]">
@@ -99,11 +102,13 @@ export default async function ProviderReservationsPage({ searchParams }: PagePro
                 {pay?.amount != null && <Row label="금액" strong>{formatPrice(pay.amount)}</Row>}
                 {r.selected_options.length > 0 && <Row label="옵션">{r.selected_options.map((o) => `${o.name}${o.extra_price > 0 ? ` (+${formatPrice(o.extra_price)})` : ""}`).join(", ")}</Row>}
                 {r.customer_note && <Row label="요청" testId="provider-reservation-note">{r.customer_note}</Row>}
-                {r.provider_note && <Row label="내 메모">{r.provider_note}</Row>}
+                {r.provider_note && !isExpired(r) && <Row label="내 메모">{r.provider_note}</Row>}
               </dl>
               {packageSizes.has(r.id) && <p className="m-note mt-3" data-testid="package-badge">행사 구성 예약의 일부입니다 (고객이 {packageSizes.get(r.id)}개 상품을 함께 예약했습니다)</p>}
               <PaymentLine payment={pay} />
-              {r.status === "requested" && (
+              {isExpired(r) && <p className="m-note mt-3 break-keep" data-testid="expired-note">답변 기한이 지나 자동으로 마감되었습니다. 받을 수 없는 날은 일정에서 미리 닫아 주세요.</p>}
+              {r.status === "requested" && r.answer_due_at && <p className="mt-4 rounded-2xl bg-notice px-4 py-3 text-[16px] break-keep text-notice-foreground" data-testid="answer-due">{inTime ? <><strong>{formatDue(r.answer_due_at)}까지</strong> 답해 주세요. 지나면 요청이 자동으로 마감됩니다.</> : "답변 기한이 지났습니다. 곧 자동으로 마감됩니다."}</p>}
+              {r.status === "requested" && inTime && (
                 <>
                   <div className="mt-[19px] flex items-start gap-2">
                     {!r.is_past && <ActionForm action={respondReservationAction} hidden={{ id: r.id, action: "accept" }} label="수락하기" variant="default" done="예약을 수락했습니다" testId="reservation-accept-form" className="flex-1 basis-0" buttonClassName="m-btn" />}

@@ -18,7 +18,7 @@ import { formatMonthDay, formatPrice } from "@/lib/format";
 import { budgetNote } from "@/lib/plans/compose";
 import { PLAN_STATUS_LABEL, RESPONSE_LABEL, RESPONSE_TONE, getMyEventPlans } from "@/lib/plans/queries";
 import { planMoney, planSteps, planSummary } from "@/lib/plans/progress";
-import { RESERVATION_STATUS_LABEL, getMyPayments, getMyReservations } from "@/lib/products/reservations";
+import { EXPIRED_LABEL, RESERVATION_STATUS_LABEL, getMyPayments, getMyReservations } from "@/lib/products/reservations";
 import { publicImageUrl } from "@/lib/storage/images";
 
 export const metadata: Metadata = { title: "행사 구성 확인" };
@@ -71,7 +71,7 @@ export default async function PlanDetailPage({ params, searchParams }: PageProps
                     <span className="block text-[16px] text-muted-foreground">{i.provider_name}{i.options.length > 0 ? `, 옵션 ${i.options.join(", ")}` : ""}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-2">
                       {p.status === "open" && <StatusPill tone={i.open ? "ok" : "warn"}>{i.open ? "날짜 예약 가능" : "예약 마감"}</StatusPill>}
-                      {(() => { const s = steps.find((x) => x.slug === i.slug)?.status; return s && <StatusPill tone={s === "accepted" ? "ok" : s === "awaiting_payment" ? "warn" : s === "requested" ? "accent" : "muted"}>{RESERVATION_STATUS_LABEL[s]}</StatusPill>; })()}
+                      {(() => { const at = steps.find((x) => x.slug === i.slug), s = at?.status; return s && <StatusPill tone={s === "accepted" ? "ok" : s === "awaiting_payment" ? "warn" : s === "requested" ? "accent" : "muted"}>{at?.expired ? EXPIRED_LABEL : RESERVATION_STATUS_LABEL[s]}</StatusPill>; })()}
                       {i.response && i.response !== "pending" && <StatusPill tone={RESPONSE_TONE[i.response]}>{RESPONSE_LABEL[i.response]}</StatusPill>}
                     </span>
                     {(() => { const d = steps.find((x) => x.slug === i.slug)?.day; return d && d !== p.event_day && !gone.includes(i) && <span className="mt-1 block text-[16px]" data-testid="plan-moved">예약 날짜: {formatMonthDay(d)}</span>; })()}

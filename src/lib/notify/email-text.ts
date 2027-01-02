@@ -3,11 +3,12 @@
  * 이름, 연락처, 금액, 요청 내용, 거절·취소 사유, 대화 내용은 메일에 넣지 않는다 (자세한 내용은 로그인해서 본다).
  */
 const TEXT: [prefix: string, subject: string, body: string][] = [
-  ["reservation.requested", "새 예약 요청이 도착했습니다", "수락하거나 거절해 주세요. 7일 안에 답하지 않으면 자동으로 마감됩니다."],
+  ["reservation.requested", "새 예약 요청이 도착했습니다", "수락하거나 거절해 주세요. 48시간 안에 답하지 않으면 자동으로 마감됩니다. 행사가 가까우면 더 일찍 마감되니 예약 화면에서 기한을 확인해 주세요."],
   ["reservation.accepted", "예약이 확정되었습니다", "예약 내용을 확인해 주세요."],
   ["reservation.awaiting_payment", "메이트가 예약을 수락했습니다", "기한 안에 결제하면 예약이 확정됩니다."],
   ["reservation.declined", "예약 요청이 거절되었습니다", "같은 날짜에 예약할 수 있는 다른 메이트를 찾아볼 수 있습니다."],
   ["reservation.expired", "예약 요청이 마감되었습니다", "메이트의 답이 없어 자동으로 마감되었습니다. 다른 메이트를 찾아볼 수 있습니다."],
+  ["reservation.answer_missed", "답변 기한이 지나 요청이 마감되었습니다", "받을 수 없는 날은 일정에서 미리 닫아 주세요."],
   ["reservation.payment_expired", "결제 기한이 지났습니다", "기한 안에 결제되지 않아 예약이 취소되었습니다."],
   ["reservation.change_requested", "예약 변경 요청이 도착했습니다", "취소 또는 날짜 변경 요청입니다. 내용을 확인하고 답해 주세요."],
   ["reservation.change_approved", "변경 요청이 승인되었습니다", "바뀐 예약 내용을 확인해 주세요."],

@@ -83,6 +83,7 @@ export function ReservationForm({ slug, days, picked: first, options, basePrice,
         <dl className="ledger mt-2" data-testid="before-request">
           <div><dt>지금 내는 금액</dt><dd>없음</dd></div>
           <div><dt>확정되는 때</dt><dd className="shrink! text-right break-keep">{payNow ? "메이트가 수락하고 24시간 안에 결제하면" : "메이트가 수락하면"}</dd></div>
+          <div><dt>메이트 답변</dt><dd className="shrink! text-right break-keep">늦어도 48시간 안에. 답이 없으면 요청을 마감합니다</dd></div>
           <div><dt>최종 금액</dt><dd className="shrink! text-right break-keep">메이트와 확인한 뒤 정해집니다</dd></div>
           <div><dt>내 연락처</dt><dd className="shrink! text-right break-keep">보내지 않습니다</dd></div>
         </dl>

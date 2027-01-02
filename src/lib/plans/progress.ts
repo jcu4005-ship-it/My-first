@@ -1,14 +1,14 @@
 import type { MyReservation, ReservationStatus } from "@/lib/products/reservations";
 
 /** 저장한 구성과 예약을 잇는다. 구성을 저장한 뒤 그 상품으로 신청한 가장 최근 예약을 쓴다 */
-export type PlanStep = { slug: string; status: ReservationStatus | null; reservationId: string | null; /** 날짜를 옮긴 예약은 구성의 날짜와 다를 수 있다 */ day: string | null };
+export type PlanStep = { slug: string; status: ReservationStatus | null; reservationId: string | null; /** 답변 없이 자동으로 마감됨 */ expired?: boolean; /** 날짜를 옮긴 예약은 구성의 날짜와 다를 수 있다 */ day: string | null };
 type Plan = { created_at: string; items: { slug: string }[] };
-type Res = Pick<MyReservation, "id" | "product_slug" | "status" | "requested_at" | "event_day">;
+type Res = Pick<MyReservation, "id" | "product_slug" | "status" | "requested_at" | "event_day" | "expired_at">;
 
 export function planSteps(plan: Plan, reservations: Res[]): PlanStep[] {
   return plan.items.map(({ slug }) => {
     const r = reservations.filter((x) => x.product_slug === slug && Date.parse(x.requested_at) >= Date.parse(plan.created_at)).sort((a, b) => b.requested_at.localeCompare(a.requested_at))[0];
-    return { slug, status: r?.status ?? null, reservationId: r?.id ?? null, day: r?.event_day ?? null };
+    return { slug, status: r?.status ?? null, reservationId: r?.id ?? null, day: r?.event_day ?? null, ...(r?.expired_at && { expired: true }) };
   });
 }
 

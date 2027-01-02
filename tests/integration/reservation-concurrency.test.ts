@@ -480,4 +480,26 @@ describe("예약 동시성", () => {
       expect((await ask(b, next)).error).not.toBeNull();
     }
   });
+
+  it("기한이 끝나는 순간 수락과 자동 마감이 겹쳐도 결과는 하나이고, 알림은 그 결과와 맞는다", async () => {
+    for (const left of [0, 150, 300, 450]) { // 기한까지 남은 시간(ms). 수락은 0~300ms 사이에 들어간다
+      const { provider, productId, day } = await seed();
+      const customer = await createMember("ccdue");
+      const [{ id }] = await dbQuery<{ id: string }>(
+        `insert into public.product_reservations (product_id, version_id, provider_id, customer_id, event_day, product_title, requested_at)
+         select id, published_version_id, provider_id, $2, $3, '기한 시험', now() - interval '48 hours' + $4 * interval '1 millisecond' from public.products where id = $1 returning id`,
+        [productId, customer.id, day, left],
+      );
+      const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+      const sweep = () => dbQuery("select private.expire_stale_reservations()");
+      const [accept] = await Promise.all([wait(200).then(() => provider.client.rpc("provider_respond_reservation", { p_id: id, p_action: "accept", p_note: "" })), ...[0, 100, 200, 220, 300].map((ms) => wait(ms).then(sweep))]);
+      await wait(400);
+      await sweep();
+      const [{ status, expired }] = await dbQuery<{ status: string; expired: boolean }>("select status, expired_at is not null as expired from public.product_reservations where id = $1", [id]);
+      expect([status, expired]).toEqual(accept.error ? ["declined", true] : ["awaiting_payment", false]);
+      const told = await dbQuery<{ kind: string }>("select kind from public.notifications where user_id = any($1::uuid[]) and kind in ('reservation.expired', 'reservation.answer_missed', 'reservation.awaiting_payment') order by kind", [[customer.id, provider.id]]);
+      expect(told.map((t) => t.kind)).toEqual(accept.error ? ["reservation.answer_missed", "reservation.expired"] : ["reservation.awaiting_payment"]);
+      if (left === 0) expect(accept.error?.message).toMatch(/기한이 지나|이미 처리된/);
+    }
+  });
 });

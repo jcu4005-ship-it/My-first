@@ -58,6 +58,12 @@ export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
+/** 1월 4일 오전 11시, 1월 4일 오전 11시 20분. 초는 버려서 실제 기한보다 늦게 보이지 않는다 */
+export function formatDue(iso: string): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("ko-KR", { timeZone: TZ, month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hour12: true }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.month}월 ${p.day}일 ${p.dayPeriod} ${p.hour}시${Number(p.minute) ? ` ${Number(p.minute)}분` : ""}`;
+}
+
 /** 초대장 날짜 조각: { md: "11.15", day: "15", wd: "일", wdEn: "SUN", time: "19:30" } */
 export function ticketDate(iso: string) {
   const d = new Date(iso);

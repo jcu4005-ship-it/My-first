@@ -17,6 +17,11 @@ describe("메이트 성과", () => {
   it("달 사이의 빈 달은 0으로 채운다 (해가 바뀌어도)", () => {
     expect(byMonth([r("a", "accepted", "2026-11-10"), r("b", "accepted", "2027-01-10")], pay).map((m) => [m.month, m.count])).toEqual([["2026-11", 1], ["2026-12", 0], ["2027-01", 1]]);
   });
+  it("답변 없이 마감된 요청은 거절과 나누고 답변 시간에 넣지 않는다", () => {
+    const late = { ...r("x", "declined", "2027-05-02", 48), expired_at: "2027-01-03T00:00:00Z" };
+    expect(score([r("a", "accepted", "2027-03-01", 2), late], pay, [])).toMatchObject({ declined: 0, expired: 1, replyHours: 2, rate: 50 });
+    expect(nextSteps([{ product_id: "p", title: "사회", is_public: true, openDays: 5 }], [late, late, late], 0).map((t) => t.title)).toEqual(["답하지 못한 요청 3건"]);
+  });
   it("답변 시간은 읽기 쉬운 단위로", () => expect([0.4, 5.2, 72].map(replyText)).toEqual(["1시간 안", "약 5시간", "약 3일"]));
 });
 
